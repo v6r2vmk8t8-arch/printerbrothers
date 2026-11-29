@@ -14,7 +14,7 @@ import pb_mini_tripod_actioncam as A  # noqa: E402
 
 OUT = A.OUT / "shop"
 BLUE, RED, WHT, CAM = "#2A6FD6", "#D33A2C", "#EDEDED", "#2E2E2E"
-COL = {"kopf": BLUE, "beine": BLUE, "neiger": RED, "adapter": RED, "schraube": WHT, "mutter": WHT, "kamera": CAM}
+COL = {"klemme": RED, "schieber": "#F2B705", "handy": CAM, "kopf": BLUE, "beine": BLUE, "neiger": RED, "adapter": RED, "schraube": WHT, "mutter": WHT, "kamera": CAM}
 
 
 def parts(a):
@@ -43,6 +43,15 @@ def main():
     S.render([(T.to_tm(ad), RED, 0.35), (T.to_tm(cam), CAM, 0.15)], 18, -60, fill=0.8).convert("RGB").save(
         OUT / "kopf-3.jpg", quality=88)
     print("kopf")
+    # Handy-Version (Original)
+    out = T.OUT / "shop"
+    out.mkdir(parents=True, exist_ok=True)
+    for name, (rot, tilt, el, az, ph) in {"handy-1": (90, 10, 14, -58, True), "handy-2": (45, 10, 14, -50, True),
+                                          "handy-3": (0, 20, 16, -62, True),
+                                          "handy-4": (90, 0, 22, -130, False)}.items():
+        a = T.assembly(P, rot, tilt, 72, 150, phone=ph)
+        S.render(parts(a), el, az, fill=0.84).convert("RGB").save(out / f"{name}.jpg", quality=88)
+        print(name)
 
 
 if __name__ == "__main__":
