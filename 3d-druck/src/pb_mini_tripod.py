@@ -62,7 +62,7 @@ PEG_CL = 0.12        # Spiel je Seite (leichter Klemmsitz)
 # Neiger
 EYE_R = 7.5
 HOLE_R = 4.25        # M8 + Spiel
-ARM_H = 34.0         # Zapfenmitte über Neigeachse
+ARM_H = 36.0         # Zapfenmitte über Neigeachse
 FRONT_Y = -11.0      # Rückseite der Klemme (y) relativ zur Neigeachse
 # Kopf
 HUB_R, HUB_H = 18.0, 18.0
@@ -75,7 +75,7 @@ SOCK_CL = 0.12
 SOCK_DEPTH = 13.0
 SPLAY = 30.0         # Grad gegen die Senkrechte
 SOCK_R0 = 11.5       # Buchsenmitte am Kopfboden (Radius)
-LEG_AZ = [90.0, 225.0, 315.0]   # ein Bein nach hinten, zwei je 45° schräg nach vorne (+y = hinten)
+LEG_AZ = [90.0, 232.0, 308.0]   # ein Bein nach hinten, zwei schräg nach vorne (+y = hinten)
 # Schraube
 TH_P, TH_D = 1.5, 0.8
 SCR_R = 4.0          # Außenradius Schraube (M8)

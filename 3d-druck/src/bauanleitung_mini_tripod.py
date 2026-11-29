@@ -338,19 +338,49 @@ def panel_tiltadj(P, size):
 
 
 # ------------------------------------------------------------------ Seite
-def main():
-    P = build_parts()
+def render_page(P, title, sub, steps, info, out_base, footer_txt):
+    """Eine A4-Seite: Schritte im 3-Spalten-Raster, freie Zelle am Ende = „Gut zu wissen“."""
     pg = Image.new("RGB", (W, H), "white"); d = ImageDraw.Draw(pg)
     d.rectangle((0, 0, W, 16), fill=RED)
-    d.text((80, 50), "PB MINI-TRIPOD", font=font(78, True), fill=RED)
-    d.text((84, 145), "Bauanleitung · Handyhalter für Hochformat, 45° schräg und Querformat",
-           font=font(32), fill=MUTED)
-
-    M, G = 56, 26
-    NC = 3
+    d.text((80, 50), title, font=font(78, True), fill=RED)
+    d.text((84, 145), sub, font=font(32), fill=MUTED)
+    M, G, NC = 56, 26, 3
     cw = (W - 2 * M - (NC - 1) * G) // NC
     ps = 350
-    y0 = 205
+    tf = font(23)
+    cells = list(steps) + [None]
+    rows = [cells[i:i + NC] for i in range(0, len(cells), NC)]
+    y, k = 205, 0
+    for row in rows:
+        ths = [sum(len(wrap(d, it, tf, cw - 50)) * 31 + 6 for it in (c[2] if c else []))
+               for c in row]
+        box_h = 78 + ps + 10 + max(ths) + 14
+        for c, cell in enumerate(row):
+            x = M + c * (cw + G)
+            if cell is None:
+                d.rounded_rectangle((x, y, x + cw, y + box_h), 20, fill="#FBE9E7", outline="#F2C5BF", width=3)
+                d.text((x + 22, y + 22), "Gut zu wissen", font=font(30, True), fill=RED)
+                text_block(d, x + 22, y + 80, info, cw - 40, tf)
+                continue
+            ttl, fn, txt = cell
+            d.rounded_rectangle((x, y, x + cw, y + box_h), 20, fill="white", outline="#D9DDE3", width=3)
+            step_head(d, x + 14, y + 12, k + 1, ttl)
+            pg.paste(fn(P, ps), (x + (cw - ps) // 2, y + 78))
+            text_block(d, x + 18, y + 78 + ps + 6, txt, cw - 30, tf)
+            print(f"Schritt {k + 1}: {ttl}")
+            k += 1
+        y += box_h + 22
+    if y > H - 80:
+        print(f"⚠ Seite zu voll: {y} > {H - 80}")
+    d.text((W - 80, H - 55), footer_txt, font=font(24), fill=MUTED, anchor="ra")
+    Path(out_base).parent.mkdir(parents=True, exist_ok=True)
+    pg.save(f"{out_base}.png", optimize=True)
+    pg.save(f"{out_base}.pdf", resolution=200)
+    print(f"{out_base}.png")
+
+
+def main():
+    P = build_parts()
     steps = [
         ("Teile", panel_parts, [
             "Alle Teile ohne Stützen drucken (PLA, 0,2 mm, 3 Wände, 15–20 % Füllung).",
@@ -378,45 +408,15 @@ def main():
             "Schraube etwas lösen, Handy nach hinten neigen (bis ca. 75°), Schraube wieder festziehen.",
             ]),
     ]
-    tf = font(23)
-    rows = [steps[i:i + NC] for i in range(0, len(steps), NC)]
-    y = y0
-    k = 0
-    for row in rows:
-        ths = [sum(len(wrap(d, it, tf, cw - 50)) * 31 + 6 for it in txt) for _, _, txt in row]
-        box_h = 78 + ps + 10 + max(ths) + 14
-        for c, (title, fn, txt) in enumerate(row):
-            x = M + c * (cw + G)
-            d.rounded_rectangle((x, y, x + cw, y + box_h), 20, fill="white", outline="#D9DDE3", width=3)
-            step_head(d, x + 14, y + 12, k + 1, title)
-            img = fn(P, ps)
-            pg.paste(img, (x + (cw - ps) // 2, y + 78))
-            text_block(d, x + 18, y + 78 + ps + 6, txt, cw - 30, tf)
-            print(f"Schritt {k + 1}: {title}")
-            k += 1
-        y += box_h + 22
-    # 9. Zelle: Gut zu wissen
-    if len(steps) % NC:
-        x = M + (len(steps) % NC) * (cw + G)
-        y_ = y - box_h - 22
-        d.rounded_rectangle((x, y_, x + cw, y_ + box_h), 20, fill="#FBE9E7", outline="#F2C5BF", width=3)
-        d.text((x + 22, y_ + 22), "Gut zu wissen", font=font(30, True), fill=RED)
-        text_block(d, x + 22, y_ + 80, [
+    info = [
             "Passt für Handys 58–90 mm breit und bis ca. 12 mm dick – auch mit Hülle.",
             "Die Klemme hält nur durch Klemmsitz auf dem Zapfen: beim Nach-hinten-Neigen drückt das Handy sie fest.",
             "Mit einem Handy um 200 g steht das Stativ in allen Stellungen sicher.",
             "Zum Mitnehmen Beine abziehen und Klemme abnehmen.",
             "Alle Teile passen zusammen auf eine A1-mini-Platte (ca. 35–40 g PLA).",
-        ], cw - 40, font(23))
-    yb = y
-    if yb > H - 80:
-        print(f"⚠ Seite zu voll: {yb} > {H - 80}")
-    d.text((W - 80, H - 55), "Printer Brothers · PB Mini-Tripod", font=font(24), fill=MUTED, anchor="ra")
-    OUT.mkdir(parents=True, exist_ok=True)
-    png = OUT / f"{T.NAME}_bauanleitung.png"
-    pg.save(png, optimize=True)
-    pg.save(OUT / f"{T.NAME}_bauanleitung.pdf", resolution=200)
-    print(png)
+    ]
+    render_page(P, "PB MINI-TRIPOD", "Bauanleitung · Handyhalter für Hochformat, 45° schräg und Querformat",
+                steps, info, OUT / f"{T.NAME}_bauanleitung", "Printer Brothers · PB Mini-Tripod")
 
 
 if __name__ == "__main__":
