@@ -38,9 +38,9 @@ PARTS = {
     "B1": ("Oberflügel", 1), "B2": ("Unterflügel", 1), "B3": ("Querruder", 4), "B4": ("Flügelstrebe (N)", 2),
     "B5": ("Baldachinstrebe", 2), "B6": ("Fahrwerksbein", 2), "B7": ("Windschutzscheibe", 1),
     "C1": ("Propeller", 1), "C2": ("Spinner", 1), "C3": ("Propellerwelle", 1), "C4": ("Stellring", 1),
-    "C5": ("Motorgehäuse", 1), "C6": ("Zylinder", 7), "C7": ("Rad", 2), "C8": ("Radkappe", 2),
-    "C9": ("Radachse", 1), "C10": ("Sporn", 1), "C11": ("Pilot", 1), "C12": ("Instrumentenbrett", 1),
-    "C13": ("Auspuff", 2), "C14": ("Ständer-Fuß", 1), "C15": ("Ständer-Stab", 1),
+    "C5": ("Sternmotor", 1), "C6": ("Rad", 2), "C7": ("Radkappe", 2),
+    "C8": ("Radachse", 1), "C9": ("Sporn", 1), "C10": ("Pilot", 1), "C11": ("Instrumentenbrett", 1),
+    "C12": ("Auspuff", 2), "C13": ("Ständer-Fuß", 1), "C14": ("Ständer-Stab", 1),
 }
 SPRUE_NAMES = {"A": "Rumpf", "B": "Tragflächen", "C": "Details"}
 
@@ -59,19 +59,19 @@ def steps(P):
          ["Stellring C4 auf die Propellerwelle C3 drücken – bis 1,5 mm vor das hintere Ende (D-Form beachten).",
           "6 Passstifte A9 in A1 stecken, Welle mit Stellring in die Rinne vorne legen.",
           "A2 trocken aufsetzen, dann Teilungsfläche dünn kleben und zusammendrücken. Die Welle NICHT kleben – sie muss sich drehen."]),
-        ("Leitwerk", sel(P, "A6", "A7", "A4", "A5", "C10"), [("A6", 1), ("A7", 2), ("A4", 1), ("A5", 1), ("C10", 1)],
+        ("Leitwerk", sel(P, "A6", "A7", "A4", "A5", "C9"), [("A6", 1), ("A7", 2), ("A4", 1), ("A5", 1), ("C9", 1)],
          ["Höhenleitwerk A6 seitlich durch den Schlitz im Heck schieben, mittig ausrichten, verkleben.",
           "Höhenruder A7 auf die Stufen hinten am Leitwerk kleben.",
-          "Seitenflosse A4 von oben in den Schlitz kleben, Seitenruder A5 auf die Stufe. Sporn C10 unten ins Heck."]),
-        ("Unterflügel & Fahrwerk", sel(P, "B2", "B6", "C9", "C7", "C8") + sel(P, "B3")[2:],
-         [("B2", 1), ("B3", 2), ("B6", 2), ("C9", 1), ("C7", 2), ("C8", 2)],
+          "Seitenflosse A4 von oben in den Schlitz kleben, Seitenruder A5 auf die Stufe. Sporn C9 unten ins Heck."]),
+        ("Unterflügel & Fahrwerk", sel(P, "B2", "B6", "C8", "C6", "C7") + sel(P, "B3")[2:],
+         [("B2", 1), ("B3", 2), ("B6", 2), ("C8", 1), ("C6", 2), ("C7", 2)],
          ["Unterflügel B2 von unten in die Aussparung im Rumpf drücken (Rippen oben), verkleben. Querruder B3 auf die Stufen.",
-          "Radachse C9 durch beide Fahrwerksbeine B6 stecken, Beine mit den Zapfen durch den Flügel in den Rumpf kleben.",
-          "Räder C7 aufdrücken (NICHT kleben!), dann Radkappen C8 aufkleben."]),
-        ("Cockpit", sel(P, "C12", "C11", "B7", "A8", "C13"), [("C12", 1), ("C11", 1), ("B7", 1), ("A8", 1), ("C13", 2)],
-         ["Instrumentenbrett C12 an die vordere Cockpitwand kleben (Anzeigen nach hinten).",
-          "Pilot C11 einsetzen (Blick nach vorne), Windschutz B7 vor das Cockpit kleben.",
-          "Kopfstütze A8 auf die flache Stelle hinter dem Cockpit, Auspuffrohre C13 seitlich vorne einstecken."]),
+          "Radachse C8 durch beide Fahrwerksbeine B6 stecken, Beine mit den Zapfen durch den Flügel in den Rumpf kleben.",
+          "Räder C6 aufdrücken (NICHT kleben!), dann Radkappen C7 aufkleben."]),
+        ("Cockpit", sel(P, "C11", "C10", "B7", "A8", "C12"), [("C11", 1), ("C10", 1), ("B7", 1), ("A8", 1), ("C12", 2)],
+         ["Instrumentenbrett C11 an die vordere Cockpitwand kleben (Anzeigen nach hinten).",
+          "Pilot C10 einsetzen (Blick nach vorne), Windschutz B7 vor das Cockpit kleben.",
+          "Kopfstütze A8 auf die flache Stelle hinter dem Cockpit, Auspuffrohre C12 seitlich vorne einstecken."]),
         ("Streben", sel(P, "B5", "B4"), [("B5", 2), ("B4", 2)],
          ["Baldachinstreben B5 mit den langen Zapfen oben in den Rumpf kleben (Schrägstrebe zeigt nach vorne oben).",
           "Flügelstreben B4 in die Löcher außen am Unterflügel kleben.",
@@ -80,19 +80,19 @@ def steps(P):
          ["Querruder B3 auf die Stufen am Oberflügel B1 kleben.",
           "Oberflügel trocken auf alle 8 Strebenzapfen setzen – wenn alles passt: je ein Tropfen Kleber in die Löcher und aufdrücken.",
           "Von vorne und von oben prüfen: Flügel parallel und gerade? Dann 10 Minuten nicht berühren."]),
-        ("Motor & Propeller", sel(P, "C5", "C6", "A3", "C1", "C2"),
-         [("C5", 1), ("C6", 7), ("A3", 1), ("C1", 1), ("C2", 1)],
-         ["7 Zylinder C6 mit dem kleinen Zapfen in die Löcher des Motorgehäuses C5 kleben (Kühlrippen außen).",
-          "Motor über die Welle auf die Rumpfnase kleben, Motorhaube A3 darum herum kleben.",
+        ("Motor & Propeller", sel(P, "C5", "A3", "C1", "C2"),
+         [("C5", 1), ("A3", 1), ("C1", 1), ("C2", 1)],
+         ["Sternmotor C5 mit der flachen Rückseite über die Welle auf die Rumpfnase kleben.",
+          "Motorhaube A3 um den Motor herum auf die Rumpfnase kleben.",
           "Propeller C1 auf die Welle drücken (nicht kleben), Spinner C2 vorne auf den Propeller kleben. Kein Kleber an die Welle!"]),
     ]
 
 
 def color(n):
     k = nr_of(n)
-    if k == "C11":
+    if k == "C10":
         return BROWN, 0.4
-    if k in ("C7", "C8"):
+    if k in ("C6", "C7"):
         return BLK, 0.25
     if k[0] == "A":
         return RED, 0.5
@@ -188,12 +188,12 @@ def page_title(P):
     pg = Image.new("RGB", (W, H), "white"); d = ImageDraw.Draw(pg)
     d.rectangle((0, 0, W, 16), fill=RED)
     d.text((90, 70), "PB DOPPELDECKER", font=font(104, True), fill=RED)
-    d.text((95, 205), "Modellbausatz · Spannweite 15 cm · 52 Teile · 3 Gießäste", font=font(40), fill=MUTED)
+    d.text((95, 205), "Modellbausatz · Spannweite 15 cm · 45 Teile · 3 Gießäste", font=font(40), fill=MUTED)
     hero = S.render(scene(P), 20, -55, fill=0.88).resize((1300, 1300))
     pg.paste(hero, (177, 275))
     y = 1600
     d.text((90, y), "Im Bausatz", font=font(44, True), fill=INK)
-    for i, (k, nm, n, bg) in enumerate((("A", "Rumpf", 15, "#FBE9E7"), ("B", "Tragflächen", 13, "#F7F1E1"), ("C", "Details", 24, "#ECECEC"))):
+    for i, (k, nm, n, bg) in enumerate((("A", "Rumpf", 15, "#FBE9E7"), ("B", "Tragflächen", 13, "#F7F1E1"), ("C", "Details", 17, "#ECECEC"))):
         x = 90 + i * 495
         d.rounded_rectangle((x, y + 70, x + 470, y + 170), 18, fill=bg)
         d.text((x + 24, y + 102), f"Spritzling {k} · {nm}", font=font(30, True), fill=KCOL[k], anchor="lm")
@@ -227,7 +227,7 @@ def page_sprue(kind):
     for m, nr in placed:
         bb = m.bounding_box()
         seen[nr] = seen.get(nr, 0) + 1
-        if seen[nr] > 2 and nr in ("A9", "C6"):
+        if seen[nr] > 2 and nr in ("A9",):
             continue
         (px, py), = proj([((bb[0] + bb[3]) / 2, (bb[1] + bb[4]) / 2, bb[5])])
         small = min(bb[3] - bb[0], bb[4] - bb[1]) < 6
@@ -245,15 +245,19 @@ def page_sprue(kind):
     return pg
 
 
+VIEWS = {"Unterflügel & Fahrwerk": (10, -140), "Cockpit": (34, -40), "Motor & Propeller": (8, -150)}
+
+
 def step_block(pg, d, P, k, step, done, y0):
     title, new, need, text = step
+    elev, azim = VIEWS.get(title, (26, -52))
     d.text((90, y0), str(k), font=font(120, True), fill=RED)
     d.text((240, y0 + 30), title, font=font(60, True), fill=INK)
     d.line((90, y0 + 150, W - 90, y0 + 150), fill="#E2E2E2", width=3)
     size = 880
     parts = [(D.to_tm(P[n]),) + color(n) for n in done] + [(D.to_tm(P[n]), NEW, 0.5) for n in new]
     old = S.SIZE; S.SIZE = size
-    im = S.render(parts, 26, -52, fill=0.82, bg=("#FFFFFF", "#F2F2F2"))
+    im = S.render(parts, elev, azim, fill=0.82, bg=("#FFFFFF", "#F2F2F2"))
     proj = S.render.project
     S.SIZE = old
     ix, iy = 70, y0 + 175
@@ -290,9 +294,9 @@ def finish_block(pg, d, P, y0):
     im = S.render(sc, 18, -58, fill=0.92, bg=("#FFFFFF", "#F1F1F1")).resize((880, 880))
     pg.paste(im, (70, y0 + 175))
     rx = 990
-    d.text((rx, y0 + 185), "Ständer C14 + C15:", font=font(34, True), fill=INK)
+    d.text((rx, y0 + 185), "Ständer C13 + C14:", font=font(34, True), fill=INK)
     bullets(d, rx, y0 + 250, [
-        "Stab C15 in den Ständer-Fuß C14 kleben.",
+        "Stab C14 in den Ständer-Fuß C13 kleben.",
         "Den Doppeldecker mit dem viereckigen Loch unter dem Unterflügel auf den Stab stecken – nicht kleben, dann kann er auch auf dem Tisch stehen.",
         "Pusten: Der Propeller dreht sich. Abgebrochene Teile mit Sekundenkleber reparieren. Guten Flug!",
     ], W - 70 - rx, font(28), gap=12, lh=40)

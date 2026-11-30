@@ -26,9 +26,9 @@ def label(im, t):
 
 
 EXPLODE = {"B1": (0, 0, 22), "B3": (0, 0, 22), "B4": (0, 0, 11), "B5": (0, 0, 11), "A3": (-14, 0, 0),
-           "C1": (-30, 0, 0), "C2": (-38, 0, 0), "C5": (-8, 0, 0), "C6": (-8, 0, 0), "A4": (0, 0, 12), "A5": (6, 0, 12),
-           "A6": (8, 0, 0), "A7": (14, 0, 0), "B6": (0, 0, -12), "C9": (0, 0, -12), "C7": (0, 0, -12), "C8": (0, 0, -12),
-           "B2": (0, 0, -6), "C11": (0, 0, 16), "A8": (0, 0, 8), "B7": (0, 0, 10), "C10": (0, 0, -8)}
+           "C1": (-30, 0, 0), "C2": (-38, 0, 0), "C5": (-8, 0, 0), "A4": (0, 0, 12), "A5": (6, 0, 12),
+           "A6": (8, 0, 0), "A7": (14, 0, 0), "B6": (0, 0, -12), "C8": (0, 0, -12), "C6": (0, 0, -12), "C7": (0, 0, -12),
+           "B2": (0, 0, -6), "C10": (0, 0, 16), "A8": (0, 0, 8), "B7": (0, 0, 10), "C9": (0, 0, -8)}
 
 
 def main():
@@ -44,11 +44,11 @@ def main():
     exp = []
     for n, m in P.items():
         dx, dy, dz = EXPLODE.get(B.nr_of(n), (0, 0, 0))
-        if B.nr_of(n) in ("B3", "B4", "B5", "B6", "C7", "C8", "A7", "C13"):
+        if B.nr_of(n) in ("B3", "B4", "B5", "B6", "C6", "C7", "A7", "C12"):
             bb = m.bounding_box(); sg = 1 if (bb[1] + bb[4]) / 2 > 0 else -1
-            dy += sg * (6 if B.nr_of(n) in ("C7", "C8") else 0)
+            dy += sg * (6 if B.nr_of(n) in ("C6", "C7") else 0)
         exp.append((D.to_tm(m.translate((dx, dy, dz))),) + B.color(n))
-    label(S.render(exp, 24, -55, fill=0.88), "So wird er gebaut – 52 Teile").save(D.OUT / f"{D.NAME}_shop-4.jpg", quality=q)
+    label(S.render(exp, 24, -55, fill=0.88), "So wird er gebaut – 45 Teile").save(D.OUT / f"{D.NAME}_shop-4.jpg", quality=q)
 
     parts = []
     for k, (dx, dy) in zip("ABC", ((0, 0), (185, 0), (92, -170))):
