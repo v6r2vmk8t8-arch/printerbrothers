@@ -14,7 +14,7 @@ import pb_mini_tripod_actioncam as A  # noqa: E402
 
 OUT = A.OUT / "shop"
 BLUE, RED, WHT, CAM = "#2A6FD6", "#D33A2C", "#EDEDED", "#2E2E2E"
-COL = {"klemme": RED, "schieber": "#F2B705", "handy": CAM, "kopf": BLUE, "beine": BLUE, "neiger": RED, "adapter": RED, "schraube": WHT, "mutter": WHT, "kamera": CAM}
+COL = {"stift": "#F2B705", "klemme": RED, "schieber": "#F2B705", "handy": CAM, "kopf": BLUE, "beine": BLUE, "neiger": RED, "adapter": RED, "schraube": WHT, "mutter": WHT, "kamera": CAM}
 
 
 def parts(a):
@@ -24,7 +24,7 @@ def parts(a):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     P = {"kopf": T.build_hub(), "bein": T.build_leg(), "neiger": T.build_tilter(), "klemme": T.build_clamp(),
-         "schieber": T.build_slider(), "schraube": T.build_screw(), "mutter": T.build_nut()}
+         "schieber": T.build_slider(), "schraube": T.build_screw(), "mutter": T.build_nut(), "stift": T.build_pin()}
     P["adapter"], vh = A.build_adapter()
     P["kamera"] = A.build_camera(vh)
     shots = {

@@ -16,7 +16,7 @@ import pb_mini_tripod_actioncam as A  # noqa: E402
 OUT = T.OUT / "shop"
 S = 1100
 BG = "#F3EEE7"
-COL = {"kopf": B.BLUE, "beine": B.BLUE, "neiger": B.RED, "klemme": B.RED, "schieber": B.YEL, "schraube": B.WHT,
+COL = {"stift": B.YEL, "kopf": B.BLUE, "beine": B.BLUE, "neiger": B.RED, "klemme": B.RED, "schieber": B.YEL, "schraube": B.WHT,
        "mutter": B.WHT, "handy": "#3A3A3A", "adapter": B.RED, "kamera": "#3A3A3A", "geist": B.GHOST, "geist2": B.GHOST}
 
 
@@ -34,6 +34,7 @@ def scene(P, rot, tilt, off=0.0, phone=False, head="klemme", ghost_rot=None):
     if head == "klemme":
         m["klemme"] = a["klemme"].translate(tuple(fwd * off))
         m["schieber"] = a["schieber"].translate(tuple(fwd * off))
+        m["stift"] = a["stift"].translate(tuple(fwd * off))
         if phone:
             m["handy"] = a["handy"].translate(tuple(fwd * off))
     else:
@@ -144,7 +145,7 @@ def bild_kopf(P):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     P = {"kopf": T.build_hub(), "bein": T.build_leg(), "neiger": T.build_tilter(), "klemme": T.build_clamp(),
-         "schieber": T.build_slider(), "schraube": T.build_screw(), "mutter": T.build_nut()}
+         "schieber": T.build_slider(), "schraube": T.build_screw(), "mutter": T.build_nut(), "stift": T.build_pin()}
     P["adapter"], vh = A.build_adapter()
     P["kamera"] = A.build_camera(vh)
     bild_format(P).save(OUT / "info-format-umstellen.jpg", quality=90)

@@ -113,7 +113,7 @@ def bauanleitung(P):
 
     def panel_parts(P, size):
         lay = T.print_layout(P)
-        lay.pop("druck4_klemme"); lay.pop("druck5_schieber")
+        lay.pop("druck4_klemme"); lay.pop("druck5_schieber"); lay.pop("druck8_stift", None)
         ad = P["adapter"].translate((0, -T.V_C, 0))
         lay["druck4_gopro-adapter"] = ad.translate((0, 0, -ad.bounding_box()[2]))
 
@@ -267,7 +267,7 @@ def main():
         ok &= col < 0.05 and st > 5
     # Exporte
     lay = T.print_layout(P)
-    lay.pop("druck4_klemme"); lay.pop("druck5_schieber")
+    lay.pop("druck4_klemme"); lay.pop("druck5_schieber"); lay.pop("druck8_stift", None)
     lay["druck4_gopro-adapter"] = P["adapter"].translate((0, -T.V_C, 0))
     probs = []
     for name, m in lay.items():

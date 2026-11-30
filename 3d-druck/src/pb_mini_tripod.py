@@ -7,15 +7,15 @@ Teile (je eine eigene STL, liegen schon in Druckausrichtung):
   1. kopf         – Nabe mit 3 schrägen Beinbuchsen und Gabel fürs Neigegelenk
   2. bein (3x)    – Steckbeine, flach gedruckt
   3. neiger       – Gelenkstück: Auge fürs Neigegelenk + Vierkantzapfen für die Klemme
-  4. klemme       – Grundkörper mit fester unterer Backe, Zahnleiste und Sternbuchse hinten
-  5. schieber     – obere Backe mit Federlippe und Sperrklinke (Ratsche), steckt in der Schwalbenschwanz-Nut
+  4. klemme       – Grundkörper mit fester unterer Backe, Tasche mit Seitennuten, 6 Stiftlöchern und Sternbuchse hinten
+  5. schieber     – obere Backe mit Rahmen und Mäanderfeder (Federklemme), läuft in den Seitennuten
+  8. stift        – Steckstift: hängt das Federauge in eines der 6 Löcher (= Handygröße)
   6. schraube + mutter – Knebelschraube M8 (Steigung 1,5) fürs Neigegelenk
 
 Wechseln: Klemme vom Vierkantzapfen abziehen, um 45° / 90° drehen, wieder aufstecken
 (Sternbuchse = zwei um 45° versetzte Quadrate -> rastet in 0°, 45°, 90°, 135°).
-Handy einsetzen: auf die untere Backe stellen, obere Backe anlegen, dann die Lasche am Klinkenarm
-1–2 Klicks Richtung Handy nachschieben -> die Mäanderfeder im Arm spannt die Backe (ca. 5–10 N).
-Lösen: Lasche seitlich vom Körper wegziehen und die Backe aufziehen.
+Handy einsetzen: obere Backe aufziehen, Handy auf die untere Backe stellen, loslassen – die Feder zieht zu
+(ca. 4–8 N). Größe einmalig über den Stift wählen: Loch 1 = 58–64 mm, jedes weitere Loch +6 mm (bis 94 mm).
 
 Aufruf:  python3 3d-druck/src/pb_mini_tripod.py
 """
@@ -37,24 +37,36 @@ NAME = "pb-mini-tripod"
 # ---------------------------------------------------------------- Parameter
 # Klemme (lokale Koordinaten: v = Öffnungsrichtung, x = quer, z = von Rückseite (0) nach vorne)
 CW = 26.0            # Breite der Klemme
-CT = 11.0            # Dicke Grundkörper (Rückseite bis Auflagefläche Handy)
+CT = 16.0            # Dicke Grundkörper (Rückseite bis Auflagefläche Handy)
 PHONE_T = 13.5       # Backenhöhe über Auflage (Handy bis ca. 12 mm dick inkl. Hülle)
 LIP = 2.6            # Überstand der Backenlippen
 JAW_T = 3.2          # Backenwand
-PRELOAD = 0.5        # Backe greift 0,5 mm „zu eng“ -> Federweg der Mäanderfeder hält das Handy fest
-W_MIN, W_MAX = 58.0, 90.0     # Handybreite (Klemmbereich, mit Hülle)
 V_C = 37.0           # Drehmitte (Sternbuchse) ab Innenseite untere Backe
-LB = W_MIN - PRELOAD - 1.0   # Ende Grundkörper (Schieberbacke darf bis W_MIN zu)
-# Schwalbenschwanz-Nut (Profil in x/z)
-BAR_W, BAR_TOPW = 12.0, 8.0
-BAR_Z0 = 6.8         # Unterkante Schieberleiste (Boden der Nut 6,6 -> 1,6 mm Decke über der Sternbuchse)
-SL = 0.25            # Spiel Schieber je Seite
-BAR_L = 54.0
-SLOT_V0 = 3.0        # Nut beginnt knapp über der unteren Backe
-# Ratsche (Zahnleiste in der Seitenwand x = +CW/2, Klinke am Schieber außen)
-PITCH, TOOTH_D = 1.0, 0.8
-MEANDER_N, MEANDER_L, MEANDER_T = 6, 9.0, 1.2   # Federglieder im Klinkenarm (ca. 6 N/mm, 1 % Dehnung bei 1,3 mm)
-ARM_T, ARM_L, ARM_GAP = 2.0, 44.0, 0.35
+LB = 56.0            # Ende Grundkörper; Schieberbacke liegt immer dahinter (Anschlag bei LB + 0,5)
+# Federklemme: Schieberahmen läuft in Seitennuten einer Tasche, Mäanderfeder in der Mitte,
+# Federende wird mit einem Steckstift in eines von 6 Löchern eingehängt (= Handygröße)
+FLOOR = 6.5          # Taschenboden (1,7 mm Decke über der Sternbuchse)
+PW = 10.4            # halbe Taschenbreite (Seitenwände 2,6 mm)
+POCKET_V0 = 2.0
+SZ0 = FLOOR + 0.3    # Unterkante Schieber
+SZT = CT - 0.4       # Oberkante Schieber (Handy liegt auf den Seitenwänden)
+FR_BAR = 2.0         # Rahmenholme
+FR_GAP = 0.3         # Spiel Holm/Wand
+FR_L = 54.0          # Rahmenlänge (ab Backe nach unten)
+RAIL_Z = (11.4, 14.2)   # Führungsleiste am Holm (45°-Flanken), läuft in der Nut der Taschenwand
+RAIL_D = 1.0
+RAIL_CL = 0.25
+SP_T, SP_G, SP_N = 1.0, 0.7, 14   # Feder: Steg 1,0 mm, Spalt 0,7 mm, 14 Glieder (~0,65 N/mm, 1,5 % bei 14 mm)
+SP_HX = PW - FR_GAP - FR_BAR - 0.5   # halbe Federbreite
+PIN_R = 1.5          # Stift Ø 3,0
+PIN_Z = 8.6
+PIN_HOLE = 1.68      # Loch Einsteckseite (+x)
+PIN_HOLE_TIGHT = 1.55    # Gegenseite: leichter Klemmsitz
+PRE = 6.0            # Federweg am schmalsten Handy einer Stufe
+STEP = 6.0           # Größenstufen
+SIZES = [58.0, 64.0, 70.0, 76.0, 82.0, 88.0]   # Untergrenze Handybreite je Loch (Stufe bis +6 mm)
+W_MIN, W_MAX = SIZES[0], SIZES[-1] + STEP
+INSERT = 3.0         # zum Einsetzen weiter aufziehen
 # Sternbuchse / Zapfen
 PEG = 8.0            # Vierkant 8 x 8
 PEG_L = 4.5
@@ -179,15 +191,6 @@ def knurl_disc(r, h, n=18, bump=1.2):
 
 
 # ---------------------------------------------------------------- Klemme (Grundkörper)
-def bar_profile(off=0.0):
-    """Schwalbenschwanz-Leiste im (x,z)-Profil, off = Aufmaß je Seite (für die Nut)."""
-    w, tw = BAR_W / 2 + off, BAR_TOPW / 2 + off
-    z0, zs = BAR_Z0 - off, BAR_Z0 + 2.2
-    zt = CT + 2.0 if off > 0 else CT
-    zk = zs + (w - tw)                    # 45°
-    return poly([(-w, z0), (w, z0), (w, zs), (tw, zk), (tw, zt), (-tw, zt), (-tw, zk), (-w, zs)])
-
-
 def star_socket():
     a = PEG / 2 + PEG_CL
     sq = rect(-a, -a, a, a)
@@ -195,81 +198,140 @@ def star_socket():
     return rounded(st, 0.0)
 
 
+def spring_layout(ext=0.0):
+    """Federglieder von oben (Querholm bei v = -3) nach unten, relativ zur Backe (v = 0).
+    ext = Dehnung gesamt (mm), gleichmäßig auf die Spalte verteilt. Liefert (Konturen, v Augenmitte)."""
+    t, g = SP_T, SP_G + ext / SP_N
+    hx = SP_HX
+    cs = []
+    v = -3.0                      # Unterkante oberer Querholm
+    # Anbindung oben an einer Seite
+    for k in range(SP_N):
+        top = v - g
+        bot = top - t
+        cs.append(rect(-hx, bot, hx, top))
+        xe = -hx if k % 2 == 0 else hx - t
+        cs.append(rect(xe, bot + 0.01, xe + t, v + 0.01))      # Verbinder zum Glied darüber (bzw. Querholm)
+        v = bot
+    # Auge unten mittig
+    eye_c = v - 0.6 - 3.0
+    cs.append(rect(-1.6, eye_c, 1.6, v + 0.01))
+    cs.append(rounded(rect(-3.6, eye_c - 3.0, 3.6, eye_c + 3.0), 1.2))
+    return CrossSection.batch_boolean(cs, OpType.Add), eye_c
+
+
+EYE_V = spring_layout()[1]              # Augenmitte relativ zur Backe (in Ruhe, negativ)
+D_REST = -EYE_V                         # Backe – Stift in Ruhe
+PIN_V = [w - PRE - D_REST for w in SIZES]   # Lochpositionen im Grundkörper
+
+
+def size_index(w):
+    """Passendes Loch für eine Handybreite."""
+    k = int(np.clip((w - SIZES[0]) // STEP, 0, len(SIZES) - 1))
+    return k
+
+
+def jaw_pos(w):
+    """Backenstellung (Innenseite) und Federdehnung für eine Handybreite."""
+    k = size_index(w)
+    return w, w - PIN_V[k] - D_REST
+
+
+def rail_profile(off=0.0):
+    """Führungsleiste am Holm (x > 0), Profil in (x, z), 45°-Flanken (stützenfrei, beide Teile)."""
+    x0 = PW - FR_GAP - 0.1
+    z0, z1 = RAIL_Z
+    cs = poly([(x0, z0), (x0 + 0.1 + FR_GAP + RAIL_D, z0 + RAIL_D + 0.4), (x0 + 0.1 + FR_GAP + RAIL_D, z1 - RAIL_D - 0.4),
+               (x0, z1)])
+    return cs.offset(off, JoinType.Miter) if off else cs
+
+
+def teardrop(r, cy, cz):
+    """Kreis + 45°-Spitze nach oben (in (v, z)) für waagrechte Bohrungen."""
+    return circle(r, cy, cz) + poly([(cy - r * 0.707, cz + r * 0.707), (cy + r * 0.707, cz + r * 0.707),
+                                     (cy, cz + r * 1.414)])
+
+
 def build_clamp():
     hx = CW / 2
     jaw_top = CT + PHONE_T
-    # Grundplatte (in x/v), z 0..CT
     plate = ext(rounded(rect(-hx, -JAW_T, hx, LB), 2.0), CT)
-    # untere Backe: Wand v -JAW_T..0, bis jaw_top, Lippe nach +v
     jaw = ext_axis(poly([(-JAW_T, 0), (0, 0), (0, jaw_top - 1.4 - LIP), (LIP, jaw_top - 1.4),
                          (LIP, jaw_top), (-JAW_T + 1.0, jaw_top), (-JAW_T, jaw_top - 1.0)]), -hx, hx, "x")
-    # ext_axis "x": Kontur (y,z) -> hier y = v
     body = plate + jaw
-    # Schwalbenschwanz-Nut entlang v (offen am oberen Ende)
-    slot = ext_axis(bar_profile(SL), SLOT_V0, LB + 5, "y")
-    slot_m = slot.transform([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]])
-    body = body - slot_m
-    # Einführfase am Nutende (Front)
-    # Zahnleiste (Sägezahn) in die Seitenwand x = +hx, v 14..48
-    teeth = []
-    v = 14.0
-    while v < 48.0:
-        tri = poly([(v, hx + 0.01), (v + PITCH, hx - TOOTH_D), (v + PITCH, hx + 0.01)])
-        teeth.append(tri)
-        v += PITCH
-    rack = CrossSection.batch_boolean(teeth, OpType.Add)
-    # Kontur ist (v, x): als (y,x) -> extrudieren in z und Achsen tauschen
-    rk = Manifold.extrude(rack, CT + 2).translate((0, 0, -1)).transform([[0, 1, 0, 0], [1, 0, 0, 0], [0, 0, 1, 0]])
-    body = body - rk
-    # Sternbuchse hinten (Rückseite z=0 liegt auf dem Bett)
-    sock = ext(star_socket(), PEG_L + 1.3, -1).translate((0, V_C, 0))
-    body = body - sock
-    # Griffmulden / Gewichtsersparnis seitlich nicht nötig. Unterkante fasen
+    # Tasche (vorne und oben offen)
+    body = body - ext(rect(-PW, POCKET_V0, PW, LB + 5), CT, FLOOR)
+    # Seitennuten für die Führungsleisten (oben offen)
+    gr = rail_profile(RAIL_CL)
+    for sgn in (1, -1):
+        g = ext_axis(gr, POCKET_V0 + 1.0, LB + 5, "y")
+        if sgn < 0:
+            g = g.mirror((1, 0, 0))
+        body = body - g
+    # Stiftlöcher quer durch beide Seitenwände
+    holes = []
+    for v in PIN_V:
+        holes.append(ext_axis(teardrop(PIN_HOLE, v, PIN_Z), 0.0, hx + 1, "x"))
+        holes.append(ext_axis(teardrop(PIN_HOLE_TIGHT, v, PIN_Z), -hx - 1, 0.0, "x"))
+    body = body - Manifold.batch_boolean(holes, OpType.Add)
+    # Stufenmarken außen an der +x-Seite (kleine Kerben über den Löchern, 1..6 = 1..6 Kerben)
+    marks = []
+    for k, v in enumerate(PIN_V):
+        for j in range(k + 1):
+            marks.append(Manifold.cube((0.6, 0.7, 0.8)).translate((hx - 0.6, v - (k * 1.2) / 2 + j * 1.2 - 0.35,
+                                                                     PIN_Z + 3.0)))
+    body = body - Manifold.batch_boolean(marks, OpType.Add)
+    # Sternbuchse hinten
+    body = body - ext(star_socket(), PEG_L + 1.3, -1).translate((0, V_C, 0))
     return chamfer_bottom(body, 0.4)
 
 
-# ---------------------------------------------------------------- Schieber (obere Backe)
-def build_slider():
+# ---------------------------------------------------------------- Schieber (obere Backe mit Feder)
+def build_slider(ext_mm=0.0):
     """In Klemmen-Koordinaten bei Backenstellung J (Innenseite Backenwand) = 0 gebaut.
-    Klinkenarm mit Mäanderfeder: hält das Handy mit Vorspannung, Ratsche verhindert Aufgehen."""
+    ext_mm = Federdehnung (nur für Montagebilder/Prüfung; gedruckt wird ext_mm = 0)."""
     hx = CW / 2
     jaw_top = CT + PHONE_T
-    z0 = BAR_Z0
-    bar = ext_axis(bar_profile(0.0), -BAR_L, JAW_T, "y")
-    # Leistenende anfasen (Einführen in die Nut)
-    xa0, xa1 = hx + ARM_GAP, hx + ARM_GAP + ARM_T
+    z0, zt = SZ0, SZT
+    xo = PW - FR_GAP
+    xi = xo - FR_BAR
+    # Rahmen: Holme, oberer und unterer Querholm
+    fr = [rect(xi, -FR_L, xo, 0.5), rect(-xo, -FR_L, -xi, 0.5), rect(-xo, -3.0, xo, 0.5),
+          rect(-xo, -FR_L, xo, -FR_L + 3.0)]
+    frame = ext(CrossSection.batch_boolean(fr, OpType.Add), zt - z0, z0)
+    # Langlöcher in den Holmen für den Stift (Stift relativ zur Backe: -D_REST-17 .. -D_REST+1)
+    sl0, sl1 = -D_REST - 18.5, -D_REST + 1.5
+    slot = rounded(rect(sl0, PIN_Z - PIN_R - 0.25, sl1, PIN_Z + PIN_R + 0.25), PIN_R + 0.2)
+    slot = slot + poly([(sl0 + 1.75, PIN_Z + 1.75), (sl1 - 1.75, PIN_Z + 1.75), (sl1 - 1.75 - 1.0, PIN_Z + 2.75),
+                        (sl0 + 1.75 + 1.0, PIN_Z + 2.75)])
+    frame = frame - ext_axis(slot, -xo - 1, xo + 1, "x")
+    # Führungsleisten
+    rails = [ext_axis(rail_profile(), -FR_L + 3.0, 0.5, "y")]
+    rails.append(rails[0].mirror((1, 0, 0)))
+    # Feder mit Auge
+    sp_cs, eye_c = spring_layout(ext_mm)
+    spring = ext(sp_cs, zt - z0, z0)
+    spring = spring - ext_axis(teardrop(PIN_R + 0.2, eye_c, PIN_Z), -5, 5, "x")
+    # Backe
     jaw = ext_axis(poly([(0, z0), (JAW_T, z0), (JAW_T, jaw_top - 1.0), (JAW_T - 1.0, jaw_top),
-                         (-LIP, jaw_top), (-LIP, jaw_top - 1.4), (0, jaw_top - 1.4 - LIP)]),
-                   -hx, xa1, "x")
-    # Klinkenarm (Kontur in x, v)
-    vt = -ARM_L + 3.0
-    g, t = 1.0, MEANDER_T
-    vm0 = -18.0
-    parts = [rect(xa0, -ARM_L, xa1, vm0 + t)]                 # unterer Arm bis 1. Federglied
-    x0, x1 = xa0, xa0 + MEANDER_L
-    for k in range(MEANDER_N):
-        vb = vm0 + k * (t + g)
-        parts.append(rect(x0, vb, x1, vb + t))
-        if k < MEANDER_N - 1:
-            if k % 2 == 0:
-                parts.append(rect(x1 - t, vb, x1, vb + 2 * t + g))
-            else:
-                parts.append(rect(x0, vb, x0 + t, vb + 2 * t + g))
-    v_top = vm0 + (MEANDER_N - 1) * (t + g)
-    # oberes Armstück: von letztem Glied (Ende bei x0, da N gerade) zur Backe
-    parts.append(rect(x0, v_top, x0 + ARM_T, 0.5))
-    # Klinkenzahn = Gegenstück einer Zahnlücke (senkrechte Sperrfläche bei vt, Schräge nach -v), 0,1 mm Luft
-    tp = vt - 0.1
-    tooth = poly([(xa0 + 0.05, tp), (hx - TOOTH_D + 0.15, tp),
-                  (hx + 0.1, tp - PITCH * (TOOTH_D - 0.15) / TOOTH_D - 0.15), (xa0 + 0.05, tp - PITCH - 0.3)])
-    tab = rounded(poly([(xa0, -ARM_L), (xa1 + 4.5, -ARM_L), (xa1 + 4.5, -ARM_L + 5.0), (xa1, -ARM_L + 9.0),
-                        (xa0, -ARM_L + 9.0)]), 0.8)
-    armc = CrossSection.batch_boolean(parts + [tooth, tab], OpType.Add)
-    arm = Manifold.extrude(armc, CT - z0).translate((0, 0, z0))
-    # Griffrillen auf der Lasche
-    rib = [Manifold.cube((0.8, 4.0, 0.5)).translate((xa1 + 0.5 + 1.2 * k, -ARM_L + 0.5, CT - z0 + z0 - 0.01))
-           for k in range(3)]
-    return bar + jaw + arm + Manifold.batch_boolean(rib, OpType.Add)
+                         (-LIP, jaw_top), (-LIP, jaw_top - 1.4), (0, jaw_top - 1.4 - LIP)]), -hx, hx, "x")
+    # Griffmulde oben auf der Backe (Rillen zum Aufziehen)
+    grip = [Manifold.cube((CW - 6, 0.8, 0.6)).translate((-hx + 3, 0.6 + 1.0 * k, jaw_top - 0.59)) for k in range(2)]
+    return Manifold.batch_boolean([frame, spring, jaw] + rails, OpType.Add) - Manifold.batch_boolean(grip, OpType.Add)
+
+
+def build_pin():
+    """Steckstift Ø 3, liegend gedruckt (Unterseite abgeflacht), mit Grifflasche. Achse = x, Kopf bei +x."""
+    L = CW + 0.5
+    rod = Manifold.cylinder(L, PIN_R, PIN_R, 32).transform([[0, 0, -1, 0], [0, 1, 0, 0], [1, 0, 0, 0]])
+    rod = rod.translate((CW / 2 + 0.3, 0, PIN_R))             # von x = CW/2+0.3 bis -CW/2+...
+    rod = rod.trim_by_plane((0, 0, 1), 0.25)                  # flache Unterseite
+    tip = Manifold.cube((1.0, 4.0, 4.0), center=True)         # Spitze leicht anfasen: über Kegel
+    cone = Manifold.cylinder(1.2, PIN_R, PIN_R - 0.6, 32).transform([[0, 0, -1, 0], [0, 1, 0, 0], [1, 0, 0, 0]])
+    rod = rod.trim_by_plane((1, 0, 0), -(CW / 2 - 0.2 - 1.2)) + cone.translate((-(CW / 2 - 0.2 - 1.2), 0, PIN_R)).trim_by_plane((0, 0, 1), 0.25)
+    head = Manifold.cube((2.4, 8.0, 3.6)).translate((CW / 2 + 0.3, -4.0, 0))
+    del tip
+    return rod + head
 
 
 # ---------------------------------------------------------------- Neiger
@@ -436,8 +498,13 @@ def assembly(parts, rot_deg=90, tilt_deg=15, phone_w=72.0, phone_h=150.0, phone=
     out["neiger"] = tw
     R, t = clamp_to_world(rot_deg, tilt_deg)
     out["klemme"] = tf(clamp, R, t).translate((0, 0, hz + zA))
-    jaw = phone_w - PRELOAD
-    out["schieber"] = tf(slider.translate((0, jaw, 0)), R, t).translate((0, 0, hz + zA))
+    J, ext_mm = jaw_pos(phone_w)
+    sl = build_slider(max(ext_mm, 0.0)) if abs(ext_mm) > 1e-6 else slider
+    out["schieber"] = tf(sl.translate((0, J, 0)), R, t).translate((0, 0, hz + zA))
+    pin = parts.get("stift")
+    if pin is not None:
+        pv = PIN_V[size_index(phone_w)]
+        out["stift"] = tf(pin.translate((0, pv, PIN_Z - PIN_R)), R, t).translate((0, 0, hz + zA))
     # Schraube: Achse x, Kopf an +x
     xi = PEG / 2 + FORK_GAP + CHEEK_T
     Rs = rot_y(-90)
@@ -461,13 +528,20 @@ def checks(parts):
     clamp, slider = parts["klemme"], parts["schieber"]
     print("\nPrüfungen:")
     ok = True
-    for w in [W_MIN, 66, 75, 82, W_MAX]:
-        J = np.floor(w - PRELOAD)          # Rastung im 1-mm-Raster
-        s = slider.translate((0, J, 0))
-        col = (clamp ^ s).volume()
-        gap = clamp.min_gap(s, 1.0)
-        print(f"  Handybreite {w:4.0f} mm: Kollision Klemme/Schieber {col:.3f} mm³, Mindestspalt {gap:.2f} mm")
-        ok &= col < 0.05
+    pin = parts["stift"]
+    for w in [58, 63.9, 64, 70, 75, 81, 82, 88, 93.9]:
+        J, e = jaw_pos(w)
+        k = size_index(w)
+        for extra, txt in [(0.0, "Handy drin"), (INSERT, "aufgezogen")]:
+            s = build_slider(e + extra).translate((0, J + extra, 0))
+            pn = pin.translate((0, PIN_V[k], PIN_Z - PIN_R))
+            col = (clamp ^ s).volume() + (pn ^ s).volume() + (pn ^ clamp).volume()
+            ov = (FR_L - (J + extra - LB))
+            F = 0.66 * (e + extra)
+            strain = 3 * SP_T * ((e + extra) / SP_N) / (2 * SP_HX - SP_T) ** 2 * 100
+            print(f"  Handy {w:5.1f} mm Loch {k + 1} {txt:10s}: Kollision {col:.3f} mm³ | Feder {e + extra:4.1f} mm"
+                  f" ≈ {F:4.1f} N, Dehnung {strain:.2f} % | Führung {ov:4.1f} mm")
+            ok &= col < 0.05 and e >= 0 and strain < 1.8 and ov > 10
     # Zapfen in Buchse (bei 0°, 45°, 90°)
     tilt = parts["neiger"]
     for rot in [0, 45, 90]:
@@ -509,7 +583,7 @@ def stability(a, phone_g=200.0):
 
 
 T_ = to_tm
-COLORS = {"kopf": "#2a6fd6", "beine": "#2a6fd6", "neiger": "#d33333", "klemme": "#d33333", "schieber": "#f2c230",
+COLORS = {"stift": "#f2c230", "kopf": "#2a6fd6", "beine": "#2a6fd6", "neiger": "#d33333", "klemme": "#d33333", "schieber": "#f2c230",
           "schraube": "#f0f0f0", "mutter": "#f0f0f0", "handy": "#333333"}
 
 
@@ -525,6 +599,7 @@ def print_layout(P):
         "druck5_schieber": bed(P["schieber"]),
         "druck6_schraube": bed(P["schraube"]),
         "druck7_mutter": bed(P["mutter"]),
+        **({"druck8_stift": bed(P["stift"])} if "stift" in P else {}),
     }
 
 
@@ -539,7 +614,8 @@ def plate(lay):
     items = [at(lay["druck2_bein-3x"], 0, 60 + 12 * k) for k in range(3)]
     items += [at(lay["druck4_klemme"], -60, -20, 0), at(lay["druck5_schieber"], -20, -15, 0),
               at(lay["druck1_kopf"], 32, -10), at(lay["druck3_neiger"], 30, 28, 0),
-              at(lay["druck6_schraube"], 68, -45), at(lay["druck7_mutter"], 68, -15)]
+              at(lay["druck6_schraube"], 68, -45), at(lay["druck7_mutter"], 68, -15),
+              at(lay["druck8_stift"], -60, 32, 0)]
     return items
 
 
@@ -567,12 +643,12 @@ def main():
     global PARTS
     OUT.mkdir(parents=True, exist_ok=True)
     PARTS = {"kopf": build_hub(), "bein": build_leg(), "neiger": build_tilter(), "klemme": build_clamp(),
-             "schieber": build_slider(), "schraube": build_screw(), "mutter": build_nut()}
+             "schieber": build_slider(), "schraube": build_screw(), "mutter": build_nut(), "stift": build_pin()}
     ok = checks(PARTS)
     for rot, tilt, txt in [(90, 0, "Hochformat"), (90, 30, "Hochformat geneigt"), (45, 0, "schräg 45°"),
                            (45, 30, "schräg 45° geneigt"), (0, 0, "Querformat"), (0, 45, "Querformat geneigt")]:
         a = assembly(PARTS, rot, tilt, 78, 165)
-        col = ((a["kopf"] + a["beine"]) ^ (a["klemme"] + a["schieber"] + a["handy"])).volume()
+        col = ((a["kopf"] + a["beine"]) ^ (a["klemme"] + a["schieber"] + a["handy"] + a["stift"])).volume()
         st = stability(a)
         print(f"  {txt:22s}: Kollision {col:5.2f} mm³ | Handy-Unterkante {a['handy'].bounding_box()[2]:5.1f} mm"
               f" | Standsicherheit {st:5.1f} mm Reserve")
@@ -597,7 +673,7 @@ def main():
     a = assembly(PARTS, 90, 10, 75, 160, phone=False)
     save_png(_render({k: to_tm(m) for k, m in a.items()}, COLORS, size=1100, elev=20, azim=-150),
              OUT / f"{NAME}_bild-4_ohne-handy.png")
-    cols = ["#2a6fd6"] * 3 + ["#d33333", "#f2c230", "#2a6fd6", "#d33333", "#f0f0f0", "#f0f0f0"]
+    cols = ["#2a6fd6"] * 3 + ["#d33333", "#f2c230", "#2a6fd6", "#d33333", "#f0f0f0", "#f0f0f0", "#f2c230"]
     save_png(_render({f"t{i}": to_tm(m) for i, m in enumerate(pl)}, {f"t{i}": c for i, c in enumerate(cols)},
                      size=1100, elev=55, azim=-90), OUT / f"{NAME}_bild-5_druckplatte.png")
     print("OK" if ok and not probs else f"FEHLER {probs}")

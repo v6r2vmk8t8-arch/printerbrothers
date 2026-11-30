@@ -165,21 +165,21 @@ def tm(m):
 
 def build_parts():
     return {"kopf": T.build_hub(), "bein": T.build_leg(), "neiger": T.build_tilter(), "klemme": T.build_clamp(),
-            "schieber": T.build_slider(), "schraube": T.build_screw(), "mutter": T.build_nut()}
+            "schieber": T.build_slider(), "schraube": T.build_screw(), "mutter": T.build_nut(), "stift": T.build_pin()}
 
 
 # ------------------------------------------------------------------ Panels (je quadratisch)
 def panel_parts(P, size):
     lay = T.print_layout(P)
     pl = T.plate(lay)
-    names = ["bein1", "bein2", "bein3", "klemme", "schieber", "kopf", "neiger", "schraube", "mutter"]
-    cols = [BLUE] * 3 + [RED, YEL, BLUE, RED, WHT, WHT]
+    names = ["bein1", "bein2", "bein3", "klemme", "schieber", "kopf", "neiger", "schraube", "mutter", "stift"]
+    cols = [BLUE] * 3 + [RED, YEL, BLUE, RED, WHT, WHT, YEL]
     meshes = {n: tm(m) for n, m in zip(names, pl)}
     v = View(meshes, size, 58, -90)
     img = v.image(dict(zip(names, cols)))
     d = ImageDraw.Draw(img)
     labs = {"bein2": "3× Bein", "klemme": "Klemme", "schieber": "Schieber", "kopf": "Kopf",
-            "neiger": "Neiger", "schraube": "Schraube", "mutter": "Mutter"}
+            "neiger": "Neiger", "schraube": "Schraube", "mutter": "Mutter", "stift": "Stift"}
     for n, t in labs.items():
         pts = np.array([v.px(q) for q in meshes[n].vertices[::7]])
         x = (pts[:, 0].min() + pts[:, 0].max()) / 2
@@ -235,20 +235,24 @@ def panel_tilt(P, size):
 
 
 def panel_slider(P, size):
-    clamp, sl = P["klemme"], P["schieber"]
-    J = 75
-    s = sl.translate((0, J + 26, 0))
-    meshes = {"klemme": tm(clamp), "schieber": tm(s)}
-    v = View(meshes, size, 42, -38)
-    img = v.image({"klemme": RED, "schieber": YEL})
+    """Schieber von oben in die Tasche schieben, Stift seitlich durch Loch + Federauge stecken."""
+    clamp, sl, pin = P["klemme"], P["schieber"], P["stift"]
+    k = 2
+    pv = T.PIN_V[k]
+    J = pv + T.D_REST
+    up = 34
+    s = sl.translate((0, J + up, 0))
+    pn = pin.translate((24, pv, T.PIN_Z - T.PIN_R))
+    meshes = {"klemme": tm(clamp), "schieber": tm(s), "stift": tm(pn)}
+    v = View(meshes, size, 40, -50, pad=0.82)
+    img = v.image({"klemme": RED, "schieber": YEL, "stift": YEL})
     d = ImageDraw.Draw(img)
-    zc = T.BAR_Z0 + 1.5
-    arrow(d, v.px((0, J + 26 - T.BAR_L - 2, zc)), v.px((0, T.LB - 4, zc)), w=max(5, size // 90), head=size // 30)
-    # Lasche markieren
-    tx = T.CW / 2 + T.ARM_GAP + T.ARM_T + 3
-    x, y = v.px((tx, J + 26 - T.ARM_L + 2, T.CT))
-    label(d, (x + size * 0.1, y + size * 0.06), "Lasche", col=GRN, sz=int(size * 0.04))
-    d.line((x, y, x + size * 0.06, y + size * 0.04), fill=GRN, width=4)
+    w, hd = max(5, size // 90), size // 30
+    zc = T.CT + 2
+    arrow(d, v.px((0, J + up - 12, zc)), v.px((0, J - 8, zc)), w=w, head=hd)
+    arrow(d, v.px((T.CW / 2 + 20, pv, T.PIN_Z)), v.px((T.CW / 2 + 3, pv, T.PIN_Z)), w=w, head=hd)
+    x, y = v.px((T.CW / 2 + 26, pv, T.PIN_Z))
+    label(d, (min(x + size * 0.02, size * 0.85), y + size * 0.09), "Stift", col=GRN, sz=int(size * 0.042))
     return img
 
 
@@ -293,27 +297,27 @@ def panel_peg(P, size):
 
 
 def panel_phone(P, size):
+    """Backe aufziehen, Handy einsetzen, loslassen – die Feder zieht die Backe zu."""
     a = T.assembly(P, 90, 10, 75, 160)
-    meshes = {k: tm(a[k]) for k in ["kopf", "beine", "neiger", "klemme", "schieber", "schraube", "mutter", "handy"]}
+    keys = ["kopf", "beine", "neiger", "klemme", "schieber", "schraube", "mutter", "stift", "handy"]
+    meshes = {k: tm(a[k]) for k in keys}
     v = View(meshes, size, 10, -125)
     img = v.image({"kopf": BLUE, "beine": BLUE, "neiger": RED, "klemme": RED, "schieber": YEL, "schraube": WHT,
-                   "mutter": WHT, "handy": "#3A3A3A"})
+                   "mutter": WHT, "stift": YEL, "handy": "#3A3A3A"})
     d = ImageDraw.Draw(img)
-    # Lasche: Klemmen-Koordinaten -> Welt
     R, t = T.clamp_to_world(90, 10)
     hz = a["kopf"].bounding_box()[2]
     zA = T.HUB_H + T.AXIS_DZ
-    J = 75 - T.PRELOAD
-    tab = np.array([T.CW / 2 + T.ARM_GAP + T.ARM_T + 2.5, J - T.ARM_L + 3, T.CT - 1])
-    pw = R @ tab + t + np.array([0, 0, zA + hz])
-    dirv = R @ np.array([0, -1, 0])
+    jaw = np.array([0, 75 + T.JAW_T + 1, T.CT + T.PHONE_T - 3])
+    pw = R @ jaw + t + np.array([0, 0, zA + hz])
+    dirv = R @ np.array([0, 1, 0])
     w, hd = max(5, size // 90), size // 30
-    arrow(d, v.px(pw - dirv * 30), v.px(pw - dirv * 4), w=w, head=hd)
-    x, y = v.px(pw - dirv * 30)
-    label(d, (x, y - size * 0.05), "Lasche nachschieben", col=GRN, sz=int(size * 0.046))
-    # Neigen
-    piv = np.array([0, 0, zA + hz])
-    cx, cy = v.px(piv)
+    arrow(d, v.px(pw), v.px(pw + dirv * 22), w=w, head=hd)
+    arrow(d, v.px(pw + dirv * 30 + [0, 0, -22]), v.px(pw + dirv * 6 + [0, 0, -22]), w=w, head=hd)
+    x, y = v.px(pw + dirv * 18)
+    label(d, (min(x, size * 0.78), y - size * 0.08), "aufziehen", col=GRN, sz=int(size * 0.042))
+    x, y = v.px(pw + dirv * 18 + [0, 0, -22])
+    label(d, (min(x, size * 0.78), y + size * 0.08), "loslassen", col=GRN, sz=int(size * 0.042))
     return img
 
 
@@ -392,27 +396,27 @@ def main():
         ("Neigegelenk", panel_tilt, [
             "Neiger mit dem Auge zwischen die Gabel am Kopf setzen (Zapfen zeigt nach vorne).",
             "Schraube durchstecken, Mutter auf der anderen Seite handfest aufdrehen."]),
-        ("Schieber einsetzen", panel_slider, [
-            "Leiste des Schiebers von oben in die Schwalbenschwanz-Nut der Klemme schieben – die Klinke klickt über die Zähne.",
-            "Zum Herausnehmen die Lasche seitlich wegziehen."]),
+        ("Schieber + Stift", panel_slider, [
+            "Schieber von oben in die Nuten der Klemme schieben.",
+            "Handybreite mit Hülle messen. Loch 1 = 58–64 mm, jedes weitere Loch +6 mm (Kerben zählen).",
+            "Federauge auf das Loch schieben, Stift durchstecken."]),
         ("Klemme aufstecken", panel_peg, [
             "Sternbuchse hinten an der Klemme auf den Vierkant-Zapfen stecken.",
             "Zum Wechseln abziehen, um 45° oder 90° drehen und wieder aufstecken."]),
         ("Die drei Formate", panel_formats, [
             "Klemme senkrecht = Handy quer, schräg = 45°, Klemme waagrecht = Handy hoch."]),
         ("Handy einsetzen", panel_phone, [
-            "Handy auf die untere Backe stellen, obere Backe anlegen.",
-            "Lasche 1–2 Klicks Richtung Handy nachschieben – die Feder spannt die Backe.",
-            "Lösen: Lasche seitlich wegziehen, Backe aufziehen."]),
+            "Obere Backe aufziehen, Handy auf die untere Backe stellen, loslassen – die Feder zieht die Backe zu.",
+            "Zu locker? Stift ein Loch tiefer stecken. Geht nicht auf? Ein Loch höher."]),
         ("Neigung einstellen", panel_tiltadj, [
             "Schraube etwas lösen, Handy nach hinten neigen (bis ca. 75°), Schraube wieder festziehen.",
             ]),
     ]
     info = [
-            "Passt für Handys 58–90 mm breit und bis ca. 12 mm dick – auch mit Hülle.",
+            "Passt für Handys 58–94 mm breit und bis ca. 12 mm dick – auch mit Hülle.",
+            "Die Feder hält mit ca. 4–8 N. Für Dauereinsatz den Schieber gern aus PETG drucken.",
             "Die Klemme hält nur durch Klemmsitz auf dem Zapfen: beim Nach-hinten-Neigen drückt das Handy sie fest.",
             "Mit einem Handy um 200 g steht das Stativ in allen Stellungen sicher.",
-            "Zum Mitnehmen Beine abziehen und Klemme abnehmen.",
             "Alle Teile passen zusammen auf eine A1-mini-Platte (ca. 35–40 g PLA).",
     ]
     render_page(P, "PB MINI-TRIPOD", "Bauanleitung · Handyhalter für Hochformat, 45° schräg und Querformat",
