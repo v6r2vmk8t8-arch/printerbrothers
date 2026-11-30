@@ -1,4 +1,4 @@
-"""Printer Brothers Doppeldecker – Modellbausatz zum Heraustrennen und Kleben (3 Spritzlinge, 45 Teile).
+"""Printer Brothers Doppeldecker – Modellbausatz zum Heraustrennen und Kleben (3 Spritzlinge, 47 Teile).
 
 Klassischer Sport-Doppeldecker (kein Nachbau eines bestimmten Flugzeugs), ca. 13 cm lang, 15 cm Spannweite.
   Spritzling A (Rumpf):        Rumpfhälften, Motorhaube, Seitenflosse/-ruder, Höhenleitwerk/-ruder, Kopfstütze, Passstifte
@@ -354,17 +354,20 @@ def panel_placed():
 
 # ---------------------------------------------------------------- Antrieb
 def prop():
+    """Propeller mit Anstellwinkel: Vorderseite je Blatt schräg (verwunden, innen steiler), Rückseite flach
+    (liegt im Druck auf dem Bett, kein Support) – Luftzug von vorne treibt ihn an."""
     hub = Manifold.cylinder(4.0, 3.2, 3.2, 48)
-    blades = []
-    for sg in (1, -1):
-        pts = [(-2.3, 2.5), (2.3, 2.5), (2.0, 16.0), (1.0, 17.8), (-1.0, 17.8), (-2.0, 16.0)]
-        b = Manifold.extrude(poly(pts), 1.5)
-        # Keil (Steigung): Hinterkante oben dünner
-        b = b - box(-0.4, 3, 0, 20, 1.5, 3).rotate((0, -14, 0)).translate((0.4, 0, -0.1))
-        blades.append(b if sg > 0 else b.rotate((0, 0, 180)))
-    p = hub + blades[0] + blades[1]
+    rs = np.linspace(2.6, 17.8, 20)
+    def sec(r):
+        c = float(np.interp(r, [2.6, 5, 12, 16.5, 17.8], [5.0, 5.0, 4.4, 3.2, 1.6]))
+        th = min(np.radians(38), np.arctan(5.0 / r))
+        te, le = 0.5, min(4.0, 0.5 + c * np.tan(th))
+        return [(-c / 2, r, 0), (c / 2, r, 0), (c / 2, r, te), (-c / 2, r, le)]
+    hulls = [Manifold.hull_points(sec(r0) + sec(r1)) for r0, r1 in zip(rs, rs[1:])]
+    blade = Manifold.batch_boolean(hulls, OpType.Add)
+    p = hub + blade + blade.rotate((0, 0, 180))
     hole = Manifold.extrude(d_profile(K.WHEEL_PRESS), 6).translate((0, 0, -1))
-    return p - hole          # flach: Vorderseite (Spinner) unten
+    return p - hole          # flach: Rückseite (zum Motor) unten, Spinner oben auf die Nabe
 
 
 def spinner():
@@ -427,16 +430,44 @@ def pilot():
     return d.scale((s, s, s))
 
 
+BALL_Z, BALL_R = 12.0, 4.5          # Kugel auf dem Ständer-Fuß (Mitte über Fußunterseite)
+SOCK_OPEN = 1.85                     # Pfannen-Öffnung 1.85 mm unter Kugelmitte (Öffnung Ø 8.2 < Kugel Ø 9 -> schnappt ein)
+POLE_IN = BALL_R + 1.2               # Stab-Loch beginnt über der Kugel
+STAND_Z0 = -38.0                     # Fußunterseite (Flugzeug-Koordinaten)
+STAND_LEN = 28.0 - 0.3 - (STAND_Z0 + BALL_Z + POLE_IN)
+
+
 def stand_base():
     base = Manifold.extrude(CrossSection.square((104, 58)).translate((-52, -29)).offset(-12, JoinType.Round).offset(12, JoinType.Round), 4.0)
     base = base - Manifold.extrude(CrossSection.square((96, 50)).translate((-48, -25)).offset(-9, JoinType.Round).offset(9, JoinType.Round), 2).translate((0, 0, 3.4))
-    base = base + Manifold.cylinder(7.4, 7.0, 5.0, 64).translate((0, 0, 0.6))
-    base = base - box(-2.15, 2.15, -2.15, 2.15, 1.0, 20)
+    base = base + Manifold.cylinder(1.6, 7.0, 5.5, 64).translate((0, 0, 3.0))                  # Sockel
+    zc = BALL_Z - BALL_R * np.sqrt(0.5)
+    base = base + Manifold.cylinder(zc - 4.0 + 0.01, 2.6, 2.6, 48).translate((0, 0, 4.0))      # Hals
+    base = base + Manifold.cylinder(0.6, 2.6, 2.6 + 0.6, 48).translate((0, 0, zc - 0.6 + 0.01))  # 45°-Übergang
+    base = base + Manifold.sphere(BALL_R, 64).translate((0, 0, BALL_Z))
     base = base + K.text_relief("PRINTER BROTHERS", 5.0, 0, -18.5, 3.39) + K.text_relief("PB DOPPELDECKER", 4.2, 0, 18.0, 3.39)
-    return base           # Oberseite Sockel bei z = 8
+    return base
 
 
-STAND_LEN = 8.0 + 28.0 + 30.0 - 1.0 - 0.3
+def ball_socket():
+    """Kugelpfanne (Lage im Gebrauch, Kugelmitte = 0): 4 Schlitze -> federnde Finger, außen konisch für den Klemmring."""
+    prof = [(0, -SOCK_OPEN), (6.2, -SOCK_OPEN), (5.4, 3.5), (5.4, 4.6), (4.0, 6.0), (4.0, POLE_IN + 6.0), (0, POLE_IN + 6.0)]
+    s = Manifold.revolve(poly(prof), 64)
+    s = s - Manifold.sphere(BALL_R, 64)
+    s = s - box(-2.15, 2.15, -2.15, 2.15, POLE_IN, POLE_IN + 7)
+    for a in (0, 90):
+        s = s - box(-0.5, 0.5, -8, 8, -SOCK_OPEN - 1, 3.0).rotate((0, 0, a + 45))
+    return s
+
+
+RING_Z = -0.4        # Unterkante Klemmring (Gebrauchslage, relativ Kugelmitte) – leicht geklemmt
+
+
+def clamp_ring():
+    """Klemmring mit konischer Bohrung: über die Pfanne nach unten schieben -> Finger klemmen die Kugel."""
+    r = Manifold.cylinder(3.0, 7.6, 7.6, 64)
+    bore = Manifold.cylinder(3.2, 6.03, 5.55, 64).translate((0, 0, -0.1))   # Kegel passend zur Pfanne (1:6.7)
+    return r - bore
 
 
 def stand_pole():
@@ -467,7 +498,7 @@ def assembled():
         P[f"B6 Fahrwerksbein {nm}"] = gear_leg(sg)
     P["B7 Windschutz"] = windscreen()
     # Antrieb (dreht): Propeller vorne flach (Spinner-Seite bei x = -3.5)
-    P["C1 Propeller"] = prop().rotate((0, 90, 0)).translate((-3.5, 0, ZC))
+    P["C1 Propeller"] = prop().rotate((0, -90, 0)).translate((0.5, 0, ZC))
     P["C2 Spinner"] = spinner().rotate((0, -90, 0)).translate((-3.5 + 0.01, 0, ZC))
     P["C3 Propellerwelle"] = shaft().rotate((0, 90, 0)).translate((SHAFT[0], 0, ZC))
     P["C4 Stellring"] = collar().rotate((0, 90, 0)).translate((COLLAR[0], 0, ZC))
@@ -494,9 +525,23 @@ def assembled():
 
 
 def on_stand(P):
-    base = stand_base().translate((STAND_X, 0, -30.0 - 8.0))
-    pole = stand_pole().translate((STAND_X, 0, -30.0 - 8.0 + 1.0))
-    return base, pole
+    """Ständer unter dem Flugzeug: [(Name, Teil)] – Fuß, Stab, Kugelpfanne, Klemmring."""
+    zb = STAND_Z0 + BALL_Z
+    t = (STAND_X, 0, 0)
+    return [("C13 Ständer-Fuß", stand_base().translate((STAND_X, 0, STAND_Z0))),
+            ("C14 Ständer-Stab", stand_pole().translate((STAND_X, 0, zb + POLE_IN))),
+            ("C15 Kugelpfanne", ball_socket().translate((STAND_X, 0, zb))),
+            ("C16 Klemmring", clamp_ring().translate((STAND_X, 0, zb + RING_Z)))]
+
+
+def tilted_on_stand(P, tilt=12.0):
+    """Flugzeug auf dem Ständer, um das Kugelgelenk geneigt (tilt > 0: Nase hoch). -> (Flugzeug-Dict, Ständer-Dict)"""
+    piv = (STAND_X, 0.0, STAND_Z0 + BALL_Z)
+    rot = lambda m: m.translate((-piv[0], 0, -piv[2])).rotate((0, tilt, 0)).translate(piv)
+    st = dict(on_stand(P))
+    plane = {n: rot(m) for n, m in P.items()}
+    stand = {n: (m if n == "C13 Ständer-Fuß" else rot(m)) for n, m in st.items()}
+    return plane, stand
 
 
 # ---------------------------------------------------------------- Spritzlinge (Druckausrichtung)
@@ -529,7 +574,8 @@ def kit(kind):
         parts += [("C6", K.wheel(R_W, W_W)), ("C6", K.wheel(R_W, W_W)), ("C7", hubcap()), ("C7", hubcap()),
                   ("C8", K.axle(La).rotate((0, 90, 0)).rotate((90, 0, 0))), ("C9", skid().rotate(FLAT_XZ)),
                   ("C10", pilot()), ("C11", panel()), ("C12", exhaust()), ("C12", exhaust()),
-                  ("C13", stand_base()), ("C14", stand_pole().rotate((0, 90, 0)))]
+                  ("C13", stand_base()), ("C14", stand_pole().rotate((0, 90, 0))),
+                  ("C15", ball_socket().rotate((180, 0, 0))), ("C16", clamp_ring())]
     return [(nr, m) for nr, m in parts]
 
 
@@ -637,6 +683,11 @@ def main():
         check(tm, name, (180, 180, 180))
         tm.export(OUT / f"{name}.stl")
     print("Teile gesamt:", total)
+    st = dict(on_stand(P))
+    plane = Manifold.batch_boolean(list(P.values()), OpType.Add)
+    for a, b in (("C13 Ständer-Fuß", "C15 Kugelpfanne"), ("C15 Kugelpfanne", "C16 Klemmring"), ("C14 Ständer-Stab", "C15 Kugelpfanne")):
+        print(f"  Ständer {a} ∩ {b}: {(st[a] ^ st[b]).volume():.2f} mm³")
+    print(f"  Ständer-Stab ∩ Flugzeug: {(st['C14 Ständer-Stab'] ^ plane).volume():.2f} mm³, Stablänge {STAND_LEN:.1f} mm")
     return P
 
 

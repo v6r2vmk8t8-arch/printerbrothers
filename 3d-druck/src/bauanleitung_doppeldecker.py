@@ -41,6 +41,7 @@ PARTS = {
     "C5": ("Sternmotor", 1), "C6": ("Rad", 2), "C7": ("Radkappe", 2),
     "C8": ("Radachse", 1), "C9": ("Sporn", 1), "C10": ("Pilot", 1), "C11": ("Instrumentenbrett", 1),
     "C12": ("Auspuff", 2), "C13": ("Ständer-Fuß", 1), "C14": ("Ständer-Stab", 1),
+    "C15": ("Kugelpfanne", 1), "C16": ("Klemmring", 1),
 }
 SPRUE_NAMES = {"A": "Rumpf", "B": "Tragflächen", "C": "Details"}
 
@@ -84,7 +85,7 @@ def steps(P):
          [("C5", 1), ("A3", 1), ("C1", 1), ("C2", 1)],
          ["Sternmotor C5 mit der flachen Rückseite über die Welle auf die Rumpfnase kleben.",
           "Motorhaube A3 um den Motor herum auf die Rumpfnase kleben.",
-          "Propeller C1 auf die Welle drücken (nicht kleben), Spinner C2 vorne auf den Propeller kleben. Kein Kleber an die Welle!"]),
+          "Propeller C1 mit der flachen Seite zum Motor auf die Welle drücken (schräge Blattflächen nach vorne), Spinner C2 vorne auf die Nabe kleben. Kein Kleber an die Welle!"]),
     ]
 
 
@@ -188,12 +189,12 @@ def page_title(P):
     pg = Image.new("RGB", (W, H), "white"); d = ImageDraw.Draw(pg)
     d.rectangle((0, 0, W, 16), fill=RED)
     d.text((90, 70), "PB DOPPELDECKER", font=font(104, True), fill=RED)
-    d.text((95, 205), "Modellbausatz · Spannweite 15 cm · 45 Teile · 3 Gießäste", font=font(40), fill=MUTED)
+    d.text((95, 205), "Modellbausatz · Spannweite 15 cm · 47 Teile · 3 Gießäste", font=font(40), fill=MUTED)
     hero = S.render(scene(P), 20, -55, fill=0.88).resize((1300, 1300))
     pg.paste(hero, (177, 275))
     y = 1600
     d.text((90, y), "Im Bausatz", font=font(44, True), fill=INK)
-    for i, (k, nm, n, bg) in enumerate((("A", "Rumpf", 15, "#FBE9E7"), ("B", "Tragflächen", 13, "#F7F1E1"), ("C", "Details", 17, "#ECECEC"))):
+    for i, (k, nm, n, bg) in enumerate((("A", "Rumpf", 15, "#FBE9E7"), ("B", "Tragflächen", 13, "#F7F1E1"), ("C", "Details", 19, "#ECECEC"))):
         x = 90 + i * 495
         d.rounded_rectangle((x, y + 70, x + 470, y + 170), 18, fill=bg)
         d.text((x + 24, y + 102), f"Spritzling {k} · {nm}", font=font(30, True), fill=KCOL[k], anchor="lm")
@@ -289,16 +290,16 @@ def finish_block(pg, d, P, y0):
     d.text((90, y0), "✓", font=font(110, True), fill=NEW)
     d.text((240, y0 + 30), "Fertig!", font=font(60, True), fill=INK)
     d.line((90, y0 + 150, W - 90, y0 + 150), fill="#E2E2E2", width=3)
-    base, pole = D.on_stand(P)
-    sc = scene(P, [(D.to_tm(base), "#3A3A3A", 0.35), (D.to_tm(pole), "#3A3A3A", 0.35)])
+    plane, stand = D.tilted_on_stand(P, 12.0)
+    sc = scene(plane, [(D.to_tm(m), "#3A3A3A", 0.35) for m in stand.values()])
     im = S.render(sc, 18, -58, fill=0.92, bg=("#FFFFFF", "#F1F1F1")).resize((880, 880))
     pg.paste(im, (70, y0 + 175))
     rx = 990
-    d.text((rx, y0 + 185), "Ständer C13 + C14:", font=font(34, True), fill=INK)
+    d.text((rx, y0 + 185), "Ständer C13–C16:", font=font(34, True), fill=INK)
     bullets(d, rx, y0 + 250, [
-        "Stab C14 in den Ständer-Fuß C13 kleben.",
-        "Den Doppeldecker mit dem viereckigen Loch unter dem Unterflügel auf den Stab stecken – nicht kleben, dann kann er auch auf dem Tisch stehen.",
-        "Pusten: Der Propeller dreht sich. Abgebrochene Teile mit Sekundenkleber reparieren. Guten Flug!",
+        "Stab C14 in die Kugelpfanne C15 kleben, Klemmring C16 lose über die Pfanne schieben.",
+        "Pfanne auf die Kugel am Fuß C13 drücken (schnappt ein), Neigung einstellen, Ring nach unten drücken – hält.",
+        "Flugzeug mit dem Loch unter dem Unterflügel aufstecken (nicht kleben). Pusten: der Propeller dreht sich!",
     ], W - 70 - rx, font(28), gap=12, lh=40)
 
 
