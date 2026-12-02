@@ -579,8 +579,8 @@ def foto(width, samples):
     for k, (a, b2, c, d) in enumerate(D["bins"]):
         loose_bricks(rng, (a + 1.8, b2 - 1.8, c + 1.8, d - 1.8), floor, sets[k], 22 if k < 2 else 14)
     # ein paar Steine auf der Platte
-    for (li, lj, hp, col, x, y, r) in [(2, 4, 3, "rot", 25, 22, 0), (1, 2, 1, "weiss", 30, 70, 0), (2, 2, 3, "gelb", 60, 15, 0)]:
-        place_piece(piece_mesh(li, lj, hp, "box"), col, (X0 + x - 4 + 4, Y0 + y - 3.5 + 0.5, ZB))
+    for (li, lj, hp, col, i, j) in [(2, 4, 3, "rot", 17, 1), (2, 2, 3, "gelb", 0, 2), (1, 2, 1, "weiss", 17, 12)]:
+        place_piece(piece_mesh(li, lj, hp, "box"), col, (X0 + i * P, Y0 + j * P, ZB))
     # Umgebung
     bpy.ops.mesh.primitive_plane_add(size=3, location=(0.1, 0.4, 0))
     bpy.context.object.data.materials.append(wood_mat())
