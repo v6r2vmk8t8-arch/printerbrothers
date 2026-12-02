@@ -224,15 +224,18 @@ def axle():
 
 
 def stick_part():
-    """Holzstab 2 × 2 × 10 Pixel; Vierkantloch für die Achse (mit Nut für die Nase)."""
-    root_back = ZA - SQ / 2 - KEY[1] - 1.8
+    """Holzstab 2 × 2 × 10 Pixel; Vierkantloch für die Achse. Unten am Loch ein runder Kanal, durch den
+    die Exzenter-Scheibe beim Durchstecken passt (zeigt zugleich die Richtung: Nase/Exzenter zur Wand)."""
+    ecc_pass = ECC_R + 0.3                          # Luft für die Scheibe beim Durchschieben
+    root_back = ZA - ECC_E - ecc_pass - 1.8
     st = box(-STICK / 2, STICK / 2, -STICK / 2, STICK / 2, root_back, ZA + STICK_L)
     st = st ^ Manifold.batch_hull([box(-STICK / 2, STICK / 2, -STICK / 2, STICK / 2, root_back, ZA + STICK_L - 1.0),
                                    box(-STICK / 2 + 1.0, STICK / 2 - 1.0, -STICK / 2 + 1.0, STICK / 2 - 1.0, root_back, ZA + STICK_L)])
     c = 0.15        # Presssitz: Loch 0.15 mm größer als der Vierkant
     hole = box(-STICK, STICK, -SQ / 2 - c, SQ / 2 + c, ZA - SQ / 2 - c, ZA + SQ / 2 + c)
     notch = box(-STICK, STICK, -KEY[0] / 2 - c, KEY[0] / 2 + c, ZA - SQ / 2 - KEY[1] - c, ZA - SQ / 2)
-    return st - hole - notch
+    passage = cyl_x(ecc_pass, -STICK, STICK, 0, ZA - ECC_E)
+    return st - hole - notch - passage
 
 
 def lever():
@@ -281,6 +284,8 @@ def main():
         print(f"  Mitnehmer h={h:.0f} mm: max. Überschneidung über ±45° {worst:.2f} mm³ | Wippe kippt bis ±{abs(beta):.1f}°")
     print(f"  Hub an der Gabel bei ±45°: ±{ECC_E * np.sin(np.radians(45)):.2f} mm")
     print(f"  Stab ∩ Achse (montiert): {(stick_part() ^ axle()).volume():.3f} mm³")
+    ins = max((stick_part().translate((dx, 0, 0)) ^ axle()).volume() for dx in np.arange(-70, 70.1, 1.0))
+    print(f"  Achse durch den Stab schieben (−70…70 mm): max. Überschneidung {ins:.3f} mm³")
     P = plate()
     frame = box(-FRAME / 2, FRAME / 2, -FRAME / 2, FRAME / 2, -FRAME_T, 0)
     print(f"  Montageplatte ∩ Schalterrahmen: {(P ^ frame).volume():.2f} mm³ | Sockel ∩ Rahmen: {(b ^ frame).volume():.2f} mm³")
