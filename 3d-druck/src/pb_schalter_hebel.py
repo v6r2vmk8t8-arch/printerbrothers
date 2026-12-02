@@ -150,6 +150,9 @@ def clip_plate():
 
 
 ARM_T, ARM_W = 2.4, 24.0         # Federarme im Sockel (Dicke in x, Breite in y)
+STOP_GAP = 0.3                 # Luft zwischen Anschlagrippe und oberem/unterem Rahmenrand
+STOP_X = (16.0, 30.0)          # Lage der Anschlagrippen (links/rechts der Mitte, frei vom Abhebel-Schlitz)
+FIN_T = 2.4                    # Rippenstärke
 ARM_GAP = 0.4                     # Luft zwischen Arm und Rahmenkante
 GRIP = 0.8                        # so tief greift die Nase in die Nut (Nut 1.0 tief)
 
@@ -173,8 +176,16 @@ def base_clip():
             cs = CrossSection([[(xx, zz) for zz, xx in prof][::-1]])
         nose = Manifold.extrude(cs, ARM_W - 4).rotate((90, 0, 0)).translate((0, ARM_W / 2 - 2, 0))
         b = b + arm + foot + nose
-    # Schlitz zum Abhebeln: unten mittig in der Hinterkante (zur Wand)
+    # Anschläge oben/unten: Rippen innen liegen am oberen und unteren Rahmenrand an (sonst könnte der Sockel
+    # in der Nut hoch/runter rutschen, statt dass der Hebel die Wippe umschaltet). Wandseitig 1 mm Einlaufschräge.
     hy = BASE_H / 2
+    yi, yo = FRAME / 2 + STOP_GAP, hy - WALL + 0.01
+    for sx in (-1, 1):
+        for xc in (STOP_X[0], STOP_X[1]):
+            xa, xb = sorted((sx * (xc - FIN_T / 2), sx * (xc + FIN_T / 2)))
+            fin = Manifold.batch_hull([box(xa, xb, yi + 1.0, yo, z0 + 0.3, z0 + 1.3), box(xa, xb, yi, yo, z0 + 1.3, zf + 0.01)])
+            b = b + fin + fin.mirror((0, 1, 0))
+    # Schlitz zum Abhebeln: unten mittig in der Hinterkante (zur Wand)
     b = b - box(-7, 7, -hy - 1, -hy + WALL + 0.5, z0 - 1, z0 + 2.5)
     return b
 
@@ -296,6 +307,8 @@ def main():
     BC = base_clip()
     hits = [(a, (place_lever(lever(), a) ^ BC).volume()) for a in (-45, 0, 45)]
     print(f"  Sockel-Clip ∩ Rahmen (mit Nut): {(BC ^ fr).volume():.3f} mm³ | Nase greift {GRIP} mm in die Nut | Hebel ∩ Sockel-Clip: {hits}")
+    slide = [(dy, round((BC.translate((0, dy, 0)) ^ fr).volume(), 1)) for dy in (0.3, 0.5, 1.0)]
+    print(f"  Sockel-Clip nach oben verschoben (dy, mm³ am Rahmen) – muss anstoßen: {slide}")
     print(f"  Clip-Platte ∩ Rahmen (mit Nut): {(C ^ fr).volume():.3f} mm³ | Nase in der Nut: {NOSE} von {GROOVE_D} mm | Sockel ∩ Clip-Platte: {(b ^ C).volume():.2f} mm³")
     # Drucklagen
     bp = b.rotate((180, 0, 0)); bp = bp.translate((0, 0, -bp.bounding_box()[2]))           # Vorderseite aufs Bett

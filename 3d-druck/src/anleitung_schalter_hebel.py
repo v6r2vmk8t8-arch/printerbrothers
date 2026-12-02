@@ -118,78 +118,81 @@ def main(clip=False):
         label(d, (30, 78), "um den Rahmen an die Wand drücken", INK, 22, False)
         steps.append(("Kleben", im))
 
-    # Mitnehmer mittig auf die Wippe
-    parts = switch + pl + [(foll.translate((0, 0, 40)), FOLL, 0.3)]
-    if clip:
-        parts.append((pad.translate((0, 0, 22)), TAPE, 0.2))
-    im, px = shot(parts, 22, -72, 1.25)
-    d = ImageDraw.Draw(im)
-    arrow(d, px((0, 0, 70)), px((0, 0, 14)))
-    label(d, (30, 30), "Mitnehmer genau in die Mitte" if clip else "genau in die Mitte")
-    if clip:
-        label(d, (30, 78), "mit Klebepad auf die Wippe kleben", INK, 22, False)
-    steps.append(("Mitnehmer", im))
-
-    # Achse in den Stab (Nase zur Wand)
+    # Achse in den Stab (Scheiben passen durch den Kanal im Loch)
     st = S.place_lever(stick, 0)
     im, px = shot([(st, WOOD, 0.25), (axle.translate((60, 0, 0)), AXLE, 0.3)], 24, -62, 0.86)
     d = ImageDraw.Draw(im)
     arrow(d, px((95, 0, S.ZA)), px((22, 0, S.ZA)))
-    label(d, (30, 30), "Nase zur Wand")
+    label(d, (30, 30), "Achse durch den Stab schieben")
+    label(d, (30, 78), "Scheiben auf der Kanal-Seite, mittig", INK, 22, False)
     steps.append(("Achse", im))
 
-    # Sockel mit der Vorderseite auf den Tisch, Hebel von hinten in die Lagerböcke klicken
+    # Sockel mit der Vorderseite auf den Tisch, Hebel GERADE von hinten in die Lagerböcke klicken
     flip = lambda m: m.rotate((180, 0, 0)).translate((0, 0, S.DEPTH))
-    lev = flip(S.place_lever(stick + axle, -45)).translate((0, 0, 45))
+    lev = flip(S.place_lever(stick + axle, 0)).translate((0, 0, 40))
     im, px = shot([(flip(base), STONE, 0.2), (lev, WOOD, 0.25)], 50, -60, 0.86, raw=True)
     d = ImageDraw.Draw(im)
     za = S.DEPTH - S.ZA
     for sx in (-1, 1):
-        arrow(d, px((sx * (S.INNER_W / 2 + 1.5), 0, za + 60)), px((sx * (S.INNER_W / 2 + 1.5), 0, za + 8)))
-    label(d, (30, 30), "Stab durchstecken, Achse klicken!", GREEN)
+        arrow(d, px((sx * (S.INNER_W / 2 + 1.5), 0, za + 55)), px((sx * (S.INNER_W / 2 + 1.5), 0, za + 8)))
+    label(d, (30, 30), "Stab gerade durchstecken,", GREEN)
+    label(d, (30, 78), "Achse links + rechts einklicken", GREEN, 24)
+    label(d, (30, P - 70), "Sockel dabei in der Hand halten", INK, 22, False)
     steps.append(("Einklicken", im))
 
+    # Mitnehmer von hinten auf die Scheiben stecken – Sockel dabei senkrecht halten wie an der Wand
+    back = 8.0                                              # nur halb aufgesteckt, Wippe schiebt ihn später rein
     lever = [(S.place_lever(stick, 45), WOOD, 0.25), (S.place_lever(axle, 45), AXLE, 0.3)]
-    if clip:
-        # Sockel-Clip aufdrücken, bis die Federarme links und rechts in die Nut klicken
-        lift = 85
-        mv = lambda m: m.translate((0, 0, lift))
-        parts = switch + [(foll, FOLL, 0.3), (mv(base), STONE, 0.2)] + [(mv(m), c, g) for m, c, g in lever]
-        im, px = shot(parts, 14, -62, 0.8)
-        d = ImageDraw.Draw(im)
-        for sx in (-1, 1):
-            x = sx * (S.BASE_W / 2 + 6)
-            arrow(d, px((x, -20, lift + 10)), px((x, -20, 4)))
-        label(d, (30, 30), "Gerade aufdrücken,")
-        label(d, (30, 78), "bis es links + rechts klickt", GREEN, 24)
-        label(d, (30, P - 70), "Schlitz zeigt nach unten", INK, 22, False)
-        steps.append(("Aufdrücken", im))
+    fb = foll.translate((0, 0, -back)); pb = pad.translate((0, 0, -0.9 - back))
+    im, px = shot([(base, STONE, 0.2), (fb, FOLL, 0.3), (pb, TAPE, 0.2)] + lever, 12, 128, 0.86)
+    d = ImageDraw.Draw(im)
+    arrow(d, px((0, 0, -45)), px((0, 0, 1)))
+    label(d, (30, 30), "Sockel senkrecht halten, Mitnehmer")
+    label(d, (30, 78), "von hinten halb auf die 2 Scheiben", INK, 24)
+    label(d, (30, P - 118), "Klebepad auf den Mitnehmer,", INK, 22, False)
+    label(d, (30, P - 70), "Schutzfolie abziehen", INK, 22, False)
+    steps.append(("Mitnehmer", im))
 
-        # Fertig + Abnehmen: Ansicht von schräg unten auf den Schlitz
+    # Aufdrücken: Wippe unten eingedrückt, Hebel oben -> Mitnehmer klebt von selbst an der richtigen Stelle
+    lift = 85
+    mv = lambda m: m.translate((0, 0, lift))
+    parts = switch + pl + [(mv(foll), FOLL, 0.3), (mv(base), STONE, 0.2)] + [(mv(m), c, g) for m, c, g in lever]
+    im, px = shot(parts, 14, -62, 0.8)
+    d = ImageDraw.Draw(im)
+    for sx in (-1, 1):
+        x = sx * (S.BASE_W / 2 + 6)
+        arrow(d, px((x, -20, lift + 10)), px((x, -20, 4)))
+    label(d, (30, 30), "Wippe UNTEN eindrücken, Hebel OBEN,")
+    label(d, (30, 78), "Sockel gerade aufdrücken – klick!", GREEN, 24)
+    label(d, (30, P - 118), "Die Wippe schiebt den Mitnehmer", INK, 22, False)
+    label(d, (30, P - 70), "an die richtige Stelle" + (" · Schlitz unten" if clip else ""), INK, 22, False)
+    steps.append(("Aufdrücken", im))
+
+    # Fertig: einmal abnehmen, Mitnehmer fest andrücken, wieder drauf
+    if clip:
         screwdriver = add([box(-1.5, 1.5, -hy - 60, -hy - 8, -FT + 0.2, -FT + 1.0),
                            box(-4.5, 4.5, -hy - 110, -hy - 60, -FT - 3.5, -FT + 5.5)])
         parts = switch + [(foll, FOLL, 0.3), (base, STONE, 0.2)] + lever + [(screwdriver, TOOL, 0.3)]
         im, px = shot(parts, -18, -58, 0.8)
         d = ImageDraw.Draw(im)
         arrow(d, px((0, -hy - 40, -FT + 0.6)), px((0, -hy - 4, -FT + 0.6)), TOOL)
-        label(d, (30, 30), "Hebel hoch / runter = Licht an / aus", GREEN, 24)
-        label(d, (30, P - 118), "Abnehmen: Schraubenzieher in den", INK, 22, False)
-        label(d, (30, P - 70), "Schlitz unten, sanft hebeln", INK, 22, False)
-        steps.append(("Fertig", im))
+        off = "mit Schraubenzieher im Schlitz abhebeln,"
     else:
-        # Sockel aufstecken, Hebel schaltet
         im, px = shot(switch + pl + [(foll, FOLL, 0.3), (base, STONE, 0.2)] + lever, 14, -62, 0.8)
         d = ImageDraw.Draw(im)
-        label(d, (30, 30), "Sockel aufstecken – rastet ein")
-        label(d, (30, P - 70), "Hebel hoch / runter = Licht an / aus", GREEN, 24)
-        steps.append(("Fertig", im))
+        off = "Sockel abziehen,"
+    label(d, (30, 30), "Einmal: " + off, INK, 22)
+    label(d, (30, 74), "Mitnehmer fest andrücken, wieder drauf", INK, 22)
+    label(d, (30, P - 70), "Hebel hoch / runter = Licht an / aus", GREEN, 24)
+    steps.append(("Fertig", im))
 
     # Seite zusammensetzen
-    W, H = 2 * P + 90, 3 * P + 260
+    rows = (len(steps) + 1) // 2
+    W, H = 2 * P + 90, rows * (P + 20) + 240
     page = Image.new("RGB", (W, H), "white"); d = ImageDraw.Draw(page)
     d.rectangle((0, 0, W, 14), fill=RED)
     d.text((40, 44), "Block-Hebel für den Lichtschalter", font=font(58, True), fill=INK)
-    sub = ("Sockel-Clip · Efapel Logus 90 (85,6 mm) · ohne Werkzeug · 1 Klebepad für den Mitnehmer"
+    sub = ("Sockel-Clip · Efapel Logus 90 (85,6 mm) · 1 Klebepad (ca. 1 mm) für den Mitnehmer"
            if clip else "Klebe-Version · Werkzeug: keins · Montageband (bis 18 mm breit, ca. 1 mm dick)")
     d.text((42, 120), sub, font=font(30), fill="#555")
     for k, (title, im) in enumerate(steps):
