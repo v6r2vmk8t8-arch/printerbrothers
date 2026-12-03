@@ -7,6 +7,11 @@ Aufbau (AMS, 3 Farben):
 - Farbwechsel nur in den obersten 3 Schichten (0,6 mm) -> wenig Abfall, Unterseite glatt schwarz
   (Textured Plate -> matte Struktur auf der Rückseite).
 - Einfarbig: Grafik 0,4 mm graviert.
+- Seitenklemme (Prinzip Büroklammer): U-förmiger Schlitz bildet eine Zunge. Die Seite wird zwischen
+  Zunge und Rahmen geschoben (Zunge hinter der Seite, Rahmen davor) bis an den Zungenansatz.
+  Papierschonend: Schlitz 1,2 mm breit (klemmt nicht, reibt nur), Schlitzenden mit Rundung Ø 3 mm
+  (keine Kerbe, an der die Seite einreißt), alle Schlitzkanten oben und unten 0,4 mm gefast,
+  Zungenspitze rund und oben auf 0,8 mm abgeschrägt (gleitet unter die Seite statt zu schneiden).
 
 Aufruf:  python3 3d-druck/src/pb_lesezeichen.py
 """
@@ -38,9 +43,17 @@ INLAY = 0.6       # 3 Schichten
 ENGRAVE = 0.4
 LOGO_R = 19.0     # Radius des umschließenden Kreises (Logo inkl. Düse)
 LOGO_Y = L - 31.0
-TEXT = "PRINTER BROTHERS"
-TEXT_SIZE = 7.5
-TEXT_Y = 67.0     # Mitte der Schrift
+TEXT_LINES = ("PRINTER", "BROTHERS")
+TEXT_SIZE = 6.5
+TEXT_Y = (55.0, 44.0)  # Mitte der beiden Zeilen
+TONGUE_W = 14.0   # Breite der Klemmzunge
+TONGUE_ROOT = 108.0  # Zungenansatz = Anschlag für die Seitenkante (darüber ragt das Logo aus dem Buch)
+TONGUE_TIP = 68.0    # Unterkante der Zungenspitze
+SLOT = 1.2        # Schlitzbreite
+SLOT_END_D = 3.0  # Rundung am Schlitzende (Rissschutz)
+EDGE_CH = 0.4     # Fase an den Schlitzkanten (oben + unten)
+RAMP_L = 9.0      # Länge der Abschrägung an der Zungenspitze
+RAMP_T = 0.8      # Restdicke an der Spitze
 FRAME_IN = 2.6    # Abstand Zierlinie vom Rand
 FRAME_W = 0.9     # Linienbreite (≥ 2 Extrusionsbreiten)
 
@@ -73,6 +86,49 @@ def hole():
     return CrossSection.circle(HOLE_D / 2).translate((0, HOLE_Y))
 
 
+def tongue2d():
+    r = TONGUE_W / 2
+    body = CrossSection.square((TONGUE_W, TONGUE_ROOT - TONGUE_TIP - r + 5)).translate((-r, TONGUE_TIP + r))
+    return body + CrossSection.circle(r).translate((0, TONGUE_TIP + r))
+
+
+def slot2d(extra=0.0):
+    """U-Schlitz um die Zunge, Enden am Ansatz mit großen Rundungen. extra: nach außen erweitern."""
+    t = tongue2d()
+    u = t.offset(SLOT + extra, JoinType.Round) - t.offset(-extra, JoinType.Round)
+    u = u ^ CrossSection.square((W, TONGUE_ROOT)).translate((-W / 2, 0))
+    xc = TONGUE_W / 2 + SLOT / 2
+    for sx in (-1, 1):
+        u += CrossSection.circle(SLOT_END_D / 2 + extra).translate((sx * xc, TONGUE_ROOT))
+    return u
+
+
+def slot_cutter():
+    """Schlitz mit Fasen oben und unten (gestuft in 0,1-mm-Scheiben ≈ Schichthöhe)."""
+    parts = [Manifold.extrude(slot2d(), T + 0.2).translate((0, 0, -0.1))]
+    n = 4
+    for i in range(n):
+        c = EDGE_CH * (n - i) / n
+        h = EDGE_CH / n
+        sl = Manifold.extrude(slot2d(c), h + 0.01)
+        parts.append(sl.translate((0, 0, i * h - 0.01)))            # unten
+        parts.append(sl.translate((0, 0, T - (i + 1) * h)))         # oben
+    return Manifold.batch_boolean(parts, OpType.Add)
+
+
+def tip_ramp():
+    """Keil, der die Zungenspitze oben abschrägt (druckbar: steigt nur an, kein Überhang)."""
+    y0, y1 = TONGUE_TIP - 1, TONGUE_TIP + RAMP_L
+    pts = [(y0, RAMP_T), (y1, T), (y1, T + 1), (y0, T + 1)]
+    cs = CrossSection([[(z, y) for y, z in pts]])                    # in (z, y)-Ebene
+    if cs.area() <= 0:
+        cs = CrossSection([[(z, y) for y, z in pts[::-1]]])
+    m = Manifold.extrude(cs, TONGUE_W + 2).translate((0, 0, -(TONGUE_W + 2) / 2))
+    # Achsen umordnen: (z, y, x) -> (x, y, z)
+    m = m.rotate((0, -90, 0))
+    return m ^ Manifold.extrude(tongue2d(), T + 2).translate((0, 0, -0.5))
+
+
 def graphics():
     """Grüne und weiße 2D-Flächen der Oberseite."""
     KK.LOGO_R = LOGO_R
@@ -86,6 +142,8 @@ def graphics():
     ring = CrossSection.circle(HOLE_D / 2 + 2.4) - CrossSection.circle(HOLE_D / 2 + 1.5)
     ring = ring.translate((0, HOLE_Y))
     frame = frame - CrossSection.circle(HOLE_D / 2 + 3.2).translate((0, HOLE_Y)) + ring
+    # grüne Kontur um den Klemmschlitz
+    frame += slot2d(1.4 + FRAME_W) - slot2d(1.4)
     # "Layer-Linien" am Fuß: 5 Streifen, nach unten hin breiter (wie ein Druck, der wächst)
     stripes = CrossSection()
     y = 9.0
@@ -96,13 +154,19 @@ def graphics():
 
 
 def text_3d(z, h):
-    m = FM.text_relief(TEXT, TEXT_SIZE, 0, 0, 0, h, bold=True)
-    return m.rotate((0, 0, 90)).translate((0, TEXT_Y, z))   # liest von unten nach oben
+    return Manifold.batch_boolean([FM.text_relief(t, TEXT_SIZE, 0, y, z, h, bold=True)
+                                   for t, y in zip(TEXT_LINES, TEXT_Y)], OpType.Add)
+
+
+def clean(m, vmin=0.5):
+    """Entfernt Null-Volumen-Splitter, die bei Booleans an schrägen Flächen entstehen."""
+    keep = [k for k in m.decompose() if k.volume() > vmin]
+    return Manifold.batch_boolean(keep, OpType.Add)
 
 
 def build():
     plate2d = outline() - hole()
-    plate = Manifold.extrude(plate2d, T)
+    plate = clean(Manifold.extrude(plate2d, T) - slot_cutter() - tip_ramp())
     g2d, w2d = graphics()
 
     def layer(depth):
@@ -114,9 +178,9 @@ def build():
         return g, w
 
     g, w = layer(INLAY)
-    base = plate - g - w
+    base = clean(plate - g - w)
     eg, ew = layer(ENGRAVE)
-    engraved = plate - eg - ew
+    engraved = clean(plate - eg - ew)
     return base, g, w, engraved
 
 
