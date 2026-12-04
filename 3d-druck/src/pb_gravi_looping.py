@@ -1,4 +1,7 @@
-"""Großer Looping (~10 cm) für GraviTrax-kompatible Kugelbahnen – passt auf einen Sechseck-Platz.
+"""Großer Looping (~10 cm hoch, 72 mm breit) für GraviTrax-kompatible Kugelbahnen.
+
+Steht auf einem Sechseck-Platz; die Looping-Seiten ragen ab 18 mm Höhe über die beiden
+Nachbarfelder (Ein-/Auslauf), dort passen Schienen darunter durch.
 
 Schnittstellen nach einem bewährten kompatiblen Teil vermessen („Flat High Speed Curve“ v2.1):
   - Sechseck 60 mm Schlüsselweite, 15 mm hoch; Unterseite mit Sechseck-Nut für den separaten Fuß
@@ -6,8 +9,8 @@ Schnittstellen nach einem bewährten kompatiblen Teil vermessen („Flat High Sp
   - Schienen-Anschluss an zwei gegenüberliegenden Seiten: 13,5 mm Schlitz + 2 Taschen mit Lippe,
     Rinnenboden 3,3 mm über Kachel-Unterseite
 
-Bahn: Einlauf (Seite -x) -> seitlicher S-Bogen -> ovaler Looping (Helix, Versatz über die Spitze)
--> S-Bogen -> Auslauf (Seite +x). In beide Richtungen befahrbar. Rinne zu ~75 % geschlossen
+Bahn: Einlauf (Seite -x) -> sanfter S-Bogen -> fast runder Looping (Helix, seitlicher Versatz
+über die Spitze) -> S-Bogen -> Auslauf (Seite +x). Engster Radius ~22 mm. In beide Richtungen befahrbar. Rinne zu ~75 % geschlossen
 (Öffnung 10,8 mm < Kugel), Öffnung zeigt im Looping zur Mitte.
 
 Druck: stehend, Looping nach oben; Baumstützen nur innen unter der Looping-Spitze.
@@ -45,29 +48,38 @@ BALL_R = 6.8          # Rinnen-Innenradius (Kugel 12,7 mm + Spiel)
 WALL = 1.8
 OPEN_W = 10.8         # Öffnung (kleiner als die Kugel)
 Z0 = FLOOR + BALL_R   # Kugelmitte am Anschluss
-LOOP_A, LOOP_B = 21.0, 40.0   # Halbachsen des Ovals (Kugelmitte): 42 breit, 80 hoch
-SHIFT = 10.0          # seitlicher Versatz Ein-/Auslauf im Looping (±)
-S_LEN = 23.0          # Länge des S-Bogens (ab Schlitzende bis Looping-Fuß)
-DRIFT = (0.3, 0.7)    # Versatz passiert über die Spitze
+LOOP_A, LOOP_B = 36.0, 40.0   # Halbachsen (Kugelmitte): 72 breit, 80 hoch – ragt seitlich über die Nachbarfelder
+Y_FOOT = 9.0          # seitlicher Versatz am Looping-Fuß (Ein-/Auslauf liegen nebeneinander)
+Y_SIDE = 16.0         # seitlicher Versatz an den Looping-Seiten (Abstand zu den Fahrspuren unten)
+SPREAD = 0.15         # Anteil der Runde für 9 -> 16 mm
+DRIFT = (0.3, 0.7)    # Versatz -16 -> +16 passiert über die Spitze
 
 
 def ease(t):
     return (1 - np.cos(np.pi * np.clip(t, 0, 1))) / 2
 
 
+def loop_y(u):
+    if u < SPREAD:
+        return -Y_FOOT - (Y_SIDE - Y_FOOT) * ease(u / SPREAD)
+    if u > 1 - SPREAD:
+        return Y_FOOT + (Y_SIDE - Y_FOOT) * ease((1 - u) / SPREAD)
+    return -Y_SIDE + 2 * Y_SIDE * ease((u - DRIFT[0]) / (DRIFT[1] - DRIFT[0]))
+
+
 def track():
-    """Liste (Punkt, Öffnungsrichtung, ist_looping)."""
+    """Punkte, Tangenten, Öffnungsrichtung, ist_looping."""
     pts = []
     c = Z0 + LOOP_B
-    for x in np.linspace(-APOTHEM - 1, 0, 64, endpoint=False):
-        pts.append(((x, -SHIFT * ease((x + S_LEN) / S_LEN), Z0), (0, 0, 1), False))
-    for t in np.linspace(0, 2 * np.pi, 520, endpoint=False):
-        u = t / (2 * np.pi)
-        p = (LOOP_A * np.sin(t), -SHIFT + 2 * SHIFT * ease((u - DRIFT[0]) / (DRIFT[1] - DRIFT[0])), c - LOOP_B * np.cos(t))
+    L0 = APOTHEM + 1
+    for x in np.linspace(-L0, 0, 80, endpoint=False):
+        pts.append(((x, -Y_FOOT * ease((x + L0) / L0), Z0), (0, 0, 1), False))
+    for t in np.linspace(0, 2 * np.pi, 720, endpoint=False):
+        p = (LOOP_A * np.sin(t), loop_y(t / (2 * np.pi)), c - LOOP_B * np.cos(t))
         o = np.array([-p[0] / LOOP_A ** 2, 0, (c - p[2]) / LOOP_B ** 2])   # zur Mitte (Ellipsen-Normale)
         pts.append((p, tuple(o / np.linalg.norm(o)), True))
-    for x in np.linspace(0, APOTHEM + 1, 64):
-        pts.append(((x, SHIFT * ease(1 - x / S_LEN), Z0), (0, 0, 1), False))
+    for x in np.linspace(0, L0, 80):
+        pts.append(((x, Y_FOOT * ease(1 - x / L0), Z0), (0, 0, 1), False))
     P = np.array([p for p, _, _ in pts]); O = np.array([o for _, o, _ in pts]); L = np.array([l for _, _, l in pts])
     T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1)[:, None]
     O = O - (O * T).sum(1)[:, None] * T; O /= np.linalg.norm(O, axis=1)[:, None]
