@@ -1,9 +1,9 @@
-"""Printer Brothers Doppeldecker – Modellbausatz zum Heraustrennen und Kleben (3 Spritzlinge, 52 Teile).
+"""Printer Brothers Doppeldecker – Modellbausatz zum Heraustrennen und Kleben (3 Spritzlinge, 47 Teile).
 
 Klassischer Sport-Doppeldecker (kein Nachbau eines bestimmten Flugzeugs), ca. 13 cm lang, 15 cm Spannweite.
   Spritzling A (Rumpf):        Rumpfhälften, Motorhaube, Seitenflosse/-ruder, Höhenleitwerk/-ruder, Kopfstütze, Passstifte
   Spritzling B (Tragflächen):  Ober-/Unterflügel, 4 Querruder, Flügel- und Baldachinstreben, Fahrwerksbeine, Windschutz
-  Spritzling C (Details):      Propeller, Welle, Sternmotor mit 7 einzelnen Zylindern, Räder, Pilot, Sporn, Ständer
+  Spritzling C (Details):      Propeller, Welle, Sternmotor (Gehäuse + 7 Zylinder in einem Teil), Räder, Pilot, Sporn, Ständer
 Propeller und Räder drehen sich nach dem Zusammenbau (D-Wellen mit Presssitz, wie beim Formel-Bausatz).
 
 Aufruf:  python3 3d-druck/src/pb_doppeldecker_bausatz.py
@@ -354,17 +354,20 @@ def panel_placed():
 
 # ---------------------------------------------------------------- Antrieb
 def prop():
+    """Propeller mit Anstellwinkel: Vorderseite je Blatt schräg (verwunden, innen steiler), Rückseite flach
+    (liegt im Druck auf dem Bett, kein Support) – Luftzug von vorne treibt ihn an."""
     hub = Manifold.cylinder(4.0, 3.2, 3.2, 48)
-    blades = []
-    for sg in (1, -1):
-        pts = [(-2.3, 2.5), (2.3, 2.5), (2.0, 16.0), (1.0, 17.8), (-1.0, 17.8), (-2.0, 16.0)]
-        b = Manifold.extrude(poly(pts), 1.5)
-        # Keil (Steigung): Hinterkante oben dünner
-        b = b - box(-0.4, 3, 0, 20, 1.5, 3).rotate((0, -14, 0)).translate((0.4, 0, -0.1))
-        blades.append(b if sg > 0 else b.rotate((0, 0, 180)))
-    p = hub + blades[0] + blades[1]
+    rs = np.linspace(2.6, 17.8, 20)
+    def sec(r):
+        c = float(np.interp(r, [2.6, 5, 12, 16.5, 17.8], [5.0, 5.0, 4.4, 3.2, 1.6]))
+        th = min(np.radians(38), np.arctan(5.0 / r))
+        te, le = 0.5, min(4.0, 0.5 + c * np.tan(th))
+        return [(-c / 2, r, 0), (c / 2, r, 0), (c / 2, r, te), (-c / 2, r, le)]
+    hulls = [Manifold.hull_points(sec(r0) + sec(r1)) for r0, r1 in zip(rs, rs[1:])]
+    blade = Manifold.batch_boolean(hulls, OpType.Add)
+    p = hub + blade + blade.rotate((0, 0, 180))
     hole = Manifold.extrude(d_profile(K.WHEEL_PRESS), 6).translate((0, 0, -1))
-    return p - hole          # flach: Vorderseite (Spinner) unten
+    return p - hole          # flach: Rückseite (zum Motor) unten, Spinner oben auf die Nabe
 
 
 def spinner():
@@ -377,27 +380,25 @@ def collar():
     return c - Manifold.extrude(d_profile(K.WHEEL_PRESS), 5).translate((0, 0, -1))
 
 
-def crankcase():
-    """Motorgehäuse: Siebeneck, 7 Löcher für die Zylinder, Nabe vorne, Lagerbohrung."""
+ENG_CYL_Z = 3.4      # Zylinderachse (lokal); unten bei z = 5 abgeflacht = Druckbett-Seite (zum Rumpf)
+
+
+def engine():
+    """Sternmotor in einem Stück: Siebeneck-Gehäuse + 7 Zylinder mit Kühlrippen, Nabe vorne, Lagerbohrung.
+    Lokal: z = -2 vorne … 5 hinten (Rückseite plan: liegt im Druck auf dem Bett, klebt an der Rumpfnase)."""
     hept = CrossSection.circle(5.0 / np.cos(np.pi / 7), 7)
     c = Manifold.extrude(hept, 4.0)
-    c = c + Manifold.cylinder(6.0, 2.7, 2.7, 48).translate((0, 0, -2.0))       # Nabe vorne (z<0) + Montagering hinten
-    c = c + Manifold.cylinder(1.0, 3.4, 3.4, 48).translate((0, 0, 3.99))
-    c = c - Manifold.cylinder(12, BORE, BORE, 48).translate((0, 0, -3))
-    for k in range(7):
-        a = 360 / 7 * k + 360 / 14
-        h = Manifold.cylinder(2.2, 0.95, 0.95, 24).rotate((0, 90, 0)).translate((5.0 - 1.6, 0, 2.0)).rotate((0, 0, a))
-        c = c - h
-    return c      # z = Flugrichtung rückwärts (z=-2 vorne … 5 hinten)
-
-
-def cylinder():
-    prof = [(0, 0), (0.75, 0), (0.75, 1.45), (1.9, 1.45), (1.9, 5.4), (1.5, 6.2), (0, 6.2)]
-    c = Manifold.revolve(poly(prof), 40)
+    c = c + Manifold.cylinder(6.0, 2.7, 2.7, 48).translate((0, 0, -2.0))       # Nabe vorne (z<0)
+    c = c + Manifold.cylinder(1.0, 3.4, 3.4, 48).translate((0, 0, 3.99))     # Montagering hinten
+    cyl = Manifold.revolve(poly([(0, 0), (1.9, 0), (1.9, 3.95), (1.5, 4.75), (0, 4.75)]), 40)
     for k in range(4):
-        z = 2.2 + k * 0.85
-        c = c - Manifold.revolve(poly([(1.55, z), (3, z), (3, z + 0.4), (1.55, z + 0.4)]), 40)
-    return c
+        z = 0.75 + k * 0.85
+        cyl = cyl - Manifold.revolve(poly([(1.55, z), (3, z), (3, z + 0.4), (1.55, z + 0.4)]), 40)
+    cyl = cyl.rotate((0, 90, 0)).translate((4.6, 0, ENG_CYL_Z))
+    for k in range(7):
+        c = c + cyl.rotate((0, 0, 360 / 7 * k + 360 / 14))
+    c = c ^ box(-20, 20, -20, 20, -5, 5.0)                                   # Rückseite plan
+    return c - Manifold.cylinder(12, BORE, BORE, 48).translate((0, 0, -3))
 
 
 def shaft():
@@ -429,16 +430,44 @@ def pilot():
     return d.scale((s, s, s))
 
 
+BALL_Z, BALL_R = 12.0, 4.5          # Kugel auf dem Ständer-Fuß (Mitte über Fußunterseite)
+SOCK_OPEN = 1.85                     # Pfannen-Öffnung 1.85 mm unter Kugelmitte (Öffnung Ø 8.2 < Kugel Ø 9 -> schnappt ein)
+POLE_IN = BALL_R + 1.2               # Stab-Loch beginnt über der Kugel
+STAND_Z0 = -38.0                     # Fußunterseite (Flugzeug-Koordinaten)
+STAND_LEN = 28.0 - 0.3 - (STAND_Z0 + BALL_Z + POLE_IN)
+
+
 def stand_base():
     base = Manifold.extrude(CrossSection.square((104, 58)).translate((-52, -29)).offset(-12, JoinType.Round).offset(12, JoinType.Round), 4.0)
     base = base - Manifold.extrude(CrossSection.square((96, 50)).translate((-48, -25)).offset(-9, JoinType.Round).offset(9, JoinType.Round), 2).translate((0, 0, 3.4))
-    base = base + Manifold.cylinder(7.4, 7.0, 5.0, 64).translate((0, 0, 0.6))
-    base = base - box(-2.15, 2.15, -2.15, 2.15, 1.0, 20)
+    base = base + Manifold.cylinder(1.6, 7.0, 5.5, 64).translate((0, 0, 3.0))                  # Sockel
+    zc = BALL_Z - BALL_R * np.sqrt(0.5)
+    base = base + Manifold.cylinder(zc - 4.0 + 0.01, 2.6, 2.6, 48).translate((0, 0, 4.0))      # Hals
+    base = base + Manifold.cylinder(0.6, 2.6, 2.6 + 0.6, 48).translate((0, 0, zc - 0.6 + 0.01))  # 45°-Übergang
+    base = base + Manifold.sphere(BALL_R, 64).translate((0, 0, BALL_Z))
     base = base + K.text_relief("PRINTER BROTHERS", 5.0, 0, -18.5, 3.39) + K.text_relief("PB DOPPELDECKER", 4.2, 0, 18.0, 3.39)
-    return base           # Oberseite Sockel bei z = 8
+    return base
 
 
-STAND_LEN = 8.0 + 28.0 + 30.0 - 1.0 - 0.3
+def ball_socket():
+    """Kugelpfanne (Lage im Gebrauch, Kugelmitte = 0): 4 Schlitze -> federnde Finger, außen konisch für den Klemmring."""
+    prof = [(0, -SOCK_OPEN), (6.2, -SOCK_OPEN), (5.4, 3.5), (5.4, 4.6), (4.0, 6.0), (4.0, POLE_IN + 6.0), (0, POLE_IN + 6.0)]
+    s = Manifold.revolve(poly(prof), 64)
+    s = s - Manifold.sphere(BALL_R, 64)
+    s = s - box(-2.15, 2.15, -2.15, 2.15, POLE_IN, POLE_IN + 7)
+    for a in (0, 90):
+        s = s - box(-0.5, 0.5, -8, 8, -SOCK_OPEN - 1, 3.0).rotate((0, 0, a + 45))
+    return s
+
+
+RING_Z = -0.4        # Unterkante Klemmring (Gebrauchslage, relativ Kugelmitte) – leicht geklemmt
+
+
+def clamp_ring():
+    """Klemmring mit konischer Bohrung: über die Pfanne nach unten schieben -> Finger klemmen die Kugel."""
+    r = Manifold.cylinder(3.0, 7.6, 7.6, 64)
+    bore = Manifold.cylinder(3.2, 6.03, 5.55, 64).translate((0, 0, -0.1))   # Kegel passend zur Pfanne (1:6.7)
+    return r - bore
 
 
 def stand_pole():
@@ -469,41 +498,50 @@ def assembled():
         P[f"B6 Fahrwerksbein {nm}"] = gear_leg(sg)
     P["B7 Windschutz"] = windscreen()
     # Antrieb (dreht): Propeller vorne flach (Spinner-Seite bei x = -3.5)
-    P["C1 Propeller"] = prop().rotate((0, 90, 0)).translate((-3.5, 0, ZC))
+    P["C1 Propeller"] = prop().rotate((0, -90, 0)).translate((0.5, 0, ZC))
     P["C2 Spinner"] = spinner().rotate((0, -90, 0)).translate((-3.5 + 0.01, 0, ZC))
     P["C3 Propellerwelle"] = shaft().rotate((0, 90, 0)).translate((SHAFT[0], 0, ZC))
     P["C4 Stellring"] = collar().rotate((0, 90, 0)).translate((COLLAR[0], 0, ZC))
-    cc = crankcase()
-    P["C5 Motorgehäuse"] = cc.rotate((0, 90, 0)).translate((10.0 - 5.0 - 0.01, 0, ZC))
-    for k in range(7):
-        a = 360 / 7 * k + 360 / 14
-        cy = cylinder().rotate((0, 90, 0)).translate((5.0 - 1.4, 0, 2.0)).rotate((0, 0, a))   # radial in der Gehäuse-Ebene
-        P[f"C6 Zylinder {k + 1}"] = cy.rotate((0, 90, 0)).translate((10.0 - 5.0 - 0.01, 0, ZC))
+    P["C5 Motor"] = engine().rotate((0, 90, 0)).translate((10.0 - 5.0 - 0.01, 0, ZC))
     # Räder (drehen) + Achse
     y_in = GEAR_Y + GEAR_T / 2 + 0.6
     La = 2 * (y_in + W_W) - 0.6
-    P["C9 Radachse"] = K.axle(La).translate((0, 0, -La / 2)).rotate((90, 0, 0)).translate((X_W, 0, Z_W))
+    P["C8 Radachse"] = K.axle(La).translate((0, 0, -La / 2)).rotate((90, 0, 0)).translate((X_W, 0, Z_W))
     wh = K.wheel(R_W, W_W)
-    P["C7 Rad rechts"] = wh.rotate((-90, 0, 0)).translate((X_W, y_in, Z_W))
-    P["C7 Rad links"] = wh.rotate((-90, 0, 0)).rotate((0, 0, 180)).translate((X_W, -y_in, Z_W))
+    P["C6 Rad rechts"] = wh.rotate((-90, 0, 0)).translate((X_W, y_in, Z_W))
+    P["C6 Rad links"] = wh.rotate((-90, 0, 0)).rotate((0, 0, 180)).translate((X_W, -y_in, Z_W))
     hc = hubcap()
-    P["C8 Radkappe rechts"] = hc.rotate((-90, 0, 0)).translate((X_W, y_in + W_W - 0.4, Z_W))
-    P["C8 Radkappe links"] = hc.rotate((-90, 0, 0)).rotate((0, 0, 180)).translate((X_W, -y_in - W_W + 0.4, Z_W))
-    P["C10 Sporn"] = skid()
-    P["C11 Pilot"] = pilot().mirror((1, 0, 0)).translate((COCK[1] - 3.0, 0, COCK[3]))
-    P["C12 Instrumentenbrett"] = panel_placed()
+    P["C7 Radkappe rechts"] = hc.rotate((-90, 0, 0)).translate((X_W, y_in + W_W - 0.4, Z_W))
+    P["C7 Radkappe links"] = hc.rotate((-90, 0, 0)).rotate((0, 0, 180)).translate((X_W, -y_in - W_W + 0.4, Z_W))
+    P["C9 Sporn"] = skid()
+    P["C10 Pilot"] = pilot().mirror((1, 0, 0)).translate((COCK[1] - 3.0, 0, COCK[3]))
+    P["C11 Instrumentenbrett"] = panel_placed()
     for sg, nm in ((1, "rechts"), (-1, "links")):
         x, z = EXH[0]
         ys = abs(interp(1, x)) * 0.94
         e = exhaust().rotate((90, 0, 0)) if sg < 0 else exhaust().rotate((-90, 0, 0))
-        P[f"C13 Auspuff {nm}"] = e.translate((x, sg * (ys - 2.3), z))
+        P[f"C12 Auspuff {nm}"] = e.translate((x, sg * (ys - 2.3), z))
     return P
 
 
 def on_stand(P):
-    base = stand_base().translate((STAND_X, 0, -30.0 - 8.0))
-    pole = stand_pole().translate((STAND_X, 0, -30.0 - 8.0 + 1.0))
-    return base, pole
+    """Ständer unter dem Flugzeug: [(Name, Teil)] – Fuß, Stab, Kugelpfanne, Klemmring."""
+    zb = STAND_Z0 + BALL_Z
+    t = (STAND_X, 0, 0)
+    return [("C13 Ständer-Fuß", stand_base().translate((STAND_X, 0, STAND_Z0))),
+            ("C14 Ständer-Stab", stand_pole().translate((STAND_X, 0, zb + POLE_IN))),
+            ("C15 Kugelpfanne", ball_socket().translate((STAND_X, 0, zb))),
+            ("C16 Klemmring", clamp_ring().translate((STAND_X, 0, zb + RING_Z)))]
+
+
+def tilted_on_stand(P, tilt=12.0):
+    """Flugzeug auf dem Ständer, um das Kugelgelenk geneigt (tilt > 0: Nase hoch). -> (Flugzeug-Dict, Ständer-Dict)"""
+    piv = (STAND_X, 0.0, STAND_Z0 + BALL_Z)
+    rot = lambda m: m.translate((-piv[0], 0, -piv[2])).rotate((0, tilt, 0)).translate(piv)
+    st = dict(on_stand(P))
+    plane = {n: rot(m) for n, m in P.items()}
+    stand = {n: (m if n == "C13 Ständer-Fuß" else rot(m)) for n, m in st.items()}
+    return plane, stand
 
 
 # ---------------------------------------------------------------- Spritzlinge (Druckausrichtung)
@@ -532,12 +570,12 @@ def kit(kind):
         y_in = GEAR_Y + GEAR_T / 2 + 0.6
         La = 2 * (y_in + W_W) - 0.6
         parts = [("C1", prop()), ("C2", spinner()), ("C3", shaft().rotate((0, 90, 0)).rotate((90, 0, 0))),
-                 ("C4", collar()), ("C5", crankcase().rotate((180, 0, 0)))]
-        parts += [("C6", cylinder()) for _ in range(7)]
-        parts += [("C7", K.wheel(R_W, W_W)), ("C7", K.wheel(R_W, W_W)), ("C8", hubcap()), ("C8", hubcap()),
-                  ("C9", K.axle(La).rotate((0, 90, 0)).rotate((90, 0, 0))), ("C10", skid().rotate(FLAT_XZ)),
-                  ("C11", pilot()), ("C12", panel()), ("C13", exhaust()), ("C13", exhaust()),
-                  ("C14", stand_base()), ("C15", stand_pole().rotate((0, 90, 0)))]
+                 ("C4", collar()), ("C5", engine().rotate((180, 0, 0)))]
+        parts += [("C6", K.wheel(R_W, W_W)), ("C6", K.wheel(R_W, W_W)), ("C7", hubcap()), ("C7", hubcap()),
+                  ("C8", K.axle(La).rotate((0, 90, 0)).rotate((90, 0, 0))), ("C9", skid().rotate(FLAT_XZ)),
+                  ("C10", pilot()), ("C11", panel()), ("C12", exhaust()), ("C12", exhaust()),
+                  ("C13", stand_base()), ("C14", stand_pole().rotate((0, 90, 0))),
+                  ("C15", ball_socket().rotate((180, 0, 0))), ("C16", clamp_ring())]
     return [(nr, m) for nr, m in parts]
 
 
@@ -582,12 +620,13 @@ def build_sprue(kind):
     W = 170.0 if kind == "B" else 166.0
     placed, runners, used_h = K.pack(kit(kind), W, 176.0, gap=4.6)
     H = used_h + 3.0 + 12.0
-    if kind == "C":       # Räder neben dem Ständer: senkrechte Läufer zwischen Ständer und Rädern
+    if runners:           # unterste Reihe: senkrechte Läufer in jede Lücke (große Teile wie der Ständer-Fuß)
         y_r = runners[0][0][1]
-        xs = sorted(m.bounding_box()[0] for m, nr in placed if nr == "C7")
-        x_base = max(m.bounding_box()[3] for m, nr in placed if nr == "C14")
-        for x in ((x_base + xs[0]) / 2, (xs[0] + 18.0 + xs[1]) / 2):
-            runners.append(((x, 1.5), (x, y_r)))
+        row = sorted((m.bounding_box() for m, _ in placed if m.bounding_box()[4] < y_r), key=lambda bb: bb[0])
+        for b0, b1 in zip(row, row[1:]):
+            if b1[0] - b0[3] > 3.4:
+                x = (b0[3] + b1[0]) / 2
+                runners.append(((x, 1.5), (x, y_r)))
     grid, gates, tags = K.sprue(placed, W, H, runners, LABELS[kind])
     grid = grid + extra_tags(placed, W, H, runners, tags)
     SPRUE_TAGS[kind] = tags
@@ -602,7 +641,7 @@ def build_sprue(kind):
 def assembly_check(P):
     nr = lambda n: n.split()[0]
     moving = {"prop": [n for n in P if nr(n) in ("C1", "C2", "C3", "C4")],
-              "wheels": [n for n in P if nr(n) in ("C7", "C8", "C9")]}
+              "wheels": [n for n in P if nr(n) in ("C6", "C7", "C8")]}
     mv = set(sum(moving.values(), []))
     statics = [n for n in P if n not in mv]
     stat = Manifold.batch_boolean([P[n] for n in statics], OpType.Add)
@@ -644,6 +683,11 @@ def main():
         check(tm, name, (180, 180, 180))
         tm.export(OUT / f"{name}.stl")
     print("Teile gesamt:", total)
+    st = dict(on_stand(P))
+    plane = Manifold.batch_boolean(list(P.values()), OpType.Add)
+    for a, b in (("C13 Ständer-Fuß", "C15 Kugelpfanne"), ("C15 Kugelpfanne", "C16 Klemmring"), ("C14 Ständer-Stab", "C15 Kugelpfanne")):
+        print(f"  Ständer {a} ∩ {b}: {(st[a] ^ st[b]).volume():.2f} mm³")
+    print(f"  Ständer-Stab ∩ Flugzeug: {(st['C14 Ständer-Stab'] ^ plane).volume():.2f} mm³, Stablänge {STAND_LEN:.1f} mm")
     return P
 
 
