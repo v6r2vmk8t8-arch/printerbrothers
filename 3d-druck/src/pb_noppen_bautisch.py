@@ -3,8 +3,10 @@
 Eigenentwurf (Funktionsprinzip: Bauplatte + Sortierfächer + Buchstütze), mehrteilig für den
 Bambu Lab A1 mini (180 x 180 mm). Alle Teile ohne Stützen.
 
-Aufbau (Gesamtmaß zusammengesteckt ca. 388 x 169 mm):
-  [Fächer links: 2 Schalen] [Bauplatte 20x16 Noppen + Ständer] [Fächer rechts: 3 Schalen]
+Aufbau (Gesamtmaß zusammengesteckt ca. 388 x 169 mm), alle Kanten gerundet:
+  [Noppenplatte links 13x20] [Bauplatte 20x16 Noppen + Ständer] [Noppenplatte rechts 13x20]
+  - Die Schalen haben unten Noppenlöcher und werden wie Bausteine aufgesteckt – überall auf
+    den Noppen (auch auf der Bauplatte). Schalen weg = mehr Baufläche.
   - Die drei Grundmodule werden unten mit Schwalbenschwanz-Keilen (Druck 7) verbunden.
   - Der Ständer sitzt hinten auf zwei Steckstiften (Druck 7) in den Lagerböcken der Bauplatte.
     Geöffnet lehnt er 20° nach hinten an der Rückwand (Anschlag), die Anleitung steht unten in
@@ -13,6 +15,9 @@ Aufbau (Gesamtmaß zusammengesteckt ca. 388 x 169 mm):
 
 Hinweis: „LEGO“ ist eine geschützte Marke – im Shop z. B. „Noppen-Bautisch“ nennen.
 
+Erst den Testblock (Druck 0) drucken: 3 Größen, markiert mit 1/2/3 Punkten. Passende Größe in
+STUD_D / HOLE_D eintragen und neu erzeugen.
+
 Aufruf:  python3 3d-druck/src/pb_noppen_bautisch.py
 """
 import sys
@@ -20,7 +25,7 @@ from pathlib import Path
 
 import numpy as np
 import trimesh
-from manifold3d import CrossSection, JoinType, Manifold, set_circular_segments
+from manifold3d import CrossSection, JoinType, Manifold, Mesh, set_circular_segments
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / ".claude/skills/stl-designer/scripts"))
@@ -33,16 +38,20 @@ NAME = "pb-noppen-bautisch"
 # ---------------------------------------------------------------- Maße
 PITCH = 8.0
 NX, NY = 20, 16            # Noppen (160 x 128 mm Baufläche)
-STUD_D = 4.95              # nach Testdruck Noppen-Ring (stehend gedruckt)
+STUD_D = 4.95              # nach Testdruck Noppen-Ring (stehend gedruckt) – mit Testblock prüfen
 STUD_H = 2.0
 STUD_CH = 0.25
+HOLE_D = 5.00              # Noppenloch unter den Schalen (klemmt auf Noppen)
+HOLE_LOOSE = 0.4           # innere Löcher etwas weiter -> Schale lässt sich gut abziehen
+HOLE_DEPTH = STUD_H + 0.3
+TEST_SIZES = [(4.85, 4.90), (4.95, 5.00), (5.05, 5.10)]   # Testblock: (Noppe, Loch), 1/2/3 Punkte
 
 W = 168.0                  # Breite Bauplatte
 BASE_H = 8.0               # Höhe Grundkörper (alle Module)
 RIM = 3.0                  # Randbreite
 RIM_TOP = 12.0             # Oberkante Rand = Auflage des zugeklappten Ständers
 STUD_Y0 = RIM + 0.5        # Beginn Noppenfeld
-LIP_T, LIP_TOP = 3.0, 11.0 # Kante vor der Anleitungs-Rinne
+LIP_T = 3.0                # Steg vor der Anleitungs-Rinne
 TRAY = 16.0                # Tiefe der Ablagerinne für das Heft
 
 # Scharnier / Ständer
@@ -60,20 +69,26 @@ WALL_GAP = 1.0             # Spalt Rolle <-> Rückwand
 WALL_T = 5.0
 OVERHANG = 2.0             # Ständer steht vorne 2 mm über (zum Aufklappen greifen)
 
-# Fächer-Module
+# Rundungen
+R_OUT = 6.0                # senkrechte Außenecken der Module
+R_TOP = 1.2                # obere Außenkanten
+R_IN = 1.0                 # Innenkanten (Ränder der Mulden)
+CHAMF = 0.5                # Fase unten (gegen Elefantenfuß)
+
+# Seitenmodule (Noppenplatten) + Schalen zum Aufstecken
 SIDE_W = 110.0
-POCKET = 3.0               # Tiefe der Schalen-Mulden
-EDGE, DIV = 4.0, 3.0       # Rand / Steg zwischen den Mulden
-BIN_CL = 0.4               # Spiel Schale <-> Mulde je Seite
+SNX, SNY = 13, 20          # Noppen je Seitenplatte
 BIN_H = 28.0
-BIN_WALL, BIN_FLOOR = 1.6, 1.6
-BIN_R = 6.0                # Eckradius Schale
+BIN_WALL = 1.6
+BIN_FLOOR = HOLE_DEPTH + 1.4
+BIN_R = 4.0                # Eckradius Schale
+BIN_SCOOP = 6.0            # gerundeter Boden innen (Steine lassen sich herausschieben)
+BINS_LEFT = [(0, 0, 13, 10), (0, 10, 13, 10)]                    # (Spalte, Reihe, Breite, Tiefe) in Noppen
+BINS_RIGHT = [(0, 0, 13, 7), (0, 7, 13, 7), (0, 14, 13, 6)]
 
 # Verbinder
 KEY_DEPTH, KEY_T, KEY_CL = 4.0, 3.8, 0.15
 KEY_Y = (35.0, 125.0)
-
-CORNER_R = 10.0            # Außenecken Gesamttisch
 
 # abgeleitete Größen
 Z_AXIS = RIM_TOP + BARREL_R                      # Plattenunterseite liegt auf dem Rand
@@ -84,15 +99,17 @@ Y_WALL = Y_AXIS + BARREL_R + WALL_GAP
 D = Y_WALL + WALL_T                              # Tiefe aller Module
 
 
+WALL_R = WALL_T / 2 - 0.1   # Rückwand oben halbrund
+
+
 def wall_height():
-    """Höhe der Rückwand, an deren Oberkante die Platten-Rückseite bei OPEN_DEG anliegt."""
+    """Höhe der Rückwand: die Platten-Rückseite liegt bei OPEN_DEG auf der runden Oberkante an."""
     t = np.radians(OPEN_DEG)
-    u = np.array([np.cos(t), np.sin(t)])          # Plattenrichtung (y_rel nach vorn, z)
-    n = np.array([-np.sin(t), np.cos(t)])         # Normale (zugeklappt = oben)
+    n = np.array([-np.sin(t), np.cos(t)])         # Normale der Platte (zugeklappt = oben)
     back = -(BARREL_R - PANEL_T)                  # Rückseite der Platte bei n = -0.5
-    yr = -(Y_WALL - Y_AXIS)
-    s = (yr - back * n[0]) / u[0]
-    return Z_AXIS + s * u[1] + back * n[1]
+    yc = -(Y_WALL + WALL_R - Y_AXIS)              # Mittelpunkt der Rundung (relativ zur Achse)
+    zc = (back + WALL_R - yc * n[0]) / n[1]
+    return Z_AXIS + zc + WALL_R
 
 
 H_WALL = wall_height()
@@ -112,11 +129,68 @@ def rrect(x0, x1, y0, y1, r):
     return cs.offset(-r, JoinType.Round).offset(r, JoinType.Round) if r > 0 else cs
 
 
-FOOT = rrect(-SIDE_W, W + SIDE_W, 0, D, CORNER_R)   # Gesamt-Grundriss (runde Außenecken)
+def rbox(x0, x1, y0, y1, z0, z1, rv, rt=0.0, rb=0.0, cb=0.0, flare=0.0, nc=10, na=6):
+    """Quader mit runden senkrechten Ecken (rv), runder Oberkante (rt), runder (rb) oder gefaster (cb)
+    Unterkante. flare > 0 (für Ausschnitte): oben nach außen gerundet -> runde Kante an der Öffnung."""
+    prof = []
+    if rb > 0:
+        prof += [(z0 + rb * (1 - np.cos(a)), rb * (1 - np.sin(a))) for a in np.linspace(0, np.pi / 2, na + 1)]
+    elif cb > 0:
+        prof += [(z0, cb), (z0 + cb, 0.0)]
+    else:
+        prof += [(z0, 0.0)]
+    if rt > 0:
+        prof += [(z1 - rt * (1 - np.cos(a)), rt * (1 - np.sin(a))) for a in np.linspace(np.pi / 2, 0, na + 1)]
+    elif flare > 0:
+        zs = z1 - 1.0
+        prof += [(zs - flare + flare * np.sin(a), -flare + flare * np.cos(a)) for a in np.linspace(0, np.pi / 2, na + 1)]
+        prof += [(z1, -flare)]
+    else:
+        prof += [(z1, 0.0)]
+    rings = []
+    for z, ins in prof:
+        rc = max(rv - ins, 0.02)
+        xa, xb, ya, yb = x0 + ins + rc, x1 - ins - rc, y0 + ins + rc, y1 - ins - rc
+        pts = []
+        for (cx, cy, a0) in ((xb, yb, 0), (xa, yb, 90), (xa, ya, 180), (xb, ya, 270)):
+            for a in np.radians(np.linspace(a0, a0 + 90, nc + 1)):
+                pts.append((cx + rc * np.cos(a), cy + rc * np.sin(a), z))
+        rings.append(pts)
+    N = len(rings[0])
+    V = [p for r in rings for p in r] + [((x0 + x1) / 2, (y0 + y1) / 2, prof[0][0]), ((x0 + x1) / 2, (y0 + y1) / 2, prof[-1][0])]
+    cb_, ct_ = len(V) - 2, len(V) - 1
+    T = []
+    for i in range(len(rings) - 1):
+        for k in range(N):
+            a_, b_ = i * N + k, i * N + (k + 1) % N
+            c_, d_ = b_ + N, a_ + N
+            T += [(a_, b_, c_), (a_, c_, d_)]
+    top = (len(rings) - 1) * N
+    for k in range(N):
+        T.append((cb_, (k + 1) % N, k))
+        T.append((ct_, top + k, top + (k + 1) % N))
+    return Manifold(Mesh(vert_properties=np.array(V, np.float32), tri_verts=np.array(T, np.uint32)))
 
 
-def slab(x0, x1, h):
-    return Manifold.extrude(FOOT ^ rrect(x0, x1, -1, D + 1, 0), h)
+def studs(x_first, y_first, nx, ny, z, d=None):
+    r = (d or STUD_D) / 2
+    st = Manifold.cylinder(STUD_H - STUD_CH + 0.01, r, r) + \
+        Manifold.cylinder(STUD_CH, r, r - STUD_CH).translate((0, 0, STUD_H - STUD_CH))
+    return Manifold.compose([st.translate((x_first + i * PITCH, y_first + j * PITCH, z - 0.01))
+                             for i in range(nx) for j in range(ny)])
+
+
+def stud_holes(x_first, y_first, nx, ny, d=None, loose_inside=True):
+    """Noppenlöcher von unten (mit Einführfase), am Rand klemmend, innen etwas weiter."""
+    out = []
+    for i in range(nx):
+        for j in range(ny):
+            edge = i in (0, nx - 1) or j in (0, ny - 1)
+            r = ((d or HOLE_D) + (0 if edge or not loose_inside else HOLE_LOOSE)) / 2
+            h = Manifold.cylinder(HOLE_DEPTH + 0.01, r, r).translate((0, 0, -0.01)) + \
+                Manifold.cylinder(0.41, r + 0.4, r).translate((0, 0, -0.01))
+            out.append(h.translate((x_first + i * PITCH, y_first + j * PITCH, 0)))
+    return Manifold.compose(out)
 
 
 BOWTIE = [(-12, -7), (0, -4), (12, -7), (12, 7), (0, 4), (-12, 7)]
@@ -138,33 +212,24 @@ def key_part():
 
 # ---------------------------------------------------------------- Bauplatte
 def bauplatte():
-    m = slab(0, W, BASE_H)
-    # Rand vorne + seitlich bis zur Kante
-    rim = box(0, W, 0, RIM, BASE_H - 0.01, RIM_TOP) + box(0, RIM, 0, Y_LIP0, BASE_H - 0.01, RIM_TOP) \
-        + box(W - RIM, W, 0, Y_LIP0, BASE_H - 0.01, RIM_TOP)
-    notch = Manifold.cylinder(RIM + 2, 25, 25).rotate((-90, 0, 0)).translate((W / 2, -1, BASE_H + 0.6 + 25))
-    m = m + (rim - notch)
+    m = rbox(0, W, 0, D, 0, RIM_TOP, R_OUT, rt=R_TOP, cb=CHAMF)                        # Körper bis Randhöhe
+    m = m + rbox(0, W, Y_AXIS - 7, D, 0, Z_AXIS + 7, R_OUT, rt=1.5, cb=CHAMF)         # Lagerböcke hinten
+    # Mulden: Noppenfeld, Anleitungs-Rinne, Freiraum für die Scharnierrolle
+    m = m - rbox(RIM, W - RIM, RIM, Y_LIP0, BASE_H, RIM_TOP + 1, 1.5, flare=R_IN)
+    m = m - rbox(BLOCK_W, W - BLOCK_W, Y_LIP0 + LIP_T, Y_WALL + 3, BASE_H, RIM_TOP + 1, 1.5, flare=R_IN)
+    slot = rbox(BLOCK_W, W - BLOCK_W, Y_AXIS - 9, Y_WALL, BASE_H, Z_AXIS + 8, 1.5, flare=R_IN)
+    m = m - slot
+    # Griffmulde vorne im Rand
+    m = m - Manifold.sphere(25, 96).scale((1, 0.35, 1)).translate((W / 2, -4, BASE_H + 0.6 + 25))
+    # Rückwand = Anschlag, oben halbrund
+    m = m + rbox(4, W - 4, Y_WALL, D, Z_AXIS, H_WALL, WALL_R, rt=WALL_R)
     # Noppen
-    r = STUD_D / 2
-    stud = Manifold.cylinder(STUD_H - STUD_CH + 0.01, r, r) + \
-        Manifold.cylinder(STUD_CH, r, r - STUD_CH).translate((0, 0, STUD_H - STUD_CH))
     x0 = W / 2 - (NX - 1) / 2 * PITCH
-    studs = [stud.translate((x0 + i * PITCH, STUD_Y0 + PITCH / 2 + j * PITCH, BASE_H - 0.01))
-             for i in range(NX) for j in range(NY)]
-    m = m + Manifold.compose(studs)
-    # Kante vor der Ablagerinne
-    m = m + box(RIM, W - RIM, Y_LIP0, Y_LIP0 + LIP_T, BASE_H - 0.01, LIP_TOP)
-    # Lagerböcke mit Stiftloch + Senkung für den Kopf
-    for xa, xb, xo, sgn in ((0, BLOCK_W, 0, 1), (W - BLOCK_W, W, W, -1)):
-        blk = box(xa, xb, Y_AXIS - 7, D, BASE_H - 0.01, Z_AXIS + 7)
-        blk = blk - cyl_x(xa - 1, xb + 1, Y_AXIS, Z_AXIS, HOLE_PRESS / 2)
-        cb = cyl_x(-HEAD_T - 0.2, HEAD_T + 0.2, Y_AXIS, Z_AXIS, HEAD_D / 2 + 0.3)
-        blk = blk - cb.translate((xo, 0, 0))
-        m = m + blk
-    # Rückwand = Anschlag (Oberkante vorne leicht gerundet)
-    wall = box(0, W, Y_WALL, D, BASE_H - 0.01, H_WALL - 1.0) + \
-        cyl_x(0, W, Y_WALL + 1.0, H_WALL - 1.0, 1.0) + box(0, W, Y_WALL + 1.0, D, H_WALL - 1.5, H_WALL)
-    m = m + wall
+    m = m + studs(x0, STUD_Y0 + PITCH / 2, NX, NY, BASE_H)
+    # Stiftlöcher + Senkung für den Kopf
+    for xa, xb, xo in ((0, BLOCK_W, 0), (W - BLOCK_W, W, W)):
+        m = m - cyl_x(xa - 1, xb + 1, Y_AXIS, Z_AXIS, HOLE_PRESS / 2)
+        m = m - cyl_x(-HEAD_T - 0.2, HEAD_T + 0.2, Y_AXIS, Z_AXIS, HEAD_D / 2 + 0.3).translate((xo, 0, 0))
     return m - key_pockets()
 
 
@@ -174,13 +239,18 @@ LP = Y_AXIS + OVERHANG                           # Länge ab Drehachse bis Vorde
 
 
 def staender():
-    plate = Manifold.extrude(rrect(PX0, PX1, -OVERHANG, Y_AXIS + 20, 6), PANEL_T) \
-        .translate((0, 0, Z_AXIS - BARREL_R)) ^ (box(PX0, PX1, -OVERHANG - 1, Y_AXIS, 0, 99))
-    m = plate + cyl_x(PX0, PX1, Y_AXIS, Z_AXIS, BARREL_R)
+    zb = Z_AXIS - BARREL_R
+    plate = rbox(PX0, PX1, -OVERHANG, Y_AXIS + 14, zb, zb + PANEL_T, 6, rt=1.5, cb=0.4) ^ \
+        box(PX0 - 1, PX1 + 1, -OVERHANG - 1, Y_AXIS, 0, 99)
+    ch = 0.6
+    barrel = cyl_x(PX0 + ch, PX1 - ch, Y_AXIS, Z_AXIS, BARREL_R)
+    cone = Manifold.cylinder(ch + 0.01, BARREL_R - ch, BARREL_R).rotate((0, 90, 0))
+    barrel = barrel + cone.translate((PX0, Y_AXIS, Z_AXIS)) + cone.rotate((0, 0, 180)).translate((PX1, Y_AXIS, Z_AXIS))
+    m = plate + barrel
     m = m - cyl_x(PX0 - 1, PX0 + PIN_IN + 0.5, Y_AXIS, Z_AXIS, HOLE_FREE / 2)
     m = m - cyl_x(PX1 - PIN_IN - 0.5, PX1 + 1, Y_AXIS, Z_AXIS, HOLE_FREE / 2)
-    # Griffmulde vorne in der Oberseite (zum Aufklappen)
-    m = m - Manifold.cylinder(40, 14, 14).rotate((0, 90, 0)).translate((W / 2 - 20, -OVERHANG - 6, Z_AXIS - BARREL_R + PANEL_T + 12.2))
+    # Griffmulde vorne in der Oberseite (zum Aufklappen), weich auslaufend
+    m = m - Manifold.sphere(30, 96).scale((1, 0.5, 1)).translate((W / 2, -OVERHANG - 4, zb + PANEL_T + 28.4))
     return m
 
 
@@ -188,26 +258,45 @@ def rot_panel(m, deg):
     return m.translate((0, -Y_AXIS, -Z_AXIS)).rotate((-deg, 0, 0)).translate((0, Y_AXIS, Z_AXIS))
 
 
-# ---------------------------------------------------------------- Fächer-Module + Schalen
+# ---------------------------------------------------------------- Seitenplatten + Schalen
+def side_grid(x0):
+    """Erste Noppenmitte einer Seitenplatte."""
+    return x0 + (SIDE_W - SNX * PITCH) / 2 + PITCH / 2, STUD_Y0 + PITCH / 2
+
+
+def faecher(x0, n=None):
+    """Seitenplatte mit 13 x 20 Noppen."""
+    m = rbox(x0, x0 + SIDE_W, 0, D, 0, BASE_H, R_OUT, rt=R_TOP, cb=CHAMF)
+    sx, sy = side_grid(x0)
+    return m + studs(sx, sy, SNX, SNY, BASE_H) - key_pockets()
+
+
 def pockets(x0, n):
-    ys = (D - 2 * EDGE - (n - 1) * DIV) / n
-    return [(x0 + EDGE, x0 + SIDE_W - EDGE, EDGE + k * (ys + DIV), EDGE + k * (ys + DIV) + ys) for k in range(n)]
+    """Lage der Schalen (Außenmaß) auf einer Seitenplatte: n=2 links, n=3 rechts."""
+    sx, sy = side_grid(x0)
+    lay = BINS_LEFT if n == 2 else BINS_RIGHT
+    g = 0.1
+    return [(sx - 4 + i * PITCH + g, sx - 4 + (i + ni) * PITCH - g, sy - 4 + j * PITCH + g, sy - 4 + (j + nj) * PITCH - g)
+            for (i, j, ni, nj) in lay]
 
 
-def faecher(x0, n):
-    m = slab(x0, x0 + SIDE_W, BASE_H)
-    for (a, b, c, d) in pockets(x0, n):
-        m = m - Manifold.extrude(rrect(a, b, c, d, BIN_R + BIN_CL), POCKET + 1).translate((0, 0, BASE_H - POCKET))
-    return m - key_pockets()
+def schale(a, b, c, d, hole_d=None):
+    """Steck-Schale (z = 0 .. BIN_H), unten Noppenlöcher im 8-mm-Raster."""
+    m = rbox(a, b, c, d, 0, BIN_H, BIN_R, rt=BIN_WALL / 2, cb=0.4)
+    w = BIN_WALL
+    m = m - rbox(a + w, b - w, c + w, d - w, BIN_FLOOR, BIN_H + 1, BIN_R - w, rb=BIN_SCOOP, flare=0.6)
+    nx, ny = round((b - a + 0.2) / PITCH), round((d - c + 0.2) / PITCH)
+    return m - stud_holes(a - 0.1 + 4, c - 0.1 + 4, nx, ny, hole_d)
 
 
-def schale(a, b, c, d):
-    a, b, c, d = a + BIN_CL, b - BIN_CL, c + BIN_CL, d - BIN_CL
-    outer = Manifold.extrude(rrect(a, b, c, d, BIN_R), BIN_H)
-    ch = Manifold.extrude(rrect(a + 0.4, b - 0.4, c + 0.4, d - 0.4, BIN_R - 0.4), 0.41)   # Fase unten
-    outer = outer - Manifold.extrude(rrect(a - 5, b + 5, c - 5, d + 5, 0), 0.4) + ch
-    inner = Manifold.extrude(rrect(a + BIN_WALL, b - BIN_WALL, c + BIN_WALL, d - BIN_WALL, BIN_R - BIN_WALL), BIN_H)
-    return outer - inner.translate((0, 0, BIN_FLOOR))
+def testblock(stud_d, hole_d, dots):
+    """2x2-Probestein: oben Noppen, unten Löcher; Punkte an der Seite = Größe 1/2/3."""
+    m = rbox(0.1, 15.9, 0.1, 15.9, 0, 9.6, 0.8, rt=0.5, cb=0.3)
+    m = m + studs(4, 4, 2, 2, 9.6, stud_d)
+    m = m - stud_holes(4, 4, 2, 2, hole_d, loose_inside=False)
+    for k in range(dots):
+        m = m - Manifold.sphere(0.9, 32).translate((8 + (k - (dots - 1) / 2) * 3.2, 0.1, 5.5))
+    return m
 
 
 def stift():
@@ -249,7 +338,7 @@ def main():
     panel = staender()
     left, right = faecher(-SIDE_W, 2), faecher(W, 3)
     bins = [schale(*p) for p in pockets(-SIDE_W, 2)] + [schale(*p) for p in pockets(W, 3)]
-    bins_pl = [b.translate((0, 0, BASE_H - POCKET)) for b in bins]
+    bins_pl = [b.translate((0, 0, BASE_H)) for b in bins]
 
     # --- Kollisionsprüfung Ständer gegen Bauplatte über den Schwenkbereich
     worst = 0.0
@@ -260,17 +349,21 @@ def main():
     print(f"Schwenk 0.5–{OPEN_DEG - 0.5:.0f}°: max. Überschneidung {worst:.3f} mm³ | "
           f"bei {OPEN_DEG + 2:.0f}° {over:.1f} mm³ (Anschlag) | zu, 0.05 tiefer: {closed:.1f} mm³ (liegt auf)")
     bin_hit = sum((b ^ (left + right)).volume() for b in bins_pl)
-    print(f"Schalen in Mulden: Überschneidung {bin_hit:.3f} mm³")
+    print(f"Schalen auf den Noppen: Überschneidung {bin_hit:.3f} mm³ (0 = Noppen passen in die Löcher)")
+    for nm, m in (("Bauplatte", base), ("Ständer", panel), ("Seite links", left), ("Seite rechts", right), ("Schale", bins[0])):
+        print(f"  {nm}: {len(m.decompose())} Körper")
 
     # --- Drucke
     pin = stift()
+    tests = [testblock(sd, hd, k + 1).translate((k * 22, 0, 0)) for k, (sd, hd) in enumerate(TEST_SIZES)]
     plates = {
+        "druck0_testblock-2x2_3-groessen": to_bed(Manifold.compose(tests)),
         "druck1_bauplatte": to_bed(base),
         "druck2_anleitungs-staender": to_bed(panel),   # Sichtseite (vorne) liegt unten
-        "druck3_faecher-links": to_bed(left),
-        "druck4_faecher-rechts": to_bed(right),
+        "druck3_noppenplatte-links": to_bed(left),
+        "druck4_noppenplatte-rechts": to_bed(right),
         "druck5_schalen-gross-2x": arrange(bins[:2]),
-        "druck6_schalen-klein-3x": arrange(bins[2:]),
+        "druck6_schalen-klein-3x": arrange(bins[2:], 4),
         "druck7_kleinteile_2-stifte_4-keile": arrange([pin, pin, key_part(), key_part(), key_part(), key_part()], 5, 1),
     }
     for name, m in plates.items():
