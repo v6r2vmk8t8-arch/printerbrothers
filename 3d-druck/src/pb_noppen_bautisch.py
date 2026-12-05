@@ -5,6 +5,7 @@ Bambu Lab A1 mini (180 x 180 mm). Alle Teile ohne Stützen.
 
 Aufbau (Gesamtmaß zusammengesteckt ca. 388 x 169 mm), alle Kanten gerundet:
   [Noppenplatte links 13x20] [Bauplatte 20x16 Noppen + Ständer] [Noppenplatte rechts 13x20]
+  - Seitenplatten: abwechselnd eine Reihe Noppen, eine Reihe glatt (Schalen klemmen sanfter).
   - Die Schalen haben unten Noppenlöcher und werden wie Bausteine aufgesteckt – überall auf
     den Noppen (auch auf der Bauplatte). Schalen weg = mehr Baufläche.
   - Die drei Grundmodule werden unten mit Schwalbenschwanz-Keilen (Druck 7) verbunden.
@@ -77,7 +78,8 @@ CHAMF = 0.5                # Fase unten (gegen Elefantenfuß)
 
 # Seitenmodule (Noppenplatten) + Schalen zum Aufstecken
 SIDE_W = 110.0
-SNX, SNY = 13, 20          # Noppen je Seitenplatte
+SNX, SNY = 13, 20          # Noppenraster je Seitenplatte
+SIDE_ROW_STEP = 2          # nur jede 2. Reihe Noppen (dazwischen glatt) -> Schalen gehen leichter ab
 BIN_H = 28.0
 BIN_WALL = 1.6
 BIN_FLOOR = HOLE_DEPTH + 1.4
@@ -172,12 +174,12 @@ def rbox(x0, x1, y0, y1, z0, z1, rv, rt=0.0, rb=0.0, cb=0.0, flare=0.0, nc=10, n
     return Manifold(Mesh(vert_properties=np.array(V, np.float32), tri_verts=np.array(T, np.uint32)))
 
 
-def studs(x_first, y_first, nx, ny, z, d=None):
+def studs(x_first, y_first, nx, ny, z, d=None, row_step=1):
     r = (d or STUD_D) / 2
     st = Manifold.cylinder(STUD_H - STUD_CH + 0.01, r, r) + \
         Manifold.cylinder(STUD_CH, r, r - STUD_CH).translate((0, 0, STUD_H - STUD_CH))
     return Manifold.compose([st.translate((x_first + i * PITCH, y_first + j * PITCH, z - 0.01))
-                             for i in range(nx) for j in range(ny)])
+                             for i in range(nx) for j in range(0, ny, row_step)])
 
 
 def stud_holes(x_first, y_first, nx, ny, d=None, loose_inside=True):
@@ -268,7 +270,7 @@ def faecher(x0, n=None):
     """Seitenplatte mit 13 x 20 Noppen."""
     m = rbox(x0, x0 + SIDE_W, 0, D, 0, BASE_H, R_OUT, rt=R_TOP, cb=CHAMF)
     sx, sy = side_grid(x0)
-    return m + studs(sx, sy, SNX, SNY, BASE_H) - key_pockets()
+    return m + studs(sx, sy, SNX, SNY, BASE_H, row_step=SIDE_ROW_STEP) - key_pockets()
 
 
 def pockets(x0, n):
