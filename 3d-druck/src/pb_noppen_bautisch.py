@@ -38,10 +38,10 @@ NAME = "pb-noppen-bautisch"
 # ---------------------------------------------------------------- Maße
 PITCH = 8.0
 NX, NY = 20, 16            # Noppen (160 x 128 mm Baufläche)
-STUD_D = 4.95              # nach Testdruck Noppen-Ring (stehend gedruckt) – mit Testblock prüfen
+STUD_D = 5.05              # Testblock Größe 3 (3 Punkte) passt am besten
 STUD_H = 2.0
 STUD_CH = 0.25
-HOLE_D = 5.00              # Noppenloch unter den Schalen (klemmt auf Noppen)
+HOLE_D = 5.10              # Noppenloch unter den Schalen (Testblock Größe 3)
 HOLE_LOOSE = 0.4           # innere Löcher etwas weiter -> Schale lässt sich gut abziehen
 HOLE_DEPTH = STUD_H + 0.3
 TEST_SIZES = [(4.85, 4.90), (4.95, 5.00), (5.05, 5.10)]   # Testblock: (Noppe, Loch), 1/2/3 Punkte
