@@ -1,4 +1,4 @@
-"""Eigener Printer-Brothers-Drache (frei verkäuflich, eigenes Design) – aufgerichtet, Flügel offen,
+"""Eigener Printer-Brothers-Drache (frei verkäuflich, eigenes Design) – geduckt auf allen vieren, Flügel hoch offen,
 Maul offen nach vorne unten. Optional mit Feuerstrahl + PB-Logo-Plakette (wie pb_drachen_feuer_v1).
 
 Bauweise: Signed-Distance-Feld aus weich verschmolzenen Grundformen (Röhren mit verlaufendem Radius,
@@ -140,164 +140,173 @@ def cone(F, base, tip, r0, r1=0.25, k=0.8, n=6, bend=(0, 0, 0)):
 
 
 # ---------------------------------------------------------------- Drache
-MOUTH = np.array([0.0, -38.5, 88.0])   # Mitte des offenen Mauls (für den Feuerstrahl)
+MOUTH = np.array([0.0, -50.5, 73.5])   # Mitte des offenen Mauls (für den Feuerstrahl)
+
+
+def frame(tang, up=(0, 0, 1.0)):
+    """Rotationsmatrix: Spalten = (seitlich, oben, längs)."""
+    t = np.asarray(tang, float); t /= np.linalg.norm(t)
+    u = np.asarray(up, float); u = u - (u @ t) * t; u /= np.linalg.norm(u)
+    return np.column_stack([np.cross(u, t), u, t])
+
+
+def jaw(F, path, widths, heights, k=1.4, bumps=0.0):
+    """Ein durchgehender, flacher Kiefer aus überlappenden Ellipsoiden (keine Mittelspalte)."""
+    path = np.asarray(path, float)
+    for i, (p, w, h) in enumerate(zip(path, widths, heights)):
+        tang = path[min(i + 1, len(path) - 1)] - path[max(i - 1, 0)]
+        step = np.linalg.norm(path[1] - path[0])
+        ellipsoid(F, p, (w, h, step * 1.1 + h * 0.6), k=k, rot=frame(tang), bumps=bumps)
+
+
+def spine_spikes(F, pts, radii, zmin=12.0, every=(0.0, 0.5), scale=0.55, smax=5.5):
+    for i in range(len(pts) - 1):
+        for t in every:
+            p = pts[i] + (pts[i + 1] - pts[i]) * t
+            r = radii[i] + (radii[i + 1] - radii[i]) * t
+            if p[2] < zmin:
+                continue
+            tang = pts[i + 1] - pts[i]; tang /= np.linalg.norm(tang)
+            n = np.array([0, 0.35, 1.0]); n = n - (n @ tang) * tang; n /= np.linalg.norm(n)
+            size = np.clip(r * scale, 1.4, smax)
+            base = p + n * (r - 0.8)
+            cone(F, base, base + n * size + tang * size * 0.75, size * 0.34, 0.15, k=0.7, n=4)
 
 
 def build_dragon():
-    F = Field((-72, -50, -1.0), (72, 50, 122), VOX)
-    B = 0.13   # Schuppen-Höhe
+    F = Field((-80, -62, -1.0), (80, 66, 126), VOX)
+    B = 0.16   # Schuppen-Höhe
+    from scipy.interpolate import interp1d
 
-    # Rumpf + Hals + Kopfansatz als eine Röhre
-    spine = np.array([[0, 16, 19], [0, 9, 27], [0, 3, 38], [0, -2, 50], [0, -5, 59], [0, -6, 68],
-                      [0, -3, 77], [0, -4, 85], [0, -10, 92], [0, -17, 95.5]])
-    srad = np.array([9.5, 12.0, 12.8, 11.0, 8.8, 7.0, 6.0, 5.5, 5.2, 5.4])
-    tube(F, spine, srad, k=3.0, bumps=B)
-    # Brust/Bauch-Platten: etwas vorgewölbt
-    ellipsoid(F, (0, -3, 38), (9.5, 8, 14), k=3.0)
-    ellipsoid(F, (0, 12, 24), (12, 11, 9), k=3.0, bumps=B)          # Becken
+    # Rumpf (geduckt, Brust erhoben) + S-Hals bis zum Kopf
+    spine = np.array([[0, 32, 21], [0, 20, 28], [0, 8, 33], [0, -4, 37], [0, -12, 44], [0, -15, 54],
+                      [0, -12, 64], [0, -14, 73], [0, -21, 80], [0, -29, 83]])
+    srad = np.array([10.5, 14.0, 15.0, 15.0, 12.8, 10.0, 8.6, 7.8, 7.2, 7.0])
+    tube(F, spine, srad, k=3.5, bumps=B)
+    ellipsoid(F, (0, 19, 25), (14.5, 15, 13), k=4.0, bumps=B)          # Becken
+    ellipsoid(F, (0, -6, 33), (14, 13, 15), k=4.0, bumps=B)             # Brustkorb
+    # Bauchplatten an Brust und Hals
+    sfun = interp1d(np.arange(len(spine)), spine, axis=0); rfun = interp1d(np.arange(len(spine)), srad)
+    for t in np.arange(2.3, 8.7, 0.3):
+        p, r = sfun(t), float(rfun(t))
+        tang = sfun(min(t + 0.05, 9)) - sfun(max(t - 0.05, 0))
+        R = frame(tang, up=(0, -1.0, -0.2))
+        ellipsoid(F, p + R[:, 1] * (r * 0.8), (r * 0.62, r * 0.32, 1.35), k=0.5, rot=R)
 
-    # Schwanz – liegt am Boden und schwingt nach rechts vorne (Standfläche)
-    tail = np.r_[bez((0, 18, 18), (0, 30, 8), (2, 34, 3), (14, 36, 2.8), 8),
-                 bez((14, 36, 2.8), (30, 37, 2.6), (40, 24, 2.2), (38, 8, 1.9), 8)[1:]]
-    trad = np.linspace(8.0, 1.6, len(tail)) ** 1.0
-    trad[:4] = np.linspace(8.0, 4.6, 4)
-    tail[:, 2] = np.maximum(tail[:, 2], trad - 0.4)                 # liegt auf (leicht abgeflacht)
-    tube(F, tail, trad, k=2.5, bumps=B)
-    # Schwanzspitze: flache Spaten-Klinge
+    # Schwanz – schwingt hinten herum und liegt am Boden
+    tail = np.r_[bez((0, 32, 21), (0, 44, 12), (2, 52, 5), (14, 56, 3.6), 8),
+                 bez((14, 56, 3.6), (30, 58, 3.0), (44, 46, 2.6), (44, 28, 2.2), 9)[1:]]
+    trad = np.r_[np.linspace(10.5, 5.0, 6), np.linspace(4.6, 1.8, len(tail) - 6)]
+    tail[:, 2] = np.maximum(tail[:, 2], trad - 0.6)
+    tube(F, tail, trad, k=3.0, bumps=B)
     tip = tail[-1]
     for s in (-1, 1):
-        a, b, c = tip + (0, 1.5, 0), tip + (s * 5.0, -4, 0.0), tip + (0, -10, 0.0)
+        a, b, c = tip + (0, 1.5, 0.3), tip + (s * 5.5, -5, 0.3), tip + (0, -11, 0.3)
         F.add(np.minimum(a, np.minimum(b, c)) - 2, np.maximum(a, np.maximum(b, c)) + 2,
-              lambda X, Y, Z, a=a, b=b, c=c: tri_dist(X, Y, Z, a, b, c) - 0.9, 0.8)
+              lambda X, Y, Z, a=a, b=b, c=c: tri_dist(X, Y, Z, a, b, c) - 1.0, 0.8)
 
-    # Bauchplatten vorne an Hals und Brust
-    from scipy.interpolate import interp1d
-    sfun = interp1d(np.arange(len(spine)), spine, axis=0); rfun = interp1d(np.arange(len(spine)), srad)
-    for t in np.arange(1.2, 8.6, 0.32):
-        p, r = sfun(t), float(rfun(t))
-        tang = sfun(min(t + 0.05, 9)) - sfun(max(t - 0.05, 0)); tang /= np.linalg.norm(tang)
-        n = np.array([0, -1.0, 0]); n = n - (n @ tang) * tang; n /= np.linalg.norm(n)
-        R = np.column_stack([[1.0, 0, 0], n, tang])
-        ellipsoid(F, p + n * (r * 0.78), (r * 0.62, r * 0.32, 1.25), k=0.5, rot=R)
+    # Hinterbeine: kräftige Oberschenkel, gehockt
+    for s in (-1, 1):
+        hip, knee, ank, heel = (s * 12, 20, 27), (s * 20, 6, 16), (s * 19, 22, 6), (s * 19, 15, 2.6)
+        ellipsoid(F, (s * 15, 14, 22), (8.5, 12, 10), k=3.0, rot=frame((0, -1, -0.6), up=(s * 1.0, 0, 0.3)), bumps=B)
+        tube(F, [hip, knee], [9.0, 6.2], k=3.0, bumps=B)
+        tube(F, [knee, ank], [5.8, 3.8], k=2.0, bumps=B)
+        tube(F, [ank, heel], [3.8, 3.4], k=1.5, bumps=B)
+        for tx, ty in ((-4.5, -9), (0, -11), (4.5, -9)):
+            toe = np.array((s * 19 + tx * s, 15 + ty, 2.0))
+            tube(F, [heel, toe], [2.8, 1.8], k=1.2)
+            cone(F, toe, toe + (tx * s * 0.15, -4.0, -1.8), 1.5, 0.22, k=0.4, n=4)
+        tube(F, [heel, (s * 19, 26, 1.8)], [2.2, 1.2], k=1.0)
 
-    # Hinterbeine
+    # Vorderbeine: stehen am Boden, Ellbogen nach außen
     for s in (-1, 1):
-        hip, knee, ank = (s * 9, 11, 22), (s * 15, -1, 15), (s * 15.5, 9, 5.5)
-        tube(F, [hip, knee], [8.5, 5.5], k=3.0, bumps=B)
-        tube(F, [knee, ank], [5.0, 3.0], k=2.0, bumps=B)
-        heel = (s * 15.5, 3, 2.2)
-        tube(F, [ank, heel], [3.0, 2.8], k=1.5)
-        for tx, ty in ((-4, -9), (0, -10.5), (4, -8.5)):
-            toe = np.array((s * 15.5 + tx * s, ty, 1.8))
-            tube(F, [heel, toe], [2.2, 1.5], k=1.0)
-            cone(F, toe, toe + (tx * s * 0.15, -3.2, -1.6), 1.2, 0.2, k=0.4, n=4)
-        tube(F, [heel, (s * 15.5, 10, 1.6)], [1.8, 1.0], k=1.0)       # Hinterzehe
+        sh, el, wr, hand = (s * 11, -9, 41), (s * 19, -11, 24), (s * 15, -21, 7), (s * 15, -25, 2.6)
+        ellipsoid(F, (s * 11, -9, 40), (7, 9, 8), k=3.0, bumps=B)          # Schultermuskel
+        tube(F, [sh, el], [7.0, 5.0], k=2.5, bumps=B)
+        tube(F, [el, wr], [4.8, 3.2], k=2.0, bumps=B)
+        tube(F, [wr, hand], [3.2, 3.0], k=1.5)
+        for a in (-1.5, -0.5, 0.5, 1.5):
+            f1 = np.array(hand) + (s * a * 2.4, -5.5, -0.4)
+            tube(F, [hand, f1], [2.0, 1.4], k=0.8)
+            cone(F, f1, f1 + (s * a * 0.5, -3.2, -1.9), 1.2, 0.2, k=0.3, n=4)
+        cone(F, el, np.array(el) + (s * 3, 4, -1), 1.6, 0.2, k=0.6, n=4)         # Ellbogen-Sporn
 
-    # Vorderbeine – angewinkelt, Krallen nach vorne
-    for s in (-1, 1):
-        sh, el, wr = (s * 8, -3, 53), (s * 13.5, -6, 42), (s * 11, -15, 45)
-        tube(F, [sh, el], [5.0, 3.2], k=2.5, bumps=B)
-        tube(F, [el, wr], [3.0, 2.2], k=1.5, bumps=B)
-        for a in (-1, 0, 1):
-            f1 = np.array(wr) + (s * a * 1.8, -4.5, -1.0 + 0.5 * a)
-            tube(F, [wr, f1], [1.8, 1.2], k=0.8)
-            cone(F, f1, f1 + (s * a * 0.6, -2.5, -2.6), 0.95, 0.15, k=0.3, n=4)
-
-    # Kopf: Schädel, Oberkiefer, Unterkiefer (offen)
-    ellipsoid(F, (0, -19, 96.5), (6.4, 7.5, 5.6), k=2.0, bumps=B)
-    upper = bez((0, -20, 97.5), (0, -27, 96.5), (0, -33, 94.5), (0, -40.5, 92.0), 6)
-    tube(F, upper, np.linspace(5.0, 2.6, 6), k=1.8, bumps=B * 0.7)
-    # flacher machen: Oberkiefer breiter als hoch -> zwei Röhren nebeneinander
-    for s in (-1, 1):
-        tube(F, upper + (s * 1.8, 0, -0.6), np.linspace(3.8, 1.9, 6), k=1.5)
-    lower = bez((0, -18, 91.5), (0, -25, 88.5), (0, -31, 84.5), (0, -37.5, 81.5), 6)
-    for s in (-1, 1):
-        tube(F, lower + (s * 2.0, 0, 0), np.linspace(2.6, 1.2, 6), k=1.2)
-    tube(F, lower[:3], [3.2, 2.6, 2.0], k=1.5)
-    # Maulhöhle frei halten
-    tube_cut = bez((0, -22, 92.3), (0, -28, 90.6), (0, -33, 88.4), (0, -42, 86.5), 6)
-    for p, r in zip(tube_cut, np.linspace(1.6, 3.2, 6)):
-        sphere_sub(F, p, r, k=0.8)
-    # Zähne
-    for i, t in enumerate(np.linspace(0.3, 0.92, 6)):
-        j = int(t * 5)
+    # Kopf: Schädel + durchgehender Ober- und Unterkiefer (offen)
+    ellipsoid(F, (0, -31, 84), (7.6, 9.0, 6.8), k=2.0, bumps=B)
+    upper = bez((0, -34, 84.5), (0, -40, 83.0), (0, -46, 80.0), (0, -53, 76.5), 9)
+    jaw(F, upper, np.linspace(6.2, 2.1, 9) ** 1.0, np.linspace(5.0, 2.3, 9), k=1.4, bumps=B * 0.6)
+    tube(F, upper[:7] + (0, 0, 2.6), np.linspace(2.4, 1.2, 7), k=1.6)                      # Nasenrücken
+    cone(F, upper[7] + (0, 0, 1.8), upper[7] + (0, 2.0, 5.0), 1.3, 0.2, k=0.6, n=4)        # Nasenhorn
+    lower = bez((0, -30, 78), (0, -36, 74.5), (0, -42, 70.5), (0, -49, 67.5), 8)
+    jaw(F, lower, np.linspace(5.0, 1.8, 8), np.linspace(2.8, 1.4, 8), k=1.2)
+    # Maulhöhle zwischen den Kiefern
+    cav = bez((0, -34, 79.8), (0, -40, 77.5), (0, -46, 74.0), (0, -56, 71.5), 9)
+    for p, r in zip(cav, np.linspace(2.0, 3.6, 9)):
+        F.sub(p - 6, p + 6, lambda X, Y, Z, p=p, r=r: np.sqrt(((X - p[0]) / 1.7) ** 2 + (Y - p[1]) ** 2 + (Z - p[2]) ** 2) - r, 0.9)
+    # Zähne an beiden Kiefern
+    for t in np.linspace(0.25, 0.92, 6):
         for s in (-1, 1):
-            pu = upper[j] + (upper[min(j + 1, 5)] - upper[j]) * (t * 5 - j)
-            base = pu + (s * 2.1, 0, -2.2 + 0.9 * t)
-            cone(F, base, base + (0, -0.3, -2.4), 0.6, 0.12, k=0.2, n=3)
-            pl = lower[j] + (lower[min(j + 1, 5)] - lower[j]) * (t * 5 - j)
-            base = pl + (s * 2.0, 0, 1.0)
-            cone(F, base, base + (0, -0.2, 1.8), 0.5, 0.12, k=0.2, n=3)
-    # Nasenlöcher, Augen, Brauen
+            pu = upper[int(round(t * 8))]
+            w = np.interp(t, [0, 1], [5.6, 2.4])
+            base = pu + (s * w * 0.8, 0, -np.interp(t, [0, 1], [4.0, 1.6]))
+            cone(F, base, base + (0, -0.4, -2.8), 0.75, 0.13, k=0.2, n=3)
+            pl = lower[int(round(t * 7))]
+            w = np.interp(t, [0, 1], [4.6, 2.0])
+            base = pl + (s * w * 0.8, 0, np.interp(t, [0, 1], [2.2, 1.0]))
+            cone(F, base, base + (0, -0.3, 2.2), 0.6, 0.13, k=0.2, n=3)
+    # Nasenlöcher, Augen, Brauenwülste, Kinn-/Wangenstacheln
     for s in (-1, 1):
-        sphere_sub(F, (s * 1.6, -41.2, 93.3), 0.9, k=0.3)
-        sphere_sub(F, (s * 5.2, -23.2, 98.6), 1.9, k=0.4)                 # Augenhöhle
-        ellipsoid(F, (s * 4.85, -23.4, 98.4), (1.3, 1.5, 1.1), k=0.1)     # Auge
-        tube(F, [(s * 3.2, -27.5, 99.0), (s * 5.4, -22.5, 101.0), (s * 5.6, -17.5, 101.5)], [1.0, 1.6, 1.5], k=1.2)
-    # Hörner (zwei große nach hinten geschwungen, zwei kleine) + Wangenstacheln
+        sphere_sub(F, (s * 1.9, -54.3, 78.6), 1.0, k=0.3)
+        sphere_sub(F, (s * 6.4, -36.5, 87.0), 2.2, k=0.4)
+        ellipsoid(F, (s * 6.0, -36.7, 86.8), (1.5, 1.8, 1.3), k=0.1)
+        tube(F, [(s * 3.8, -42, 87.8), (s * 6.6, -36, 90.0), (s * 7.2, -30, 90.5)], [1.2, 2.0, 1.8], k=1.3)
+        for zz, ln, yy in ((80, 7, -27), (77, 5.5, -29), (74, 4, -33)):
+            cone(F, (s * 6.5, yy, zz), (s * (6.5 + ln), yy + ln * 0.8, zz - 1.0), 1.3, 0.15, k=0.6, n=4)
+    # Hörner: zwei große, weit nach hinten geschwungen, dahinter je zwei kleinere
     for s in (-1, 1):
-        h = bez((s * 4, -16, 100.5), (s * 6, -10, 107), (s * 9, -1, 110), (s * 10, 7, 104), 9)
-        tube(F, h, np.linspace(2.6, 0.25, 9), k=1.2)
-        h2 = bez((s * 5.5, -14.5, 97), (s * 8, -10, 99), (s * 10.5, -5, 99), (s * 11.5, -1, 96.5), 6)
-        tube(F, h2, np.linspace(1.4, 0.2, 6), k=0.8)
-        for zz, ln in ((93.5, 6), (91, 4.5)):
-            cone(F, (s * 5.2, -15.5, zz), (s * (5.2 + ln), -12 + ln * 0.5, zz - 1.5), 1.0, 0.15, k=0.6, n=4)
+        h = bez((s * 4.8, -29, 89.5), (s * 8, -21, 98), (s * 13, -9, 101), (s * 15, 2, 94), 10)
+        tube(F, h, np.linspace(3.2, 0.3, 10), k=1.3)
+        for dz, dy, ln in ((-2.5, 2, 0.75), (-5.5, 3, 0.55)):
+            h2 = bez((s * 6.2, -27 + dy, 87 + dz), (s * 9, -21 + dy, 91 + dz), (s * 12, -14 + dy, 92 + dz),
+                     (s * 13.5, -9 + dy, 89 + dz), 6)
+            tube(F, h2, np.linspace(1.8, 0.2, 6) * (ln + 0.3), k=0.8)
 
-    # Rückenstacheln: Hals, Rücken, Schwanz
-    sp = np.r_[spine[::-1][1:], tail[1:9]]
-    srr = np.r_[srad[::-1][1:], trad[1:9]]
-    for i in range(len(sp) - 1):
-        for t in (0.0, 0.5):
-            p = sp[i] + (sp[i + 1] - sp[i]) * t
-            r = srr[i] + (srr[i + 1] - srr[i]) * t
-            tang = sp[i + 1] - sp[i]; tang /= np.linalg.norm(tang)
-            up = np.array([0, 1.0, 0.25]) if p[2] > 15 else np.array([0, 0, 1.0])
-            if p[2] < 15:
-                continue                                    # nicht auf dem Boden-Schwanz
-            n = up - (up @ tang) * tang; n /= np.linalg.norm(n)
-            size = np.clip(r * 0.55, 1.4, 4.8)
-            base = p + n * (r - 0.6)
-            cone(F, base, base + n * size + tang * size * 0.7, size * 0.32, 0.15, k=0.6, n=4)
+    # Rückenstacheln: Kopf -> Hals -> Rücken -> Schwanz
+    sp = np.r_[spine[::-1][1:], tail[1:10]]
+    srr = np.r_[srad[::-1][1:], trad[1:10]]
+    spine_spikes(F, sp, srr)
 
-    # Flügel: Knochen + Haut (separates Feld für die Bogen-Ausschnitte)
+    # Flügel: hoch und weit geöffnet
     W = Field(F.lo, F.lo + (F.n - 1) * F.vox, VOX)
-    W.d = np.full(F.n, 50.0, np.float32)
     for s in (-1, 1):
-        root, elbow, wrist = np.array((s * 7, 5, 60)), np.array((s * 24, 10, 74)), np.array((s * 35, 5, 92))
-        tips = [np.array(t) for t in ((s * 40, 9, 115), (s * 57, 14, 102), (s * 64, 17, 81), (s * 54, 18, 61))]
-        body = np.array((s * 7, 13, 40))
-        tube(F, [root, elbow], [3.6, 2.6], k=2.5, bumps=B)
-        tube(F, [elbow, wrist], [2.6, 2.0], k=1.5)
-        cone(F, wrist, wrist + (s * 0.5, -3.5, 3.0), 1.1, 0.15, k=0.4, n=4)            # Daumenkralle
+        root, elbow, wrist = np.array((s * 9, 4, 50)), np.array((s * 28, 9, 70)), np.array((s * 38, 4, 97))
+        tips = [np.array(t) for t in ((s * 42, 10, 122), (s * 62, 17, 108), (s * 72, 22, 86), (s * 63, 24, 62))]
+        body = np.array((s * 9, 22, 34))
+        tube(F, [root, elbow], [4.6, 3.4], k=3.0, bumps=B)
+        tube(F, [elbow, wrist], [3.4, 2.6], k=1.8, bumps=B)
+        cone(F, elbow, elbow + (s * 2.5, 5, -3), 1.8, 0.2, k=0.6, n=4)
+        cone(F, wrist, wrist + (s * 0.6, -4.5, 3.5), 1.4, 0.18, k=0.4, n=4)
         for t in tips:
             tube(F, bez(wrist, wrist + (t - wrist) * 0.4 + (0, -1.5, 1.0), wrist + (t - wrist) * 0.75, t, 6),
-                 np.linspace(1.6, 0.45, 6), k=1.0)
-        # Haut zwischen den Fingern und zum Körper
+                 np.linspace(2.0, 0.55, 6), k=1.0)
         tris = [(wrist, tips[0], tips[1]), (wrist, tips[1], tips[2]), (wrist, tips[2], tips[3]),
                 (wrist, tips[3], body), (elbow, wrist, body), (root, elbow, body)]
         for a, b, c in tris:
-            pts = np.array([a, b, c]) + 0.0
-            lo, hi = pts.min(0) - 2, pts.max(0) + 2
-            W.add(lo, hi, lambda X, Y, Z, a=a, b=b, c=c: tri_dist(X, Y, Z, a, b, c) - 0.6, 0)
-        # Bogen-Ausschnitte an der Hinterkante
+            pts = np.array([a, b, c])
+            W.add(pts.min(0) - 2, pts.max(0) + 2, lambda X, Y, Z, a=a, b=b, c=c: tri_dist(X, Y, Z, a, b, c) - 0.7, 0)
         edge_pts = [tips[0], tips[1], tips[2], tips[3], body]
         for p, q in zip(edge_pts[:-1], edge_pts[1:]):
             mid = (p + q) / 2
             u = mid - wrist; u /= np.linalg.norm(u)
             hh = np.linalg.norm(q - p) / 2
-            depth = 0.18 * hh * 2 if q is not body else 0.22 * hh * 2
+            depth = 0.36 * hh if q is not body else 0.44 * hh
             R = 0.92 * (hh ** 2 + depth ** 2) / (2 * depth)
             c = mid + u * (R - depth)
             W.sub(c - R - 1, c + R + 1, lambda X, Y, Z, c=c, R=R: np.sqrt((X - c[0]) ** 2 + (Y - c[1]) ** 2 + (Z - c[2]) ** 2) - R, 0.8)
-        # Adern in der Haut (leicht erhaben)
-        for t in tips[1:]:
-            mid = (t + tips[0]) / 2
-    F.d = smin(F.d, W.d, 0.8)
+    F.d = smin(F.d, W.d, 0.9)
     del W
 
-    # Boden flach (z >= 0)
-    Zg = F.ax[2][None, None, :]
-    F.d = np.maximum(F.d, -Zg)
+    F.d = np.maximum(F.d, -F.ax[2][None, None, :])      # Boden flach (z >= 0)
     return F
 
 
