@@ -46,7 +46,7 @@ def stage1():
                     ("launcher", K.launcher), ("ring", K.ring)):
         v, f = arr(m)
         data[name + "_v"], data[name + "_f"] = v, f
-    data["params"] = np.array([K.TIP_Z, K.Z_STRING, K.TAB_X, K.R_SHAFT + 0.2 + 0.08, K.R_SHAFT, K.GUIDE_D])
+    data["params"] = np.array([K.TIP_Z, K.Z_STRING, K.TAB_X, K.R_SHAFT + 0.95, K.R_SHAFT, K.GUIDE_D])
     np.savez(NPZ, **data)
     py = os.environ.get("BPY_PYTHON", "/tmp/claude-0/s/562765917598/scratchpad/bl/bin/python")
     only = sys.argv[1:]
@@ -326,6 +326,8 @@ def stage2(which):
 
     def render(n):
         sc = bpy.context.scene
+        if os.environ.get("PB_CHECK"):
+            return
         sc.frame_set(1)
         sc.render.filepath = str(OUT / f"pb-kreisel_shop-{n}.jpg")
         bpy.ops.render.render(write_still=True)
@@ -344,22 +346,74 @@ def stage2(which):
         drop(R)
         return R
 
+    def lp(ob, pts_mm):
+        """Punkte im Teil-Koordinatensystem (mm) -> Weltkoordinaten."""
+        return [tuple(world_pt(ob, p)) for p in pts_mm]
+
+    # Schnur durch das Führungsloch des liegenden Werfers (lokale mm-Koordinaten):
+    # kurzes Ende Richtung Gabel auf der Platte, langes Ende über die Plattenkante auf den Tisch.
+    # Werfer liegt umgedreht: Plattenoberseite bei z = 22, Tisch bei z = 35 (lokal).
+    def through_guide(L, side):
+        g = Z_STRING
+        tail = [(TAB_X + 24, 7, 21.0), (TAB_X + 13, 6, 21.1), (TAB_X + 7, 5.5, 17.5), (TAB_X + 3.5, 5.3, g)]
+        long = [(TAB_X - 3.5, 5.3, g), (TAB_X - 8, 5.3 + 4 * side, 17.0), (TAB_X - 11, 9 * side, 21.0),
+                (TAB_X - 12.5, 12.5 * side, 20.8), (TAB_X - 13.5, 14.3 * side, 21.6), (TAB_X - 14.2, 15.2 * side, 23.5), (TAB_X - 15, 16.5 * side, 28.5), (TAB_X - 17, 19.5 * side, 34.0)]
+        return lp(L, tail + long)
+
+    # Schnur am liegenden Zugring: kommt von außen, läuft über das Laschenende und ins Loch
+    # (der Knoten sitzt unten im Loch). Ring liegt mit z = 0 auf dem Tisch, Oberseite z = 7.4.
+    def into_ring_flat(R):
+        return lp(R, [(46, -5, 0.95), (38, -1, 1.0), (34, 0, 5.0), (31.5, 0, 9.0), (28, 0, 9.1), (25.3, 0, 7.5), (25, 0, 1.0)])
+
+    def cord_check(cord_ob, solids):
+        """Meldet Stellen, an denen die Schnurmitte in einem Teil steckt."""
+        from mathutils.bvhtree import BVHTree
+        dg = bpy.context.evaluated_depsgraph_get()
+        bev = cord_ob.data.bevel_depth; cord_ob.data.bevel_depth = 0; bpy.context.view_layer.update()
+        ev = cord_ob.evaluated_get(dg); me = ev.to_mesh()
+        pts = [cord_ob.matrix_world @ v.co for v in me.vertices]
+        ev.to_mesh_clear(); cord_ob.data.bevel_depth = bev
+        bad = 0
+        for o in solids:
+            mw = o.matrix_world
+            verts = [mw @ v.co for v in o.data.vertices]
+            tree = BVHTree.FromPolygons(verts, [tuple(p.vertices) for p in o.data.polygons])
+            for p in pts:
+                loc, nrm, _, dist = tree.find_nearest(p)
+                if loc is None:
+                    continue
+                inside = False
+                if (p - loc).dot(nrm) < 0 or dist < 0.002:   # genauer prüfen: Strahl-Parität
+                    hits, q, dvec = 0, p.copy(), Vector((0.31, 0.27, 0.91)).normalized()
+                    for _ in range(50):
+                        h = tree.ray_cast(q, dvec)
+                        if h[0] is None:
+                            break
+                        hits += 1; q = h[0] + dvec * 1e-7
+                    inside = hits % 2 == 1
+                if inside or dist < 0.00065:
+                    bad += 1
+                    if bad <= 12:
+                        q = (o.parent.matrix_world.inverted() @ p) if o.parent else p
+                        print("    lokal", tuple(round(x * 1000, 1) for x in q), "abstand", round(dist * 1000, 2))
+                        print(f"  ! Schnur {'in' if inside else 'streift'} {o.name}: {tuple(round(x * 1000, 1) for x in p)} mm", flush=True)
+        print(f"Schnur-Kontrolle: {len(pts)} Punkte, {bad} Probleme", flush=True)
+        return bad
+
     # ================================================ Bild 1: Kreisel dreht sich
     if "1" in which:
         reset(); table_scene(mug=(-0.16, 0.30)); lights()
         tilt = empty("Neigung", (0, 0, 0), (math.radians(3), math.radians(-2), 0))
-        s = empty("Dreh", parent=tilt); top(s); spin(s, 22)
+        s = empty("Dreh", parent=tilt); parts = top(s); spin(s, 22)
         L = launcher_flat((0.075, 0.07, 0), math.radians(-28))
-        R = ring_flat((-0.068, -0.05, 0), math.radians(35))
-        guide = world_pt(L, (TAB_X, 5.3, Z_STRING))
-        knot = world_pt(R, (25, 0, 3.4))
-        cm = cord_mat()
-        gx, gy = guide.x, guide.y
-        pts = [(gx + 0.035, gy + 0.02, 0.0009), (gx + 0.012, gy + 0.004, 0.006), (gx, gy, guide.z),
-               (gx - 0.012, gy - 0.004, 0.006), (gx - 0.03, gy - 0.02, 0.0009), (0.02, -0.06, 0.0009),
-               (-0.03, -0.085, 0.0009), (-0.06, -0.06, 0.0009), (knot.x + 0.008, knot.y - 0.004, 0.0012),
-               (knot.x, knot.y, knot.z)]
-        cord("Schnur", pts, cm)
+        R = ring_flat((-0.07, -0.045, 0), math.radians(-15))
+        h = 0.00095
+        pts = through_guide(L, +1)
+        pts += [(0.058, 0.035, h), (0.066, 0.0, h), (0.055, -0.035, h), (0.03, -0.062, h), (0.0, -0.07, h),
+                (-0.018, -0.066, h)]
+        pts += into_ring_flat(R)
+        C = cord("Schnur", pts, cord_mat())
+        cord_check(C, [L, R, *parts])
         camera((-0.022, -0.27, 0.125), (-0.008, 0.012, 0.02), lens=60, fstop=3.5, focus=(0, 0, 0.03))
         render(1)
 
@@ -381,29 +435,35 @@ def stage2(which):
         rig = empty("Werfer-Rig", (0.02, 0, 0.05), (math.radians(-4), 0, math.radians(-20)))
         L = mesh_obj("Werfer", "launcher", [black()], shift_z=TIP_Z); L.parent = rig
         tilt = empty("T", parent=rig)
-        top(tilt)
-        cm = cord_mat()
+        parts = top(tilt)
         # Schnur auf der Achse (gegen den Uhrzeigersinn), endet tangential Richtung Führung
         pts, turns, z0, z1 = [], 6.2, 4.5, Z_STRING
         nseg = int(turns * 16)
-        a_end = math.pi / 2
         for k in range(nseg + 1):
             t = k / nseg
-            a = a_end - 2 * math.pi * turns * (1 - t)
-            z = z0 + (z1 - z0) * t
-            pts.append((R_WIND * math.cos(a), R_WIND * math.sin(a), z + TIP_Z))
-        gy = R_WIND
-        pts += [(-8, gy, Z_STRING + TIP_Z), (TAB_X + 4, gy, Z_STRING + TIP_Z), (TAB_X - 4, gy, Z_STRING + TIP_Z),
-                (TAB_X - 20, gy + 1, Z_STRING + TIP_Z - 2), (TAB_X - 34, gy + 3, Z_STRING + TIP_Z - 14),
-                (TAB_X - 40, gy + 4, Z_STRING + TIP_Z - 40)]
+            a = math.pi / 2 - 2 * math.pi * turns * (1 - t)
+            pts.append((R_WIND * math.cos(a), R_WIND * math.sin(a), z0 + (z1 - z0) * t + TIP_Z))
+        gy, gz = R_WIND, Z_STRING + TIP_Z
+        pts += [(-8, gy, gz), (TAB_X + 4, gy, gz), (TAB_X - 4, gy, gz), (TAB_X - 14, gy + 0.5, gz - 1.5),
+                (TAB_X - 24, gy + 1.5, gz - 9), (TAB_X - 28, gy + 2, gz - 22), (TAB_X - 29, gy + 2, gz - 36)]
         wp = [tuple(world_pt(rig, tuple(c * MM for c in p))) for p in pts]
-        # Ring hängt am Schnurende
+        # Zugring hängt am Schnurende: Lasche nach oben, Lochachse waagrecht Richtung Kamera
         R = mesh_obj("Zugring", "ring", [red()])
-        end = Vector(wp[-1])
-        R.rotation_euler = (math.radians(90), math.radians(-90), math.radians(-20 + 15))
+        up = Vector((0, 0, 1)); fwd = Vector((-0.25, 1.0, 0)).normalized()   # lokale z-Achse zeigt von der Kamera weg
+        side = fwd.cross(up)
+        R.matrix_world = Matrix((
+            (up.x, side.x, fwd.x, 0), (up.y, side.y, fwd.y, 0), (up.z, side.z, fwd.z, 0), (0, 0, 0, 1)))
+        R.scale = (MM, MM, MM)
         bpy.context.view_layer.update()
-        R.location = end - (R.matrix_world.to_3x3() @ Vector((25 * MM, 0, 3.4 * MM))) - Vector((0, 0, 0.0))
-        cord("Schnur", wp + [tuple(end - Vector((0, 0, 0.002)))], cm)
+        hang = R.matrix_world @ Vector((36, 0, 3.7))
+        R.location += Vector(wp[-1]) - hang
+        # über das Laschenende nach vorne, durchs Loch nach hinten, Knoten hinten
+        wp += lp(R, [(32.5, 0, -1.3), (28, 0, -1.4), (25, 0, -0.6), (25, 0, 3.7), (25, 0, 8.0)])
+        C = cord("Schnur", wp, cord_mat())
+        knot = world_pt(R, (25, 0, 8.6))
+        bpy.ops.mesh.primitive_uv_sphere_add(radius=1.7 * MM, location=knot)
+        bpy.context.object.data.materials.append(C.data.materials[0]); bpy.context.object.data.shade_smooth()
+        cord_check(C, [L, R, *parts])
         fit_camera([bpy.data.objects[n] for n in ("Werfer", "Kreisel", "Zugring")],
                    (0.25, -1.0, 0.32), lens=70, fill=0.9, fstop=8.0)
         render(2)
@@ -420,26 +480,21 @@ def stage2(which):
     # ================================================ Bild 4: Lieferumfang
     if "4" in which:
         reset(); table_scene(wall=False); lights(key=850)
-        rest = empty("liegt", (0.0, 0.035, 0), (0, math.radians(34.4), math.radians(-150)))
-        b, i, a = top(rest)
+        rest = empty("liegt", (-0.012, 0.06, 0), (0, math.radians(34.4), math.radians(-150)))
+        parts = top(rest)
+        b = parts[0]
         bpy.context.view_layer.update()
         zmin = min((b.matrix_world @ v.co).z for v in b.data.vertices)
         rest.location.z -= zmin
         L = launcher_flat((0.01, -0.035, 0), math.radians(8))
         R = ring_flat((0.105, -0.02, 0), math.radians(200))
-        knot = world_pt(R, (25, 0, 3.4))
-        guide = world_pt(L, (TAB_X, 5.3, Z_STRING))
-        cm = cord_mat()
-        # lose Schlaufen Schnur zwischen Ring und Werfer
-        pts = [tuple(knot)]
-        cx, cy = 0.075, 0.055
-        for k in range(26):
-            a_ = math.radians(200) + k * 0.55
-            r_ = 0.028 + 0.006 * math.sin(k * 1.7)
-            pts.append((cx + r_ * math.cos(a_) * 1.2, cy + r_ * math.sin(a_), 0.0009 + 0.0012 * (k % 3 == 0)))
-        pts += [(guide.x + 0.02, guide.y + 0.03, 0.001), (guide.x + 0.006, guide.y + 0.004, guide.z - 0.004),
-                tuple(guide), (guide.x - 0.008, guide.y - 0.002, guide.z - 0.006), (guide.x - 0.02, guide.y - 0.01, 0.0009)]
-        cord("Schnur", pts, cm)
+        h = 0.00095
+        pts = through_guide(L, -1)
+        pts += [(0.035, -0.004, h), (0.06, 0.025, h), (0.082, 0.065, h), (0.112, 0.074, h), (0.13, 0.048, h),
+                (0.118, 0.018, h), (0.092, 0.004, h), (0.072, -0.016, h)]
+        pts += into_ring_flat(R)
+        C = cord("Schnur", pts, cord_mat())
+        cord_check(C, [L, R, *parts])
         fit_camera([b, L, R], (0.05, -0.75, 1.0), lens=60, fill=0.95, fstop=8.0)
         render(4)
 
