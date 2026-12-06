@@ -7,7 +7,7 @@ dann Marching Cubes -> geschlossenes Netz. Unterseite flach geschnitten (z = 0).
 
 Ausgabe (3d-druck/drache-eigen/):
   pb-drache_<H>mm.stl                      – nur der Drache (einfarbig)
-  pb-drache-feuer_<H>mm.3mf                – Drache + Feuer + Logo-Plakette, Farben zugewiesen
+  pb-drache-feuer_<H>mm.3mf                – Feuer + Logo-Plakette (separat drucken, Zapfen ins Maul stecken)
   pb-drache-feuer_<H>mm_{feuer,schild,gruen,weiss}.stl   (Drache = pb-drache_<H>mm.stl)
 
 Aufruf:  python3 3d-druck/src/pb_drache_eigen.py [--fein]
@@ -141,6 +141,14 @@ def cone(F, base, tip, r0, r1=0.25, k=0.8, n=6, bend=(0, 0, 0)):
 
 # ---------------------------------------------------------------- Drache
 MOUTH = np.array([0.0, -50.5, 73.5])   # Mitte des offenen Mauls (für den Feuerstrahl)
+THROAT = np.array([0.0, -29.0, 82.2])  # Ende des Steckloches im Rachen
+HOLE_R, PEG_R = 2.55, 2.15             # Steckloch (Entwurfsmaß) / Zapfen am Feuer (mm) -> ~0,3 mm Spiel
+
+
+def seg_dist(X, Y, Z, a, b):
+    ba = b - a
+    h = np.clip(((X - a[0]) * ba[0] + (Y - a[1]) * ba[1] + (Z - a[2]) * ba[2]) / (ba @ ba), 0, 1)
+    return np.sqrt((X - a[0] - ba[0] * h) ** 2 + (Y - a[1] - ba[1] * h) ** 2 + (Z - a[2] - ba[2] * h) ** 2)
 
 
 def frame(tang, up=(0, 0, 1.0)):
@@ -243,6 +251,9 @@ def build_dragon():
     cav = bez((0, -34, 79.8), (0, -40, 77.5), (0, -46, 74.0), (0, -56, 71.5), 9)
     for p, r in zip(cav, np.linspace(2.0, 3.6, 9)):
         F.sub(p - 6, p + 6, lambda X, Y, Z, p=p, r=r: np.sqrt(((X - p[0]) / 1.7) ** 2 + (Y - p[1]) ** 2 + (Z - p[2]) ** 2) - r, 0.9)
+    # Steckloch im Rachen für den Feuer-Zapfen
+    a, b = THROAT, cav[2]
+    F.sub(np.minimum(a, b) - 4, np.maximum(a, b) + 4, lambda X, Y, Z, a=a, b=b: seg_dist(X, Y, Z, a, b) - HOLE_R, 0.3)
     # Zähne an beiden Kiefern
     for t in np.linspace(0.25, 0.92, 6):
         for s in (-1, 1):
@@ -335,25 +346,44 @@ def main():
     dragon.apply_scale(s)
     mouth = MOUTH * s
     name = f"{HEIGHT:.0f}mm"
+
+    # Feuer + Logo-Plakette aus der ersten Feuer-Version
+    import manifold3d as m3
+    import pb_drachen_feuer_v1 as v1
+    m3.set_circular_segments(40)                  # rundere Flammen als in v1
+    v1.MOUTH_RAW = tuple(mouth)
+    parts = v1.build(dragon, lambda p: np.asarray(p, float))
+    # Zapfen: Flammenzunge aus dem Rachen bis ins Maul – wird ins Steckloch gesteckt
+    thr = THROAT * s
+    d = mouth - thr; d /= np.linalg.norm(d)
+    peg = v1.chain([thr + d * 0.6, thr + d * 8, mouth], [PEG_R, PEG_R, 2.6])
+    parts["feuer"] = parts["feuer"] + peg
+
+    # Maul entlang der Steckbahn freischneiden (Feuer im Kopfbereich, um den Steckweg verschoben, +0,3 mm Spiel)
+    to_m = lambda g: m3.Manifold(mesh=m3.Mesh(np.asarray(g.vertices, np.float32), np.asarray(g.faces, np.uint32)))
+    head_box = m3.Manifold.cube((40, 40, 40)).translate(tuple(mouth - (20, 25, 20)))
+    piece = parts["feuer"] ^ head_box
+    sweep = m3.Manifold.batch_boolean([piece.translate(tuple(d * t)) for t in np.arange(0, 7.01, 0.7)], m3.OpType.Add)
+    off = [(0, 0, 0)] + [tuple(v * 0.3) for v in np.r_[np.eye(3), -np.eye(3)]] + \
+          [tuple(np.array(v) * 0.3 / np.sqrt(3)) for v in np.array(np.meshgrid([-1, 1], [-1, 1], [-1, 1])).T.reshape(-1, 3)]
+    cut = m3.Manifold.batch_boolean([sweep.translate(o) for o in off], m3.OpType.Add)
+    dm = to_m(dragon) - cut
+    dm = max(dm.decompose(), key=lambda k: k.volume())
+    g = dm.to_mesh()
+    dragon = trimesh.Trimesh(np.asarray(g.vert_properties)[:, :3], np.asarray(g.tri_verts), process=True)
+    print(f"Überschneidung Drache/Feuer: {(to_m(dragon) ^ parts['feuer']).volume():.2f} mm³ (soll 0)")
     dragon.export(OUT / f"pb-drache_{name}.stl")
     print(f"Drache: {np.round(dragon.extents, 1)} mm, {dragon.volume / 1000:.1f} cm³, dicht={dragon.is_watertight}, "
           f"Dreiecke={len(dragon.faces)}")
-
-    # Feuer + Logo-Plakette aus der ersten Feuer-Version
-    import pb_drachen_feuer_v1 as v1
-    from manifold3d import set_circular_segments
-    set_circular_segments(40)                     # rundere Flammen als in v1
-    v1.MOUTH_RAW = tuple(mouth)
-    parts = v1.build(dragon, lambda p: np.asarray(p, float))
     meshes = {k: v1.mesh_of(v) for k, v in parts.items()}
     base = f"pb-drache-feuer_{name}"
     for k, m in meshes.items():
         m.export(OUT / f"{base}_{k}.stl")
         print(f"  {k:7s} {m.volume / 1000:6.1f} cm³ dicht={m.is_watertight}")
     v1.write_3mf(OUT / f"{base}.3mf",
-                 [("Drache", dragon, 1), ("Feuer", meshes["feuer"], 2), ("Logo-Schild", meshes["schild"], 1),
+                 [("Feuer", meshes["feuer"], 2), ("Logo-Schild", meshes["schild"], 1),
                   ("Logo gruen", meshes["gruen"], 3), ("Logo weiss", meshes["weiss"], 4)],
-                 "PB Drache mit Feuer")
+                 "PB Feuer mit Logo (in den Drachen stecken)")
     allm = [dragon] + list(meshes.values())
     lo = np.min([m.bounds[0] for m in allm], 0); hi = np.max([m.bounds[1] for m in allm], 0)
     print("Gesamtmaße mit Feuer (mm):", np.round(hi - lo, 1))
