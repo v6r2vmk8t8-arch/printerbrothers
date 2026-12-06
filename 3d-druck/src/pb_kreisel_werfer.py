@@ -196,12 +196,13 @@ assert (axle ^ launcher).volume() < 1e-6
 print("Abstand Lasche–Kreisel:", round(launcher.min_gap(body_use + inlay_use, 10.0), 2), "mm")
 
 # ---------------------------------------------------------------- Export
-OUT.mkdir(parents=True, exist_ok=True)
-export_parts({"schwarz": to_tm(body), "orange": to_tm(inlay)}, str(OUT / "pb-kreisel_60mm_koerper"))
-export_parts({"orange": to_tm(axle_print)}, str(OUT / "pb-kreisel_60mm_achse"))
-export_parts({"schwarz": to_tm(launcher_print)}, str(OUT / "pb-kreisel_werfer"))
-export_parts({"orange": to_tm(ring)}, str(OUT / "pb-kreisel_zugring"))
+if __name__ == "__main__":
+    OUT.mkdir(parents=True, exist_ok=True)
+    export_parts({"schwarz": to_tm(body), "orange": to_tm(inlay)}, str(OUT / "pb-kreisel_60mm_koerper"))
+    export_parts({"orange": to_tm(axle_print)}, str(OUT / "pb-kreisel_60mm_achse"))
+    export_parts({"schwarz": to_tm(launcher_print)}, str(OUT / "pb-kreisel_werfer"))
+    export_parts({"orange": to_tm(ring)}, str(OUT / "pb-kreisel_zugring"))
 
-# Montagevorschau
-mont = {"schwarz": to_tm(body_use + launcher.translate([0, 0, 0])), "orange": to_tm(inlay_use + axle)}
-preview(mont, str(OUT / "pb-kreisel_montiert.png"))
+    # Montagevorschau
+    mont = {"schwarz": to_tm(body_use + launcher.translate([0, 0, 0])), "orange": to_tm(inlay_use + axle)}
+    preview(mont, str(OUT / "pb-kreisel_montiert.png"))
