@@ -42,7 +42,9 @@ NX, NY = 20, 16            # Noppen (160 x 128 mm Baufläche)
 STUD_D = 5.05              # Testblock Größe 3 (3 Punkte) passt am besten
 STUD_H = 2.0
 STUD_CH = 0.25
-HOLE_D = 5.10              # Noppenloch unter den Schalen (Testblock Größe 3)
+HOLE_D = 5.10              # Noppenloch Testblock (Größe 3 passt beim 2x2-Stein)
+BIN_HOLE_D = 5.25          # Randlöcher der Schalen: weiter, da viele Noppen gleichzeitig klemmen
+BIN_HOLE_TEST = [5.20, 5.25, 5.30]   # Schalen-Probe (1/2/3 Punkte)
 HOLE_LOOSE = 0.4           # innere Löcher etwas weiter -> Schale lässt sich gut abziehen
 HOLE_DEPTH = STUD_H + 0.3
 TEST_SIZES = [(4.85, 4.90), (4.95, 5.00), (5.05, 5.10)]   # Testblock: (Noppe, Loch), 1/2/3 Punkte
@@ -182,7 +184,7 @@ def studs(x_first, y_first, nx, ny, z, d=None, row_step=1):
                              for i in range(nx) for j in range(0, ny, row_step)])
 
 
-def stud_holes(x_first, y_first, nx, ny, d=None, loose_inside=True):
+def stud_holes(x_first, y_first, nx, ny, d=None, loose_inside=True, chamf=0.4):
     """Noppenlöcher von unten (mit Einführfase), am Rand klemmend, innen etwas weiter."""
     out = []
     for i in range(nx):
@@ -190,7 +192,7 @@ def stud_holes(x_first, y_first, nx, ny, d=None, loose_inside=True):
             edge = i in (0, nx - 1) or j in (0, ny - 1)
             r = ((d or HOLE_D) + (0 if edge or not loose_inside else HOLE_LOOSE)) / 2
             h = Manifold.cylinder(HOLE_DEPTH + 0.01, r, r).translate((0, 0, -0.01)) + \
-                Manifold.cylinder(0.41, r + 0.4, r).translate((0, 0, -0.01))
+                Manifold.cylinder(chamf + 0.01, r + chamf, r).translate((0, 0, -0.01))
             out.append(h.translate((x_first + i * PITCH, y_first + j * PITCH, 0)))
     return Manifold.compose(out)
 
@@ -288,7 +290,19 @@ def schale(a, b, c, d, hole_d=None):
     w = BIN_WALL
     m = m - rbox(a + w, b - w, c + w, d - w, BIN_FLOOR, BIN_H + 1, BIN_R - w, rb=BIN_SCOOP, flare=0.6)
     nx, ny = round((b - a + 0.2) / PITCH), round((d - c + 0.2) / PITCH)
-    return m - stud_holes(a - 0.1 + 4, c - 0.1 + 4, nx, ny, hole_d)
+    return m - stud_holes(a - 0.1 + 4, c - 0.1 + 4, nx, ny, hole_d or BIN_HOLE_D, chamf=0.6)
+
+
+def schalen_probe(hole_d, dots):
+    """4x4-Bodenstück einer Schale (nur Boden + niedriger Rand) zum Testen, wie fest die Schale klemmt."""
+    a, c = 0.1, 0.1
+    b = d = 4 * PITCH - 0.1
+    m = rbox(a, b, c, d, 0, BIN_FLOOR + 3, BIN_R, rt=0.8, cb=0.4)
+    m = m - rbox(a + BIN_WALL, b - BIN_WALL, c + BIN_WALL, d - BIN_WALL, BIN_FLOOR, BIN_FLOOR + 4, BIN_R - BIN_WALL, flare=0.6)
+    m = m - stud_holes(4, 4, 4, 4, hole_d, chamf=0.6)
+    for k in range(dots):
+        m = m - Manifold.sphere(0.9, 32).translate((16 + (k - (dots - 1) / 2) * 3.2, 0.1, 3.0))
+    return m
 
 
 def testblock(stud_d, hole_d, dots):
@@ -358,8 +372,10 @@ def main():
     # --- Drucke
     pin = stift()
     tests = [testblock(sd, hd, k + 1).translate((k * 22, 0, 0)) for k, (sd, hd) in enumerate(TEST_SIZES)]
+    probes = [schalen_probe(hd, k + 1).translate((k * 38, 0, 0)) for k, hd in enumerate(BIN_HOLE_TEST)]
     plates = {
         "druck0_testblock-2x2_3-groessen": to_bed(Manifold.compose(tests)),
+        "druck0b_schalen-probe_3-groessen": to_bed(Manifold.compose(probes)),
         "druck1_bauplatte": to_bed(base),
         "druck2_anleitungs-staender": to_bed(panel),   # Sichtseite (vorne) liegt unten
         "druck3_noppenplatte-links": to_bed(left),
