@@ -8,7 +8,9 @@ Aufbau (Gesamtmaß zusammengesteckt ca. 388 x 169 mm), alle Kanten gerundet:
   - Seitenplatten: abwechselnd eine Reihe Noppen, eine Reihe glatt (Schalen klemmen sanfter).
   - Die Schalen haben unten Noppenlöcher und werden wie Bausteine aufgesteckt – überall auf
     den Noppen (auch auf der Bauplatte). Schalen weg = mehr Baufläche.
-  - Die drei Grundmodule werden unten mit Schwalbenschwanz-Keilen (Druck 7) verbunden.
+  - Verbindung ohne Kleinteile: Die Noppenplatten haben unten an der Stoßkante eine Schwalbenschwanz-
+    Leiste, die von vorne in die Nut der Bauplatte geschoben wird (hinten Anschlag). Hält seitlich
+    und nach oben, löst sich nur durch Herausziehen nach vorne.
   - Der Ständer sitzt hinten auf zwei Steckstiften (Druck 7) in den Lagerböcken der Bauplatte.
     Geöffnet lehnt er 20° nach hinten an der Rückwand (Anschlag), die Anleitung steht unten in
     der Ablagerinne. Zugeklappt liegt er als Deckel über den Noppen.
@@ -91,8 +93,11 @@ BINS_LEFT = [(0, 0, 13, 10), (0, 10, 13, 10)]                    # (Spalte, Reih
 BINS_RIGHT = [(0, 0, 13, 7), (0, 7, 13, 7), (0, 14, 13, 6)]
 
 # Verbinder
-KEY_DEPTH, KEY_T, KEY_CL = 4.0, 3.8, 0.15
-KEY_Y = (35.0, 125.0)
+RAIL_W = 4.0               # Leiste ragt 4 mm in die Bauplatte
+RAIL_ROOT, RAIL_TIP = 2.0, 6.0   # Höhe der Leiste am Ansatz / an der Spitze (Oberseite 45°)
+RAIL_CL = 0.25             # Spiel je Seite (Schiebesitz)
+RAIL_Y0 = 8.0              # Leiste beginnt hinter der runden Ecke vorne
+RAIL_STOP = 10.0           # Nut endet 10 mm vor der Hinterkante (Anschlag)
 
 # abgeleitete Größen
 Z_AXIS = RIM_TOP + BARREL_R                      # Plattenunterseite liegt auf dem Rand
@@ -197,21 +202,32 @@ def stud_holes(x_first, y_first, nx, ny, d=None, loose_inside=True, chamf=0.4):
     return Manifold.compose(out)
 
 
-BOWTIE = [(-12, -7), (0, -4), (12, -7), (12, 7), (0, 4), (-12, 7)]
+def _rail_cs(cl=0.0):
+    """Profil (u = Abstand von der Stoßkante in die Bauplatte, v = Höhe). Unten flach, oben 45°."""
+    pts = [(-1.0, 0.0), (RAIL_W - 0.4, 0.0), (RAIL_W, 0.4), (RAIL_W, RAIL_TIP), (0.0, RAIL_ROOT), (-1.0, RAIL_ROOT)]
+    cs = CrossSection([pts])
+    if cl:
+        cs = cs.offset(cl, JoinType.Miter) + CrossSection.square((RAIL_W + cl + 1.5, 1.0)).translate((-1.5, -1.0))
+        cs = cs + CrossSection([[(RAIL_W + cl - 0.5, 0.0), (RAIL_W + cl + 0.4, 0.0), (RAIL_W + cl, 0.9)]])  # Einlauffase unten
+    return cs
 
 
-def key_pockets():
-    cs = CrossSection([BOWTIE])
-    out = []
-    for xj in (0.0, W):
-        for y in KEY_Y:
-            out.append(Manifold.extrude(cs, KEY_DEPTH + 0.01).translate((xj, y, -0.01)))
-    return Manifold.compose(out)
+def _rail_solid(cs, y0, y1, joint_x, into_neg_x):
+    m = Manifold.extrude(cs, y1 - y0).rotate((90, 0, 0))          # (u, v, w) -> (u, -w, v)
+    m = m.translate((0, y1, 0))                                    # w: y0..y1
+    if into_neg_x:
+        m = m.mirror((1, 0, 0))
+    return m.translate((joint_x, 0, 0))
 
 
-def key_part():
-    cs = CrossSection([BOWTIE]).offset(-KEY_CL, JoinType.Miter)
-    return Manifold.extrude(cs, KEY_T)
+def rail(joint_x, into_neg_x):
+    """Leiste an einer Noppenplatte (ragt über joint_x hinaus in die Bauplatte)."""
+    return _rail_solid(_rail_cs(), RAIL_Y0, D - RAIL_STOP - 0.3, joint_x, into_neg_x)
+
+
+def rail_groove(joint_x, into_neg_x):
+    """Nut in der Bauplatte: vorne offen, hinten geschlossen."""
+    return _rail_solid(_rail_cs(RAIL_CL), -2.0, D - RAIL_STOP, joint_x, into_neg_x)
 
 
 # ---------------------------------------------------------------- Bauplatte
@@ -234,7 +250,7 @@ def bauplatte():
     for xa, xb, xo in ((0, BLOCK_W, 0), (W - BLOCK_W, W, W)):
         m = m - cyl_x(xa - 1, xb + 1, Y_AXIS, Z_AXIS, HOLE_PRESS / 2)
         m = m - cyl_x(-HEAD_T - 0.2, HEAD_T + 0.2, Y_AXIS, Z_AXIS, HEAD_D / 2 + 0.3).translate((xo, 0, 0))
-    return m - key_pockets()
+    return m - rail_groove(0.0, False) - rail_groove(W, True)
 
 
 # ---------------------------------------------------------------- Ständer (zugeklappte Lage)
@@ -272,7 +288,9 @@ def faecher(x0, n=None):
     """Seitenplatte mit 13 x 20 Noppen."""
     m = rbox(x0, x0 + SIDE_W, 0, D, 0, BASE_H, R_OUT, rt=R_TOP, cb=CHAMF)
     sx, sy = side_grid(x0)
-    return m + studs(sx, sy, SNX, SNY, BASE_H, row_step=SIDE_ROW_STEP) - key_pockets()
+    m = m + studs(sx, sy, SNX, SNY, BASE_H, row_step=SIDE_ROW_STEP)
+    # Leiste an der Stoßkante zur Bauplatte (links: x = 0 nach +x, rechts: x = W nach -x)
+    return m + (rail(0.0, False) if x0 < 0 else rail(W, True))
 
 
 def pockets(x0, n):
@@ -303,6 +321,15 @@ def schalen_probe(hole_d, dots):
     for k in range(dots):
         m = m - Manifold.sphere(0.9, 32).translate((16 + (k - (dots - 1) / 2) * 3.2, 0.1, 3.0))
     return m
+
+
+def verbinder_probe():
+    """30 mm langes Stück Leiste + Nut, um den Schiebesitz zu testen."""
+    L = 30.0
+    g = _rail_solid(_rail_cs(RAIL_CL), -2.0, L - 4, 0.0, True)
+    a = box(-14, 0, 0, L, 0, BASE_H) - g                            # Bauplatten-Seite (Nut, hinten zu)
+    b = box(0, 14, 0, L, 0, BASE_H) + _rail_solid(_rail_cs(), 2.0, L - 4.3, 0.0, True)
+    return [a, b]
 
 
 def testblock(stud_d, hole_d, dots):
@@ -366,6 +393,8 @@ def main():
           f"bei {OPEN_DEG + 2:.0f}° {over:.1f} mm³ (Anschlag) | zu, 0.05 tiefer: {closed:.1f} mm³ (liegt auf)")
     bin_hit = sum((b ^ (left + right)).volume() for b in bins_pl)
     print(f"Schalen auf den Noppen: Überschneidung {bin_hit:.3f} mm³ (0 = Noppen passen in die Löcher)")
+    rail_hit = ((left + right) ^ base).volume()
+    print(f"Leisten in den Nuten: Überschneidung {rail_hit:.3f} mm³ (0 = Schiebesitz frei)")
     for nm, m in (("Bauplatte", base), ("Ständer", panel), ("Seite links", left), ("Seite rechts", right), ("Schale", bins[0])):
         print(f"  {nm}: {len(m.decompose())} Körper")
 
@@ -382,7 +411,8 @@ def main():
         "druck4_noppenplatte-rechts": to_bed(right),
         "druck5_schalen-gross-2x": arrange(bins[:2]),
         "druck6_schalen-klein-3x": arrange(bins[2:], 4),
-        "druck7_kleinteile_2-stifte_4-keile": arrange([pin, pin, key_part(), key_part(), key_part(), key_part()], 5, 1),
+        "druck7_kleinteile_2-stifte": arrange([pin, pin], 5, 1),
+        "druck0c_verbinder-probe": arrange(verbinder_probe(), 6, 1),
     }
     for name, m in plates.items():
         mesh = tm(m)

@@ -52,9 +52,7 @@ def flip(m):
 
 def parts_view():
     pin = B.stift()
-    items = [pin.translate((0, 0, 0)), pin.translate((0, 14, 0))]
-    keys = [B.key_part().translate((45 + (k % 2) * 30, (k // 2) * 20 - 4, 0)) for k in range(4)]
-    return [(tm(Manifold.compose(items)), NEW, 0.5), (tm(Manifold.compose(keys)), NEW, 0.5)]
+    return [(tm(Manifold.compose([pin, pin.translate((0, 14, 0))])), NEW, 0.5)]
 
 
 def step1():
@@ -77,20 +75,20 @@ def step1():
 
 
 def step2():
-    """Platten umdrehen, nebeneinander legen, Keile in die Schwalbenschwanz-Taschen drücken."""
-    base, left, right = B.bauplatte(), B.faecher(-B.SIDE_W, 2), B.faecher(B.W, 3)
-    lift = 45.0
-    keys, arrows = [], []
-    for xj in (0.0, B.W):
-        for y in B.KEY_Y:
-            keys.append(B.key_part().translate((xj, y, -lift)))
-            arrows.append((xj, y))
-    out = [(tm(flip(base)), BLACK, 0.35), (tm(flip(left + right)), "#333333", 0.35),
-           (tm(flip(Manifold.compose(keys))), NEW, 0.55)]
-    for xj, y in arrows:   # nach dem Umdrehen: y -> -y, z -> -z
-        out.append((arrow((xj, -y, lift + 30), (xj, -y, lift + 6), 2.6), ARROW, 0.3))
-        out.append((arrow((xj, -y, lift - 6), (xj, -y, 8), 2.6), ARROW, 0.3))
-    return out
+    """Noppenplatten von vorne in die Nuten der Bauplatte schieben."""
+    base, panel = B.bauplatte(), B.rot_panel(B.staender(), B.OPEN_DEG)
+    left, right = B.faecher(-B.SIDE_W, 2), B.faecher(B.W, 3)
+    sh = 70.0
+    out = [(tm(base), BLACK, 0.35), (tm(panel), PANEL, 0.35),
+           (tm(left.translate((0, -sh, 0)) + right.translate((0, -sh, 0))), "#3c3c3c", 0.35)]
+    for xc in (-B.SIDE_W / 2, B.W + B.SIDE_W / 2):
+        out.append((arrow((xc, -sh - 20, 30), (xc, -sh + 60, 30), 4.0), ARROW, 0.3))
+    # Nahansicht: rechte Stoßkante von vorne, Platte halb eingeschoben
+    crop = B.box(B.W - 16, B.W + 16, 0, 40, -1, 30)
+    pl = right.translate((0, -34, 0)) ^ B.box(B.W - 16, B.W + 16, -34, 6, -1, 30)
+    zoom = [(tm(base ^ crop), BLACK, 0.35), (tm(pl), "#8a8a8a", 0.35),
+            (arrow((B.W + 2, -44, 3), (B.W + 2, -24, 3), 1.2), ARROW, 0.3)]
+    return out, zoom
 
 
 def step3():
@@ -108,6 +106,28 @@ def step3():
            (tm(Manifold.compose(bins)), WHITE, 0.3)]
     out += [(a, ARROW, 0.3) for a in arrows]
     return out
+
+
+def profil_skizze(size=400):
+    """Querschnitt von vorne: Bauplatte (links) mit Nut, Noppenplatte (rechts) mit Leiste."""
+    sc, ox, oy = 21.0, size / 2, size * 0.68
+    P = lambda u, v: (ox - u * sc, oy - v * sc)          # u > 0 = in die Bauplatte (nach links)
+    im = Image.new("RGB", (size, size), (243, 239, 233))
+    d = ImageDraw.Draw(im)
+    d.rectangle((*P(9, 8), *P(0, 0)), fill=(40, 40, 42))                      # Bauplatte
+    g = B._rail_cs(B.RAIL_CL) ^ B.CrossSection.square((B.RAIL_W + 2, 9)).translate((0, 0))
+    for poly in g.to_polygons():
+        d.polygon([P(u, v) for u, v in poly], fill=(243, 239, 233))
+    d.rectangle((*P(0, 8), *P(-8, 0)), fill=(150, 150, 152))                  # Noppenplatte
+    r = B._rail_cs()
+    for poly in r.to_polygons():
+        d.polygon([P(u, v) for u, v in poly], fill=(150, 150, 152))
+    d.line((*P(10, 0), *P(-9, 0)), fill=(120, 110, 100), width=2)
+    f = ImageFont.truetype(FB, 26)
+    d.text((14, 16), "Bauplatte", font=f, fill=(25, 25, 28))
+    d.text((size - 175, 16), "Noppenplatte", font=ImageFont.truetype(FB, 23), fill=(25, 25, 28))
+    d.text((14, oy + 18), "Leiste in der Nut (von vorne)", font=ImageFont.truetype(FM, 22), fill=(60, 60, 64))
+    return im
 
 
 def panel_img(img, num, title, text, size=1000, cap=250):
@@ -130,13 +150,13 @@ def panel_img(img, num, title, text, size=1000, cap=250):
 
 def main():
     print("Teile …")
-    p0 = panel_img(S.render(parts_view(), 45, -60, fill=0.75), 0, "Kleinteile (Druck 7)",
-                   ["2 × Steckstift fürs Scharnier, 4 × Keil zum Verbinden.",
-                    "Keine Schrauben, kein Kleber nötig.",
+    p0 = panel_img(S.render(parts_view(), 45, -60, fill=0.55), 0, "Kleinteile (Druck 7)",
+                   ["2 × Steckstift fürs Scharnier – das sind alle Kleinteile.",
+                    "Keine Schrauben, kein Kleber nötig: Die Platten werden",
+                    "über angedruckte Leisten zusammengeschoben.",
                     "Stifte liegend drucken (flache Seite nach unten)."])
     d = ImageDraw.Draw(p0)
-    d.text((140, 200), "2 × Stift", font=ImageFont.truetype(FB, 40), fill=(25, 25, 28))
-    d.text((600, 200), "4 × Keil", font=ImageFont.truetype(FB, 40), fill=(25, 25, 28))
+    d.text((380, 170), "2 × Stift", font=ImageFont.truetype(FB, 44), fill=(25, 25, 28))
     print("Schritt 1 …")
     s1, zoom = step1()
     i1 = S.render(s1, 30, 150, fill=0.88)
@@ -150,11 +170,16 @@ def main():
                     "zum Anschlag eindrücken – der Kopf verschwindet in der",
                     "Senkung. Kasten: Nahansicht linke Seite."])
     print("Schritt 2 …")
-    p2 = panel_img(S.render(step2(), 40, -60, fill=0.9), 2, "Platten verbinden (von unten)",
-                   ["Bauplatte und beide Noppenplatten umdrehen und dicht",
-                    "nebeneinanderlegen. Die 4 Keile in die Taschen an den",
-                    "Stoßkanten drücken. Wieder umdrehen – die Stiftköpfe",
-                    "sind jetzt von den Noppenplatten verdeckt."])
+    s2, z2 = step2()
+    i2 = S.render(s2, 32, -62, fill=0.9).resize((1000, 1000), Image.LANCZOS)
+    zi = profil_skizze(400)
+    ImageDraw.Draw(i2).rectangle((586, 26, 994, 434), outline=(216, 35, 31), width=5)
+    i2.paste(zi, (590, 30))
+    p2 = panel_img(i2, 2, "Noppenplatten einschieben",
+                   ["Die Leiste unten an der Noppenplatte vorne in die Nut der",
+                    "Bauplatte setzen und nach hinten schieben bis zum Anschlag.",
+                    "Hält seitlich und nach oben – lösen nur nach vorne.",
+                    "Die Stiftköpfe sind jetzt verdeckt. Kasten: Querschnitt."])
     print("Schritt 3 …")
     p3 = panel_img(S.render(step3(), 30, -58, fill=0.9), 3, "Schalen aufstecken",
                    ["Schalen wie Bausteine auf die Noppenplatten drücken – sie",
