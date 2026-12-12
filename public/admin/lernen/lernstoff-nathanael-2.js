@@ -7,7 +7,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <h4>Die Zeitleiste</h4>
 <p>Unsere Zeitrechnung beginnt mit der Geburt von Jesus Christus. Davor zählt man <b>rückwärts</b> (v. Chr. = vor Christus), danach vorwärts (n. Chr. = nach Christus). Ein Jahr 0 gibt es nicht: Auf 1 v. Chr. folgt 1 n. Chr.</p>
 <pre class="calc">3000 v. Chr.   500 v. Chr.   1 v.|1 n. Chr.   500 n. Chr.   2026
-──────┼─────────────┼──────────┼─────────────┼────────────┼──▶</pre>
+──────┼─────────────┼──────────┼─────────────┼────────────┼──→</pre>
 <div class="merk">Bei v. Chr. gilt: <b>Je größer die Zahl, desto länger ist es her.</b> 3000 v. Chr. liegt weiter zurück als 500 v. Chr.</div>
 <div class="bsp">Wie lange ist es von 753 v. Chr. bis 476 n. Chr.? → 753 + 476 − 1 = <b>1228 Jahre</b> (minus 1, weil es kein Jahr 0 gibt)</div>
 <p><b>Jahrhunderte:</b> Das 1. Jahrhundert umfasst die Jahre 1–100, das 20. Jahrhundert die Jahre 1901–2000. Wir leben im <b>21. Jahrhundert</b>.</p>

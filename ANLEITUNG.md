@@ -66,3 +66,7 @@ Speicher `lernen`) – damit sieht man denselben Stand auf Handy, Tablet und Com
   kompakten Erklärung (Merksätze, Schritt-für-Schritt, Beispiele). Die Suche findet auch Wörter im
   Lernstoff (z. B. „kgV“). Texte bearbeiten: `public/admin/lernen/lernstoff-marlon.js`,
   `lernstoff-nathanael.js` (Mathe, Deutsch, Englisch) und `lernstoff-nathanael-2.js` (übrige Fächer).
+- **Design:** Icons, Schriften und Lernstoff-Layout stecken in `public/admin/lernen/lernkit.js`.
+  Im Lernstoff-Text erzeugt `[[name]]` ein Icon aus dem Set (z. B. `[[sun]]`, `[[eye]]`),
+  `[[ok]]` ein grünes Häkchen und `[[no]]` ein rotes Kreuz. Bausteine:
+  `<div class="merk">`, `<div class="bsp">`, `<div class="tipp">`, `<pre class="calc">`.
