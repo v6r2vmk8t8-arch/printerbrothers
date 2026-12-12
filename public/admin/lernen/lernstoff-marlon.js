@@ -165,7 +165,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <div class="bsp">347 + 25 = 347 + 20 + 5 = 367 + 5 = <b>372</b><br>520 − 34 = 520 − 30 − 4 = 490 − 4 = <b>486</b></div>
 <p><b>Ergänzen:</b> Wie viel fehlt bis zur Zielzahl? Mach Sprünge bis zum nächsten Zehner oder Hunderter.</p>
 <div class="bsp">380 + ___ = 500 → 380 + 20 = 400, 400 + 100 = 500 → es fehlen <b>120</b></div>
-<div class="merk"><b>Umkehraufgabe</b> zur Probe: 486 + 34 = 520 ✓ – Plus und Minus sind Umkehraufgaben.</div>
+<div class="merk"><b>Umkehraufgabe</b> zur Probe: 486 + 34 = 520 [[ok]] – Plus und Minus sind Umkehraufgaben.</div>
 
 <h4>Schriftlich addieren</h4>
 <p>Schreibe die Zahlen genau <b>untereinander</b>: Einer unter Einer, Zehner unter Zehner. Beginne <b>rechts</b> bei den Einern.</p>
@@ -186,7 +186,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <ol><li>Einer: 8 plus wie viel ist 4? Geht nicht – also 8 plus <b>6</b> ist <b>14</b>. Schreibe 6, merke 1.</li>
 <li>Zehner: 7 + 1 = 8. 8 plus wie viel ist 3? Geht nicht – 8 plus <b>5</b> ist <b>13</b>. Schreibe 5, merke 1.</li>
 <li>Hunderter: 2 + 1 = 3. 3 plus <b>4</b> ist 7. Schreibe 4.</li></ol>
-<div class="tipp">Probe: 456 + 278 = 734 ✓</div>
+<div class="tipp">Probe: 456 + 278 = 734 [[ok]]</div>
 
 <h4>Erst schätzen, dann rechnen</h4>
 <p>Runde die Zahlen und rechne im Kopf. So merkst du, ob dein Ergebnis ungefähr stimmen kann.</p>
@@ -214,7 +214,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 
 <h4>Teilen – auch mit Rest</h4>
 <p>Teilen ist die Umkehrung vom Malnehmen: 24 : 6 = 4, weil 4 · 6 = 24.</p>
-<div class="bsp">29 : 4 = 7 Rest 1 → denn 7 · 4 = 28 und bis 29 fehlt noch 1.<br>Probe: 7 · 4 + 1 = 29 ✓</div>
+<div class="bsp">29 : 4 = 7 Rest 1 → denn 7 · 4 = 28 und bis 29 fehlt noch 1.<br>Probe: 7 · 4 + 1 = 29 [[ok]]</div>
 <div class="merk">Der Rest muss immer <b>kleiner</b> sein als die Zahl, durch die du teilst.</div>
 <p><b>Große Zahlen zerlegen:</b> 96 : 3 = 90 : 3 + 6 : 3 = 30 + 2 = <b>32</b></p>
 <p><b>Schriftlich teilen:</b></p>
@@ -358,11 +358,11 @@ window.LERN = Object.assign(window.LERN || {}, {
 "sachunterricht.mensch": `
 <h4>Die fünf Sinne</h4>
 <table>
-<tr><td>👀 Sehen</td><td>Augen</td></tr>
-<tr><td>👂 Hören</td><td>Ohren</td></tr>
-<tr><td>👃 Riechen</td><td>Nase</td></tr>
-<tr><td>👅 Schmecken</td><td>Zunge (süß, sauer, salzig, bitter)</td></tr>
-<tr><td>✋ Tasten/Fühlen</td><td>Haut</td></tr>
+<tr><td>[[eye]]Sehen</td><td>Augen</td></tr>
+<tr><td>[[ear]]Hören</td><td>Ohren</td></tr>
+<tr><td>[[nose]]Riechen</td><td>Nase</td></tr>
+<tr><td>[[mouth]]Schmecken</td><td>Zunge (süß, sauer, salzig, bitter)</td></tr>
+<tr><td>[[hand]]Tasten/Fühlen</td><td>Haut</td></tr>
 </table>
 <p>Unser <b>Skelett</b> aus über 200 Knochen hält uns aufrecht, die <b>Muskeln</b> bewegen uns, das <b>Herz</b> pumpt das Blut durch den Körper.</p>
 
@@ -492,7 +492,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <div class="bsp">A: Hello! What's your name?<br>B: Hi! My name is Marlon. / I'm Marlon.<br>A: How old are you?<br>B: I'm eight. / I'm nine.<br>A: How are you?<br>B: I'm fine, thank you.</div>
 
 <h4>I like … – Was ich mag</h4>
-<div class="bsp">I like pizza. 😊 · I don't like spiders. 😕<br>Do you like dogs? – Yes, I do. / No, I don't.<br>My favourite colour is blue.</div>
+<div class="bsp">I like pizza. [[smile]] · I don't like spiders. [[frown]]<br>Do you like dogs? – Yes, I do. / No, I don't.<br>My favourite colour is blue.</div>
 
 <h4>Songs and rhymes</h4>
 <p>Lieder helfen beim Lernen! Sing mit, auch wenn du nicht jedes Wort verstehst. Bewegungen dazu machen – so merkst du dir die Wörter noch besser (z. B. „Head, shoulders, knees and toes“).</p>`,
@@ -514,7 +514,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <p>T-shirt, jumper (Pullover), trousers (Hose), skirt (Rock), dress (Kleid), shoes (Schuhe), socks, cap, jacket</p>
 
 <h4>Food, drinks and weather – Essen, Trinken, Wetter</h4>
-<p>apple, banana, bread, cheese, milk, water, juice, cake, ice cream · It's sunny ☀️ · It's rainy 🌧 · It's cold ❄️ · It's hot 🔥 · It's windy 💨</p>
+<p>apple, banana, bread, cheese, milk, water, juice, cake, ice cream · It's sunny [[sun]] · It's rainy [[rain]] · It's cold [[snow]] · It's hot [[hot]] · It's windy [[wind]]</p>
 
 <h4>In the classroom</h4>
 <p>pencil (Bleistift), pen (Füller/Kuli), rubber (Radiergummi), ruler (Lineal), book, school bag (Schultasche), table, chair (Sessel), board (Tafel)</p>
@@ -531,7 +531,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <div class="merk"><b>I</b> (ich) schreibt man im Englischen immer <b>groß</b>. Auch die Wochentage: Monday, Tuesday …</div>
 
 <h4>Einfache Sätze zu Bildern</h4>
-<div class="bsp">This is a cat. 🐱 · The cat is black.<br>I have got a red ball. ⚽<br>The sun is yellow. ☀️<br>I can see three birds. 🐦🐦🐦</div>
+<div class="bsp">This is a cat. [[cat]] · The cat is black.<br>I have got a red ball. [[ball]]<br>The sun is yellow. [[sun]]<br>I can see three birds. [[bird]][[bird]][[bird]]</div>
 <p>Lies den Satz und such das passende Bild – achte auf <b>Farben</b>, <b>Zahlen</b> und <b>Tiere</b>.</p>`,
 
 /* ======================= MUSIK UND BILDNERISCHE ERZIEHUNG ======================= */

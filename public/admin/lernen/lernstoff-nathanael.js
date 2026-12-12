@@ -14,13 +14,13 @@ window.LERN = Object.assign(window.LERN || {}, {
 <h4>Teilbarkeitsregeln</h4>
 <table>
 <tr><th>Teilbar durch</th><th>wenn …</th><th>Beispiel</th></tr>
-<tr><td>2</td><td>die letzte Ziffer gerade ist (0, 2, 4, 6, 8)</td><td>3 57<b>4</b> ✓</td></tr>
-<tr><td>3</td><td>die <b>Ziffernsumme</b> durch 3 teilbar ist</td><td>471: 4+7+1 = 12 ✓</td></tr>
-<tr><td>4</td><td>die letzten zwei Ziffern durch 4 teilbar sind</td><td>1 3<b>16</b>: 16 ✓</td></tr>
-<tr><td>5</td><td>die letzte Ziffer 0 oder 5 ist</td><td>8 43<b>5</b> ✓</td></tr>
-<tr><td>9</td><td>die Ziffernsumme durch 9 teilbar ist</td><td>738: 7+3+8 = 18 ✓</td></tr>
-<tr><td>10</td><td>die letzte Ziffer 0 ist</td><td>9 07<b>0</b> ✓</td></tr>
-<tr><td>25</td><td>die letzten zwei Ziffern 00, 25, 50 oder 75 sind</td><td>2 4<b>75</b> ✓</td></tr>
+<tr><td>2</td><td>die letzte Ziffer gerade ist (0, 2, 4, 6, 8)</td><td>3 57<b>4</b> [[ok]]</td></tr>
+<tr><td>3</td><td>die <b>Ziffernsumme</b> durch 3 teilbar ist</td><td>471: 4+7+1 = 12 [[ok]]</td></tr>
+<tr><td>4</td><td>die letzten zwei Ziffern durch 4 teilbar sind</td><td>1 3<b>16</b>: 16 [[ok]]</td></tr>
+<tr><td>5</td><td>die letzte Ziffer 0 oder 5 ist</td><td>8 43<b>5</b> [[ok]]</td></tr>
+<tr><td>9</td><td>die Ziffernsumme durch 9 teilbar ist</td><td>738: 7+3+8 = 18 [[ok]]</td></tr>
+<tr><td>10</td><td>die letzte Ziffer 0 ist</td><td>9 07<b>0</b> [[ok]]</td></tr>
+<tr><td>25</td><td>die letzten zwei Ziffern 00, 25, 50 oder 75 sind</td><td>2 4<b>75</b> [[ok]]</td></tr>
 </table>
 
 <h4>Primzahlen und Primfaktorzerlegung</h4>
@@ -46,7 +46,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <p><b>Weg 2 – Primfaktoren:</b> Nimm <b>jeden</b> Faktor so oft, wie er <b>höchstens</b> in einer der Zahlen vorkommt.</p>
 <div class="bsp">kgV(12, 18)?<br>12 = 2 · 2 · 3<br>18 = 2 · 3 · 3<br>2 kommt höchstens zweimal vor, 3 höchstens zweimal → 2 · 2 · 3 · 3 = <b>kgV = 36</b></div>
 <p><b>Weg 3 – Vielfache der größeren Zahl prüfen:</b> 18, 36 … – ist 36 durch 12 teilbar? Ja → kgV = 36.</p>
-<div class="merk">ggT: Was haben beide <b>gemeinsam</b>? (Ergebnis ≤ kleinere Zahl)<br>kgV: Was brauche ich, damit <b>beide hineinpassen</b>? (Ergebnis ≥ größere Zahl)<br>Kontrolle: ggT · kgV = Zahl 1 · Zahl 2 → 6 · 36 = 216 = 12 · 18 ✓</div>
+<div class="merk">ggT: Was haben beide <b>gemeinsam</b>? (Ergebnis ≤ kleinere Zahl)<br>kgV: Was brauche ich, damit <b>beide hineinpassen</b>? (Ergebnis ≥ größere Zahl)<br>Kontrolle: ggT · kgV = Zahl 1 · Zahl 2 → 6 · 36 = 216 = 12 · 18 [[ok]]</div>
 
 <h4>ggT oder kgV in Textaufgaben?</h4>
 <table>
@@ -328,7 +328,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 
 <h4>das oder dass?</h4>
 <div class="merk"><b>das</b> = Artikel oder Pronomen → lässt sich durch <b>dieses, jenes</b> oder <b>welches</b> ersetzen.<br><b>dass</b> = Bindewort → lässt sich <b>nicht</b> ersetzen, steht meist nach einem Komma (nach sagen, glauben, hoffen, wissen …).</div>
-<div class="bsp">Das Buch, das (welches ✓) ich lese, ist spannend.<br>Ich hoffe, dass (welches ✗) du kommst.</div>
+<div class="bsp">Das Buch, das (welches [[ok]]) ich lese, ist spannend.<br>Ich hoffe, dass (welches [[no]]) du kommst.</div>
 
 <h4>Dehnung und Schärfung</h4>
 <ul><li><b>Kurzer</b> Selbstlaut → meist doppelter Mitlaut: Ball, Sonne, kommen. Statt kk → <b>ck</b> (Decke), statt zz → <b>tz</b> (Katze).</li>

@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Interaktive Inselkarte zum Lernen für die 3. Klasse Volksschule. Jedes Fach ist eine Insel mit Teilbereichen, zu jedem Teilbereich gibt es ein Quiz mit fünf wechselnden Fragen. Der Fortschritt zeigt sich als Ring um die Inseln. Enthält Schulbuchliste, Lerntipps und eine Checkliste für die Externistenprüfung.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Source+Sans+3:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
 /* Layout: Inselkarte links, Detailpanel rechts (am Handy nacheinander). Quiz öffnet im Panel. */
 :root{
@@ -200,7 +200,7 @@ details.tb summary .n{font:600 .82rem var(--body);color:var(--muted);font-varian
 .review small{display:block;color:var(--muted);margin-top:2px}
 </style>
 
-<script src="lernstoff.js"></script>
+<script src="lernkit.js"></script>
 <script src="lernstoff-marlon.js"></script>
 <script>
 /* ---------- Hilfsfunktionen für Fragen ---------- */
@@ -705,6 +705,7 @@ function drawMap(){
     s+='<path class="land" d="'+blob(x,y,R,i*2.3)+'"/>';
     s+='<circle class="track" cx="'+x+'" cy="'+y+'" r="'+rho+'"/>';
     s+='<circle class="ring" cx="'+x+'" cy="'+y+'" r="'+rho+'" stroke-dasharray="'+(circ*f).toFixed(1)+' '+circ.toFixed(1)+'" transform="rotate(-90 '+x+' '+y+')"/>';
+    { const isz=R>55?22:19; s+='<use class="nic" href="#i-'+r.id+'" x="'+(x-isz/2)+'" y="'+(base-15-isz)+'" width="'+isz+'" height="'+isz+'"/>'; }
     lines.forEach((ln,k) => { s+='<text class="nm" x="'+x+'" y="'+(base+k*17)+'">'+esc(ln)+'</text>'; });
     s+='<text class="ct" x="'+x+'" y="'+(y+R*0.55)+'">'+c.d+' / '+c.t+'</text></g>';
   });
@@ -746,8 +747,8 @@ function homeHtml(){
   '</ul>';
 }
 function regionHead(r,c,label){
-  let h='<button class="back" type="button" data-back>← Alle Fächer</button>';
-  h+='<div class="head"><span class="swatch"></span><h2>'+esc(r.name)+'</h2></div>';
+  let h='<button class="back" type="button" data-back>'+ic('arrow-left')+'Alle Fächer</button>';
+  h+='<div class="head"><span class="tile">'+ic(r.id)+'</span><h2>'+esc(r.name)+'</h2></div>';
   h+='<div class="chips"><span class="chip" id="rc">'+c.d+' von '+c.t+' '+label+'</span></div>';
   h+='<div class="bar" style="margin-top:12px"><i id="rb" style="width:'+(c.t?c.d/c.t*100:0)+'%"></i></div>';
   h+='<div class="note">'+esc(r.note)+'</div>';
@@ -773,9 +774,9 @@ function regionHtml(r){
   let h=regionHead(r,c,"geschafft")+'<div class="tbs">';
   r.tb.forEach(b => {
     const rec=done[qkey(r,b)];
-    const badge = rec ? (rec.passed ? '<span class="badge ok">✓ Geschafft · beste '+rec.best+'/'+QN+'</span>' : '<span class="badge">Beste '+rec.best+'/'+QN+'</span>') : '<span class="badge">Noch offen</span>';
+    const badge = rec ? (rec.passed ? '<span class="badge ok">'+ic('check')+'Geschafft · beste '+rec.best+'/'+QN+'</span>' : '<span class="badge">Beste '+rec.best+'/'+QN+'</span>') : '<span class="badge">Noch offen</span>';
     h+='<div class="tbcard'+(rec&&rec.passed?" ok":"")+'" data-tb="'+b.id+'"><div class="tbtop"><h3>'+esc(b.title)+'</h3>'+badge+'</div>';
-    h+='<div class="btnrow"><button class="go" type="button" data-start="'+b.id+'">'+(rec?"Quiz wiederholen":"Quiz starten")+'</button>'+lernBtn(r,b)+'</div>';
+    h+='<div class="btnrow"><button class="go" type="button" data-start="'+b.id+'">'+(rec?ic('retry')+"Quiz wiederholen":ic('play')+"Quiz starten")+'</button>'+lernBtn(r,b)+'</div>';
     h+='<details class="can"'+(state.focusTb===b.id?" open":"")+'><summary>Das solltest du können</summary><ul>'+b.items.map(it => '<li>'+esc(it)+'</li>').join("")+'</ul>'+(b.tip?'<p class="tip"><b>Tipp:</b> '+esc(b.tip)+'</p>':'')+'</details></div>';
   });
   return h+'</div>';
@@ -784,7 +785,7 @@ function quizHtml(){
   const qz=state.quiz, r=byId(qz.rid), b=r.tb.find(x => x.id===qz.tid);
   if(qz.i>=qz.qs.length) return resultHtml(qz,r,b);
   const q=qz.qs[qz.i];
-  let h='<div class="qhead"><button class="back" type="button" data-quit>← Abbrechen</button><span class="muted small">'+esc(r.name)+' · '+esc(b.title)+'</span></div>';
+  let h='<div class="qhead"><button class="back" type="button" data-quit>'+ic('cross')+'Abbrechen</button><span class="muted small">'+esc(r.name)+' · '+esc(b.title)+'</span></div>';
   h+='<div class="dots" aria-hidden="true">'+qz.qs.map((_,k) => '<span class="dot'+(k<qz.res.length?(qz.res[k].ok?" ok":" bad"):(k===qz.i?" cur":""))+'"></span>').join("")+'</div>';
   h+='<p class="muted small" style="margin-top:8px">Frage '+(qz.i+1)+' von '+qz.qs.length+'</p>';
   if(qz.txt) h+='<div class="passage">'+esc(qz.txt)+'</div>';
@@ -803,24 +804,24 @@ function quizHtml(){
   }
   if(fb){
     const last = qz.i===qz.qs.length-1;
-    h+='<div class="fb '+(qz.ok?"ok":"bad")+'" role="status"><b class="'+(qz.ok?"ok":"bad")+'">'+(qz.ok?"✓ Richtig!":"✗ Leider falsch.")+'</b>'+(qz.ok?'':'<p>Richtig ist: <b>'+esc(rightText(q))+'</b></p>')+(q.e?'<p>'+esc(q.e)+'</p>':'')+'</div>';
+    h+='<div class="fb '+(qz.ok?"ok":"bad")+'" role="status"><b class="'+(qz.ok?"ok":"bad")+'">'+(qz.ok?ic('check-circle')+"Richtig!":ic('cross-circle')+"Leider falsch.")+'</b>'+(qz.ok?'':'<p>Richtig ist: <b>'+esc(rightText(q))+'</b></p>')+(q.e?'<p>'+esc(q.e)+'</p>':'')+'</div>';
     h+='<div class="nextrow"><button type="button" class="go" data-next data-focus>'+(last?"Ergebnis ansehen":"Weiter")+'</button></div>';
   }
   return h;
 }
 function resultHtml(qz,r,b){
   const ok=qz.score>=PASS, rec=done[qkey(r,b)];
-  let h='<button class="back" type="button" data-quit>← Zurück zum Fach</button>';
+  let h='<button class="back" type="button" data-quit>'+ic('arrow-left')+'Zurück zum Fach</button>';
   h+='<h2>'+esc(b.title)+'</h2>';
   h+='<p class="score">'+qz.score+' von '+qz.qs.length+'</p>';
-  h+='<div class="fb '+(ok?"ok":"bad")+'" role="status"><b class="'+(ok?"ok":"bad")+'">'+(ok?"✓ Geschafft!":"Noch nicht ganz.")+'</b><p>'+(ok?"Dieser Teilbereich zählt jetzt als geschafft. Dein bester Versuch: "+rec.best+" von "+QN+".":"Ab "+PASS+" richtigen Antworten ist der Teilbereich geschafft. Schau dir die Fehler an und versuch es gleich noch einmal.")+'</p></div>';
+  h+='<div class="fb '+(ok?"ok":"bad")+'" role="status"><b class="'+(ok?"ok":"bad")+'">'+(ok?ic('check-circle')+"Geschafft!":ic('retry')+"Noch nicht ganz.")+'</b><p>'+(ok?"Dieser Teilbereich zählt jetzt als geschafft. Dein bester Versuch: "+rec.best+" von "+QN+".":"Ab "+PASS+" richtigen Antworten ist der Teilbereich geschafft. Schau dir die Fehler an und versuch es gleich noch einmal.")+'</p></div>';
   const wrong=qz.res.filter(x => !x.ok);
   if(wrong.length){
     h+='<h3>Das schauen wir uns noch einmal an</h3><ul class="review">';
     wrong.forEach(x => { h+='<li><b>'+esc(x.q)+'</b><small>Deine Antwort: '+esc(x.shown)+'</small><small>Richtig: '+esc(x.right)+(x.e?' · '+esc(x.e):'')+'</small></li>'; });
     h+='</ul>';
   }
-  h+='<div class="nextrow"><button type="button" class="go" data-again data-focus>Nochmal versuchen</button><button type="button" class="go ghost" data-quit>Zurück zum Fach</button>'+lernBtn(r,b)+'</div>';
+  h+='<div class="nextrow"><button type="button" class="go" data-again data-focus>'+ic('retry')+'Nochmal versuchen</button><button type="button" class="go ghost" data-quit>Zurück zum Fach</button>'+lernBtn(r,b)+'</div>';
   return h;
 }
 function searchHtml(q){
@@ -832,10 +833,10 @@ function searchHtml(q){
       n++; const sub=hits.length?hits.slice(0,2).join(" · "):(tipHit?b.tip:"");
       out.push('<button class="res" type="button" data-go="'+r.id+'" data-tb="'+b.id+'"><b>'+esc(b.title)+'</b> <span class="muted">in '+esc(r.name)+'</span>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</button>');
     } else if(lernHit(r,b,ql)){
-      n++; out.push('<button class="res" type="button" data-lern="'+b.id+'" data-r="'+r.id+'"><b>📖 '+esc(b.title)+'</b> <span class="muted">in '+esc(r.name)+'</span><small>Im Lernstoff gefunden</small></button>');
+      n++; out.push('<button class="res" type="button" data-lern="'+b.id+'" data-r="'+r.id+'"><b>'+ic('book')+esc(b.title)+'</b> <span class="muted">in '+esc(r.name)+'</span><small>Im Lernstoff gefunden</small></button>');
     }
   }));
-  return '<button class="back" type="button" data-back>← Zurück zur Karte</button><h2>Suche</h2><p class="muted">'+n+' Treffer für „'+esc(q)+'“</p>'+(out.join("")||'<p>Nichts gefunden. Versuche einen kürzeren Begriff.</p>');
+  return '<button class="back" type="button" data-back>'+ic('arrow-left')+'Zurück zur Karte</button><h2>Suche</h2><p class="muted">'+n+' Treffer für „'+esc(q)+'“</p>'+(out.join("")||'<p>Nichts gefunden. Versuche einen kürzeren Begriff.</p>');
 }
 function drawPanel(){
   const p=$("#panel");
