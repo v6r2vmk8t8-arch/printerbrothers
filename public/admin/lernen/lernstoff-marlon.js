@@ -95,7 +95,8 @@ window.LERN = Object.assign(window.LERN || {}, {
 <p>Suche immer die <b>Grundform</b>: „Häuser“ findest du bei <b>Haus</b>, „lief“ bei <b>laufen</b>.</p>
 
 <h4>Richtig abschreiben</h4>
-<ol><li><b>Lesen:</b> Lies ein paar Wörter genau.</li><li><b>Merken:</b> Schau weg und sag sie dir leise vor.</li><li><b>Schreiben:</b> Schreibe sie auswendig auf.</li><li><b>Vergleichen:</b> Stimmt jeder Buchstabe? Hake ab.</li></ol>`,
+<ol><li><b>Lesen:</b> Lies ein paar Wörter genau.</li><li><b>Merken:</b> Schau weg und sag sie dir leise vor.</li><li><b>Schreiben:</b> Schreibe sie auswendig auf.</li><li><b>Vergleichen:</b> Stimmt jeder Buchstabe? Hake ab.</li></ol>
+<div class="merk">Nach <b>l, n, r</b> – das merke ja – steht nie <b>tz</b> und nie <b>ck</b>: Wolke, Bank, Herz, Pilz, stark.</div>`,
 
 "deutsch.sprachbetrachtung": `
 <h4>Nomen (Namenwörter)</h4>
@@ -131,7 +132,8 @@ window.LERN = Object.assign(window.LERN || {}, {
 
 <h4>Wortfamilie und Wortfeld</h4>
 <ul><li><b>Wortfamilie:</b> Wörter, die den gleichen Wortstamm haben: <b>fahr</b>en, Fahr­rad, Fahr­er, ab­fahr­en.</li>
-<li><b>Wortfeld:</b> Wörter, die Ähnliches bedeuten: gehen, laufen, rennen, schleichen, hüpfen.</li></ul>`,
+<li><b>Wortfeld:</b> Wörter, die Ähnliches bedeuten: gehen, laufen, rennen, schleichen, hüpfen.</li></ul>
+<div class="achtung">Nicht jedes Wort mit großem Anfangsbuchstaben ist ein Nomen: Am <b>Satzanfang</b> schreibt man jedes Wort groß. Mach die Artikelprobe!</div>`,
 
 /* ======================= MATHEMATIK ======================= */
 
@@ -139,12 +141,12 @@ window.LERN = Object.assign(window.LERN || {}, {
 <h4>Hunderter, Zehner, Einer</h4>
 <table><tr><th>H</th><th>Z</th><th>E</th></tr><tr><td>3</td><td>4</td><td>7</td></tr></table>
 <p>347 = 3 Hunderter + 4 Zehner + 7 Einer = 300 + 40 + 7</p>
+<div class="fig" data-g="stellenwert" data-a='{"h":3,"z":4,"e":7}'>So sieht 347 aus: 3 Hunderterplatten, 4 Zehnerstangen und 7 Einerwürfel.</div>
 <div class="tipp">Die Null ist wichtig! 305 hat <b>keinen</b> Zehner: 3 H, 0 Z, 5 E.</div>
 
 <h4>Der Zahlenstrahl</h4>
 <p>Am Zahlenstrahl werden die Zahlen nach rechts immer größer. Schau, in welchen Schritten er eingeteilt ist (in 1er, 10er oder 100er Schritten).</p>
-<pre class="calc">0    100   200   300   400   500
-├─────┼─────┼─────┼─────┼─────┤</pre>
+<div class="fig" data-g="zahlenstrahl" data-a='{"a":0,"b":500,"t":50,"l":100}'>Dieser Zahlenstrahl ist in 100er-Schritten beschriftet, die kleinen Striche sind 50er.</div>
 
 <h4>Vergleichen: &lt;, &gt;, =</h4>
 <div class="merk">Die Spitze zeigt immer auf die <b>kleinere</b> Zahl. Das Krokodil-Maul ist offen zur <b>größeren</b> Zahl.<br>345 &lt; 354 · 810 &gt; 801 · 500 = 500</div>
@@ -153,8 +155,10 @@ window.LERN = Object.assign(window.LERN || {}, {
 <h4>Runden</h4>
 <p><b>Auf Zehner runden:</b> Schau auf die <b>Einer</b>. Bei 0, 1, 2, 3, 4 rundest du <b>ab</b>, bei 5, 6, 7, 8, 9 rundest du <b>auf</b>.</p>
 <div class="bsp">347 → 350 (7 Einer → auf) · 342 → 340 (2 Einer → ab)</div>
+<div class="fig" data-g="zahlenstrahl" data-a='{"a":340,"b":350,"t":1,"l":5,"p":[[347,"347",1]],"j":[[347,350,"aufrunden"]]}'>347 liegt näher bei 350 als bei 340 – darum wird aufgerundet.</div>
 <p><b>Auf Hunderter runden:</b> Schau auf die <b>Zehner</b>.</p>
 <div class="bsp">347 → 300 (4 Zehner → ab) · 362 → 400 (6 Zehner → auf)</div>
+<div class="achtung">Beim Runden auf Hunderter zählt <b>nur die Zehnerziffer</b>: 349 → 300 (4 Zehner → ab). Die 9 Einer sind dabei egal!</div>
 
 <h4>Vorgänger, Nachfolger, Nachbarzahlen</h4>
 <div class="bsp">Vorgänger von 500: <b>499</b> (eins weniger) · Nachfolger von 500: <b>501</b> (eins mehr)<br>Nachbarzehner von 347: <b>340</b> und <b>350</b> · Nachbarhunderter von 347: <b>300</b> und <b>400</b></div>`,
@@ -163,6 +167,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <h4>Im Kopf rechnen</h4>
 <p><b>Schrittweise:</b> Zerlege die zweite Zahl.</p>
 <div class="bsp">347 + 25 = 347 + 20 + 5 = 367 + 5 = <b>372</b><br>520 − 34 = 520 − 30 − 4 = 490 − 4 = <b>486</b></div>
+<div class="fig" data-g="zahlenstrahl" data-a='{"a":347,"b":372,"leer":true,"p":[[347,"347"],[367,"367"],[372,"372"]],"j":[[347,367,"+20"],[367,372,"+5"]]}'>Am leeren Zahlenstrahl: erst den Zehnersprung, dann den Einersprung.</div>
 <p><b>Ergänzen:</b> Wie viel fehlt bis zur Zielzahl? Mach Sprünge bis zum nächsten Zehner oder Hunderter.</p>
 <div class="bsp">380 + ___ = 500 → 380 + 20 = 400, 400 + 100 = 500 → es fehlen <b>120</b></div>
 <div class="merk"><b>Umkehraufgabe</b> zur Probe: 486 + 34 = 520 [[ok]] – Plus und Minus sind Umkehraufgaben.</div>
@@ -187,15 +192,22 @@ window.LERN = Object.assign(window.LERN || {}, {
 <li>Zehner: 7 + 1 = 8. 8 plus wie viel ist 3? Geht nicht – 8 plus <b>5</b> ist <b>13</b>. Schreibe 5, merke 1.</li>
 <li>Hunderter: 2 + 1 = 3. 3 plus <b>4</b> ist 7. Schreibe 4.</li></ol>
 <div class="tipp">Probe: 456 + 278 = 734 [[ok]]</div>
+<div class="achtung">Den <b>Übertrag</b> klein dazuschreiben und nicht vergessen! Und: Die Zahlen genau untereinander – Einer unter Einer. Bei 456 + 28 steht die 2 unter der 5, nicht unter der 4.</div>
 
 <h4>Erst schätzen, dann rechnen</h4>
 <p>Runde die Zahlen und rechne im Kopf. So merkst du, ob dein Ergebnis ungefähr stimmen kann.</p>
-<div class="bsp">398 + 213 ≈ 400 + 200 = 600 → das genaue Ergebnis 611 passt!</div>`,
+<div class="bsp">398 + 213 ≈ 400 + 200 = 600 → das genaue Ergebnis 611 passt!</div>
+<h4>Rechentricks</h4>
+<p><b>Nachbarzahlen nutzen:</b> Ist eine Zahl knapp vor einem Hunderter oder Zehner, rechnest du mit dem runden Wert und gleichst danach aus.</p>
+<div class="bsp">398 + 245 = 400 + 245 − 2 = 645 − 2 = <b>643</b><br>523 − 199 = 523 − 200 + 1 = 323 + 1 = <b>324</b></div>
+<p><b>Gleichsinnig verändern beim Minus:</b> Beide Zahlen um gleich viel größer oder kleiner machen – das Ergebnis bleibt gleich.</p>
+<div class="bsp">402 − 197 = 405 − 200 = <b>205</b> (beide + 3)</div>`,
 
 "mathe.malgeteilt": `
 <h4>Das kleine Einmaleins</h4>
 <p>Mit den <b>Kernaufgaben</b> (· 1, · 2, · 5, · 10) kannst du alle anderen ableiten:</p>
 <div class="bsp">6 · 7: Ich weiß 5 · 7 = 35, dazu noch einmal 7 → <b>42</b><br>9 · 8: Ich weiß 10 · 8 = 80, weniger einmal 8 → <b>72</b><br>Tauschaufgabe: 3 · 8 = 8 · 3 = 24</div>
+<div class="fig" data-g="punktefeld" data-a='{"r":6,"c":7,"s":5}'>6 · 7 im Punktefeld: 5 Reihen kennst du schon (35), eine Reihe kommt dazu.</div>
 <div class="tipp">Übe jeden Tag ein paar Minuten – mit Karteikarten, beim Autofahren oder als Spiel. Am Ende musst du die Ergebnisse einfach <b>wissen</b>.</div>
 
 <h4>Verdoppeln und Halbieren</h4>
@@ -215,7 +227,9 @@ window.LERN = Object.assign(window.LERN || {}, {
 <h4>Teilen – auch mit Rest</h4>
 <p>Teilen ist die Umkehrung vom Malnehmen: 24 : 6 = 4, weil 4 · 6 = 24.</p>
 <div class="bsp">29 : 4 = 7 Rest 1 → denn 7 · 4 = 28 und bis 29 fehlt noch 1.<br>Probe: 7 · 4 + 1 = 29 [[ok]]</div>
+<div class="fig" data-g="gruppen" data-a='{"n":29,"g":4}'>29 Punkte in Vierergruppen: 7 volle Gruppen, 1 Punkt bleibt übrig.</div>
 <div class="merk">Der Rest muss immer <b>kleiner</b> sein als die Zahl, durch die du teilst.</div>
+<div class="achtung">29 : 4 = 6 Rest 5 ist <b>falsch</b> – der Rest 5 ist größer als 4. Da passt noch eine Vierergruppe hinein: 7 Rest 1.</div>
 <p><b>Große Zahlen zerlegen:</b> 96 : 3 = 90 : 3 + 6 : 3 = 30 + 2 = <b>32</b></p>
 <p><b>Schriftlich teilen:</b></p>
 <pre class="calc">8 5 2 : 3 = 2 8 4
@@ -253,7 +267,9 @@ window.LERN = Object.assign(window.LERN || {}, {
 <tr><td>7:45</td><td>Viertel vor 8 / dreiviertel 8</td></tr>
 <tr><td>19:00</td><td>7 Uhr abends</td></tr>
 </table>
+<div class="fig" data-g="uhr" data-a='{"t":["7:15","7:30","7:45"],"l":["viertel 8","halb 8","dreiviertel 8"]}'>Der lange Zeiger zeigt die Minuten, der kurze die Stunden.</div>
 <div class="bsp">Wie lange dauert es von 8:45 bis 10:15?<br>8:45 → 9:00 = 15 min, 9:00 → 10:00 = 1 h, 10:00 → 10:15 = 15 min → <b>1 h 30 min</b></div>
+<div class="achtung">Eine Stunde hat <b>60</b> Minuten, nicht 100! 8:45 + 30 min ist 9:15 – nicht „8:75“. Rechne bis zur vollen Stunde und dann weiter.</div>
 
 <h4>Der Kalender</h4>
 <p>1 Woche = 7 Tage · 1 Jahr = 12 Monate = 365 Tage (im Schaltjahr 366).</p>
@@ -270,6 +286,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <tr><td><b>Kegel</b></td><td>ein Kreis unten, oben eine Spitze – wie eine Eistüte</td></tr>
 <tr><td><b>Pyramide</b></td><td>unten ein Viereck, Dreiecke laufen zu einer Spitze</td></tr>
 </table>
+<div class="fig" data-g="koerper" data-a='{}'>Die sechs wichtigsten Körper. Gestrichelte Linien sind Kanten, die man von vorne nicht sieht.</div>
 
 <h4>Flächen</h4>
 <ul><li><b>Quadrat:</b> 4 gleich lange Seiten und 4 rechte Winkel (Ecken wie bei einem Blatt Papier).</li>
@@ -280,6 +297,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 
 <h4>Strecken zeichnen und messen</h4>
 <ol><li>Spitzer Bleistift!</li><li>Lege das Lineal so an, dass der Anfang genau bei der <b>0</b> ist (nicht am Rand des Lineals).</li><li>Zeichne bis zur gewünschten Zahl und mache an beiden Enden einen kleinen Strich.</li></ol>
+<div class="fig" data-g="lineal" data-a='{"cm":8,"s":4.5}'>Eine Strecke von 4,5 cm: Sie beginnt genau bei der 0.</div>
 
 <h4>Symmetrie</h4>
 <p>Eine Figur ist <b>symmetrisch</b>, wenn man sie in der Mitte falten kann und beide Hälften genau aufeinanderpassen. Die Faltlinie heißt <b>Spiegelachse</b>.</p>
@@ -288,7 +306,9 @@ window.LERN = Object.assign(window.LERN || {}, {
 
 <h4>Umfang</h4>
 <p>Der <b>Umfang</b> ist der Weg einmal ganz <b>rundherum</b>. Du zählst alle Seiten zusammen.</p>
-<div class="bsp">Rechteck 5 cm lang, 3 cm breit: 5 + 3 + 5 + 3 = <b>16 cm</b><br>Quadrat mit 4 cm Seite: 4 + 4 + 4 + 4 = 4 · 4 = <b>16 cm</b></div>`,
+<div class="bsp">Rechteck 5 cm lang, 3 cm breit: 5 + 3 + 5 + 3 = <b>16 cm</b><br>Quadrat mit 4 cm Seite: 4 + 4 + 4 + 4 = 4 · 4 = <b>16 cm</b></div>
+<div class="achtung">Beim Umfang zählst du <b>alle vier</b> Seiten zusammen – nicht nur die zwei, die du siehst, wenn die Länge und Breite angegeben sind.</div>
+<div class="fig" data-g="rechteck" data-a='{"a":5,"b":3,"e":"cm","u":true}'>Beim Umfang gehst du einmal rundherum: 5 + 3 + 5 + 3 = 16 cm.</div>`,
 
 "mathe.sachrechnen": `
 <h4>So löst du eine Textaufgabe</h4>
@@ -313,7 +333,16 @@ window.LERN = Object.assign(window.LERN || {}, {
 <tr><th>Kinder</th><td>9</td><td>7</td><td>4</td></tr>
 </table>
 <p>In einem <b>Säulendiagramm</b> zeigt jede Säule eine Zahl. Je höher die Säule, desto mehr. Lies zuerst, was unten und an der Seite steht.</p>
-<div class="bsp">Wie viele Kinder mehr mögen Hunde als Pferde? 9 − 4 = <b>5</b> Kinder.</div>`,
+<div class="fig" data-g="saeulen" data-a='{"d":[["Hund",9],["Katze",7],["Pferd",4]],"y":"Kinder"}'>Die Tabelle als Säulendiagramm: Die höchste Säule gewinnt.</div>
+<div class="bsp">Wie viele Kinder mehr mögen Hunde als Pferde? 9 − 4 = <b>5</b> Kinder.</div>
+<h4>Eine Aufgabe Schritt für Schritt</h4>
+<div class="bsp">Die 3. Klasse (24 Kinder) fährt in den Tiergarten. Der Eintritt kostet 5 € pro Kind. Die Klasse hat schon 80 € gesammelt. <u>Wie viel Geld fehlt noch?</u><br>
+<b>1. Was weiß ich?</b> 24 Kinder · 5 € pro Kind · 80 € gesammelt<br>
+<b>2. Was ist gefragt?</b> Wie viel fehlt?<br>
+<b>3. Rechnen:</b> 24 · 5 € = 120 € (alle zusammen) · 120 € − 80 € = 40 €<br>
+<b>4. Antwort:</b> Es fehlen noch <b>40 €</b>.<br>
+<b>5. Kann das stimmen?</b> 80 € sind weniger als 120 € – also muss noch etwas fehlen [[ok]]</div>
+<div class="achtung">Nicht einfach alle Zahlen zusammenzählen! Überlege zuerst, was in der Geschichte passiert – oft braucht man <b>zwei Rechnungen</b>.</div>`,
 
 /* ======================= SACHUNTERRICHT ======================= */
 
@@ -398,6 +427,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <p>Wasser kann <b>fest</b> (Eis), <b>flüssig</b> (Wasser) oder <b>gasförmig</b> (Wasserdampf) sein.</p>
 <ul><li>Unter 0 °C gefriert Wasser zu Eis.</li><li>Bei 100 °C kocht es und wird zu Dampf.</li></ul>
 <p><b>Wasserkreislauf:</b> Die Sonne erwärmt das Wasser im Meer → es verdunstet → bildet Wolken → es regnet → das Wasser fließt in Bächen und Flüssen zurück ins Meer.</p>
+<div class="fig" data-g="wasserkreislauf" data-a='{}'>Der Wasserkreislauf in vier Schritten – und dann beginnt alles von vorne.</div>
 
 <h4>Luft</h4>
 <ul><li>Luft ist überall, auch wenn wir sie nicht sehen.</li>
@@ -408,6 +438,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <ul><li>Ein Magnet zieht Dinge aus <b>Eisen</b> an (Nägel, Büroklammern). Holz, Papier, Plastik, Glas – und auch Alu und Kupfer – zieht er <b>nicht</b> an.</li>
 <li>Jeder Magnet hat einen <b>Nordpol</b> und einen <b>Südpol</b>.</li></ul>
 <div class="merk">Gleiche Pole stoßen sich <b>ab</b>. Verschiedene Pole ziehen sich <b>an</b>.</div>
+<div class="fig" data-g="magnet" data-a='{}'>N steht für Nordpol, S für Südpol.</div>
 <p>Eine Kompassnadel ist ein kleiner Magnet – sie zeigt immer nach Norden.</p>
 
 <h4>Schwimmen und Sinken</h4>
@@ -421,6 +452,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <h4>Himmelsrichtungen</h4>
 <p>Norden, Osten, Süden, Westen – im Uhrzeigersinn: <b>N</b>ie <b>O</b>hne <b>S</b>eife <b>W</b>aschen.</p>
 <div class="merk">Die Sonne geht im <b>Osten</b> auf, steht mittags im <b>Süden</b> und geht im <b>Westen</b> unter.</div>
+<div class="fig" data-g="kompass" data-a='{}'>Links die Windrose, rechts der Weg der Sonne über den Tag.</div>
 <p>Auf Karten und Plänen ist <b>Norden oben</b>.</p>
 
 <h4>Pläne und Karten lesen</h4>

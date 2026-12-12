@@ -383,13 +383,17 @@ window.LERN = Object.assign(window.LERN || {}, {
 <tr><th>Zeit (min)</th><td>0</td><td>2</td><td>4</td><td>6</td></tr>
 <tr><th>Temperatur (°C)</th><td>20</td><td>35</td><td>48</td><td>59</td></tr>
 </table>
-<p>Einheiten gehören in die Kopfzeile. Aus der Tabelle kann man ein Diagramm zeichnen.</p>`,
+<p>Einheiten gehören in die Kopfzeile. Aus der Tabelle kann man ein Diagramm zeichnen.</p>
+<h4>Vom Messwert zum Diagramm</h4>
+<p>Aus der Tabelle oben kann man ein <b>Liniendiagramm</b> zeichnen: Die Zeit kommt nach rechts (x-Achse), die Temperatur nach oben (y-Achse). Jeder Messwert wird ein Punkt, dann verbindet man die Punkte.</p>
+<div class="tipp">Beschrifte beide Achsen mit <b>Größe und Einheit</b> – z. B. „Zeit in min“ – und wähle gleich große Abstände für gleich große Schritte.</div>`,
 
 "physik.waerme": `
 <h4>Temperatur und Wärme</h4>
 <ul><li><b>Temperatur</b> sagt, wie warm oder kalt etwas ist (in °C).</li>
 <li><b>Wärme</b> ist Energie. Sie fließt immer vom <b>wärmeren zum kälteren</b> Körper – bis beide gleich warm sind.</li></ul>
 <p><b>Teilchenmodell:</b> Alle Stoffe bestehen aus winzigen Teilchen, die sich bewegen. Je wärmer, desto schneller bewegen sie sich.</p>
+<div class="fig" data-g="teilchen" data-a='{}'>Das Teilchenmodell: im Feststoff dicht geordnet, in der Flüssigkeit beweglich, im Gas weit auseinander und schnell.</div>
 
 <h4>Aggregatzustände</h4>
 <table>
@@ -398,6 +402,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <tr><td>Eis</td><td>Wasser</td><td>Wasserdampf</td></tr>
 </table>
 <p>Übergänge: fest → flüssig = <b>schmelzen</b> · flüssig → fest = <b>erstarren</b> · flüssig → gasförmig = <b>verdampfen</b> (bzw. verdunsten) · gasförmig → flüssig = <b>kondensieren</b> · fest → gasförmig = <b>sublimieren</b></p>
+<div class="fig" data-g="aggregat" data-a='{}'>Alle Übergänge auf einen Blick. Nach oben braucht es Wärme, nach unten wird Wärme abgegeben.</div>
 <div class="merk">Wasser schmilzt bei <b>0 °C</b> und siedet bei <b>100 °C</b> (auf Meereshöhe).</div>
 
 <h4>Wärmeausdehnung</h4>
@@ -409,7 +414,8 @@ window.LERN = Object.assign(window.LERN || {}, {
 <ul><li><b>Wärmeleitung:</b> Wärme wandert durch einen Stoff. Metalle leiten gut (Löffel im Tee wird heiß), Holz, Kunststoff, Wolle und vor allem <b>Luft</b> leiten schlecht.</li>
 <li><b>Wärmeströmung:</b> Warme Luft oder warmes Wasser steigt auf und nimmt die Wärme mit (Heizkörper).</li>
 <li><b>Wärmestrahlung:</b> Wärme kommt ohne Stoff an (Sonne, Lagerfeuer).</li></ul>
-<p><b>Wärmedämmung</b> nutzt schlechte Leiter mit eingeschlossener Luft: Styropor, Daunenjacke, Doppelfenster, Thermoskanne.</p>`,
+<p><b>Wärmedämmung</b> nutzt schlechte Leiter mit eingeschlossener Luft: Styropor, Daunenjacke, Doppelfenster, Thermoskanne.</p>
+<div class="achtung">Wärme und Temperatur sind nicht dasselbe: Ein Glas Tee und eine Badewanne mit 60 °C haben die gleiche Temperatur – aber in der Badewanne steckt viel mehr <b>Wärme</b>.</div>`,
 
 "physik.licht": `
 <h4>Lichtquellen und beleuchtete Körper</h4>
@@ -418,17 +424,21 @@ window.LERN = Object.assign(window.LERN || {}, {
 
 <h4>Licht breitet sich geradlinig aus – Schatten</h4>
 <p>Licht läuft in geraden Linien (<b>Lichtstrahlen</b>). Trifft es auf einen undurchsichtigen Körper, entsteht dahinter ein <b>Schatten</b>.</p>
+<div class="fig" data-g="schatten" data-a='{}'>Die Randstrahlen zeigen, wo kein Licht hinkommt.</div>
 <ul><li>Je <b>näher</b> der Gegenstand an der Lampe, desto <b>größer</b> der Schatten.</li>
 <li>Bei zwei Lampen gibt es <b>Kernschatten</b> (ganz dunkel) und <b>Halbschatten</b>.</li>
 <li><b>Mondfinsternis:</b> Der Mond liegt im Erdschatten. <b>Sonnenfinsternis:</b> Der Mond wirft seinen Schatten auf die Erde.</li></ul>
 
 <h4>Reflexion am Spiegel</h4>
 <div class="merk"><b>Einfallswinkel = Reflexionswinkel</b> – Licht wird vom Spiegel so zurückgeworfen, wie ein Ball von der Wand abprallt.</div>
+<div class="fig" data-g="reflexion" data-a='{}'>Beide Winkel werden zum Lot gemessen, der senkrechten Linie auf den Spiegel.</div>
 <p>Im Spiegelbild sind vorne und hinten vertauscht – darum wirkt es, als wären links und rechts vertauscht. Raue Flächen streuen das Licht in alle Richtungen.</p>
 
 <h4>Brechung (Einstieg)</h4>
 <p>Wenn Licht schräg von einem Stoff in einen anderen geht (Luft → Wasser, Luft → Glas), ändert es seine Richtung: Es wird <b>gebrochen</b>.</p>
-<ul><li>Ein Löffel im Wasserglas sieht geknickt aus.</li><li>Ein Bach wirkt weniger tief, als er ist.</li><li><b>Linsen</b> (Lupe, Brille) nutzen die Brechung. Im <b>Regenbogen</b> wird Sonnenlicht in Wassertropfen gebrochen und in seine Farben zerlegt.</li></ul>`,
+<div class="fig" data-g="brechung" data-a='{}'>Beim Übergang in Wasser wird der Strahl zum Lot hin geknickt.</div>
+<ul><li>Ein Löffel im Wasserglas sieht geknickt aus.</li><li>Ein Bach wirkt weniger tief, als er ist.</li><li><b>Linsen</b> (Lupe, Brille) nutzen die Brechung. Im <b>Regenbogen</b> wird Sonnenlicht in Wassertropfen gebrochen und in seine Farben zerlegt.</li></ul>
+<div class="achtung">Beide Winkel werden zum <b>Lot</b> gemessen, nicht zur Spiegelfläche!</div>`,
 
 "physik.schall": `
 <h4>Wie Schall entsteht</h4>
@@ -444,6 +454,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <tr><td><b>Tonhöhe</b></td><td>wie <b>schnell</b> etwas schwingt (Frequenz): schnell = hoch, langsam = tief</td><td>Hertz (Hz)</td></tr>
 <tr><td><b>Lautstärke</b></td><td>wie <b>stark</b> etwas schwingt (Ausschlag)</td><td>Dezibel (dB)</td></tr>
 </table>
+<div class="fig" data-g="welle" data-a='{}'>Schwingungen sichtbar gemacht: Die Anzahl der Wellen bestimmt die Tonhöhe, ihre Höhe die Lautstärke.</div>
 <p>Kurze, dünne, straff gespannte Saiten klingen höher. Menschen hören etwa von 20 Hz bis 20 000 Hz – Hunde und Fledermäuse hören noch höhere Töne (Ultraschall).</p>
 <div class="tipp">Sehr laute Geräusche (Konzert, Kopfhörer auf voller Lautstärke) können das Gehör dauerhaft schädigen. Leiser stellen und Pausen machen!</div>`,
 
