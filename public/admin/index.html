@@ -86,7 +86,8 @@ main{padding:20px 0 calc(140px + var(--badge-space))}
 .order{display:flex;flex-direction:column;gap:2px}
 .order button{width:34px;height:26px;min-height:26px;padding:0;font-size:.8rem}
 .lern-item{color:inherit;text-decoration:none}
-.lern-thumb{display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:700;color:var(--filament)}
+.lern-thumb{border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px var(--filament)}
+.lern-thumb img{width:100%;height:100%;object-fit:cover}
 .empty{padding:40px 16px;text-align:center;color:var(--ink-soft);border:1px dashed var(--line-strong);border-radius:var(--r-md)}
 
 .fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + var(--badge-space) + env(safe-area-inset-bottom));z-index:20;box-shadow:0 12px 30px -10px rgba(57,255,20,.55);padding:14px 22px}
@@ -325,12 +326,12 @@ details.fgroup .list{margin-top:8px}
       <p class="hint" style="margin:-6px 0 14px">Der Fortschritt (Quizze und Häkchen) wird hier gespeichert – auf jedem Gerät, auf dem ihr im Admin angemeldet seid.</p>
       <div class="list" id="lernenList">
         <a class="item lern-item" href="/admin/lernen/marlon.html" data-kind="marlon">
-          <div class="thumb lern-thumb">M</div>
+          <div class="thumb lern-thumb"><img src="/admin/lernen/marlon.webp" alt="Marlon"></div>
           <div class="meta"><b>Lernlandkarte Marlon</b><div class="sub"><span class="mono">3. Klasse Volksschule</span><span class="tag lern-tag" hidden></span></div></div>
           <div class="item-actions"><span class="chev" aria-hidden="true">›</span></div>
         </a>
         <a class="item lern-item" href="/admin/lernen/nathanael.html" data-kind="nathanael">
-          <div class="thumb lern-thumb">N</div>
+          <div class="thumb lern-thumb"><img src="/admin/lernen/nathanael.webp" alt="Nathanael"></div>
           <div class="meta"><b>Lernlandkarte Nathanael</b><div class="sub"><span class="mono">2. Klasse Mittelschule</span><span class="tag lern-tag" hidden></span></div></div>
           <div class="item-actions"><span class="chev" aria-hidden="true">›</span></div>
         </a>
