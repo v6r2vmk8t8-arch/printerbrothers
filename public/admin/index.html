@@ -85,6 +85,9 @@ main{padding:20px 0 calc(140px + var(--badge-space))}
 .item-actions{display:flex;gap:6px;align-items:center}
 .order{display:flex;flex-direction:column;gap:2px}
 .order button{width:34px;height:26px;min-height:26px;padding:0;font-size:.8rem}
+.lern-item{color:inherit;text-decoration:none}
+.lern-thumb{border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px var(--filament)}
+.lern-thumb img{width:100%;height:100%;object-fit:cover}
 .empty{padding:40px 16px;text-align:center;color:var(--ink-soft);border:1px dashed var(--line-strong);border-radius:var(--r-md)}
 
 .fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + var(--badge-space) + env(safe-area-inset-bottom));z-index:20;box-shadow:0 12px 30px -10px rgba(57,255,20,.55);padding:14px 22px}
@@ -276,6 +279,7 @@ details.fgroup .list{margin-top:8px}
       <button type="button" role="tab" id="tabFiles" aria-selected="false">3D-Dateien</button>
       <button type="button" role="tab" id="tabOrders" aria-selected="false"><span class="badge-new" id="ordersNew" hidden></span>Bestellungen</button>
       <button type="button" role="tab" id="tabReviews" aria-selected="false"><span class="badge-new" id="reviewsNew" hidden></span>Bewertungen</button>
+      <button type="button" role="tab" id="tabLernen" aria-selected="false">Lernen</button>
       <button type="button" role="tab" id="tabSettings" aria-selected="false">Einstellungen</button>
     </div>
 
@@ -315,6 +319,23 @@ details.fgroup .list{margin-top:8px}
         <button class="btn btn-ghost btn-sm" type="button" id="reviewsReload">Aktualisieren</button></div>
       <p class="hint" style="margin:-6px 0 14px">Neue Bewertungen erscheinen erst im Shop, wenn ihr sie freigebt.</p>
       <div class="list" id="reviewsList"></div>
+    </section>
+
+    <section id="lernenPane" hidden>
+      <div class="intro"><div><h1>Lernen</h1><p>Lernlandkarten für Marlon und Nathanael.</p></div></div>
+      <p class="hint" style="margin:-6px 0 14px">Der Fortschritt (Quizze und Häkchen) wird hier gespeichert – auf jedem Gerät, auf dem ihr im Admin angemeldet seid.</p>
+      <div class="list" id="lernenList">
+        <a class="item lern-item" href="/admin/lernen/marlon.html" data-kind="marlon">
+          <div class="thumb lern-thumb"><img alt="Marlon" hidden></div>
+          <div class="meta"><b>Lernlandkarte Marlon</b><div class="sub"><span class="mono">3. Klasse Volksschule</span><span class="tag lern-tag" hidden></span></div></div>
+          <div class="item-actions"><span class="chev" aria-hidden="true">›</span></div>
+        </a>
+        <a class="item lern-item" href="/admin/lernen/nathanael.html" data-kind="nathanael">
+          <div class="thumb lern-thumb"><img alt="Nathanael" hidden></div>
+          <div class="meta"><b>Lernlandkarte Nathanael</b><div class="sub"><span class="mono">2. Klasse Mittelschule</span><span class="tag lern-tag" hidden></span></div></div>
+          <div class="item-actions"><span class="chev" aria-hidden="true">›</span></div>
+        </a>
+      </div>
     </section>
 
     <section id="settingsPane" hidden>
@@ -548,7 +569,7 @@ details.fgroup .list{margin-top:8px}
   }
 
   /* ---------- Login ---------- */
-  function showApp(){ $('loginView').hidden = true; $('appView').hidden = false; refresh(); refreshFilaments(); refreshOrders(); refreshReviews(); }
+  function showApp(){ $('loginView').hidden = true; $('appView').hidden = false; refresh(); refreshFilaments(); refreshOrders(); refreshReviews(); if(location.hash === '#lernen') setTab('lernen'); }
   function logout(){
     pw = ''; store('pbpw');
     $('appView').hidden = true; $('loginView').hidden = false;
@@ -990,13 +1011,16 @@ details.fgroup .list{margin-top:8px}
     $('reviewsPane').hidden = t !== 'reviews';
     if(t === 'reviews') refreshReviews();
     $('settingsPane').hidden = t !== 'settings';
+    $('tabLernen').setAttribute('aria-selected', String(t === 'lernen'));
+    $('lernenPane').hidden = t !== 'lernen';
+    if(t === 'lernen') refreshLernen();
     if(t === 'orders') refreshOrders();
     if(t === 'settings') loadSettingsForm();
     $('productsPane').hidden = t !== 'products';
     $('filamentsPane').hidden = t !== 'filaments';
     $('filesPane').hidden = t !== 'files';
     $('addBtn').textContent = t === 'filaments' ? '+ Neues Filament' : '+ Neues Produkt';
-    $('addBtn').hidden = t === 'files' || t === 'orders' || t === 'settings' || t === 'reviews';  // dort stört der schwebende Knopf
+    $('addBtn').hidden = t === 'files' || t === 'orders' || t === 'settings' || t === 'reviews' || t === 'lernen';  // dort stört der schwebende Knopf
     if(t === 'files' && !filesLoaded) refreshFiles();
     window.scrollTo(0, 0);
   }
@@ -1006,6 +1030,28 @@ details.fgroup .list{margin-top:8px}
   $('tabOrders').addEventListener('click', function(){ setTab('orders'); });
   $('tabSettings').addEventListener('click', function(){ setTab('settings'); });
   $('tabReviews').addEventListener('click', function(){ setTab('reviews'); });
+  $('tabLernen').addEventListener('click', function(){ setTab('lernen'); });
+
+  /* ---------- Lernen ---------- */
+  function refreshLernen(){
+    document.querySelectorAll('.lern-item').forEach(function(a){
+      var tag = a.querySelector('.lern-tag'), img = a.querySelector('.lern-thumb img');
+      if(img.hidden) fetch('/api/lernen/avatar/' + a.dataset.kind, { headers: { 'x-admin-password': pw } })
+        .then(function(r){ return r.ok ? r.blob() : null; })
+        .then(function(bl){ if(bl){ img.src = URL.createObjectURL(bl); img.hidden = false; } }).catch(function(){});
+      fetch('/api/lernen/' + a.dataset.kind, { headers: { 'x-admin-password': pw } })
+        .then(function(r){ return r.ok ? r.json() : null; })
+        .then(function(res){
+          if(!res) return;
+          var d = res.data || {}, quiz = 0, haken = 0;
+          Object.keys(d).forEach(function(k){ if(k[0] === 'q' && d[k].passed) quiz++; else if(k[0] === 'c') haken++; });
+          tag.textContent = res.updatedAt
+            ? quiz + (quiz === 1 ? ' Quiz' : ' Quizze') + ' geschafft · ' + haken + ' ✓ · zuletzt ' + new Date(res.updatedAt).toLocaleDateString('de-AT')
+            : 'noch nichts gespeichert';
+          tag.hidden = false;
+        }).catch(function(){});
+    });
+  }
 
   /* ---------- Bewertungen ---------- */
   var reviews = [];
