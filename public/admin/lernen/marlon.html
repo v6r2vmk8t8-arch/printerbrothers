@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lernlandkarte Marlon</title>
+<meta name="claude:search" content="Interaktive Inselkarte zum Lernen für die 3. Klasse Volksschule. Jedes Fach ist eine Insel mit Teilbereichen, zu jedem Teilbereich gibt es ein Quiz mit fünf wechselnden Fragen. Der Fortschritt zeigt sich als Ring um die Inseln. Enthält Schulbuchliste, Lerntipps und eine Checkliste für die Externistenprüfung.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+/* Layout: Inselkarte links, Detailpanel rechts (am Handy nacheinander). Quiz öffnet im Panel. */
+:root{
+  --bg:#EEF2EF; --surface:#FFFFFF; --surface-2:#F4F7F5; --ink:#142320; --muted:#4E625D; --line:#CAD7D2;
+  --accent:#0B7A5C; --contour:#D4DFDA; --ok:#1B7F3B; --bad:#B42318; --on-c:#FFFFFF;
+  --c-deutsch:#C2255C; --c-mathe:#3B5BDB; --c-sachunterricht:#C2410C; --c-englisch:#0B7285; --c-musik:#AE3EC9; --c-orga:#495057;
+  --display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
+  --body:'Source Sans 3','Segoe UI',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1A17; --surface:#15251F; --surface-2:#1B2F28; --ink:#E6F0EC; --muted:#9CB5AC; --line:#2B433A;
+    --accent:#4FD1A5; --contour:#1C2F28; --ok:#6FD58A; --bad:#FF8A80; --on-c:#0E1A17;
+    --c-deutsch:#F783AC; --c-mathe:#8EA2FF; --c-sachunterricht:#FFA94D; --c-englisch:#3BC9DB; --c-musik:#E599F7; --c-orga:#ADB5BD;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1A17; --surface:#15251F; --surface-2:#1B2F28; --ink:#E6F0EC; --muted:#9CB5AC; --line:#2B433A;
+  --accent:#4FD1A5; --contour:#1C2F28; --ok:#6FD58A; --bad:#FF8A80; --on-c:#0E1A17;
+  --c-deutsch:#F783AC; --c-mathe:#8EA2FF; --c-sachunterricht:#FFA94D; --c-englisch:#3BC9DB; --c-musik:#E599F7; --c-orga:#ADB5BD;
+  color-scheme:dark;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 12px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--body);padding-inline:16px;padding-block:calc(20px + env(safe-area-inset-top,0px)) calc(40px + env(safe-area-inset-bottom,0px))}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1120px;margin-inline:auto}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+.eyebrow{margin:0 0 6px;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+h1{font-size:clamp(1.9rem,5vw,2.8rem);font-weight:700;letter-spacing:-.01em}
+.for{margin:8px 0 0;color:var(--muted);max-width:60ch}
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between}
+.tools{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;flex:1 1 320px;justify-content:flex-end}
+.progress{flex:1 1 200px;min-width:0;max-width:300px;font-size:.9rem}
+.progress span{display:block;margin-bottom:4px;font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--c,var(--accent));border-radius:99px;transition:width .3s}
+.search{flex:1 1 200px;max-width:300px;min-width:0}
+.search input{width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.search input::placeholder{color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <p class="eyebrow">Volksschule Wien · 3. Schulstufe · Schuljahr 2026/27</p>
+      <h1>Lernlandkarte</h1>
+      <p class="for">Für Marlon: Fächer erkunden und mit Quizfragen zeigen, was du schon kannst.</p>
+    </div>
+    <div class="tools">
+      <div class="progress">
+        <span id="pt">0 von 0 Quizzen geschafft</span>
+        <div class="bar"><i id="pb"></i></div>
+      </div>
+      <label class="search"><span class="sr">Thema suchen</span><input id="q" type="search" placeholder="Thema suchen, z. B. Einmaleins" autocomplete="off"></label>
+    </div>
+  </header>
+
+  <style>
+  .layout{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;margin-top:22px}
+  @media (min-width:1040px){
+    .layout{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}
+    .mapwrap{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px)}
+  }
+  @media (max-width:1039px){ .layout:not([data-view="home"]) .mapwrap{display:none} }
+  .mapwrap{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px;min-width:0}
+  #map{display:block;width:100%;height:auto}
+  .contour{fill:none;stroke:var(--contour);stroke-width:1.5}
+  .trail{fill:none;stroke:var(--muted);stroke-width:3;stroke-dasharray:1 9;stroke-linecap:round;opacity:.6}
+  .node{cursor:pointer}
+  .node .land{fill:color-mix(in oklab,var(--c) 16%,var(--surface));stroke:var(--c);stroke-width:2.5;transition:stroke-width .15s}
+  .node:hover .land,.node.sel .land{stroke-width:5}
+  .node.sel .land{fill:color-mix(in oklab,var(--c) 28%,var(--surface))}
+  .node .track{fill:none;stroke:var(--line);stroke-width:4}
+  .node .ring{fill:none;stroke:var(--c);stroke-width:4;stroke-linecap:round}
+  .node:focus-visible{outline:3px solid var(--accent);outline-offset:6px;border-radius:50%}
+  .nm{font:700 15px var(--display);fill:var(--ink);text-anchor:middle}
+  .ct{font:600 12px var(--body);fill:var(--muted);text-anchor:middle}
+  .flag{font:700 11px var(--body);letter-spacing:.14em;fill:var(--muted);text-anchor:middle}
+  </style>
+  <main class="layout" id="layout" data-view="home">
+    <section class="mapwrap" id="mapwrap" aria-label="Karte der Fächer"></section>
+
+    <style>
+    .panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;min-width:0;--c:var(--accent)}
+    .panel h2{font-size:1.6rem;font-weight:700}
+    .panel h3{font-size:1.05rem;font-weight:600;margin-top:22px}
+    .panel p{margin:10px 0 0}
+    .muted{color:var(--muted)}
+    .small{font-size:.9rem}
+    .back{font:inherit;font-weight:600;color:var(--accent);background:none;border:0;padding:0 0 10px;cursor:pointer}
+    .head{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+    .swatch{width:14px;height:14px;border-radius:50%;background:var(--c);flex:none}
+    .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+    .chip{font-size:.82rem;font-weight:600;padding:3px 10px;border-radius:99px;background:color-mix(in oklab,var(--c) 14%,var(--surface));border:1px solid color-mix(in oklab,var(--c) 40%,var(--line))}
+    .note{margin-top:14px;padding:10px 12px;border-radius:10px;background:var(--surface-2);font-size:.9rem;color:var(--muted)}
+    .books{list-style:none;margin:8px 0 0;padding:0}
+    .books li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;padding:8px 0;border-bottom:1px solid var(--line)}
+    .books b{font-weight:600;min-width:0}
+    .books span{font-size:.88rem;color:var(--muted)}
+    .hr{display:flex;flex-direction:column;margin-top:8px}
+    .row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:.95rem}
+    .row b{font-weight:600;text-align:right}
+    .links,.pts{margin:8px 0 0;padding-left:1.1rem}
+    .links li,.pts li{margin:4px 0}
+    a{color:var(--accent)}
+    .res{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;cursor:pointer}
+    .res small{display:block;color:var(--muted)}
+    .res:hover{border-color:var(--accent)}
+    </style>
+    <section class="panel" id="panel" aria-live="polite"></section>
+  </main>
+
+  <style>
+  .foot{margin-top:26px;font-size:.88rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+  .btn{font:inherit;font-size:.88rem;font-weight:600;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 12px;cursor:pointer}
+  .btn.warn{border-color:var(--bad);color:var(--bad)}
+  </style>
+  <div class="foot">
+    <span>Der Fortschritt wird nur in diesem Browser gespeichert.</span>
+    <button class="btn" id="reset" type="button">Fortschritt zurücksetzen</button>
+  </div>
+</div>
+
+<style>
+/* Teilbereiche und Quiz */
+.tbs{display:flex;flex-direction:column;gap:12px;margin-top:18px}
+.tbcard{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--surface);display:flex;flex-direction:column;gap:10px}
+.tbcard.ok{border-color:var(--ok)}
+.tbtop{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+.tbtop h3{margin:0;font-size:1.08rem;flex:1 1 180px;min-width:0}
+.badge{font-size:.8rem;font-weight:600;padding:2px 10px;border-radius:99px;border:1px solid var(--line);background:var(--surface-2);white-space:nowrap}
+.badge.ok{color:var(--ok);border-color:var(--ok)}
+.go{font:inherit;font-weight:600;background:var(--c,var(--accent));color:var(--on-c);border:0;border-radius:10px;padding:10px 18px;cursor:pointer;min-height:44px}
+.go.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.go:hover{filter:brightness(1.07)}
+.can summary{cursor:pointer;font-size:.92rem;color:var(--muted);font-weight:600}
+.can ul{margin:8px 0 0;padding-left:1.1rem;font-size:.95rem}
+.can li{margin:3px 0}
+.tip{margin:10px 0 0;font-size:.92rem;padding-left:12px;border-left:3px solid var(--c)}
+details.tb{border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+details.tb[open]{border-color:var(--c)}
+details.tb summary{list-style:none;cursor:pointer;display:flex;gap:10px;align-items:center;padding:12px 14px;font-family:var(--display);font-weight:600;font-size:1.02rem}
+details.tb summary::-webkit-details-marker{display:none}
+details.tb summary .t{flex:1;min-width:0}
+details.tb summary .n{font:600 .82rem var(--body);color:var(--muted);font-variant-numeric:tabular-nums}
+.tbbody{padding:2px 14px 14px}
+.items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.items label{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;cursor:pointer}
+.items input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--c)}
+.items input:checked + span{color:var(--muted)}
+
+.qhead{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:space-between;align-items:center}
+.dots{display:flex;gap:6px;margin-top:10px}
+.dot{width:26px;height:8px;border-radius:99px;background:var(--line)}
+.dot.cur{background:var(--c)}
+.dot.ok{background:var(--ok)}
+.dot.bad{background:var(--bad)}
+.passage{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--surface-2);border-left:3px solid var(--c);font-size:1.02rem}
+.qtext{font:600 1.25rem/1.35 var(--display);margin:16px 0 0!important}
+.opts{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.opt{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;min-height:48px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--c)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:color-mix(in oklab,var(--ok) 14%,var(--surface))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in oklab,var(--bad) 12%,var(--surface))}
+.numrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.numrow input{font:600 1.3rem var(--body);width:9ch;max-width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-variant-numeric:tabular-nums}
+.numrow input:disabled{opacity:1}
+.numrow input.right{border-color:var(--ok)}
+.numrow input.wrong{border-color:var(--bad)}
+.fb{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line)}
+.fb.ok{border-color:var(--ok)}
+.fb.bad{border-color:var(--bad)}
+.fb b.ok{color:var(--ok)}
+.fb b.bad{color:var(--bad)}
+.fb p{margin:6px 0 0!important}
+.nextrow{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px}
+.score{font:700 2.6rem/1 var(--display);margin:14px 0 0!important;font-variant-numeric:tabular-nums}
+.review{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.review li{padding:10px 12px;border-radius:10px;background:var(--surface-2);font-size:.95rem}
+.review small{display:block;color:var(--muted);margin-top:2px}
+</style>
+
+<script>
+/* ---------- Hilfsfunktionen für Fragen ---------- */
+const ri = (a,b) => Math.floor(Math.random()*(b-a+1))+a;
+const pick = a => a[ri(0,a.length-1)];
+function shuf(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=ri(0,i); const t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+/* Multiple Choice: erste Antwort ist die richtige, die Reihenfolge wird beim Anzeigen gemischt */
+const MC = (q,right,wrong,e) => ({q:q,o:[right].concat(wrong),e:e||""});
+/* Zahl eintippen */
+const NUM = (q,ans,e,u) => ({q:q,n:String(ans),e:e||"",u:u||""});
+const uniq = a => a.filter((x,i) => a.indexOf(x)===i);
+
+const NOTE = "Die Quizfragen orientieren sich am üblichen Stoff der 3. Schulstufe, nicht an einzelnen Buchseiten. Bei jedem Versuch kommen andere Fragen. Singen, Zeichnen, Vorlesen und Erzählen lassen sich nicht per Quiz prüfen, dafür gibt es die Tipps.";
+
+/* ---------- Mathematik: Aufgaben mit Zufallszahlen ---------- */
+const gGroesser = () => { const a=ri(200,800); let b=a+pick([-90,-9,-10,-1,1,9,10,90]); const w=Math.max(a,b); return MC("Welche Zahl ist größer?", String(w), [String(a===w?b:a)], w+" ist größer, weil sie mehr Hunderter, Zehner oder Einer hat."); };
+const gRunden = () => {
+  if(Math.random()<.5){ let n; do{ n=ri(101,998); }while(n%10===0||n%10===5); const r=Math.round(n/10)*10; return NUM("Runde "+n+" auf volle Zehner.", r, "Schau auf die Einer: 0 bis 4 abrunden, 5 bis 9 aufrunden."); }
+  let n; do{ n=ri(101,998); }while(n%100===50||n%100===0); const r=Math.round(n/100)*100; return NUM("Runde "+n+" auf volle Hunderter.", r, "Schau auf die Zehner: 0 bis 4 abrunden, 5 bis 9 aufrunden.");
+};
+const gNachbar = () => { const n=ri(11,98)*10+pick([0,9]); return Math.random()<.5 ? NUM("Wie heißt der Nachfolger von "+n+"?", n+1, "Der Nachfolger ist die nächste Zahl: plus 1.") : NUM("Wie heißt der Vorgänger von "+n+"?", n-1, "Der Vorgänger ist die Zahl davor: minus 1."); };
+const gStellen = () => { const h=ri(1,9), z=ri(0,9), e=ri(1,9); const n=h*100+z*10+e; return NUM("Welche Ziffer steht in der Zahl "+n+" an der Zehnerstelle?", z, "Von rechts: Einer, Zehner, Hunderter."); };
+const gZerlegen = () => { const h=ri(1,9), z=ri(1,9), e=ri(1,9); return NUM(h+" Hunderter, "+z+" Zehner und "+e+" Einer ergeben welche Zahl?", h*100+z*10+e, h+"00 + "+z+"0 + "+e+" = "+(h*100+z*10+e)+"."); };
+const gMitte = () => { const s=pick([0,100,200,300,400,500,600,700,800]); const t=s+pick([100,200]); return NUM("Welche Zahl liegt genau in der Mitte zwischen "+s+" und "+t+"?", (s+t)/2, "Die Mitte ist die Hälfte vom Abstand."); };
+const gAddK = () => { const a=ri(10,60)*10, b=ri(10,40)*10; return NUM("Rechne im Kopf: "+a+" + "+b, a+b, "Zehner mit Zehnern addieren."); };
+const gAddS = () => { const a=ri(120,498), b=ri(120,498); return NUM("Rechne schriftlich: "+a+" + "+b, a+b, "Stellenweise addieren: Einer, Zehner, Hunderter. Übertrag nicht vergessen."); };
+const gSub = () => { const a=ri(400,999); const b=ri(111,a-100); return NUM("Rechne: "+a+" − "+b, a-b, "Stellenweise subtrahieren, bei Bedarf entbündeln. Probe: Ergebnis + "+b+" = "+a+"."); };
+const gErg = () => { if(Math.random()<.5){ const a=ri(11,89); return NUM("Ergänze auf 100: "+a+" + ? = 100", 100-a, "100 − "+a+" = "+(100-a)+"."); } const a=ri(1,9)*100+ri(0,9)*10; return NUM("Ergänze auf 1000: "+a+" + ? = 1000", 1000-a, "1000 − "+a+" = "+(1000-a)+"."); };
+const gGeschichte = () => { const a=ri(120,450), b=ri(30,300); return Math.random()<.5 ? NUM("Marlon hat "+a+" Fußballkarten. Er bekommt "+b+" dazu. Wie viele Karten hat er jetzt?", a+b, "Dazubekommen heißt plus: "+a+" + "+b+".") : NUM("Marlon hat "+(a+b)+" Fußballkarten. Er verschenkt "+b+". Wie viele Karten hat er noch?", a, "Verschenken heißt minus: "+(a+b)+" − "+b+"."); };
+const gEinmal = () => { const a=ri(2,10), b=ri(2,10); return NUM("Wie viel ist "+a+" × "+b+"?", a*b, "Das kleine Einmaleins."); };
+const gGeteilt = () => { const b=ri(2,10), q=ri(2,10); return NUM("Wie viel ist "+(b*q)+" : "+b+"?", q, "Probe: "+q+" × "+b+" = "+(b*q)+"."); };
+const gDoppelt = () => { if(Math.random()<.5){ const x=ri(12,49); return NUM("Wie heißt das Doppelte von "+x+"?", 2*x, "Doppelt heißt mal 2."); } const x=ri(15,49); return NUM("Wie heißt die Hälfte von "+(2*x)+"?", x, "Halbieren heißt durch 2 teilen."); };
+const gZehnerMal = () => { if(Math.random()<.5){ const a=ri(2,9)*10, b=ri(2,9); return NUM("Rechne: "+a+" × "+b, a*b, "Erst "+(a/10)+" × "+b+", dann mal 10."); } const a=ri(2,9)*100, b=ri(2,5); return NUM("Rechne: "+a+" × "+b, a*b, "Erst "+(a/100)+" × "+b+", dann mal 100."); };
+const gMehrstellig = () => { const a=ri(12,49), b=ri(2,9); return NUM("Rechne: "+a+" × "+b, a*b, "Zerlege: "+Math.floor(a/10)*10+" × "+b+" plus "+(a%10)+" × "+b+"."); };
+const gRest = () => { const d=ri(3,9), q=ri(2,9), r=ri(1,d-1); const n=q*d+r; const right=q+" Rest "+r; const w=uniq([q+" Rest "+(r+1<d?r+1:r-1), (q+1)+" Rest "+r, r+" Rest "+q]).filter(x => x!==right); return MC("Wie viel ist "+n+" : "+d+"?", right, w.slice(0,3), q+" × "+d+" = "+(q*d)+", dazu bleibt Rest "+r+"."); };
+const gUmkehr = () => { const a=ri(3,9), b=ri(3,9); return NUM(a+" × "+b+" = "+(a*b)+". Wie viel ist "+(a*b)+" : "+b+"?", a, "Geteilt ist die Umkehrung von Mal."); };
+const gEuro = () => { const e=ri(1,9), c=pick([10,20,25,30,40,50,60,75,80,90]); return NUM(e+" € "+c+" ct sind wie viele Cent?", e*100+c, e+" € = "+(e*100)+" ct, dazu "+c+" ct."); };
+const euro = c => (c/100).toFixed(2).replace(".",",")+" €";
+const gWechsel = () => { const pay=pick([500,1000,2000]); const p=ri(2,pay/10-5)*10; return NUM("Das Eis kostet "+euro(p)+". Du zahlst mit "+euro(pay)+". Wie viel Wechselgeld bekommst du in Cent?", pay-p, "Zahlbetrag minus Preis, alles in Cent gerechnet."); };
+const gLaenge = () => { const u=pick([["m","cm",100],["cm","mm",10],["km","m",1000],["dm","cm",10]]); const n=ri(2,9); return NUM(n+" "+u[0]+" = ? "+u[1], n*u[2], "1 "+u[0]+" = "+u[2]+" "+u[1]+"."); };
+const gGewicht = () => { const u=pick([["kg","g",1000],["dag","g",10]]); const n=ri(2,9); return NUM(n+" "+u[0]+" = ? "+u[1], n*u[2], "1 "+u[0]+" = "+u[2]+" "+u[1]+"."); };
+const gHohl = () => { const n=ri(2,9); return NUM(n+" l = ? dl", n*10, "1 Liter sind 10 Deziliter."); };
+const gUhr = () => { const h=ri(7,11), m=pick([10,15,20,25,30,35,40,45,50]); return NUM("Die Uhr zeigt "+h+":"+(m<10?"0"+m:m)+". In wie vielen Minuten ist es "+(h+1)+":00?", 60-m, "Eine Stunde hat 60 Minuten: 60 − "+m+"."); };
+const gUmfangR = () => { const a=ri(4,9), b=ri(2,a-1); return NUM("Ein Rechteck ist "+a+" cm lang und "+b+" cm breit. Wie groß ist der Umfang in cm?", 2*(a+b), "Alle vier Seiten zusammenzählen: "+a+" + "+b+" + "+a+" + "+b+"."); };
+const gUmfangQ = () => { const a=ri(2,12); return NUM("Ein Quadrat hat die Seitenlänge "+a+" cm. Wie groß ist der Umfang in cm?", 4*a, "Ein Quadrat hat vier gleich lange Seiten: 4 × "+a+"."); };
+const gMm = () => { const n=ri(2,15); return NUM("Eine Strecke ist "+n+" cm lang. Wie viele Millimeter sind das?", n*10, "1 cm = 10 mm."); };
+const gKoerperForm = () => { const o=pick([["Ein Fußball","Kugel"],["Ein Schuhkarton","Quader"],["Eine Konservendose","Zylinder"],["Ein Spielwürfel","Würfel"]]); return MC(o[0]+" hat die Form von …", o[1], ["Kugel","Quader","Zylinder","Würfel"].filter(x => x!==o[1]).slice(0,3), o[0]+" ist ein "+o[1]+"."); };
+const gEcken = () => { const o=pick([["ein Dreieck",3],["ein Rechteck",4],["ein Würfel",8]]); return NUM("Wie viele Ecken hat "+o[0]+"?", o[1], "Zähle die Punkte, an denen Kanten zusammenstoßen."); };
+const gMalText = () => { const k=ri(18,28), n=ri(2,5); return NUM("In der Klasse sind "+k+" Kinder. Jedes Kind bekommt "+n+" Stifte. Wie viele Stifte sind das?", k*n, k+" × "+n+" rechnen."); };
+const gTeilText = () => { const k=ri(3,6), each=ri(4,9); return NUM((k*each)+" Bonbons werden gerecht auf "+k+" Kinder verteilt. Wie viele bekommt jedes Kind?", each, "Gerecht verteilen heißt teilen: "+(k*each)+" : "+k+"."); };
+const gZweiSchritt = () => { const h=ri(1,3), s=ri(1,2), x=ri(2,4), y=ri(2,5); return NUM("Ein Heft kostet "+h+" €, ein Stift "+s+" €. Du kaufst "+x+" Hefte und "+y+" Stifte. Wie viel Euro musst du zahlen?", x*h+y*s, "Erst "+x+" × "+h+" und "+y+" × "+s+", dann beide Ergebnisse addieren."); };
+const gMuster = () => { const s=pick([2,3,5,10,20,25]); if(Math.random()<.4){ const a=s*ri(5,9); return NUM("Setze die Reihe fort: "+a+", "+(a-s)+", "+(a-2*s)+", "+(a-3*s)+", …", a-4*s, "Die Zahlen werden immer um "+s+" kleiner."); } const a=ri(1,9)*s; return NUM("Setze die Reihe fort: "+a+", "+(a+s)+", "+(a+2*s)+", "+(a+3*s)+", …", a+4*s, "Die Zahlen werden immer um "+s+" größer."); };
+const gTabelle = () => { const x=ri(2,9), y=ri(2,9), z=ri(2,9); return NUM("In der Bücherei werden Bücher ausgeliehen: Montag "+x+", Dienstag "+y+", Mittwoch "+z+". Wie viele Bücher sind das zusammen?", x+y+z, "Alle drei Tage addieren."); };
+</script>
+<script>
+/* ---------- Inhalte ---------- */
+const DATA = [
+{id:"deutsch", name:"Deutsch, Lesen, Schreiben", short:["Deutsch"], note:NOTE,
+ books:[
+  {t:"federleicht Sprachbuch 3, Teil A", d:"Hula, Wilhelm · Westermann / E. Dorner"},
+  {t:"federleicht Sprachbuch 3, Teil B", d:"Hula, Wilhelm · Westermann / E. Dorner"},
+  {t:"federleicht Arbeitsheft 3", d:"Hula, Wilhelm · Westermann / E. Dorner"},
+  {t:"federleicht Leseheft 3", d:"Hula, Wilhelm · Westermann / E. Dorner"}],
+ tb:[
+  {id:"lesen", title:"Lesen", items:[
+    "Kurze Texte flüssig und mit Betonung laut vorlesen",
+    "Beim leisen Lesen verstehen, worum es geht",
+    "Fragen zum Text beantworten und Antworten im Text finden",
+    "Geschichte, Gedicht und Sachtext unterscheiden",
+    "Ein Buch aus dem Leseheft vorstellen"],
+   tip:"Jeden Tag 15 Minuten lesen. Danach erzählt Marlon in drei Sätzen, was passiert ist. Das Vorlesen lässt sich im Quiz nicht prüfen.",
+   sets:[
+    {txt:"Mia geht am Samstag mit ihrem Opa in den Wald. Sie nehmen einen Korb und ein Pilzbuch mit. Nach einer Stunde hat Mia drei Steinpilze gefunden. Dann zeigt Opa ihr einen roten Pilz mit weißen Punkten. „Den lassen wir stehen, der ist giftig“, sagt er. Zu Hause brät Opa die Steinpilze in der Pfanne.",
+     qs:[
+      MC("Wer geht in den Wald?","Mia und ihr Opa",["Mia und ihre Oma","Mia allein","Opa und ein Förster"],"Im ersten Satz steht: Mia geht mit ihrem Opa."),
+      MC("Was nehmen sie mit?","Einen Korb und ein Pilzbuch",["Einen Rucksack und ein Messer","Eine Decke und einen Ball","Ein Fernglas und ein Zelt"],"Im zweiten Satz steht: einen Korb und ein Pilzbuch."),
+      MC("Wie viele Steinpilze findet Mia?","Drei",["Zwei","Fünf","Einen"],"Nach einer Stunde hat Mia drei Steinpilze gefunden."),
+      MC("Warum lassen sie den roten Pilz stehen?","Er ist giftig.",["Er ist zu klein.","Er schmeckt nicht.","Er gehört dem Förster."],"Opa sagt: Der ist giftig."),
+      MC("Was macht Opa zu Hause mit den Steinpilzen?","Er brät sie in der Pfanne.",["Er kocht eine Suppe.","Er trocknet sie.","Er schenkt sie der Nachbarin."],"Im letzten Satz steht: Opa brät die Steinpilze in der Pfanne.")]},
+    {txt:"Der Igel hält im Winter Winterschlaf. Schon im Herbst frisst er sich viel Speck an. Dann sucht er sich einen Platz unter einem Laubhaufen oder unter einer Hecke. Dort schläft er bis zum Frühling. In dieser Zeit schlägt sein Herz nur ganz langsam. Wer im Garten einen Laubhaufen liegen lässt, hilft dem Igel.",
+     qs:[
+      MC("Was tut der Igel schon im Herbst?","Er frisst sich viel Speck an.",["Er baut ein Nest auf einem Baum.","Er wandert in den Süden.","Er sammelt Nüsse."],"Im Text steht: Schon im Herbst frisst er sich viel Speck an."),
+      MC("Wo schläft der Igel?","Unter einem Laubhaufen oder einer Hecke",["In einer Höhle im Fels","Im Teich","In einem Vogelnest"],"Er sucht sich einen Platz unter einem Laubhaufen oder einer Hecke."),
+      MC("Bis wann schläft er?","Bis zum Frühling",["Bis zum Herbst","Bis zum Sommer","Nur eine Woche"],"Dort schläft er bis zum Frühling."),
+      MC("Was passiert mit dem Herzen des Igels im Winterschlaf?","Es schlägt ganz langsam.",["Es schlägt schneller.","Es bleibt stehen.","Es schlägt wie sonst."],"Sein Herz schlägt nur ganz langsam."),
+      MC("Was für ein Text ist das?","Ein Sachtext, der etwas erklärt",["Ein Gedicht","Ein Märchen","Ein Rätsel"],"Der Text gibt Wissen über den Igel weiter. Das ist ein Sachtext.")]}
+   ]},
+  {id:"sprechen", title:"Sprechen und Zuhören", items:[
+    "Erlebnisse der Reihe nach erzählen",
+    "Gut zuhören und Fragen stellen",
+    "Gesprächsregeln einhalten",
+    "Ein kleines Gedicht oder einen Text auswendig aufsagen"],
+   tip:"Beim Abendessen eine Minute lang von einem Erlebnis erzählen, ohne Unterbrechung. Frei sprechen und Aufsagen kann das Quiz nicht prüfen.",
+   pool:[
+    MC("Wie verhältst du dich in einem Gespräch richtig?","Ich höre zu und lasse andere ausreden.",["Ich rede dazwischen, wenn ich etwas weiß.","Ich schaue weg und höre nicht zu.","Ich spreche möglichst laut."],"Gesprächsregeln: zuhören, ausreden lassen, der Reihe nach sprechen."),
+    MC("Wie beginnt man eine Erzählung am besten?","Mit Wer, Wann und Wo",["Mit dem Schluss","Mit dem Wort „Ende“","Mit einer Rechnung"],"Die Einleitung sagt, wer wann und wo etwas erlebt."),
+    MC("Was ist beim Sprechen vor der Klasse wichtig?","Laut, deutlich und nicht zu schnell sprechen",["So leise wie möglich sprechen","So schnell wie möglich sprechen","Zum Boden schauen"],"So verstehen dich alle."),
+    MC("Du hast etwas nicht verstanden. Was tust du?","Ich frage höflich nach.",["Ich sage nichts.","Ich rufe laut „Was?!“.","Ich gehe weg."],"Nachfragen ist erlaubt und hilft allen."),
+    MC("Welcher Satz ist eine höfliche Bitte?","Kannst du mir bitte das Wasser reichen?",["Gib mir das Wasser!","Wasser, sofort!","Her mit dem Wasser."],"Mit „bitte“ und als Frage klingt es freundlich."),
+    MC("Wie begrüßt man jemanden am Vormittag höflich?","Guten Tag!",["Gute Nacht!","Tschüss!","He, du da!"],"„Guten Tag“ passt zu jeder Tageszeit tagsüber.")]},
+  {id:"schreiben", title:"Texte schreiben", items:[
+    "Eine Erlebniserzählung mit Anfang, Mitte und Schluss schreiben",
+    "Zu Bildern eine Geschichte schreiben",
+    "Ein Tier, einen Gegenstand oder eine Person beschreiben",
+    "Einen Brief oder eine Einladung schreiben",
+    "Den eigenen Text durchlesen und verbessern",
+    "In Schreibschrift lesbar und gleichmäßig schreiben"],
+   tip:"Einmal pro Woche eine kurze Geschichte schreiben und gemeinsam mit Farbstift verbessern. Das eigene Schreiben kann das Quiz nicht ersetzen.",
+   pool:[
+    MC("Aus welchen drei Teilen besteht eine Geschichte?","Einleitung, Hauptteil, Schluss",["Titel, Bild, Ende","Anfang, Frage, Antwort","Name, Datum, Ort"],"Einleitung, Hauptteil und Schluss bilden den Aufbau."),
+    MC("Welcher Teil erzählt das Spannendste?","Der Hauptteil",["Die Einleitung","Der Schluss","Der Titel"],"Im Hauptteil passiert das Wichtigste, hier ist der Höhepunkt."),
+    MC("Was gehört in die Einleitung?","Wer, wann und wo",["Wie es ausgeht","Eine Rechnung","Die Rechtschreibung"],"Die Einleitung stellt Figuren, Zeit und Ort vor."),
+    MC("Wie beginnt ein Brief an die Oma?","Liebe Oma,",["Oma!","An Oma:","Hallo Oma?"],"Nach der Anrede steht ein Beistrich, der Text beginnt klein weiter."),
+    MC("Welches Wort passt besser als „gehen“, wenn jemand sehr schnell ist?","rennen",["schleichen","schlendern","stehen"],"Genaue Verben machen Texte lebendig."),
+    MC("Was gehört in eine Beschreibung?","Größe, Farbe und Form",["Nur der Name","Eine Rechnung","Ein Rätsel"],"Eine Beschreibung sagt, wie etwas aussieht."),
+    MC("Was prüfst du, wenn du deinen Text verbesserst?","Satzanfänge, Satzzeichen und Rechtschreibung",["Nur die Seitenzahl","Nur die Farbe des Stifts","Gar nichts"],"Beim Überarbeiten liest du genau und verbesserst Fehler.")]},
+  {id:"rechtschreibung", title:"Rechtschreiben", items:[
+    "Nomen großschreiben",
+    "Wörter mit Doppelkonsonanten, ie und Dehnungs-h richtig schreiben",
+    "Wörter am Ende hören und prüfen (b/p, d/t, g/k)",
+    "ä und äu von e und eu unterscheiden",
+    "Wörter im Wörterbuch alphabetisch nachschlagen",
+    "Einen Text fehlerfrei abschreiben und ein Diktat überprüfen"],
+   tip:"Fehlerwörter auf Kärtchen schreiben und jeden Tag drei davon üben.",
+   pool:[
+    MC("Welches Wort ist richtig geschrieben?","Schmetterling",["Schmeterling","Schmetterlink","Schmetterlieng"],"Schmetterling hat zwei t und -ling am Ende."),
+    MC("Welches Wort ist richtig geschrieben?","kommen",["komen","koomen","komm en"],"Nach kurzem Selbstlaut folgt ein Doppelkonsonant: kommen."),
+    MC("Welches Wort ist richtig geschrieben?","Biene",["Bine","Bihne","Bienne"],"Der lange i-Laut wird oft ie geschrieben."),
+    MC("Welches Wort ist richtig geschrieben?","Sahne",["Sane","Sahnee","Sahhne"],"Hier hilft das Dehnungs-h nach dem langen a."),
+    MC("Welcher Satz ist richtig geschrieben?","Der Hund spielt im Garten.",["Der hund spielt im Garten.","Der Hund spielt im garten.","der Hund spielt im Garten."],"Nomen schreibt man groß, der Satzanfang auch."),
+    MC("Wie schreibt man das Wort am Ende: Zu_?","Zug, weil es in der Mehrzahl Züge heißt",["Zuk, weil man k hört","Zugg, weil man g doppelt schreibt","Zuch, weil man ch hört"],"Verlängere das Wort: Züge, also mit g."),
+    MC("Welches Wort ist richtig geschrieben?","Bäume",["Beume","Baume","Beime"],"Baum gehört dazu, darum schreibt man Bäume mit äu."),
+    MC("Welches Wort steht im Wörterbuch zuerst?","Ananas",["Apfel","Birne","Zitrone"],"Bei gleichem Anfangsbuchstaben schaust du den zweiten an: An kommt vor Ap.")]},
+  {id:"sprachbetrachtung", title:"Sprache untersuchen", items:[
+    "Nomen mit Artikel und in Einzahl und Mehrzahl",
+    "Verben in Gegenwart und Vergangenheit",
+    "Adjektive finden und steigern",
+    "Aussagesatz, Fragesatz und Aufforderungssatz unterscheiden",
+    "Wörtliche Rede mit Redezeichen schreiben",
+    "Wortfamilien und Wortfelder"],
+   tip:"Beim Vorlesen Verben mit einem Klatscher markieren.",
+   pool:[
+    MC("Welches Wort ist ein Nomen? „Der Hund läuft schnell.“","Hund",["läuft","schnell","der"],"Nomen sind Namenwörter für Lebewesen, Dinge oder Orte."),
+    MC("Wie heißt die Mehrzahl von „Apfel“?","Äpfel",["Apfels","Apfeln","Apfele"],"Viele Nomen bekommen in der Mehrzahl einen Umlaut."),
+    MC("Welches Wort ist ein Verb?","springen",["Tisch","grün","Haus"],"Verben sagen, was jemand tut."),
+    MC("Welcher Satz steht in der Vergangenheit?","Ich habe im Garten gespielt.",["Ich spiele im Garten.","Ich werde im Garten spielen.","Spiel im Garten!"],"Mit „habe gespielt“ erzählst du, was schon war."),
+    MC("Ergänze: schnell – schneller – am …","schnellsten",["schnelllsten","schnellerten","meist schnell"],"Die zweite Steigerung endet auf -sten."),
+    MC("Welcher Satz ist ein Fragesatz?","Wohin gehst du heute?",["Ich gehe heute ins Kino.","Geh heute ins Kino!","Heute ist ein schöner Tag."],"Ein Fragesatz endet mit einem Fragezeichen."),
+    MC("Welche Zeichen stehen vor und nach der wörtlichen Rede?","Anführungszeichen („ “)",["Klammern ( )","Sternchen * *","Schrägstriche / /"],"Die wörtliche Rede steht in Anführungszeichen."),
+    MC("Welcher Artikel passt: „___ Mädchen“?","das",["der","die","den"],"Mädchen ist sächlich, darum das Mädchen.")]}
+ ]},
+{id:"mathe", name:"Mathematik", short:["Mathematik"], note:NOTE,
+ books:[
+  {t:"Alles klar! Mathematik 3, Teil A", d:"Grosser, Koth · Veritas"},
+  {t:"Alles klar! Mathematik 3, Teil B", d:"Grosser, Koth · Veritas"},
+  {t:"Alles klar! Aufgabenheft 3", d:"Grosser, Koth · Veritas"}],
+ tb:[
+  {id:"zahlen", title:"Zahlen bis 1000", items:[
+    "Zahlen bis 1000 lesen, schreiben und sprechen",
+    "Hunderter, Zehner und Einer unterscheiden",
+    "Zahlen am Zahlenstrahl finden",
+    "Zahlen ordnen und mit <, > und = vergleichen",
+    "Auf Zehner und Hunderter runden",
+    "Vorgänger, Nachfolger und Nachbarzahlen angeben"],
+   tip:"Mit Hunderterplatte und Tausenderbuch zeigen, wo eine Zahl liegt.",
+   pool:[gGroesser,gRunden,gNachbar,gStellen,gZerlegen,gMitte]},
+  {id:"plusminus", title:"Plus und Minus", items:[
+    "Im Kopf und halbschriftlich addieren und subtrahieren",
+    "Schriftlich addieren und subtrahieren",
+    "Ergänzen und Umkehraufgaben nutzen",
+    "Ergebnisse vorher schätzen und überprüfen",
+    "Rechengeschichten zu Plus- und Minusaufgaben lösen"],
+   tip:"Jeden Tag fünf Kopfrechenaufgaben zum Aufwärmen.",
+   pool:[gAddK,gAddS,gSub,gErg,gGeschichte,
+    MC("Welche Umkehraufgabe gehört zu 245 + 130 = 375?","375 − 130 = 245",["375 + 130 = 505","245 − 130 = 115","130 − 245 = 115"],"Umkehraufgaben nehmen die Rechnung zurück."),
+    MC("Was ist ungefähr 398 + 203?","600",["400","800","1000"],"Runde: 400 + 200 = 600.")]},
+  {id:"malgeteilt", title:"Mal und Geteilt", items:[
+    "Das kleine Einmaleins sicher im Kopf",
+    "Verdoppeln und Halbieren",
+    "Mit Zehnern und Hundertern malnehmen",
+    "Mehrstellige Zahlen mit einstelligen Zahlen malnehmen",
+    "Durch einstellige Zahlen teilen, auch mit Rest",
+    "Malaufgaben und Teilaufgaben als Umkehrung erkennen"],
+   tip:"Einmaleins-Reihen jeden Tag kurz aufsagen, am besten mit Bewegung (Treppensteigen, Hüpfen).",
+   pool:[gEinmal,gGeteilt,gDoppelt,gZehnerMal,gMehrstellig,gRest,gUmkehr]},
+  {id:"groessen", title:"Größen und Messen", items:[
+    "Euro und Cent umrechnen und mit Geld rechnen",
+    "Längen messen und umrechnen (mm, cm, dm, m, km)",
+    "Gewichte kennen und vergleichen (g, dag, kg)",
+    "Hohlmaße kennen (l, dl)",
+    "Uhrzeit lesen, Minuten und Stunden umrechnen",
+    "Kalender lesen"],
+   tip:"Gemeinsam einkaufen: Marlon rechnet den Preis im Kopf zusammen und schaut aufs Wechselgeld.",
+   pool:[gEuro,gWechsel,gLaenge,gGewicht,gHohl,gUhr,
+    MC("Der Film beginnt um 15:30 und dauert 90 Minuten. Wann ist er aus?","17:00",["16:30","16:90","17:30"],"90 Minuten sind 1 Stunde und 30 Minuten: 15:30 + 1:30 = 17:00."),
+    NUM("Wie viele Tage hat der Februar in einem normalen Jahr?",28,"Der Februar hat 28 Tage, in einem Schaltjahr 29.")]},
+  {id:"geometrie", title:"Geometrie", items:[
+    "Würfel, Quader, Kugel und Zylinder erkennen",
+    "Quadrat, Rechteck, Dreieck und Kreis unterscheiden",
+    "Strecken mit dem Lineal zeichnen und messen",
+    "Spiegelbilder und Symmetrie erkennen",
+    "Umfang von Rechteck und Quadrat berechnen"],
+   tip:"Im Haus Körper suchen: Welche Gegenstände sind Quader oder Zylinder?",
+   pool:[gKoerperForm,gEcken,gUmfangR,gUmfangQ,gMm,
+    MC("Welche Figur hat vier gleich lange Seiten und vier rechte Winkel?","Quadrat",["Rechteck","Dreieck","Kreis"],"Beim Rechteck sind nur die gegenüberliegenden Seiten gleich lang."),
+    MC("Welcher Buchstabe lässt sich in der Mitte senkrecht spiegeln, sodass beide Hälften gleich aussehen?","A",["F","G","J"],"A ist symmetrisch, F, G und J nicht.")]},
+  {id:"sachrechnen", title:"Sachaufgaben und Muster", items:[
+    "Textaufgaben lesen und die Frage finden",
+    "Einen Rechenweg aufschreiben und Antwortsatz formulieren",
+    "Zahlenmuster fortsetzen",
+    "Einfache Tabellen und Diagramme lesen"],
+   tip:"Erst Skizze, dann rechnen: Bilder helfen beim Verstehen.",
+   pool:[gMalText,gTeilText,gZweiSchritt,gMuster,gTabelle,
+    MC("Was schreibst du am Ende einer Sachaufgabe?","Einen Antwortsatz",["Nur eine Zahl","Eine neue Aufgabe","Ein Gedicht"],"Der Antwortsatz beantwortet die Frage in einem ganzen Satz."),
+    MC("4 Tüten mit je 6 Äpfeln. Welche Rechnung passt?","4 × 6",["4 + 6","6 − 4","6 : 4"],"Gleich große Gruppen: Anzahl der Gruppen mal Größe der Gruppe.")]}
+ ]},
+{id:"sachunterricht", name:"Sachunterricht", short:["Sach-","unterricht"], note:NOTE,
+ books:[
+  {t:"Sachunterricht Sonnenklar! 3", d:"öbv"},
+  {t:"Sonnenklar! 3, Forschungsheft", d:"öbv"}],
+ tb:[
+  {id:"natur", title:"Tiere und Pflanzen", items:[
+    "Tiere in Wald, Wiese und Garten kennen",
+    "Wirbeltiere und wirbellose Tiere unterscheiden",
+    "Wie Pflanzen wachsen: Samen, Wurzel, Stängel, Blatt, Blüte",
+    "Bäume und Sträucher bestimmen",
+    "Wie Tiere und Pflanzen sich an die Jahreszeiten anpassen"],
+   tip:"Ein Steckbrief-Heft für Tiere und Pflanzen aus dem Park anlegen.",
+   pool:[
+    MC("Welches Tier ist ein Wirbeltier?","Fuchs",["Regenwurm","Schnecke","Biene"],"Wirbeltiere haben eine Wirbelsäule."),
+    MC("Womit nimmt eine Pflanze Wasser aus dem Boden auf?","Mit der Wurzel",["Mit der Blüte","Mit dem Blatt","Mit der Frucht"],"Die Wurzel hält die Pflanze fest und saugt Wasser."),
+    MC("Was entsteht aus der Blüte, wenn sie bestäubt wurde?","Die Frucht mit den Samen",["Die Wurzel","Ein Stängel","Ein Blatt"],"In der Frucht liegen die Samen für neue Pflanzen."),
+    MC("Welches Tier hält Winterschlaf?","Igel",["Fuchs","Reh","Spatz"],"Der Igel schläft im Winter, bis es wieder warm wird."),
+    MC("Welcher Baum ist ein Nadelbaum?","Fichte",["Eiche","Buche","Ahorn"],"Nadelbäume haben Nadeln statt breiter Blätter."),
+    NUM("Wie viele Beine hat eine Spinne?",8,"Spinnen haben 8 Beine, Insekten haben 6."),
+    MC("Was brauchen Pflanzen zum Wachsen?","Licht, Wasser und Erde",["Nur Zucker","Nur Wärme","Musik"],"Ohne Licht und Wasser wächst keine Pflanze."),
+    MC("Welcher Vogel zieht im Herbst in den Süden?","Storch",["Spatz","Amsel","Rabe"],"Der Storch ist ein Zugvogel.")]},
+  {id:"mensch", title:"Mensch und Gesundheit", items:[
+    "Körper und Sinne kennen",
+    "Gesunde Ernährung und Trinken",
+    "Bewegung, Schlaf und Zahnpflege",
+    "Verhalten bei kleinen Verletzungen und Notruf kennen"],
+   tip:"Gemeinsam eine gesunde Jause planen. Die Notrufnummern auswendig lernen.",
+   pool:[
+    MC("Womit riechen wir?","Mit der Nase",["Mit den Ohren","Mit den Augen","Mit der Zunge"],"Die Nase ist das Riechorgan."),
+    MC("Welche Nummer rufst du, wenn jemand einen Krankenwagen braucht?","144",["133","122","155"],"144 ist die Rettung. 133 Polizei, 122 Feuerwehr."),
+    MC("Welche Nummer rufst du bei einem Feuer?","122",["144","133","100"],"122 ist die Feuerwehr. 112 ist der Euro-Notruf."),
+    MC("Was ist das beste Getränk, wenn du Durst hast?","Wasser",["Limonade","Energy-Drink","Kakao"],"Wasser löscht den Durst ohne viel Zucker."),
+    MC("Wie oft solltest du täglich die Zähne putzen?","Zweimal",["Nie","Einmal pro Woche","Nur nach Süßigkeiten"],"Morgens und abends."),
+    MC("Welches Organ pumpt das Blut durch den Körper?","Das Herz",["Die Lunge","Der Magen","Das Gehirn"],"Das Herz ist ein Muskel, der Blut pumpt."),
+    MC("Was soll man nur selten und wenig essen?","Süßigkeiten",["Obst","Gemüse","Vollkornbrot"],"Süßes steht in der Ernährungspyramide ganz oben und ist nur ein kleiner Teil.")]},
+  {id:"technik", title:"Forschen und Experimentieren", items:[
+    "Eigenschaften von Wasser und Luft untersuchen",
+    "Magnetismus ausprobieren",
+    "Schwimmen und Sinken",
+    "Ein Experiment beobachten, notieren und erklären"],
+   tip:"Das Forschungsheft ist dafür gedacht. Jedes Experiment mit Vermutung, Beobachtung und Ergebnis aufschreiben.",
+   pool:[
+    MC("Was wird von einem Magneten angezogen?","Ein Eisennagel",["Ein Holzlöffel","Ein Gummiball","Ein Glas"],"Magnete ziehen Eisen an."),
+    MC("Was schwimmt auf dem Wasser?","Ein Korken",["Ein Stein","Eine Münze","Ein Nagel"],"Korken ist leicht und schwimmt."),
+    NUM("Bei wie viel Grad Celsius gefriert Wasser?",0,"Wasser wird bei 0 °C zu Eis."),
+    NUM("Bei wie viel Grad Celsius kocht Wasser?",100,"Wasser kocht bei 100 °C."),
+    MC("Was ist in einem aufgeblasenen Luftballon?","Luft",["Nichts","Wasser","Rauch"],"Luft ist unsichtbar, braucht aber Platz."),
+    MC("Was kommt bei einem Experiment zuerst?","Die Vermutung",["Das Ergebnis","Das Aufräumen","Die Note"],"Zuerst vermutest du, dann probierst du aus und schreibst das Ergebnis auf."),
+    MC("Was wird aus Eis, wenn es warm wird?","Wasser",["Dampf sofort","Stein","Luft"],"Eis schmilzt zu Wasser.")]},
+  {id:"raum", title:"Wien, Orientierung und Verkehr", items:[
+    "Den Schulweg und die Wohnumgebung beschreiben",
+    "Himmelsrichtungen und einfache Pläne und Karten lesen",
+    "Wichtige Orte in Wien nennen",
+    "Österreich und die Bundesländer im Überblick",
+    "Verkehrsregeln für Fußgänger und Radfahrer"],
+   tip:"Den Schulweg gemeinsam als Plan zeichnen.",
+   pool:[
+    MC("In welcher Himmelsrichtung geht die Sonne auf?","Osten",["Westen","Norden","Süden"],"Im Osten geht sie auf, im Westen unter."),
+    MC("Wie heißt die Hauptstadt von Österreich?","Wien",["Graz","Salzburg","Linz"],"Wien ist Hauptstadt und zugleich ein Bundesland."),
+    NUM("Wie viele Bundesländer hat Österreich?",9,"Es gibt 9 Bundesländer."),
+    MC("Wie heißt die Hauptstadt von Tirol?","Innsbruck",["Klagenfurt","Bregenz","Eisenstadt"],"Innsbruck liegt in Tirol."),
+    MC("Wo überquerst du die Straße am sichersten?","Am Schutzweg bei Grün",["Zwischen parkenden Autos","In der Kurve","Hinter dem Bus"],"Am Schutzweg bist du sichtbar. Bei Ampeln gehst du bei Grün."),
+    MC("Wie heißt der große Dom im Zentrum von Wien?","Stephansdom",["Schönbrunn","Riesenrad","Karlskirche"],"Der Stephansdom steht im 1. Bezirk."),
+    MC("Welcher große Fluss fließt durch Wien?","Donau",["Inn","Mur","Salzach"],"Die Donau fließt durch Wien."),
+    MC("Auf einer Karte zeigt oben meistens nach …","Norden",["Süden","Osten","Westen"],"Karten sind meist genordet.")]},
+  {id:"zeit", title:"Zeit und Zusammenleben", items:[
+    "Früher und heute vergleichen",
+    "Zeitleiste der eigenen Familie anlegen",
+    "Regeln und Rechte, auch Kinderrechte",
+    "Medien sinnvoll nutzen",
+    "Müll vermeiden und trennen"],
+   tip:"Mit Familienfotos eine kleine Zeitleiste basteln.",
+   pool:[
+    MC("Welches ist ein Kinderrecht?","Das Recht auf Spiel und Freizeit",["Das Recht, nie zur Schule zu gehen","Das Recht, alles zu bestimmen","Das Recht auf ein eigenes Auto"],"Kinder haben unter anderem ein Recht auf Bildung, Spiel, Gesundheit und Schutz."),
+    MC("Was gab es vor 100 Jahren noch nicht?","Smartphones",["Kerzen","Bleistifte","Pferdewagen"],"Handys gibt es erst seit wenigen Jahrzehnten."),
+    MC("Wohin gehört eine alte Zeitung?","In den Altpapiermüll",["In den Biomüll","In die Glassammlung","In den Restmüll"],"Papier wird getrennt gesammelt und recycelt."),
+    MC("Wohin gehört eine Bananenschale?","In den Biomüll",["Ins Altpapier","Ins Altglas","In die Altkleider"],"Bioabfälle werden zu Kompost."),
+    MC("Wozu gibt es Regeln?","Damit alle gut zusammenleben können",["Damit es langweilig ist","Damit nur Erwachsene entscheiden","Damit niemand spielt"],"Regeln schaffen Ordnung und Fairness."),
+    MC("Was verrätst du im Internet nicht?","Dein Passwort und deine Adresse",["Deine Lieblingsfarbe","Dein Lieblingstier","Dein Lieblingsessen"],"Persönliche Daten bleiben privat.")]}
+ ]},
+{id:"englisch", name:"Englisch", short:["Englisch"],
+ note:"Englisch ist in der Volksschule in der Regel eine verbindliche Übung. Laut Merkblatt werden verbindliche Übungen nicht geprüft. Bitte an der Volksschule bestätigen, ob Englisch Teil der Prüfung ist. Die Quizfragen beruhen auf Grundwortschatz, nicht auf den Kapiteln des Buchs.",
+ books:[
+  {t:"Lasso Englisch 3, Pupil's Book", d:"öbv"},
+  {t:"Lasso Englisch 3, Let's check", d:"öbv"}],
+ tb:[
+  {id:"hoeren", title:"Hören und Sprechen", items:[
+    "Einfache Anweisungen auf Englisch verstehen",
+    "Sich vorstellen und nach dem Namen fragen",
+    "Kurze Fragen beantworten (How are you? I like …)",
+    "Lieder und Reime mitsingen"],
+   tip:"Täglich ein englisches Lied hören und mitsingen. Aussprache kann das Quiz nicht prüfen.",
+   pool:[
+    MC("Wie antwortest du auf „How are you?“","I'm fine, thank you.",["My name is Tom.","It's red.","Goodbye!"],"How are you? heißt: Wie geht es dir?"),
+    MC("Was bedeutet „Good morning“?","Guten Morgen",["Gute Nacht","Guten Abend","Auf Wiedersehen"],"morning = Morgen."),
+    MC("Was bedeutet „Thank you“?","Danke",["Bitte","Hallo","Entschuldigung"],"Thank you = danke."),
+    MC("Wie fragst du jemanden nach dem Namen?","What's your name?",["Where are you?","How old are you?","What's this?"],"What's your name? = Wie heißt du?"),
+    MC("Was bedeutet „Open your book“?","Öffne dein Buch.",["Schließe dein Buch.","Lies das Buch.","Gib mir das Buch."],"open = öffnen."),
+    MC("Was antwortest du auf „How old are you?“","I'm eight.",["I'm fine.","I'm from Vienna.","It's Monday."],"How old are you? = Wie alt bist du?"),
+    MC("Wie sagt man „Tschüss“?","Bye",["Hello","Please","Sorry"],"Bye oder Goodbye.")]},
+  {id:"wortschatz", title:"Wortschatz", items:[
+    "Farben, Zahlen und Tiere nennen",
+    "Familie, Körper und Kleidung nennen",
+    "Essen, Trinken und Wetter nennen",
+    "Dinge im Klassenzimmer benennen"],
+   tip:"Haushaltsgegenstände mit englischen Zetteln beschriften.",
+   pool:[
+    MC("Was bedeutet „red“?","rot",["blau","grün","gelb"],"red = rot."),
+    MC("Wie heißt „Hund“ auf Englisch?","dog",["cat","bird","fish"],"dog = Hund."),
+    MC("Wie heißt „Mutter“ auf Englisch?","mother",["father","sister","brother"],"mother = Mutter."),
+    MC("Wie heißt „Apfel“ auf Englisch?","apple",["banana","orange","pear"],"apple = Apfel."),
+    NUM("Welche Zahl ist „twelve“?",12,"twelve = zwölf."),
+    MC("Was bedeutet „sunny“?","sonnig",["regnerisch","windig","kalt"],"sun = Sonne, sunny = sonnig."),
+    MC("Wie heißt „Kopf“ auf Englisch?","head",["hand","foot","arm"],"head = Kopf."),
+    MC("Welches Wort ist ein Getränk?","milk",["bread","cheese","egg"],"milk = Milch.")]},
+  {id:"lesen-schreiben", title:"Lesen und Schreiben", items:[
+    "Kurze Wörter und Sätze lesen",
+    "Wörter richtig abschreiben",
+    "Einfache Sätze mit Bildern verbinden"],
+   tip:"Einkaufsliste auf Englisch schreiben.",
+   pool:[
+    MC("Wie schreibt man „Banane“ auf Englisch?","banana",["bannana","banane","bananna"],"banana hat dreimal a."),
+    MC("Ergänze: I ___ a brother.","have",["has","am","is"],"Zu „I“ passt have."),
+    MC("Ergänze: She ___ nine years old.","is",["am","are","have"],"Zu „she“ passt is."),
+    MC("Welches Wort ist richtig geschrieben?","friend",["frend","freind","fiend"],"friend: i vor e."),
+    MC("Was bedeutet „I like pizza.“?","Ich mag Pizza.",["Ich esse keine Pizza.","Ich backe Pizza.","Ich kaufe Pizza."],"like = mögen."),
+    MC("Wie heißt die Mehrzahl von „cat“?","cats",["cates","cat's","caten"],"Meist hängt man ein s an."),
+    MC("Welcher Satz hat die richtige Wortreihenfolge?","My name is Anna.",["Name my is Anna.","Is my name Anna.","Anna name is my."],"Englische Sätze: Subjekt, Verb, Rest.")]}
+ ]},
+{id:"musik", name:"Musik und Bildnerische Erziehung", short:["Musik &","Kunst"],
+ note:"Musik gehört laut Merkblatt zu den Gegenständen mit mündlicher und praktischer Prüfung. Bewegung und Sport sowie Werken werden in der Regel nicht geprüft. Bitte an der Volksschule bestätigen. Singen und Gestalten lassen sich nicht per Quiz prüfen.",
+ books:[],
+ tb:[
+  {id:"musik-t", title:"Musik", items:[
+    "Lieder mit Text und Melodie singen",
+    "Rhythmen nachklatschen und selbst erfinden",
+    "Einfache Notenwerte kennen",
+    "Instrumente erkennen und benennen",
+    "Musik hören und beschreiben, wie sie wirkt"],
+   tip:"Ein bis zwei Lieder aus der Schule auswendig lernen und vorsingen.",
+   pool:[
+    NUM("Wie viele Viertelschläge dauert eine ganze Note?",4,"Ganze Note = 4 Schläge, halbe = 2, Viertel = 1."),
+    NUM("Wie viele Viertelschläge dauert eine halbe Note?",2,"Halbe Note = 2 Schläge."),
+    MC("Zu welcher Gruppe gehört die Geige?","Streichinstrumente",["Blasinstrumente","Schlaginstrumente","Tasteninstrumente"],"Geigen werden mit einem Bogen gestrichen."),
+    MC("Zu welcher Gruppe gehört die Trompete?","Blasinstrumente",["Streichinstrumente","Saiteninstrumente","Tasteninstrumente"],"Man bläst hinein."),
+    MC("Welches Instrument hat schwarze und weiße Tasten?","Klavier",["Gitarre","Flöte","Trommel"],"Das Klavier ist ein Tasteninstrument."),
+    MC("Was bedeutet „piano“ in der Musik?","leise",["laut","schnell","langsam"],"piano = leise, forte = laut."),
+    MC("Wie heißen die fünf Linien, auf denen Noten stehen?","Notenlinien",["Taktstriche","Wellenlinien","Zeilen"],"Zusammen heißen sie Notensystem."),
+    MC("Was macht man mit einer Trommel?","Man schlägt darauf.",["Man bläst hinein.","Man streicht darüber.","Man zupft daran."],"Die Trommel ist ein Schlaginstrument.")]},
+  {id:"kunst-t", title:"Bildnerische Erziehung", items:[
+    "Farben mischen und gezielt einsetzen",
+    "Mit Stift, Pinsel und Papier verschiedene Techniken ausprobieren",
+    "Ein Bild planen und gestalten",
+    "Ein Kunstwerk betrachten und beschreiben"],
+   tip:"Eine Mappe mit den schönsten Arbeiten anlegen.",
+   pool:[
+    MC("Welche drei Farben nennt man Grundfarben?","Rot, Gelb und Blau",["Rot, Grün und Weiß","Gelb, Grün und Schwarz","Blau, Orange und Lila"],"Aus den Grundfarben mischt man alle anderen Farben."),
+    MC("Was ergibt Blau gemischt mit Gelb?","Grün",["Orange","Violett","Braun"],"Blau + Gelb = Grün."),
+    MC("Was ergibt Rot gemischt mit Gelb?","Orange",["Grün","Violett","Rosa"],"Rot + Gelb = Orange."),
+    MC("Was ergibt Rot gemischt mit Blau?","Violett",["Grün","Orange","Gelb"],"Rot + Blau = Violett."),
+    MC("Welche Farbe wirkt warm?","Rot",["Blau","Dunkelgrün","Grau"],"Rot, Orange und Gelb sind warme Farben."),
+    MC("Wie macht man eine Farbe heller?","Man mischt Weiß dazu.",["Man mischt Schwarz dazu.","Man mischt Braun dazu.","Man malt dicker."],"Weiß hellt auf, Schwarz macht dunkler."),
+    MC("Wie nennt man ein Bild aus geklebten Papierstücken?","Collage",["Zeichnung","Foto","Schablone"],"Collage kommt vom französischen Wort für Kleben."),
+    MC("Wie nennt man ein Bild von einem Menschen?","Porträt",["Landschaft","Stillleben","Muster"],"Ein Porträt zeigt vor allem das Gesicht.")]}
+ ]},
+{id:"orga", name:"Prüfung und Organisation", short:["Prüfung &","Organisation"], orga:true,
+ note:"Fristen und Abläufe immer bei der Bildungsdirektion für Wien und an der Prüfungsschule bestätigen lassen.",
+ books:[],
+ tb:[
+  {id:"vorher", title:"Vor dem Schuljahr", items:[
+    "Häuslichen Unterricht bei der Bildungsdirektion für Wien anzeigen (laut Gesetz vor Beginn des Schuljahres)",
+    "Pädagogisches Konzept bzw. groben Lernplan beilegen",
+    "Bestätigung der Anzeige aufbewahren"],
+   tip:"Das Formular gibt es auf bildung-wien.gv.at."},
+  {id:"pruefung", title:"Externistenprüfung klären", items:[
+    "Zulassung zur Externistenprüfung über die Bildungsdirektion beantragen",
+    "Prüfungstermin an der Volksschule Odoakergasse erfragen",
+    "Fragen, welche Gegenstände geprüft werden (auch Englisch, Musik, Religion)",
+    "Fragen, wie geprüft wird: schriftlich, mündlich, praktisch",
+    "Fragen, was bei einer nicht bestandenen Prüfung gilt",
+    "Nach Jahresplan und Stoffliste der Schule fragen"],
+   tip:"Fragen schriftlich stellen und die Antworten abheften."},
+  {id:"alltag", title:"Lernalltag", items:[
+    "Wochenplan mit festen, kurzen Lernzeiten erstellen",
+    "Hefte, Arbeitsblätter und Projekte sammeln",
+    "Alle Bücher und Hefte zu Schulbeginn bereit legen",
+    "Eine Probeprüfung mündlich zu Hause machen",
+    "Einen Wiederholungsblock vor der Prüfung einplanen"],
+   tip:"Bei Kindern in der 3. Klasse wirken kurze Lerneinheiten (20 bis 30 Minuten) mit Pausen am besten."}
+ ]}
+];
+</script>
+<script>
+/* ---------- Zustand und Speicher ---------- */
+const QN = 5, PASS = 4;
+const LS = "lernlandkarte-3vs-marlon-v2";
+let done = {};
+try { done = JSON.parse(localStorage.getItem(LS) || "{}") || {}; } catch (e) { done = {}; }
+function save(){ try { localStorage.setItem(LS, JSON.stringify(done)); } catch (e) {} if (window.pbLernSync) window.pbLernSync.push(); }
+
+const $ = s => document.querySelector(s);
+const state = { view:"home", region:null, q:"", quiz:null, focusTb:null };
+const byId = id => DATA.find(r => r.id === id);
+const qkey = (r,b) => "q."+r.id+"."+b.id;
+const ckey = (r,b,i) => "c."+r.id+"."+b.id+"."+i;
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+function cnt(r){
+  let d=0,t=0;
+  r.tb.forEach(b => {
+    if(r.orga){ b.items.forEach((_,i) => { t++; if(done[ckey(r,b,i)]) d++; }); }
+    else { t++; const rec=done[qkey(r,b)]; if(rec && rec.passed) d++; }
+  });
+  return {d:d,t:t};
+}
+function quizTotals(){ let d=0,t=0; DATA.forEach(r => { if(!r.orga){ const c=cnt(r); d+=c.d; t+=c.t; } }); return {d:d,t:t}; }
+
+/* ---------- Quiz-Logik ---------- */
+function mat(item){
+  const it = typeof item==="function" ? item() : item;
+  if(it.n!==undefined) return {q:it.q, n:it.n, e:it.e, u:it.u};
+  return {q:it.q, e:it.e, opts:shuf(it.o.map((t,i) => ({t:t, ok:i===0})))};
+}
+function startQuiz(rid,tid){
+  const r=byId(rid), b=r.tb.find(x => x.id===tid);
+  let txt="", qs;
+  if(b.sets){ const s=pick(b.sets); txt=s.txt; qs=shuf(s.qs).slice(0,QN); }
+  else { qs=shuf(b.pool).slice(0,QN); }
+  state.quiz = { rid:rid, tid:tid, txt:txt, qs:qs.map(mat), i:0, score:0, res:[], phase:"ask", given:null, ok:null };
+  state.view = "quiz"; state.region = rid;
+  render(); $("#panel").scrollIntoView({block:"start"});
+}
+function rightText(q){ return q.opts ? q.opts.find(o => o.ok).t : (q.n + (q.u?" "+q.u:"")); }
+function answer(val){
+  const qz=state.quiz; if(!qz || qz.phase!=="ask") return;
+  const q=qz.qs[qz.i]; let ok, shown;
+  if(q.opts){ ok = !!q.opts[val].ok; shown = q.opts[val].t; }
+  else { const norm = String(val).trim().replace(/[\s.]/g,""); if(!norm) return; ok = norm===q.n; shown = String(val).trim(); }
+  qz.phase="fb"; qz.given=val; qz.ok=ok; if(ok) qz.score++;
+  qz.res.push({q:q.q, ok:ok, right:rightText(q), shown:shown, e:q.e});
+  drawPanel(); focusPrimary();
+}
+function nextQ(){
+  const qz=state.quiz; qz.i++; qz.phase="ask"; qz.given=null; qz.ok=null;
+  if(qz.i>=qz.qs.length){ finishQuiz(); }
+  drawPanel(); focusPrimary();
+}
+function finishQuiz(){
+  const qz=state.quiz, r=byId(qz.rid), b=r.tb.find(x => x.id===qz.tid), k=qkey(r,b);
+  const rec = done[k] || {best:0, tries:0, passed:false};
+  rec.tries++; rec.best=Math.max(rec.best,qz.score); if(qz.score>=PASS) rec.passed=true;
+  done[k]=rec; save(); drawMap(); updateTop();
+}
+function focusPrimary(){
+  const el = $("#panel [data-focus]");
+  if(el){ try{ el.focus({preventScroll:true}); }catch(e){ el.focus(); } }
+}
+
+/* ---------- Karte ---------- */
+function blob(cx,cy,rad,seed){
+  const pts=[], n=72;
+  for(let k=0;k<n;k++){
+    const a=k/n*2*Math.PI;
+    const w=1+0.05*Math.sin(a*3+seed)+0.03*Math.sin(a*5+seed*2);
+    pts.push((cx+Math.cos(a)*rad*w).toFixed(1)+","+(cy+Math.sin(a)*rad*w).toFixed(1));
+  }
+  return "M"+pts.join("L")+"Z";
+}
+function drawMap(){
+  const host=$("#mapwrap"); const w=host.clientWidth; if(!w) return;
+  const n=DATA.length, wide=w>=560, cols=3, rows=Math.ceil(n/cols);
+  const W=wide?720:400, H=wide?120+(rows-1)*180+100:100+(n-1)*93+80, R=wide?62:52;
+  const pos=DATA.map((_,i) => {
+    if(wide){ const row=Math.floor(i/cols); let col=i%cols; if(row%2) col=cols-1-col; return [120+col*240,120+row*180]; }
+    return [i%2?295:105,100+i*93];
+  });
+  const gaps=wide?[16,34,52]:[12,24,36];
+  let s='<svg id="map" viewBox="0 0 '+W+' '+H+'" role="group" aria-label="Karte mit allen Fächern">';
+  pos.forEach((p,i) => gaps.forEach((g,j) => { s+='<path class="contour" d="'+blob(p[0],p[1],R+g,i*1.7+j)+'"/>'; }));
+  s+='<path class="trail" d="M'+pos.map(p => p[0]+","+p[1]).join("L")+'"/>';
+  DATA.forEach((r,i) => {
+    const x=pos[i][0], y=pos[i][1], c=cnt(r), f=c.t?c.d/c.t:0, rho=R+7, circ=2*Math.PI*rho;
+    const lines=r.short, base=y-(lines.length===2?10:2);
+    const sel=(state.region===r.id && state.view!=="home" && state.view!=="search");
+    s+='<g class="node'+(sel?" sel":"")+'" tabindex="0" role="button" data-id="'+r.id+'" aria-label="'+esc(r.name)+', '+c.d+' von '+c.t+' geschafft" style="--c:var(--c-'+r.id+')">';
+    s+='<path class="land" d="'+blob(x,y,R,i*2.3)+'"/>';
+    s+='<circle class="track" cx="'+x+'" cy="'+y+'" r="'+rho+'"/>';
+    s+='<circle class="ring" cx="'+x+'" cy="'+y+'" r="'+rho+'" stroke-dasharray="'+(circ*f).toFixed(1)+' '+circ.toFixed(1)+'" transform="rotate(-90 '+x+' '+y+')"/>';
+    lines.forEach((ln,k) => { s+='<text class="nm" x="'+x+'" y="'+(base+k*17)+'">'+esc(ln)+'</text>'; });
+    s+='<text class="ct" x="'+x+'" y="'+(y+R*0.55)+'">'+c.d+' / '+c.t+'</text></g>';
+  });
+  s+='<text class="flag" x="'+pos[0][0]+'" y="'+(pos[0][1]-R-18)+'">START</text></svg>';
+  host.innerHTML=s;
+}
+function updateTop(){
+  const t=quizTotals();
+  $("#pt").textContent = t.d+" von "+t.t+" Quizzen geschafft";
+  $("#pb").style.width = (t.t ? t.d/t.t*100 : 0)+"%";
+}
+
+/* ---------- Panel ---------- */
+function homeHtml(){
+  return '<h2>Los geht\'s</h2>'+
+  '<p>Tippe auf eine Insel, um ein Fach zu öffnen. Zu jedem Teilbereich gibt es ein Quiz mit '+QN+' Fragen. Bei mindestens '+PASS+' richtigen Antworten ist der Teilbereich geschafft. Bei jedem Versuch kommen andere Fragen. Der Ring um die Insel zeigt, wie viele Teilbereiche du schon geschafft hast.</p>'+
+  '<h3>Was wird bei der Prüfung geprüft?</h3>'+
+  '<p class="small muted">Laut Merkblatt zur Externistenprüfung im häuslichen Unterricht:</p>'+
+  '<ul class="pts">'+
+   '<li>Geprüft wird der Lehrstoff aller Pflichtgegenstände der Schulstufe.</li>'+
+   '<li>Verbindliche Übungen und Freigegenstände werden nicht geprüft.</li>'+
+   '<li>Bewegung und Sport sowie Werken sind in der Regel ausgenommen.</li>'+
+   '<li>Religion nur auf Anmeldung.</li>'+
+   '<li>Der Prüfungsstoff wird vorab nicht eingeschränkt.</li>'+
+   '<li>Ein „Nicht genügend“ in einem Pflichtgegenstand bedeutet „nicht bestanden“.</li>'+
+  '</ul>'+
+  '<div class="note">Das Merkblatt stammt von der Bildungsdirektion Steiermark. Für Wien bitte an der Volksschule Odoakergasse bestätigen lassen. Das gilt besonders für Englisch, das in der Volksschule in der Regel eine verbindliche Übung ist. Die Quizfragen sind eine Übung, sie ersetzen nicht die Prüfung.</div>'+
+  '<h3>Schulbücher</h3>'+
+  '<div class="hr">'+
+   '<div class="row"><span>Deutsch</span><b>federleicht 3</b></div>'+
+   '<div class="row"><span>Mathematik</span><b>Alles klar! 3</b></div>'+
+   '<div class="row"><span>Sachunterricht</span><b>Sonnenklar! 3</b></div>'+
+   '<div class="row"><span>Englisch</span><b>Lasso Englisch 3</b></div>'+
+  '</div>'+
+  '<h3>Quellen</h3>'+
+  '<ul class="links">'+
+   '<li><a href="https://rundschreiben.bmbwf.gv.at/download/01_2024_beilage_externistenpr_fung_hu_skriptum_bdst.pdf" target="_blank" rel="noopener">Externistenprüfung im häuslichen Unterricht (Merkblatt, BMBWF-Rundschreiben)</a></li>'+
+   '<li><a href="https://www.bildung-wien.gv.at/dam/jcr:cacd17b3-8a2d-40cb-a218-c8a53b758645/NEU_Anzeige%20HU%20ab%20M_rz%202024.pdf" target="_blank" rel="noopener">Anzeige häuslicher Unterricht (Bildungsdirektion Wien)</a></li>'+
+  '</ul>';
+}
+function regionHead(r,c,label){
+  let h='<button class="back" type="button" data-back>← Alle Fächer</button>';
+  h+='<div class="head"><span class="swatch"></span><h2>'+esc(r.name)+'</h2></div>';
+  h+='<div class="chips"><span class="chip" id="rc">'+c.d+' von '+c.t+' '+label+'</span></div>';
+  h+='<div class="bar" style="margin-top:12px"><i id="rb" style="width:'+(c.t?c.d/c.t*100:0)+'%"></i></div>';
+  h+='<div class="note">'+esc(r.note)+'</div>';
+  if(r.books && r.books.length){
+    h+='<h3>Schulbücher</h3><ul class="books">';
+    r.books.forEach(b => { h+='<li><b>'+esc(b.t)+'</b><span>'+esc(b.d)+'</span></li>'; });
+    h+='</ul>';
+  }
+  return h;
+}
+function regionHtml(r){
+  const c=cnt(r);
+  if(r.orga){
+    let h=regionHead(r,c,"erledigt")+'<div class="tbs">';
+    r.tb.forEach(b => {
+      let k=0; b.items.forEach((_,i) => { if(done[ckey(r,b,i)]) k++; });
+      h+='<details class="tb" data-tb="'+b.id+'"'+(state.focusTb===b.id?" open":"")+'><summary><span class="t">'+esc(b.title)+'</span><span class="n" data-n="'+b.id+'">'+k+'/'+b.items.length+'</span></summary><div class="tbbody"><ul class="items">';
+      b.items.forEach((it,i) => { const id=ckey(r,b,i); h+='<li><label><input type="checkbox" data-k="'+id+'" data-tb="'+b.id+'"'+(done[id]?" checked":"")+'><span>'+esc(it)+'</span></label></li>'; });
+      h+='</ul>'+(b.tip?'<p class="tip"><b>Tipp:</b> '+esc(b.tip)+'</p>':'')+'</div></details>';
+    });
+    return h+'</div>';
+  }
+  let h=regionHead(r,c,"geschafft")+'<div class="tbs">';
+  r.tb.forEach(b => {
+    const rec=done[qkey(r,b)];
+    const badge = rec ? (rec.passed ? '<span class="badge ok">✓ Geschafft · beste '+rec.best+'/'+QN+'</span>' : '<span class="badge">Beste '+rec.best+'/'+QN+'</span>') : '<span class="badge">Noch offen</span>';
+    h+='<div class="tbcard'+(rec&&rec.passed?" ok":"")+'" data-tb="'+b.id+'"><div class="tbtop"><h3>'+esc(b.title)+'</h3>'+badge+'</div>';
+    h+='<div><button class="go" type="button" data-start="'+b.id+'">'+(rec?"Quiz wiederholen":"Quiz starten")+'</button></div>';
+    h+='<details class="can"'+(state.focusTb===b.id?" open":"")+'><summary>Das solltest du können</summary><ul>'+b.items.map(it => '<li>'+esc(it)+'</li>').join("")+'</ul>'+(b.tip?'<p class="tip"><b>Tipp:</b> '+esc(b.tip)+'</p>':'')+'</details></div>';
+  });
+  return h+'</div>';
+}
+function quizHtml(){
+  const qz=state.quiz, r=byId(qz.rid), b=r.tb.find(x => x.id===qz.tid);
+  if(qz.i>=qz.qs.length) return resultHtml(qz,r,b);
+  const q=qz.qs[qz.i];
+  let h='<div class="qhead"><button class="back" type="button" data-quit>← Abbrechen</button><span class="muted small">'+esc(r.name)+' · '+esc(b.title)+'</span></div>';
+  h+='<div class="dots" aria-hidden="true">'+qz.qs.map((_,k) => '<span class="dot'+(k<qz.res.length?(qz.res[k].ok?" ok":" bad"):(k===qz.i?" cur":""))+'"></span>').join("")+'</div>';
+  h+='<p class="muted small" style="margin-top:8px">Frage '+(qz.i+1)+' von '+qz.qs.length+'</p>';
+  if(qz.txt) h+='<div class="passage">'+esc(qz.txt)+'</div>';
+  h+='<p class="qtext">'+esc(q.q)+'</p>';
+  const fb = qz.phase==="fb";
+  if(q.opts){
+    h+='<div class="opts">';
+    q.opts.forEach((o,k) => {
+      let cl="opt"; if(fb){ if(o.ok) cl+=" right"; else if(k===qz.given) cl+=" wrong"; }
+      h+='<button type="button" class="'+cl+'" data-opt="'+k+'"'+(fb?" disabled":"")+'>'+esc(o.t)+'</button>';
+    });
+    h+='</div>';
+  } else {
+    const cl = fb ? (qz.ok?"right":"wrong") : "";
+    h+='<div class="numrow"><label class="sr" for="ans">Deine Antwort</label><input id="ans" type="text" inputmode="numeric" autocomplete="off" class="'+cl+'"'+(fb?' value="'+esc(String(qz.given))+'" disabled':' data-focus')+'>'+(q.u?'<span>'+esc(q.u)+'</span>':'')+(fb?'':'<button type="button" class="go" data-check>Prüfen</button>')+'</div>';
+  }
+  if(fb){
+    const last = qz.i===qz.qs.length-1;
+    h+='<div class="fb '+(qz.ok?"ok":"bad")+'" role="status"><b class="'+(qz.ok?"ok":"bad")+'">'+(qz.ok?"✓ Richtig!":"✗ Leider falsch.")+'</b>'+(qz.ok?'':'<p>Richtig ist: <b>'+esc(rightText(q))+'</b></p>')+(q.e?'<p>'+esc(q.e)+'</p>':'')+'</div>';
+    h+='<div class="nextrow"><button type="button" class="go" data-next data-focus>'+(last?"Ergebnis ansehen":"Weiter")+'</button></div>';
+  }
+  return h;
+}
+function resultHtml(qz,r,b){
+  const ok=qz.score>=PASS, rec=done[qkey(r,b)];
+  let h='<button class="back" type="button" data-quit>← Zurück zum Fach</button>';
+  h+='<h2>'+esc(b.title)+'</h2>';
+  h+='<p class="score">'+qz.score+' von '+qz.qs.length+'</p>';
+  h+='<div class="fb '+(ok?"ok":"bad")+'" role="status"><b class="'+(ok?"ok":"bad")+'">'+(ok?"✓ Geschafft!":"Noch nicht ganz.")+'</b><p>'+(ok?"Dieser Teilbereich zählt jetzt als geschafft. Dein bester Versuch: "+rec.best+" von "+QN+".":"Ab "+PASS+" richtigen Antworten ist der Teilbereich geschafft. Schau dir die Fehler an und versuch es gleich noch einmal.")+'</p></div>';
+  const wrong=qz.res.filter(x => !x.ok);
+  if(wrong.length){
+    h+='<h3>Das schauen wir uns noch einmal an</h3><ul class="review">';
+    wrong.forEach(x => { h+='<li><b>'+esc(x.q)+'</b><small>Deine Antwort: '+esc(x.shown)+'</small><small>Richtig: '+esc(x.right)+(x.e?' · '+esc(x.e):'')+'</small></li>'; });
+    h+='</ul>';
+  }
+  h+='<div class="nextrow"><button type="button" class="go" data-again data-focus>Nochmal versuchen</button><button type="button" class="go ghost" data-quit>Zurück zum Fach</button></div>';
+  return h;
+}
+function searchHtml(q){
+  const ql=q.toLowerCase(); let out=[], n=0;
+  DATA.forEach(r => r.tb.forEach(b => {
+    const hits=b.items.filter(it => it.toLowerCase().includes(ql));
+    const tipHit=b.tip && b.tip.toLowerCase().includes(ql);
+    if(b.title.toLowerCase().includes(ql) || hits.length || tipHit){
+      n++; const sub=hits.length?hits.slice(0,2).join(" · "):(tipHit?b.tip:"");
+      out.push('<button class="res" type="button" data-go="'+r.id+'" data-tb="'+b.id+'"><b>'+esc(b.title)+'</b> <span class="muted">in '+esc(r.name)+'</span>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</button>');
+    }
+  }));
+  return '<button class="back" type="button" data-back>← Zurück zur Karte</button><h2>Suche</h2><p class="muted">'+n+' Treffer für „'+esc(q)+'“</p>'+(out.join("")||'<p>Nichts gefunden. Versuche einen kürzeren Begriff.</p>');
+}
+function drawPanel(){
+  const p=$("#panel");
+  if(state.view==="quiz"){ p.style.setProperty("--c","var(--c-"+state.quiz.rid+")"); p.innerHTML=quizHtml(); }
+  else if(state.view==="region"){ p.style.setProperty("--c","var(--c-"+state.region+")"); p.innerHTML=regionHtml(byId(state.region)); }
+  else if(state.view==="search"){ p.style.setProperty("--c","var(--accent)"); p.innerHTML=searchHtml(state.q); }
+  else { p.style.setProperty("--c","var(--accent)"); p.innerHTML=homeHtml(); }
+}
+function render(){ $("#layout").dataset.view=state.view; drawMap(); drawPanel(); updateTop(); if(state.view==="quiz") focusPrimary(); }
+
+function go(id,tb){
+  state.view="region"; state.region=id; state.focusTb=tb||null; state.q=""; state.quiz=null; $("#q").value="";
+  try{ history.replaceState(null,"","#"+id); }catch(e){}
+  render();
+  if(tb){ const el=document.querySelector('[data-tb="'+tb+'"]'); if(el) el.scrollIntoView({block:"start"}); }
+  else $("#panel").scrollIntoView({block:"start"});
+}
+function home(){
+  state.view="home"; state.region=null; state.q=""; state.quiz=null; $("#q").value="";
+  try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){}
+  render();
+}
+
+/* ---------- Ereignisse ---------- */
+$("#mapwrap").addEventListener("click", e => { const n=e.target.closest(".node"); if(n) go(n.dataset.id); });
+$("#mapwrap").addEventListener("keydown", e => { if(e.key==="Enter"||e.key===" "){ const n=e.target.closest(".node"); if(n){ e.preventDefault(); go(n.dataset.id); } } });
+$("#panel").addEventListener("click", e => {
+  const t=e.target;
+  if(t.closest("[data-back]")){ home(); return; }
+  if(t.closest("[data-quit]")){ go(state.quiz?state.quiz.rid:state.region); return; }
+  const st=t.closest("[data-start]"); if(st){ startQuiz(state.region,st.dataset.start); return; }
+  if(t.closest("[data-again]")){ startQuiz(state.quiz.rid,state.quiz.tid); return; }
+  const op=t.closest("[data-opt]"); if(op){ answer(Number(op.dataset.opt)); return; }
+  if(t.closest("[data-check]")){ answer($("#ans").value); return; }
+  if(t.closest("[data-next]")){ nextQ(); return; }
+  const g=t.closest("[data-go]"); if(g) go(g.dataset.go,g.dataset.tb);
+});
+$("#panel").addEventListener("keydown", e => { if(e.key==="Enter" && e.target.id==="ans"){ e.preventDefault(); answer(e.target.value); } });
+$("#panel").addEventListener("change", e => {
+  const cb=e.target.closest("input[data-k]"); if(!cb) return;
+  if(cb.checked) done[cb.dataset.k]=1; else delete done[cb.dataset.k];
+  save();
+  const r=byId(state.region), c=cnt(r), b=r.tb.find(x => x.id===cb.dataset.tb);
+  let k=0; b.items.forEach((_,i) => { if(done[ckey(r,b,i)]) k++; });
+  $("#rc").textContent=c.d+" von "+c.t+" erledigt"; $("#rb").style.width=(c.t?c.d/c.t*100:0)+"%";
+  const nEl=document.querySelector('[data-n="'+b.id+'"]'); if(nEl) nEl.textContent=k+"/"+b.items.length;
+  drawMap();
+});
+$("#q").addEventListener("input", e => {
+  const v=e.target.value.trim();
+  if(v.length>=2){ state.view="search"; state.q=v; state.quiz=null; render(); }
+  else if(state.view==="search"){ state.view="home"; state.q=""; render(); }
+});
+let resetTimer=null;
+$("#reset").addEventListener("click", e => {
+  const b=e.currentTarget;
+  if(b.dataset.armed){
+    done={}; save(); clearTimeout(resetTimer);
+    b.textContent="Fortschritt zurücksetzen"; b.classList.remove("warn"); delete b.dataset.armed;
+    if(state.view==="quiz"){ state.view="region"; state.quiz=null; }
+    render();
+  } else {
+    b.dataset.armed="1"; b.textContent="Wirklich alles löschen? Nochmal tippen"; b.classList.add("warn");
+    resetTimer=setTimeout(() => { b.textContent="Fortschritt zurücksetzen"; b.classList.remove("warn"); delete b.dataset.armed; },5000);
+  }
+});
+let lastW=0;
+if(window.ResizeObserver){ new ResizeObserver(() => { const w=$("#mapwrap").clientWidth; if(w && Math.abs(w-lastW)>1){ lastW=w; drawMap(); } }).observe($("#mapwrap")); }
+(function init(){
+  const h=(location.hash||"").replace("#","");
+  if(h && byId(h)){ state.view="region"; state.region=h; }
+  render();
+})();
+</script>
+<script src="sync.js" data-kind="marlon"></script>
+</body>
+</html>

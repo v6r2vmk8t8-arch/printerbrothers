@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lernlandkarte 2. Klasse</title>
+<meta name="claude:search" content="Interaktive Inselkarte zum Lernen für die 2. Klasse Mittelschule (6. Schulstufe). Jedes Fach ist eine Insel mit Teilbereichen, zu jedem Teilbereich gibt es ein Quiz mit fünf wechselnden Fragen. Der Fortschritt zeigt sich als Ring um die Inseln. Enthält Lerntipps und eine Checkliste für die Externistenprüfung.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+/* Layout: Inselkarte links, Detailpanel rechts (am Handy nacheinander). Quiz öffnet im Panel. */
+:root{
+  --bg:#EDF1F3; --surface:#FFFFFF; --surface-2:#F4F7F8; --ink:#12212B; --muted:#4D5F6B; --line:#CBD6DC;
+  --accent:#0B6E7F; --contour:#D3DDE3; --ok:#1B7F3B; --bad:#B42318; --on-c:#FFFFFF;
+  --c-mathe:#3B5BDB; --c-deutsch:#C2255C; --c-englisch:#0B7285; --c-geschichte:#8A5A0E; --c-geografie:#2B8A3E; --c-biologie:#4C7A0B; --c-physik:#7048E8; --c-digital:#C2410C; --c-kreativ:#AE3EC9; --c-orga:#495057;
+  --display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
+  --body:'Source Sans 3','Segoe UI',system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E171D; --surface:#16232C; --surface-2:#1B2B35; --ink:#E6EEF2; --muted:#9DB1BE; --line:#2B3E4A;
+    --accent:#4CC3D6; --contour:#1D2E39; --ok:#6FD58A; --bad:#FF8A80; --on-c:#0E171D;
+    --c-mathe:#8EA2FF; --c-deutsch:#F783AC; --c-englisch:#3BC9DB; --c-geschichte:#E0B24A; --c-geografie:#69DB7C; --c-biologie:#A9E34B; --c-physik:#B197FC; --c-digital:#FFA94D; --c-kreativ:#E599F7; --c-orga:#ADB5BD;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E171D; --surface:#16232C; --surface-2:#1B2B35; --ink:#E6EEF2; --muted:#9DB1BE; --line:#2B3E4A;
+  --accent:#4CC3D6; --contour:#1D2E39; --ok:#6FD58A; --bad:#FF8A80; --on-c:#0E171D;
+  --c-mathe:#8EA2FF; --c-deutsch:#F783AC; --c-englisch:#3BC9DB; --c-geschichte:#E0B24A; --c-geografie:#69DB7C; --c-biologie:#A9E34B; --c-physik:#B197FC; --c-digital:#FFA94D; --c-kreativ:#E599F7; --c-orga:#ADB5BD;
+  color-scheme:dark;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 12px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--body);padding-inline:16px;padding-block:calc(20px + env(safe-area-inset-top,0px)) calc(40px + env(safe-area-inset-bottom,0px))}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:1120px;margin-inline:auto}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
+.eyebrow{margin:0 0 6px;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+h1{font-size:clamp(1.9rem,5vw,2.8rem);font-weight:700;letter-spacing:-.01em}
+.for{margin:8px 0 0;color:var(--muted);max-width:60ch}
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:flex-end;justify-content:space-between}
+.tools{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;flex:1 1 320px;justify-content:flex-end}
+.progress{flex:1 1 200px;min-width:0;max-width:300px;font-size:.9rem}
+.progress span{display:block;margin-bottom:4px;font-variant-numeric:tabular-nums}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--c,var(--accent));border-radius:99px;transition:width .3s}
+.search{flex:1 1 200px;max-width:300px;min-width:0}
+.search input{width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.search input::placeholder{color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <p class="eyebrow">Mittelschule Wien · 6. Schulstufe · Schuljahr 2026/27</p>
+      <h1>Lernlandkarte</h1>
+      <p class="for">Für Nathanael: Fächer erkunden und mit Quizfragen zeigen, was du schon kannst.</p>
+    </div>
+    <div class="tools">
+      <div class="progress">
+        <span id="pt">0 von 0 Quizzen geschafft</span>
+        <div class="bar"><i id="pb"></i></div>
+      </div>
+      <label class="search"><span class="sr">Thema suchen</span><input id="q" type="search" placeholder="Thema suchen, z. B. Bruch" autocomplete="off"></label>
+    </div>
+  </header>
+
+  <style>
+  .layout{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;margin-top:22px}
+  @media (min-width:1040px){
+    .layout{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}
+    .mapwrap{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px)}
+  }
+  @media (max-width:1039px){ .layout:not([data-view="home"]) .mapwrap{display:none} }
+  .mapwrap{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px;min-width:0}
+  #map{display:block;width:100%;height:auto}
+  .contour{fill:none;stroke:var(--contour);stroke-width:1.5}
+  .trail{fill:none;stroke:var(--muted);stroke-width:3;stroke-dasharray:1 9;stroke-linecap:round;opacity:.6}
+  .node{cursor:pointer}
+  .node .land{fill:color-mix(in oklab,var(--c) 16%,var(--surface));stroke:var(--c);stroke-width:2.5;transition:stroke-width .15s}
+  .node:hover .land,.node.sel .land{stroke-width:5}
+  .node.sel .land{fill:color-mix(in oklab,var(--c) 28%,var(--surface))}
+  .node .track{fill:none;stroke:var(--line);stroke-width:4}
+  .node .ring{fill:none;stroke:var(--c);stroke-width:4;stroke-linecap:round}
+  .node:focus-visible{outline:3px solid var(--accent);outline-offset:6px;border-radius:50%}
+  .nm{font:700 15px var(--display);fill:var(--ink);text-anchor:middle}
+  .ct{font:600 12px var(--body);fill:var(--muted);text-anchor:middle}
+  .flag{font:700 11px var(--body);letter-spacing:.14em;fill:var(--muted);text-anchor:middle}
+  </style>
+  <main class="layout" id="layout" data-view="home">
+    <section class="mapwrap" id="mapwrap" aria-label="Karte der Fächer"></section>
+
+    <style>
+    .panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;min-width:0;--c:var(--accent)}
+    .panel h2{font-size:1.6rem;font-weight:700}
+    .panel h3{font-size:1.05rem;font-weight:600;margin-top:22px}
+    .panel p{margin:10px 0 0}
+    .muted{color:var(--muted)}
+    .small{font-size:.9rem}
+    .back{font:inherit;font-weight:600;color:var(--accent);background:none;border:0;padding:0 0 10px;cursor:pointer}
+    .head{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+    .swatch{width:14px;height:14px;border-radius:50%;background:var(--c);flex:none}
+    .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+    .chip{font-size:.82rem;font-weight:600;padding:3px 10px;border-radius:99px;background:color-mix(in oklab,var(--c) 14%,var(--surface));border:1px solid color-mix(in oklab,var(--c) 40%,var(--line))}
+    .note{margin-top:14px;padding:10px 12px;border-radius:10px;background:var(--surface-2);font-size:.9rem;color:var(--muted)}
+    .books{list-style:none;margin:8px 0 0;padding:0}
+    .books li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;padding:8px 0;border-bottom:1px solid var(--line)}
+    .books b{font-weight:600;min-width:0}
+    .books span{font-size:.88rem;color:var(--muted)}
+    .hr{display:flex;flex-direction:column;margin-top:8px}
+    .row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:.95rem}
+    .row b{font-weight:600;text-align:right}
+    .links,.pts{margin:8px 0 0;padding-left:1.1rem}
+    .links li,.pts li{margin:4px 0}
+    a{color:var(--accent)}
+    .res{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:8px;cursor:pointer}
+    .res small{display:block;color:var(--muted)}
+    .res:hover{border-color:var(--accent)}
+    </style>
+    <section class="panel" id="panel" aria-live="polite"></section>
+  </main>
+
+  <style>
+  .foot{margin-top:26px;font-size:.88rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+  .btn{font:inherit;font-size:.88rem;font-weight:600;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 12px;cursor:pointer}
+  .btn.warn{border-color:var(--bad);color:var(--bad)}
+  </style>
+  <div class="foot">
+    <span>Der Fortschritt wird nur in diesem Browser gespeichert.</span>
+    <button class="btn" id="reset" type="button">Fortschritt zurücksetzen</button>
+  </div>
+</div>
+
+<style>
+/* Teilbereiche und Quiz */
+.tbs{display:flex;flex-direction:column;gap:12px;margin-top:18px}
+.tbcard{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--surface);display:flex;flex-direction:column;gap:10px}
+.tbcard.ok{border-color:var(--ok)}
+.tbtop{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between}
+.tbtop h3{margin:0;font-size:1.08rem;flex:1 1 180px;min-width:0}
+.badge{font-size:.8rem;font-weight:600;padding:2px 10px;border-radius:99px;border:1px solid var(--line);background:var(--surface-2);white-space:nowrap}
+.badge.ok{color:var(--ok);border-color:var(--ok)}
+.go{font:inherit;font-weight:600;background:var(--c,var(--accent));color:var(--on-c);border:0;border-radius:10px;padding:10px 18px;cursor:pointer;min-height:44px}
+.go.ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.go:hover{filter:brightness(1.07)}
+.can summary{cursor:pointer;font-size:.92rem;color:var(--muted);font-weight:600}
+.can ul{margin:8px 0 0;padding-left:1.1rem;font-size:.95rem}
+.can li{margin:3px 0}
+.tip{margin:10px 0 0;font-size:.92rem;padding-left:12px;border-left:3px solid var(--c)}
+details.tb{border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+details.tb[open]{border-color:var(--c)}
+details.tb summary{list-style:none;cursor:pointer;display:flex;gap:10px;align-items:center;padding:12px 14px;font-family:var(--display);font-weight:600;font-size:1.02rem}
+details.tb summary::-webkit-details-marker{display:none}
+details.tb summary .t{flex:1;min-width:0}
+details.tb summary .n{font:600 .82rem var(--body);color:var(--muted);font-variant-numeric:tabular-nums}
+.tbbody{padding:2px 14px 14px}
+.items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.items label{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;cursor:pointer}
+.items input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--c)}
+.items input:checked + span{color:var(--muted)}
+
+.qhead{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:space-between;align-items:center}
+.dots{display:flex;gap:6px;margin-top:10px}
+.dot{width:26px;height:8px;border-radius:99px;background:var(--line)}
+.dot.cur{background:var(--c)}
+.dot.ok{background:var(--ok)}
+.dot.bad{background:var(--bad)}
+.passage{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--surface-2);border-left:3px solid var(--c);font-size:1.02rem}
+.qtext{font:600 1.25rem/1.35 var(--display);margin:16px 0 0!important}
+.opts{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.opt{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;min-height:48px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--c)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--ok);background:color-mix(in oklab,var(--ok) 14%,var(--surface))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in oklab,var(--bad) 12%,var(--surface))}
+.numrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.numrow input{font:600 1.3rem var(--body);width:9ch;max-width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-variant-numeric:tabular-nums}
+.numrow input:disabled{opacity:1}
+.numrow input.right{border-color:var(--ok)}
+.numrow input.wrong{border-color:var(--bad)}
+.fb{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line)}
+.fb.ok{border-color:var(--ok)}
+.fb.bad{border-color:var(--bad)}
+.fb b.ok{color:var(--ok)}
+.fb b.bad{color:var(--bad)}
+.fb p{margin:6px 0 0!important}
+.nextrow{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px}
+.score{font:700 2.6rem/1 var(--display);margin:14px 0 0!important;font-variant-numeric:tabular-nums}
+.review{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.review li{padding:10px 12px;border-radius:10px;background:var(--surface-2);font-size:.95rem}
+.review small{display:block;color:var(--muted);margin-top:2px}
+</style>
+
+<script>/* ---------- Hilfsfunktionen für Fragen ---------- */
+const ri = (a,b) => Math.floor(Math.random()*(b-a+1))+a;
+const pick = a => a[ri(0,a.length-1)];
+function shuf(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=ri(0,i); const t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+/* Multiple Choice: erste Antwort ist die richtige, die Reihenfolge wird beim Anzeigen gemischt */
+const MC = (q,right,wrong,e) => ({q:q,o:[right].concat(wrong),e:e||""});
+/* Ganze Zahl eintippen (auch negativ) */
+const NUM = (q,ans,e,u) => ({q:q,n:String(ans),e:e||"",u:u||""});
+/* Dezimalzahl eintippen (Komma oder Punkt) */
+const DEC = (q,ans,e,u) => ({q:q,n:String(ans),dec:true,e:e||"",u:u||""});
+const uniq = a => a.filter((x,i) => a.indexOf(x)===i);
+const gcd = (a,b) => b ? gcd(b,a%b) : a;
+const fr = (n,d) => n+"/"+d;
+const frv = f => { const p=f.split("/"); return Number(p[0])/Number(p[1]); };
+const dz = (x,p) => x.toFixed(p).replace(".",",");
+const neg = n => n<0 ? "−"+(-n) : String(n);
+
+const NOTE = "Die Quizfragen orientieren sich am üblichen Stoff der 6. Schulstufe, nicht an einzelnen Buchseiten. Bei jedem Versuch kommen andere Fragen. Verbindlich sind der Lehrplan und die Vorgaben der Prüfungsschule. Praktisches (Vorlesen, Singen, Zeichnen, Experimente) lässt sich nicht per Quiz prüfen, dafür gibt es die Tipps.";
+
+/* ---------- Mathematik ---------- */
+const gTeilbar = () => { const d=pick([2,3,5,10,25]); const right=d*ri(Math.ceil(100/d),Math.floor(999/d)); const w=[]; while(w.length<3){ const x=ri(100,999); if(x%d!==0 && w.indexOf(String(x))<0) w.push(String(x)); } return MC("Welche Zahl ist durch "+d+" teilbar?", String(right), w, d===3?"Eine Zahl ist durch 3 teilbar, wenn ihre Ziffernsumme durch 3 teilbar ist.":d===2?"Gerade Zahlen sind durch 2 teilbar.":d===5?"Zahlen auf 0 oder 5 sind durch 5 teilbar.":d===10?"Zahlen auf 0 sind durch 10 teilbar.":"Zahlen auf 00, 25, 50 oder 75 sind durch 25 teilbar."); };
+const gPrim = () => { const p=pick([11,13,17,19,23,29,31,37]); const w=shuf([9,15,21,25,27,33,35,39,49,51]).slice(0,3).map(String); return MC("Welche Zahl ist eine Primzahl?", String(p), w, "Eine Primzahl hat genau zwei Teiler: 1 und sich selbst."); };
+const gFaktoren = () => { const n=ri(3,4); const f=[]; for(let i=0;i<n;i++) f.push(pick([2,3,5,7])); f.sort((a,b) => a-b); const prod=f.reduce((a,b) => a*b,1); return NUM("Welche Zahl hat die Primfaktoren "+f.join(" · ")+"?", prod, "Alle Primfaktoren miteinander malnehmen: "+f.join(" · ")+" = "+prod+"."); };
+const gGgtKgv = () => { let g,x,y; do{ g=ri(2,9); x=ri(2,6); y=ri(2,6); }while(x===y||gcd(x,y)!==1); const a=g*x, b=g*y; return Math.random()<.5 ? NUM("Bestimme den größten gemeinsamen Teiler (ggT) von "+a+" und "+b+".", g, "Der ggT ist die größte Zahl, die beide Zahlen teilt: "+g+".") : NUM("Bestimme das kleinste gemeinsame Vielfache (kgV) von "+a+" und "+b+".", g*x*y, "Das kgV ist die kleinste Zahl, die in beiden Einmaleins-Reihen vorkommt: "+(g*x*y)+"."); };
+const gTeilerAnz = () => { const n=pick([12,18,20,24,28,30,36]); let c=0; for(let i=1;i<=n;i++) if(n%i===0) c++; return NUM("Wie viele Teiler hat die Zahl "+n+"? (Zähle 1 und die Zahl selbst mit.)", c, "Suche die Teiler paarweise: 1 und "+n+", 2 und "+(n/2)+" und so weiter."); };
+const gTeilText = () => { if(Math.random()<.5){ let g,x,y; do{ g=ri(2,6); x=ri(2,6); y=ri(2,6); }while(x===y||gcd(x,y)!==1); return NUM("Zwei Bänder sind "+(g*x)+" m und "+(g*y)+" m lang. Sie sollen in gleich lange Stücke geschnitten werden, die möglichst lang sind und ohne Rest aufgehen. Wie lang ist ein Stück in m?", g, "Gesucht ist der ggT von "+(g*x)+" und "+(g*y)+"."); } const a=pick([4,6,8,9,10,12]); let b; do{ b=pick([4,6,8,9,10,12,15]); }while(b===a); const l=a*b/gcd(a,b); return NUM("Bus A fährt alle "+a+" Minuten, Bus B alle "+b+" Minuten. Jetzt fahren beide gleichzeitig los. Nach wie vielen Minuten fahren sie wieder gleichzeitig?", l, "Gesucht ist das kgV von "+a+" und "+b+"."); };
+
+const gErweitern = () => { const d=ri(2,6), n=ri(1,d-1), k=ri(2,5); return NUM("Erweitere "+fr(n,d)+" mit "+k+": "+fr(n,d)+" = ?/"+(d*k)+". Wie lautet der Zähler?", n*k, "Beim Erweitern multiplizierst du Zähler und Nenner mit derselben Zahl: "+n+" · "+k+" = "+(n*k)+"."); };
+const gKuerzen = () => { const base=pick([[1,2],[2,3],[3,4],[1,3],[2,5],[3,5],[1,4],[3,8],[5,6],[1,5],[4,5]]); const g=ri(2,6); const n=base[0], d=base[1]; const right=fr(n,d); const w=uniq([fr(n+1,d),fr(n,d+1),fr(d,n)]).filter(x => x!==right && frv(x)!==frv(right)); return MC("Kürze "+fr(n*g,d*g)+" so weit wie möglich.", right, w.slice(0,3), "Zähler und Nenner durch "+g+" teilen."); };
+const gGemischt = () => { const p=ri(1,4), d=ri(3,8), a=ri(1,d-1); const right=p+" "+fr(a,d); const w=uniq([(p+1)+" "+fr(a,d), p+" "+fr(d-a,d), a+" "+fr(p,d), (p-1>0?(p-1):p+2)+" "+fr(a,d)]).filter(x => x!==right); return MC("Verwandle "+fr(p*d+a,d)+" in eine gemischte Zahl.", right, w.slice(0,3), fr(p*d+a,d)+" = "+p+" Ganze und "+a+"/"+d+": "+(p*d)+" ÷ "+d+" = "+p+" Rest "+a+"."); };
+const gVergleich = () => { let d1,d2,n1,n2; do{ d1=ri(2,9); d2=ri(2,9); n1=ri(1,d1-1); n2=ri(1,d2-1); }while(d1===d2||n1*d2===n2*d1); const big = n1*d2>n2*d1 ? fr(n1,d1) : fr(n2,d2); const small = big===fr(n1,d1) ? fr(n2,d2) : fr(n1,d1); return MC("Welcher Bruch ist größer?", big, [small], "Auf gleichen Nenner bringen: "+fr(n1*d2,d1*d2)+" und "+fr(n2*d1,d1*d2)+"."); };
+const gAddGleich = () => { let d,a,b,s; do{ d=pick([5,7,8,9,10,11]); a=ri(1,d-2); b=ri(1,d-1-a); s=a+b; }while(s>=d||gcd(s,d)!==1); const right=fr(s,d); const w=uniq([fr(s,2*d),fr(a*b,d),fr(s+1,d),fr(s,d+1)]).filter(x => x!==right); return MC(fr(a,d)+" + "+fr(b,d)+" = ?", right, w.slice(0,3), "Bei gleichem Nenner addierst du nur die Zähler, der Nenner bleibt."); };
+const gAddUngleich = () => { for(;;){ const d1=pick([2,3,4,5,6]), k=pick([2,3]), d2=d1*k, a=ri(1,d1-1), b=ri(1,d2-1), s=a*k+b; if(s>=d2) continue; const g=gcd(s,d2); const right=fr(s/g,d2/g); const w=uniq([fr(a+b,d1+d2),fr(a+b,d2),fr(s,d1),fr(s+1,d2)]).filter(x => x!==right && Math.abs(frv(x)-frv(right))>1e-9 && frv(x)<1); if(w.length<3) continue; return MC(fr(a,d1)+" + "+fr(b,d2)+" = ?", right, w.slice(0,3), "Erst auf den gemeinsamen Nenner "+d2+" erweitern: "+fr(a*k,d2)+" + "+fr(b,d2)+" = "+fr(s,d2)+(g>1?", gekürzt "+right:"")+"."); } };
+const gBruchTeil = () => { const d=pick([2,3,4,5,6,8,10]), n=ri(1,d-1), m=ri(2,12); return NUM("Berechne "+fr(n,d)+" von "+(d*m)+".", n*m, "Erst "+(d*m)+" : "+d+" = "+m+", dann mal "+n+"."); };
+
+const BD = [["1/2","0,5"],["1/4","0,25"],["3/4","0,75"],["1/5","0,2"],["1/10","0,1"],["3/10","0,3"],["2/5","0,4"],["1/20","0,05"]];
+const gBruchDez = () => { const p=pick(BD); if(Math.random()<.5){ const w=shuf(BD.filter(x => x[1]!==p[1])).slice(0,3).map(x => x[1]); return MC("Wie schreibt man "+p[0]+" als Dezimalzahl?", p[1], w, "Zähler durch Nenner dividieren oder auf Zehntel und Hundertstel erweitern."); } const w=shuf(BD.filter(x => x[0]!==p[0])).slice(0,3).map(x => x[0]); return MC("Welcher Bruch ist "+p[1]+" als Dezimalzahl?", p[0], w, p[0]+" = "+p[1]+"."); };
+const gDezVergleich = () => { const x=ri(2,8); const y = Math.random()<.5 ? x*10-ri(1,9) : x*10+ri(1,9); const a="0,"+x, b="0,"+y; const big = x*10>y ? a : b; const small = big===a ? b : a; return MC("Welche Zahl ist größer?", big, [small], "Vergleiche in Hundertsteln: "+a+" = 0,"+x+"0."); };
+const gDezRunden = () => { let w,h; do{ w=ri(1,9); h=ri(11,99); }while(h%5===0); const c=w*100+h; const t=Math.round(c/10); const right=dz(t/10,1); const wr=uniq([dz((t-1)/10,1),dz((t+1)/10,1),dz((t+10)/10,1)]).filter(x => x!==right); return MC("Runde "+dz(c/100,2)+" auf Zehntel (eine Nachkommastelle).", right, wr, "Schau auf die Hundertstel: 0 bis 4 abrunden, 5 bis 9 aufrunden."); };
+const gDezAdd = () => { const a=ri(11,99), b=ri(11,99); return Math.random()<.5 ? DEC("Rechne: "+dz(a/10,1)+" + "+dz(b/10,1), dz((a+b)/10,1), "Komma unter Komma schreiben und stellenweise addieren.") : DEC("Rechne: "+dz(Math.max(a,b)/10,1)+" − "+dz(Math.min(a,b)/10,1), dz(Math.abs(a-b)/10,1), "Komma unter Komma schreiben und stellenweise subtrahieren."); };
+const gDezMal = () => { if(Math.random()<.5){ const a=ri(2,9), b=ri(2,9); return DEC("Rechne: "+a+" · "+dz(b/10,1), dz(a*b/10,1), a+" · "+b+" = "+(a*b)+", dann ein Komma-Platz: "+dz(a*b/10,1)+"."); } const c=ri(101,999); return DEC("Rechne: "+dz(c/100,2)+" · 10", dz(c/10,1), "Mal 10 heißt: das Komma wandert eine Stelle nach rechts."); };
+const gEinheit = () => { const u=pick([["m","cm",100],["kg","g",1000],["l","ml",1000]]); const t=ri(11,59); return NUM(dz(t/10,1)+" "+u[0]+" = ? "+u[1], Math.round(t*u[2]/10), "1 "+u[0]+" = "+u[2]+" "+u[1]+"."); };
+
+const gProzentBruch = () => { const P=[["1/2","50 %"],["1/4","25 %"],["3/4","75 %"],["1/10","10 %"],["1/5","20 %"],["1/100","1 %"]]; const p=pick(P); if(Math.random()<.5){ return MC("Wie viel Prozent sind "+p[0]+"?", p[1], shuf(P.filter(x => x[1]!==p[1])).slice(0,3).map(x => x[1]), "Prozent heißt Hundertstel: "+p[0]+" = "+p[1]+"."); } return MC("Welcher Bruch ist "+p[1]+"?", p[0], shuf(P.filter(x => x[0]!==p[0])).slice(0,3).map(x => x[0]), p[1]+" = "+p[0]+"."); };
+const gProzentVon = () => { const p=pick([10,20,25,50,75]), b=ri(2,15)*20; return NUM("Berechne "+p+" % von "+b+".", p*b/100, "1 % von "+b+" ist "+(b/100)+", also "+p+" % = "+(p*b/100)+"."); };
+const gRabatt = () => { const p=pick([10,20,25,50]), b=ri(2,10)*20; return NUM("Ein Pullover kostet "+b+" €. Es gibt "+p+" % Rabatt. Wie viel Euro sparst du?", p*b/100, p+" % von "+b+" = "+(p*b/100)+".", "€"); };
+const gAnteil = () => { const p=pick([10,20,25,40,50,60,75]), y=pick([20,40,50,100]); return NUM((p*y/100)+" von "+y+" Kindern sind in einem Chor. Wie viel Prozent sind das?", p, (p*y/100)+" von "+y+" = "+p+" von 100.", "%"); };
+const gDezProz = () => { const t=ri(1,9); if(Math.random()<.5) return NUM("0,"+t+" = ? %", t*10, "0,"+t+" sind "+(t*10)+" Hundertstel.", "%"); const h=ri(1,9); return NUM("0,"+t+h+" = ? %", t*10+h, "0,"+t+h+" sind "+(t*10+h)+" Hundertstel.", "%"); };
+
+const gWinkelArt = () => { const t=pick(["spitz","recht","stumpf","gestreckt"]); const w = t==="spitz"?ri(20,80):t==="recht"?90:t==="stumpf"?ri(100,170):180; const names={spitz:"Spitzer Winkel",recht:"Rechter Winkel",stumpf:"Stumpfer Winkel",gestreckt:"Gestreckter Winkel"}; return MC("Ein Winkel misst "+w+"°. Welche Art von Winkel ist das?", names[t], Object.keys(names).filter(k => k!==t).map(k => names[k]), "Spitz: unter 90°. Recht: 90°. Stumpf: zwischen 90° und 180°. Gestreckt: 180°."); };
+const gDreieckW = () => { const a=ri(30,80), b=ri(30,70); return NUM("Zwei Winkel eines Dreiecks messen "+a+"° und "+b+"°. Wie groß ist der dritte Winkel?", 180-a-b, "Die Winkelsumme im Dreieck ist 180°: 180 − "+a+" − "+b+".", "°"); };
+const gViereckW = () => { const a=ri(80,120), b=ri(80,120), c=ri(70,110); return NUM("Drei Winkel eines Vierecks messen "+a+"°, "+b+"° und "+c+"°. Wie groß ist der vierte Winkel?", 360-a-b-c, "Die Winkelsumme im Viereck ist 360°.", "°"); };
+const gFlaecheR = () => { const a=ri(4,15), b=ri(3,a); return NUM("Ein Rechteck ist "+a+" cm lang und "+b+" cm breit. Wie groß ist der Flächeninhalt in cm²?", a*b, "Länge mal Breite: "+a+" · "+b+".", "cm²"); };
+const gFlaecheD = () => { const g=ri(4,12), h=2*ri(2,6); return NUM("Ein Dreieck hat die Grundlinie "+g+" cm und die Höhe "+h+" cm. Wie groß ist der Flächeninhalt in cm²?", g*h/2, "Grundlinie mal Höhe durch 2: "+g+" · "+h+" : 2.", "cm²"); };
+const gUmfangR = () => { const a=ri(4,15), b=ri(2,a-1); return NUM("Ein Rechteck ist "+a+" cm lang und "+b+" cm breit. Wie groß ist der Umfang in cm?", 2*(a+b), "2 · ("+a+" + "+b+").", "cm"); };
+const gSymAchsen = () => { const o=pick([["ein Quadrat",4],["ein Rechteck (kein Quadrat)",2],["ein gleichseitiges Dreieck",3]]); return NUM("Wie viele Symmetrieachsen hat "+o[0]+"?", o[1], "Falte die Figur im Kopf so, dass die Hälften genau aufeinander liegen."); };
+
+const gNegVergl = () => { let a,b; do{ a=ri(-9,9); b=ri(-9,9); }while(a===b); const s=Math.min(a,b), l=Math.max(a,b); return MC("Welche Zahl ist kleiner?", neg(s), [neg(l)], "Auf dem Zahlenstrahl liegt die kleinere Zahl weiter links."); };
+const gTemp = () => { if(Math.random()<.5){ const t=ri(-9,-1), u=ri(2,12); return NUM("Am Morgen hat es "+neg(t)+" °C. Bis Mittag steigt die Temperatur um "+u+" °C. Wie viel °C hat es dann?", t+u, neg(t)+" + "+u+" = "+neg(t+u)+".", "°C"); } const t=ri(0,8), d=ri(t+1,t+9); return NUM("Am Mittag hat es "+t+" °C. Bis Mitternacht sinkt die Temperatur um "+d+" °C. Wie viel °C hat es dann?", t-d, t+" − "+d+" = "+neg(t-d)+".", "°C"); };
+const gGegenzahl = () => { const n=ri(2,9)*(Math.random()<.5?-1:1); return NUM("Wie lautet die Gegenzahl von "+neg(n)+"?", -n, "Die Gegenzahl hat das umgekehrte Vorzeichen."); };
+const gAbstand = () => { const a=-ri(1,9), b=ri(1,9); return NUM("Wie groß ist der Abstand zwischen "+neg(a)+" und "+b+" auf dem Zahlenstrahl?", b-a, "Von "+neg(a)+" bis 0 sind es "+(-a)+" Schritte, von 0 bis "+b+" noch "+b+"."); };
+const gReihe = () => { const s=shuf([-9,-8,-7,-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6,7,8,9]).slice(0,3); const sorted=s.slice().sort((x,y) => x-y); const perms=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]].map(p => p.map(i => sorted[i]).map(neg).join(" < ")); const right=perms[0]; return MC("Welche Reihe ist von klein nach groß geordnet?", right, shuf(perms.slice(1)).slice(0,3), "Negative Zahlen sind kleiner als 0, und −9 ist kleiner als −2."); };
+const gKonto = () => { const k=ri(10,40), a=ri(k+5,k+40); return NUM("Auf dem Konto sind "+k+" €. Es werden "+a+" € abgebucht. Wie hoch ist der Kontostand?", k-a, k+" − "+a+" = "+neg(k-a)+".", "€"); };
+</script>
+<script>/* ---------- Inhalte ---------- */
+const DATA = [
+{id:"mathe", name:"Mathematik", short:["Mathematik"], hours:"4 Wochenstunden", level:true, note:NOTE, books:[],
+ tb:[
+  {id:"teiler", title:"Teiler und Vielfache", items:[
+    "Teilbarkeitsregeln für 2, 3, 5, 10 und 25 anwenden",
+    "Primzahlen erkennen und Zahlen in Primfaktoren zerlegen",
+    "Teilermenge und Vielfache einer Zahl angeben",
+    "Größten gemeinsamen Teiler (ggT) und kleinstes gemeinsames Vielfaches (kgV) bestimmen",
+    "Textaufgaben mit ggT und kgV lösen"],
+   tip:"Mit Primfaktoren zuerst Zahlen bis 100 üben, dann ggT und kgV daraus ableiten.",
+   pool:[gTeilbar,gPrim,gFaktoren,gGgtKgv,gTeilerAnz,gTeilText]},
+  {id:"bruch", title:"Bruchrechnen", items:[
+    "Echte und unechte Brüche sowie gemischte Zahlen unterscheiden und umwandeln",
+    "Brüche erweitern und kürzen",
+    "Brüche auf gleichen Nenner bringen, vergleichen und der Größe nach ordnen",
+    "Brüche am Zahlenstrahl eintragen und ablesen",
+    "Brüche addieren und subtrahieren",
+    "Bruchteile von Größen berechnen"],
+   tip:"Brüche mit Papierstreifen oder Pizza-Skizzen falten. Erst verstehen, dann Regeln üben.",
+   pool:[gErweitern,gKuerzen,gGemischt,gVergleich,gAddGleich,gAddUngleich,gBruchTeil,
+    MC("Was zeigt der Nenner eines Bruchs?","In wie viele gleiche Teile das Ganze geteilt ist",["Wie viele Teile gemeint sind","Das Ergebnis der Aufgabe","Die Größe des Zählers"],"Beim Bruch 3/4 ist das Ganze in 4 gleiche Teile geteilt, 3 davon sind gemeint.")]},
+  {id:"dezimal", title:"Dezimalzahlen und Größen", items:[
+    "Brüche in Dezimalzahlen und Dezimalzahlen in Brüche umwandeln",
+    "Dezimalzahlen vergleichen, ordnen und runden",
+    "Mit Dezimalzahlen addieren, subtrahieren, multiplizieren und dividieren",
+    "Längen, Gewichte und Zeiten umrechnen"],
+   tip:"Einkaufszettel mit Preisen zusammenrechnen und auf Zehntel runden.",
+   pool:[gBruchDez,gDezVergleich,gDezRunden,gDezAdd,gDezMal,gEinheit,
+    MC("Welche Stelle steht direkt hinter dem Komma?","Zehntel",["Hundertstel","Einer","Zehner"],"Hinter dem Komma kommen Zehntel, Hundertstel, Tausendstel.")]},
+  {id:"prozent", title:"Prozent und Anteile", items:[
+    "Zwischen Bruch, Dezimalzahl und Prozent wechseln",
+    "Anteile in Prozent angeben",
+    "Einfache Prozentaufgaben lösen (z. B. 50 %, 25 %, 10 % einer Größe)"],
+   tip:"Im Alltag suchen: Rabatte, Akkustand, Umfragen.",
+   pool:[gProzentBruch,gProzentVon,gRabatt,gAnteil,gDezProz,
+    MC("Was bedeutet 1 Prozent?","Ein Hundertstel",["Ein Zehntel","Ein Tausendstel","Die Hälfte"],"Prozent kommt vom lateinischen „pro centum“: pro Hundert."),
+    MC("Wie viel Prozent ist das Ganze?","100 %",["10 %","50 %","1 %"],"Das Ganze sind 100 von 100 Teilen.")]},
+  {id:"geo", title:"Geometrie", items:[
+    "Winkel messen, zeichnen und benennen",
+    "Dreiecke und Vierecke unterscheiden und konstruieren",
+    "Umfang und Flächeninhalt von Rechteck, Quadrat und Dreieck berechnen",
+    "Achsen- und Punktsymmetrie erkennen und zeichnen",
+    "Mit Zirkel und Geodreieck sauber zeichnen"],
+   tip:"Ein eigenes Zimmer im Maßstab zeichnen und die Fläche ausrechnen.",
+   pool:[gWinkelArt,gDreieckW,gViereckW,gFlaecheR,gFlaecheD,gUmfangR,gSymAchsen,
+    MC("Womit misst man einen Winkel?","Mit dem Geodreieck",["Mit dem Zirkel","Mit dem Lineal allein","Mit der Waage"],"Auf dem Geodreieck ist eine Gradskala.")]},
+  {id:"ganze", title:"Negative Zahlen (Einstieg)", items:[
+    "Negative Zahlen am Zahlenstrahl darstellen",
+    "Zahlen mit Vorzeichen vergleichen und ordnen",
+    "Einfache Rechnungen mit ganzen Zahlen"],
+   tip:"Manche Lehrbücher behandeln das schon in der 2. Klasse, andere erst in der 3. Klasse. Bei der Prüfungsschule nachfragen.",
+   pool:[gNegVergl,gTemp,gGegenzahl,gAbstand,gReihe,gKonto,
+    NUM("Welche Zahl liegt auf dem Zahlenstrahl genau zwischen −3 und 3?",0,"Die Mitte ist die Null.")]}
+ ]},
+{id:"deutsch", name:"Deutsch", short:["Deutsch"], level:true, note:NOTE, books:[],
+ tb:[
+  {id:"sprechen", title:"Sprechen und Zuhören", items:[
+    "Aufmerksam zuhören und Wichtiges zusammenfassen",
+    "Erlebnisse und Sachthemen zusammenhängend erzählen",
+    "Ein kurzes Referat vorbereiten und frei vortragen",
+    "Die eigene Meinung begründen und Gesprächsregeln einhalten"],
+   tip:"Ein Referat zu einem Lieblingsthema mit dem Handy aufnehmen und gemeinsam anschauen. Frei sprechen kann das Quiz nicht prüfen.",
+   pool:[
+    MC("Was gehört zu einem guten Referat?","Eine klare Gliederung und freies Sprechen mit Stichwortkarten",["Den ganzen Text ablesen","Möglichst schnell sprechen","Ohne Vorbereitung beginnen"],"Stichwortkarten helfen beim freien Sprechen."),
+    MC("Wie begründest du eine Meinung richtig?","Ich sage meine Meinung und nenne einen Grund mit „weil“.",["Ich sage sie lauter als die anderen.","Ich wiederhole sie mehrmals.","Ich sage nichts."],"Meinung plus Begründung überzeugt."),
+    MC("Du hörst einen Vortrag. Was hilft dir, das Wichtigste zu behalten?","Stichwörter mitschreiben",["Nebenbei etwas anderes machen","Die Augen schließen und abschalten","Alles wörtlich mitschreiben"],"Stichwörter reichen für eine Zusammenfassung."),
+    MC("Was gehört zu den Gesprächsregeln?","Ausreden lassen und sich auf das Thema beziehen",["Dazwischenrufen","Immer recht haben wollen","Leise nuscheln"],"Gesprächsregeln machen Diskussionen fair."),
+    MC("Wie beginnst du ein Referat gut?","Mit dem Thema und einem kurzen Einstieg",["Mit „Äh, also …“","Mit dem Schlusssatz","Mit einer Entschuldigung"],"Ein klarer Einstieg weckt Interesse."),
+    MC("Wie gehst du mit Kritik an deiner Meinung um?","Ich höre zu und antworte sachlich.",["Ich werde laut.","Ich verlasse den Raum.","Ich beleidige die anderen."],"Sachlich bleiben ist Teil eines guten Gesprächs.")]},
+  {id:"lesen", title:"Lesen", items:[
+    "Texte lesen und die Hauptaussage erfassen",
+    "Fragen zum Text beantworten und Informationen finden",
+    "Erzählung, Gedicht und Sachtext unterscheiden",
+    "Ein Jugendbuch lesen und vorstellen",
+    "Unbekannte Wörter aus dem Zusammenhang oder im Wörterbuch klären"],
+   tip:"Täglich 20 Minuten lesen und ein kleines Leseprotokoll führen. Lautes Vorlesen kann das Quiz nicht prüfen.",
+   sets:[
+    {txt:"Jonas steht früh auf. Heute macht seine Klasse einen Ausflug in den Wienerwald. Er packt Jause, Trinkflasche und Regenjacke ein. Am Treffpunkt wartet die Lehrerin Frau Berger mit dem Bus. Als sie ankommen, beginnt es leicht zu regnen. Jonas zieht seine Regenjacke an und ist froh, dass er sie nicht vergessen hat. Die Klasse sucht im Wald nach Tierspuren. Lena entdeckt Hirschspuren im weichen Boden.",
+     qs:[
+      MC("Wohin fährt die Klasse?","In den Wienerwald",["In den Prater","Auf die Donauinsel","Nach Schönbrunn"],"Im zweiten Satz steht: Ausflug in den Wienerwald."),
+      MC("Was packt Jonas ein?","Jause, Trinkflasche und Regenjacke",["Ball, Badehose und Sonnencreme","Fernglas, Zelt und Messer","Laptop und Kopfhörer"],"Im dritten Satz aufgezählt."),
+      MC("Wer wartet am Treffpunkt?","Die Lehrerin Frau Berger",["Der Busfahrer Herr Berger","Jonas' Mutter","Lena"],"Frau Berger wartet mit dem Bus."),
+      MC("Warum ist Jonas froh?","Er hat die Regenjacke nicht vergessen.",["Es regnet nicht.","Der Bus ist da.","Er hat Lena getroffen."],"Als es regnet, ist er froh über seine Regenjacke."),
+      MC("Was entdeckt Lena?","Hirschspuren im weichen Boden",["Einen Fuchsbau","Einen Vogel","Eine Wanderkarte"],"Im letzten Satz: Lena entdeckt Hirschspuren."),
+      MC("Welche Überschrift passt am besten?","Ausflug in den Wienerwald",["Ein Tag im Zoo","Jonas verliert seine Jacke","Der Bus bleibt stehen"],"Die Überschrift fasst den Inhalt zusammen.")]},
+    {txt:"Bienen leben in einem Volk mit bis zu 50 000 Tieren. Im Bienenstock gibt es drei Arten von Bienen: die Königin, die Arbeiterinnen und die Drohnen. Die Königin legt Eier, bis zu 2000 pro Tag. Die Arbeiterinnen sammeln Nektar und Pollen, bauen Waben und verteidigen den Stock. Aus dem Nektar machen sie Honig. Drohnen sind männliche Bienen. Sie paaren sich mit jungen Königinnen. Im Winter bleiben die Bienen im Stock und wärmen sich, indem sie eng zusammenrücken.",
+     qs:[
+      MC("Wie viele Arten von Bienen gibt es im Stock?","Drei",["Zwei","Vier","Fünf"],"Königin, Arbeiterinnen und Drohnen."),
+      MC("Was macht die Königin?","Sie legt Eier.",["Sie sammelt Nektar.","Sie baut Waben.","Sie verteidigt den Stock."],"Die Königin legt bis zu 2000 Eier pro Tag."),
+      MC("Was sammeln die Arbeiterinnen?","Nektar und Pollen",["Honig und Wachs","Eier und Larven","Blätter und Holz"],"Aus dem Nektar machen sie dann Honig."),
+      MC("Was sind Drohnen?","Männliche Bienen",["Junge Königinnen","Arbeiterinnen","Wespen"],"Drohnen paaren sich mit jungen Königinnen."),
+      MC("Was tun die Bienen im Winter?","Sie bleiben im Stock und rücken eng zusammen.",["Sie ziehen in den Süden.","Sie schlafen einzeln im Wald.","Sie sammeln weiter Nektar."],"So halten sie sich warm."),
+      MC("Was für ein Text ist das?","Ein Sachtext, der etwas erklärt",["Ein Gedicht","Ein Märchen","Ein Tagebucheintrag"],"Der Text gibt Wissen über Bienen weiter.")]}
+   ]},
+  {id:"schreiben", title:"Schreiben", items:[
+    "Erlebniserzählung mit Einleitung, Hauptteil und Schluss schreiben",
+    "Bildergeschichte oder Fantasieerzählung verfassen",
+    "Person, Gegenstand oder Vorgang beschreiben",
+    "Einen Bericht oder informierenden Text schreiben",
+    "Brief und E-Mail mit Anrede und Gruß schreiben",
+    "Eigene Texte überarbeiten"],
+   tip:"Einmal pro Woche einen Text schreiben und danach gemeinsam mit Farbstift überarbeiten. Das eigene Schreiben ersetzt kein Quiz.",
+   pool:[
+    MC("Welcher Teil einer Erzählung enthält den Höhepunkt?","Der Hauptteil",["Die Einleitung","Der Schluss","Die Überschrift"],"Im Hauptteil steigt die Spannung bis zum Höhepunkt."),
+    MC("In welcher Zeit schreibt man eine Erzählung meist?","In der Vergangenheit (Präteritum)",["Im Futur","Nur im Präsens","In der Befehlsform"],"Erzählungen stehen meist im Präteritum."),
+    MC("Welche Fragen beantwortet ein Bericht?","Wer, was, wann, wo, wie, warum",["Nur wer und wo","Nur warum","Keine Fragen"],"Die W-Fragen machen den Bericht vollständig."),
+    MC("Wie schreibst du in einer Beschreibung?","Sachlich und genau, im Präsens",["Mit vielen Übertreibungen","In der Vergangenheit","Mit wörtlicher Rede"],"Beschreibungen sind sachlich und genau."),
+    MC("Wie endet ein Brief an einen Freund passend?","Liebe Grüße, dein Nathanael",["Hochachtungsvoll","Mit freundlichen Grüßen, Herr Nathanael","Tschüss, Ende"],"Ein Gruß und der Name beenden den Brief."),
+    MC("Was gehört in jede E-Mail?","Ein Betreff, eine Anrede und ein Gruß",["Nur ein Smiley","Nur ein Anhang","Nichts davon"],"Der Betreff sagt, worum es geht."),
+    MC("Was machst du beim Überarbeiten eines Textes?","Ich prüfe Inhalt, Satzanfänge und Rechtschreibung.",["Ich schreibe ihn gleich ab.","Ich werfe ihn weg.","Ich lese ihn nicht mehr."],"Überarbeiten verbessert den Text Schritt für Schritt.")]},
+  {id:"rechtschreibung", title:"Rechtschreibung", items:[
+    "Groß- und Kleinschreibung",
+    "s-Laute: s, ss, ß",
+    "das und dass unterscheiden",
+    "Dehnung und Schärfung (Doppelkonsonant, ie, Dehnungs-h)",
+    "Im Wörterbuch nachschlagen",
+    "Ein Diktat selbst kontrollieren und Fehler verbessern"],
+   tip:"Fehlerwörter in eine Kartei schreiben und regelmäßig wiederholen.",
+   pool:[
+    MC("Welcher Satz ist richtig?","Ich weiß, dass er kommt.",["Ich weiß, das er kommt.","Ich weis, das er kommt.","Ich weiß das, er kommt."],"„dass“ leitet einen Nebensatz ein. „das“ kann man durch „dieses“ oder „welches“ ersetzen."),
+    MC("Welcher Satz ist richtig?","Das Buch, das ich lese, ist spannend.",["Das Buch, dass ich lese, ist spannend.","Dass Buch, das ich lese, ist spannend.","Das Buch dass ich lese, ist spannend."],"„das ich lese“ lässt sich durch „welches“ ersetzen."),
+    MC("Welches Wort ist richtig geschrieben?","Straße",["Strasse","Strase","Straeße"],"Nach langem Selbstlaut schreibt man ß."),
+    MC("Welches Wort ist richtig geschrieben?","Fluss",["Fluß","Flus","Fluß-s"],"Nach kurzem Selbstlaut schreibt man ss."),
+    MC("Welches Wort ist richtig geschrieben?","Zahl",["Zal","Zaal","Zhal"],"Dehnungs-h: Zahl."),
+    MC("Welches Wort ist richtig geschrieben?","Bibliothek",["Bibliotek","Biblioteck","Bibliothehk"],"Bibliothek wird mit th geschrieben."),
+    MC("Welcher Satz ist richtig?","Das Laufen macht mir Spaß.",["Das laufen macht mir Spaß.","Das Laufen macht mir spaß.","das Laufen macht mir Spaß."],"Verben können zu Nomen werden und werden dann großgeschrieben."),
+    MC("Welches Wort steht im Wörterbuch zuerst?","Brot",["Brücke","Bruder","Brunnen"],"Alle beginnen mit Br. Dann entscheidet der dritte Buchstabe: o kommt vor u."),
+    MC("Welches Wort ist richtig geschrieben?","Äpfel",["Epfel","Aepfel","Äfel"],"Apfel gehört dazu, die Mehrzahl hat ein ä.")]},
+  {id:"grammatik", title:"Grammatik", items:[
+    "Wortarten: Nomen, Verb, Adjektiv, Artikel, Pronomen, Präposition",
+    "Zeitformen: Präsens, Präteritum, Perfekt, Futur",
+    "Die vier Fälle erkennen",
+    "Satzglieder bestimmen: Subjekt, Prädikat, Objekt, Adverbiale",
+    "Satzarten sowie Satzreihe und Satzgefüge",
+    "Wörtliche Rede und Satzzeichen",
+    "Wortfamilien und Wortbildung"],
+   tip:"Satzglieder mit Farben markieren (Subjekt blau, Prädikat rot).",
+   pool:[
+    MC("Welche Wortart ist „schnell“?","Adjektiv",["Nomen","Verb","Artikel"],"Adjektive sagen, wie etwas ist."),
+    MC("Wie heißt die Vergangenheit von „ich gehe“ (Präteritum)?","ich ging",["ich gehte","ich gegangen","ich werde gehen"],"gehen ist ein starkes Verb: ging."),
+    MC("Welcher Satz steht im Perfekt?","Ich habe gelesen.",["Ich las.","Ich lese.","Ich werde lesen."],"Perfekt = haben/sein + Partizip."),
+    MC("Welcher Satz steht im Futur?","Ich werde kommen.",["Ich kam.","Ich bin gekommen.","Ich komme gerade."],"Futur = werden + Infinitiv."),
+    MC("In welchem Fall steht „den Hund“ in: Ich sehe den Hund.?","Wen-Fall (Akkusativ)",["Wer-Fall (Nominativ)","Wem-Fall (Dativ)","Wessen-Fall (Genitiv)"],"Frage: Wen sehe ich? Den Hund."),
+    MC("Was ist das Subjekt im Satz „Die Katze fängt eine Maus.“?","Die Katze",["eine Maus","fängt","Maus"],"Frage: Wer fängt eine Maus? Die Katze."),
+    MC("Was ist das Prädikat im Satz „Mia liest ein Buch.“?","liest",["Mia","ein Buch","Buch"],"Das Prädikat ist die Satzaussage, meist ein Verb."),
+    MC("Welcher Satz ist ein Aufforderungssatz?","Mach bitte das Fenster zu!",["Das Fenster ist offen.","Ist das Fenster offen?","Das Fenster ist schön."],"Aufforderungssätze enden oft mit Rufzeichen."),
+    MC("Welches Wort gehört zur Wortfamilie von „fahren“?","Fahrrad",["Farbe","Fisch","Feder"],"Der Wortstamm fahr- steckt in Fahrrad."),
+    MC("Wie schreibst du wörtliche Rede richtig?","Mia sagt: „Komm mit!“",["Mia sagt: Komm mit!","Mia sagt „Komm mit“.","Mia sagt: komm mit"],"Wörtliche Rede steht in Anführungszeichen, davor ein Doppelpunkt.")]}
+ ]},
+{id:"englisch", name:"Englisch", short:["Englisch"], hours:null, level:true, note:NOTE, books:[],
+ tb:[
+  {id:"hoeren", title:"Hören und Sprechen", items:[
+    "Kurze Gespräche und Hörtexte verstehen",
+    "Sich vorstellen und über Familie, Schule und Hobbys sprechen",
+    "Nach dem Weg und nach Preisen fragen",
+    "Einfach über Vergangenes erzählen (What I did yesterday)"],
+   tip:"Täglich 10 Minuten: eine Serie auf Englisch mit englischen Untertiteln. Aussprache kann das Quiz nicht prüfen.",
+   pool:[
+    MC("Du willst nach dem Weg fragen. Was sagst du?","Excuse me, where is the station?",["What is your name?","How old are you?","I like pizza."],"Excuse me, where is …? = Entschuldigung, wo ist …?"),
+    MC("Du willst den Preis wissen. Was fragst du?","How much is it?",["How old is it?","Where is it?","What time is it?"],"How much is it? = Was kostet das?"),
+    MC("Was bedeutet „What did you do yesterday?“","Was hast du gestern gemacht?",["Was machst du morgen?","Was machst du gerade?","Wo warst du heute?"],"did + yesterday = Vergangenheit."),
+    MC("Wie antwortest du auf „Nice to meet you!“","Nice to meet you, too.",["I'm twelve.","It's on the table.","See you!"],"Nice to meet you = Freut mich."),
+    MC("Wie fragst du jemanden nach den Hobbys?","What are your hobbies?",["Where are you from?","What time is it?","Who is she?"],"hobbies = Hobbys."),
+    MC("Wie sagt man „Wie spät ist es?“","What time is it?",["How old are you?","How much is it?","Where is it?"],"What time is it? fragt nach der Uhrzeit.")]},
+  {id:"lesen-schreiben", title:"Lesen und Schreiben", items:[
+    "Kurze Texte lesen und Fragen dazu beantworten",
+    "Eine E-Mail oder Postkarte schreiben",
+    "Kurze Beschreibungen schreiben (My room, my town)",
+    "Mit dem Wörterbuch arbeiten"],
+   tip:"Ein kleines Tagebuch auf Englisch: drei Sätze pro Tag.",
+   pool:[
+    MC("Lies: „Tom has a dog. The dog is brown. It likes to play.“ Welche Farbe hat der Hund?","Brown",["Black","White","Grey"],"The dog is brown."),
+    MC("Lies: „Anna lives in Vienna. She goes to school by bike.“ Wie kommt Anna zur Schule?","Mit dem Fahrrad",["Mit dem Bus","Zu Fuß","Mit dem Auto"],"by bike = mit dem Fahrrad."),
+    MC("Wie beginnt eine E-Mail an einen Freund?","Hi Tom,",["Dear Mr Tom Sir,","Goodbye Tom,","To whom it may concern, Tom,"],"Hi oder Dear plus Name."),
+    MC("Wie endet eine freundliche E-Mail?","Best wishes, Nathanael",["Good morning, Nathanael","Please, Nathanael","Welcome Nathanael"],"Best wishes oder See you."),
+    MC("Welches Wort ist richtig geschrieben?","beautiful",["beutiful","beautifull","butiful"],"beautiful hat die Buchstabenfolge b-e-a-u-t-i-f-u-l."),
+    MC("Was bedeutet „my town“?","Meine Stadt",["Mein Zimmer","Meine Schule","Mein Garten"],"town = Stadt.")]},
+  {id:"grammatik-e", title:"Grammatik", items:[
+    "Present simple und present continuous unterscheiden",
+    "Past simple mit regelmäßigen und unregelmäßigen Verben",
+    "Zukunft mit going to",
+    "Steigerung: comparative und superlative",
+    "Modalverben: can, must, should",
+    "There is / there are, some / any, much / many",
+    "Fragen bilden und Fragewörter",
+    "Präpositionen für Zeit und Ort"],
+   tip:"Unregelmäßige Verben als Karteikarten lernen, drei Verben pro Tag.",
+   pool:[
+    MC("Ergänze: She ___ to school every day.","goes",["go","going","is go"],"Present simple: bei he/she/it kommt ein -s dazu."),
+    MC("Ergänze: Look! The cat ___ on the sofa.","is sleeping",["sleeps","sleep","slept"],"Present continuous für das, was gerade passiert."),
+    MC("Past simple von „go“?","went",["goed","gone","going"],"go – went – gone."),
+    MC("Past simple von „play“?","played",["plaied","plaid","plays"],"Regelmäßige Verben: -ed."),
+    MC("Ergänze: Tomorrow I ___ visit my grandma.","am going to",["went","visit","was"],"going to für Pläne."),
+    MC("Steigerung von „big“?","bigger",["more big","biger","biggest"],"Kurze Adjektive: -er, Mitlaut wird verdoppelt."),
+    MC("Ergänze: This is the ___ book I have ever read.","best",["goodest","most good","better"],"good – better – best."),
+    MC("Welcher Satz ist richtig?","You must wear a helmet.",["You must to wear a helmet.","You musts wear a helmet.","You must wearing a helmet."],"Nach Modalverben steht der Infinitiv ohne to."),
+    MC("Ergänze: There ___ two apples on the table.","are",["is","am","be"],"Mehrzahl: there are."),
+    MC("Welches Fragewort passt? ___ is your birthday? – In May.","When",["Where","Who","Why"],"When fragt nach der Zeit.")]},
+  {id:"wortschatz", title:"Wortschatz", items:[
+    "Family and friends",
+    "School and subjects",
+    "Food and drinks",
+    "Town and directions",
+    "Hobbies and sports",
+    "Clothes, weather and seasons"],
+   tip:"Haushaltsgegenstände mit englischen Zetteln beschriften.",
+   pool:[
+    MC("Was bedeutet „uncle“?","Onkel",["Tante","Cousin","Opa"],"uncle = Onkel."),
+    MC("Was bedeutet „Wednesday“?","Mittwoch",["Dienstag","Donnerstag","Freitag"],"Wednesday = Mittwoch."),
+    MC("Wie heißt „Schultasche“ auf Englisch?","schoolbag",["classroom","blackboard","pencil case"],"schoolbag = Schultasche."),
+    MC("Was bedeutet „on the left“?","links",["rechts","geradeaus","hinten"],"left = links."),
+    MC("Was bedeutet „cloudy“?","bewölkt",["sonnig","windig","verschneit"],"cloud = Wolke."),
+    MC("Wie heißt „Hausübung“ auf Englisch?","homework",["housework","school work","handwork"],"homework."),
+    MC("Welche Jahreszeit ist „autumn“?","Herbst",["Frühling","Sommer","Winter"],"autumn = Herbst."),
+    MC("Wie heißt „Schmetterling“ auf Englisch?","butterfly",["beetle","bee","spider"],"butterfly.")]}
+ ]},
+{id:"geschichte", name:"Geschichte und Politische Bildung", short:["Geschichte"], hours:"2 Wochenstunden",
+ note:"Die Quizfragen orientieren sich am üblichen Stoff der 6. Schulstufe. Je nach Lehrbuch reicht er bis ins Frühmittelalter. Bitte mit der Prüfungsschule abgleichen.", books:[],
+ tb:[
+  {id:"zeit", title:"Zeit und Quellen", items:[
+    "Eine Zeitleiste anlegen und v. Chr. und n. Chr. richtig einordnen",
+    "Schriftliche, bildliche und gegenständliche Quellen unterscheiden",
+    "Erklären, wie Geschichtsforschung arbeitet"],
+   tip:"Eine Familienzeitleiste mit Fotos und Gegenständen basteln.",
+   pool:[
+    MC("Welches Jahr liegt am weitesten zurück?","500 v. Chr.",["100 v. Chr.","100 n. Chr.","1000 n. Chr."],"Bei v. Chr. zählt man rückwärts: 500 v. Chr. ist älter als 100 v. Chr."),
+    NUM("Wie viele Jahre liegen zwischen 500 v. Chr. und 300 v. Chr.?",200,"500 − 300 = 200."),
+    MC("Was ist eine schriftliche Quelle?","Ein alter Brief",["Ein Faustkeil","Eine Höhlenmalerei","Ein Foto"],"Schriftliche Quellen sind Texte."),
+    MC("Was ist eine gegenständliche Quelle?","Ein Werkzeug aus der Steinzeit",["Ein Tagebuch","Eine Zeitung","Ein Brief"],"Gegenstände aus der Vergangenheit erzählen von früher."),
+    MC("Wer erforscht vergangene Zeiten durch Ausgrabungen?","Archäologinnen und Archäologen",["Meteorologen","Botaniker","Geografen"],"Archäologen graben Überreste aus."),
+    MC("Was hilft, Ereignisse in die richtige Reihenfolge zu bringen?","Eine Zeitleiste",["Eine Landkarte","Eine Einkaufsliste","Ein Rezept"],"Auf der Zeitleiste liegt das Älteste links.")]},
+  {id:"urzeit", title:"Ur- und Frühgeschichte", items:[
+    "Altsteinzeit: Jäger und Sammler, Werkzeuge, Höhlenmalerei",
+    "Jungsteinzeit: Sesshaftwerdung, Ackerbau und Viehzucht",
+    "Bronze- und Eisenzeit im Überblick",
+    "Funde aus Österreich kennen (z. B. Venus von Willendorf, Hallstatt)"],
+   tip:"Ein Museumsbesuch (z. B. Naturhistorisches Museum Wien) bringt den Stoff zum Leben.",
+   pool:[
+    MC("Wie lebten die Menschen in der Altsteinzeit?","Als Jäger und Sammler",["Als Bauern","Als Händler","Als Fabrikarbeiter"],"Sie zogen umher und jagten und sammelten."),
+    MC("Was änderte sich in der Jungsteinzeit?","Die Menschen wurden sesshaft und betrieben Ackerbau.",["Sie erfanden das Auto.","Sie lebten nur noch in Höhlen.","Sie bauten Pyramiden."],"Ackerbau und Viehzucht machten sesshaft."),
+    MC("Woraus waren Werkzeuge in der Steinzeit?","Aus Stein, Holz und Knochen",["Aus Stahl","Aus Plastik","Aus Aluminium"],"Metall kam erst später."),
+    MC("Welche Zeit kommt nach der Steinzeit?","Die Bronzezeit",["Die Römerzeit","Die Neuzeit","Das Mittelalter"],"Stein-, Bronze-, Eisenzeit."),
+    MC("Wo wurde die Venus von Willendorf gefunden?","In Niederösterreich (Wachau)",["In Tirol","Im Burgenland","In Kärnten"],"Willendorf liegt in der Wachau."),
+    MC("Wofür ist Hallstatt in der Urgeschichte bekannt?","Für den Salzabbau",["Für Vulkane","Für Pyramiden","Für Silberminen"],"Das Salz machte Hallstatt reich.")]},
+  {id:"hochkulturen", title:"Frühe Hochkulturen", items:[
+    "Ägypten: Nil, Pharao, Pyramiden, Schrift",
+    "Mesopotamien: Stadtstaaten und Keilschrift",
+    "Merkmale einer Hochkultur nennen: Schrift, Arbeitsteilung, Herrschaft"],
+   tip:"Den eigenen Namen in Hieroglyphen schreiben.",
+   pool:[
+    MC("An welchem Fluss entstand die ägyptische Hochkultur?","Am Nil",["An der Donau","Am Rhein","Am Inn"],"Der Nil machte das Land fruchtbar."),
+    MC("Wie hieß der Herrscher im alten Ägypten?","Pharao",["Kaiser","Sultan","Bürgermeister"],"Pharao = Herrscher Ägyptens."),
+    MC("Wozu dienten die Pyramiden?","Als Grabstätten für Pharaonen",["Als Schulen","Als Märkte","Als Wohnhäuser"],"Pyramiden waren Gräber."),
+    MC("Wie hießen die Schriftzeichen der alten Ägypter?","Hieroglyphen",["Keilschrift","Runen","Buchstaben"],"Hieroglyphen sind Bildzeichen."),
+    MC("Wie hieß die Schrift in Mesopotamien?","Keilschrift",["Hieroglyphen","Latein","Runen"],"Sie wurde in Ton gedrückt."),
+    MC("Was ist ein Merkmal einer Hochkultur?","Es gibt eine Schrift.",["Es gibt keine Städte.","Alle sind Jäger.","Es gibt keinen Herrscher."],"Schrift, Städte, Arbeitsteilung, Herrschaft.")]},
+  {id:"antike", title:"Griechen und Römer", items:[
+    "Griechische Polis, Athen und Sparta vergleichen",
+    "Olympische Spiele und Demokratie in Athen",
+    "Römisches Reich: Aufstieg, Heer, Alltag, Straßen",
+    "Römer in Österreich (Carnuntum, Vindobona)"],
+   tip:"Vindobona war der römische Vorgänger von Wien. Auf einer Wien-Karte die römischen Spuren suchen.",
+   pool:[
+    MC("Wie nannte man eine griechische Stadt mit ihrem Umland?","Polis",["Pyramide","Forum","Provinz"],"Polis = Stadtstaat."),
+    MC("Wofür war Sparta bekannt?","Für seine Krieger",["Für Seefahrer","Für Bauern","Für Händler"],"Spartanische Jungen wurden zu Soldaten erzogen."),
+    MC("Wo fanden die antiken Olympischen Spiele statt?","In Olympia",["In Rom","In Athen","In Sparta"],"Zu Ehren des Gottes Zeus in Olympia."),
+    MC("Was bedeutet Demokratie wörtlich?","Herrschaft des Volkes",["Herrschaft des Königs","Herrschaft der Götter","Herrschaft der Soldaten"],"demos = Volk, kratia = Herrschaft."),
+    MC("Wie hieß das römische Militärlager, aus dem Wien entstand?","Vindobona",["Carnuntum","Roma","Athenae"],"Vindobona lag im Gebiet des heutigen Wien."),
+    MC("Welche Sprache sprachen die Römer?","Latein",["Griechisch","Deutsch","Ägyptisch"],"Viele Wörter kommen aus dem Latein."),
+    MC("Wozu bauten die Römer Straßen?","Damit Heer und Händler schnell vorankamen",["Nur zum Spazieren","Für Autos","Als Zäune"],"Straßen hielten das Reich zusammen.")]},
+  {id:"polbild", title:"Politische Bildung", items:[
+    "Zusammenleben in Klasse, Schule und Gemeinde",
+    "Regeln, Rechte und Pflichten",
+    "Kinderrechte kennen",
+    "Mitbestimmung, z. B. Klassensprecher:in wählen",
+    "Medien und Meinungen unterscheiden"],
+   tip:"Gemeinsam Familienregeln aufschreiben und begründen: ein Mini-Gesetzbuch.",
+   pool:[
+    MC("Wie wählt man in einer Demokratie?","Frei und geheim",["Laut und öffentlich","Nur Erwachsene mit Geld","Durch Los im Dunkeln"],"Wahlen sind frei und geheim."),
+    MC("Welches ist ein Kinderrecht?","Das Recht auf Bildung",["Das Recht auf ein Auto","Das Recht auf Taschengeld","Das Recht, nie Regeln zu befolgen"],"Kinderrechte: Bildung, Spiel, Schutz, Gesundheit."),
+    MC("Wer leitet eine Gemeinde oder Stadt?","Die Bürgermeisterin oder der Bürgermeister",["Der Bundespräsident","Der Schulwart","Die Feuerwehr"],"Der Bürgermeister ist das Oberhaupt der Gemeinde."),
+    MC("Wozu gibt es Regeln und Gesetze?","Damit alle fair zusammenleben können",["Damit niemand etwas darf","Damit nur Erwachsene entscheiden","Damit es kompliziert wird"],"Regeln schaffen Ordnung und Fairness."),
+    MC("Was ist eine Meinung?","Was jemand über etwas denkt",["Eine bewiesene Tatsache","Eine Zahl","Eine Regel"],"Meinungen sind nicht immer richtig oder falsch."),
+    MC("Was machst du, wenn du eine Nachricht im Internet liest?","Ich prüfe, wer sie geschrieben hat und ob sie stimmt.",["Ich glaube alles.","Ich leite sie sofort weiter.","Ich lese nur die Überschrift."],"Quellen prüfen schützt vor falschen Informationen.")]}
+ ]},
+{id:"geografie", name:"Geografie und wirtschaftliche Bildung", short:["Geografie"], note:NOTE, books:[],
+ tb:[
+  {id:"karten", title:"Karten und Orientierung", items:[
+    "Physische und politische Karten unterscheiden",
+    "Legende, Maßstab und Himmelsrichtungen verwenden",
+    "Mit dem Atlas arbeiten",
+    "Längen- und Breitengrade grob einordnen"],
+   tip:"Den Weg zum nächsten Park auf einer Karte planen und die Entfernung mit dem Maßstab berechnen.",
+   pool:[
+    MC("Wozu dient die Legende einer Karte?","Sie erklärt die Zeichen und Farben.",["Sie zeigt die Himmelsrichtung.","Sie misst die Entfernung.","Sie zeigt das Wetter."],"Die Legende ist die Zeichenerklärung."),
+    NUM("Der Maßstab einer Karte ist 1 : 100 000. 3 cm auf der Karte sind wie viele km in Wirklichkeit?",3,"1 cm auf der Karte sind 100 000 cm = 1 km."),
+    MC("Was zeigt eine physische Karte?","Gebirge, Flüsse und Meere",["Nur Staatsgrenzen","Nur Straßen","Nur Städtenamen"],"Physische Karten zeigen die Landschaft."),
+    MC("Was zeigt eine politische Karte vor allem?","Staaten, Grenzen und Städte",["Nur Berghöhen","Nur Wälder","Nur Regenmengen"],"Politische Karten zeigen die Einteilung in Staaten."),
+    MC("Wie heißt der Breitenkreis mit 0°?","Äquator",["Nordpol","Wendekreis","Nullmeridian"],"Der Äquator teilt die Erde in Nord- und Südhalbkugel."),
+    MC("Wie viele Himmelsrichtungen gibt es als Hauptrichtungen?","Vier: Nord, Ost, Süd, West",["Zwei","Sechs","Acht"],"Dazu kommen Nebenrichtungen wie Nordost.")]},
+  {id:"oesterreich", title:"Österreich", items:[
+    "Die 9 Bundesländer und ihre Hauptstädte",
+    "Landschaftsräume: Alpen, Alpenvorland, Wiener Becken",
+    "Wichtige Flüsse und Seen",
+    "Wien als Bundesland und Hauptstadt"],
+   tip:"Eine stumme Österreichkarte ausdrucken und selbst beschriften.",
+   pool:[
+    NUM("Wie viele Bundesländer hat Österreich?",9,"Burgenland, Kärnten, Niederösterreich, Oberösterreich, Salzburg, Steiermark, Tirol, Vorarlberg, Wien."),
+    MC("Wie heißt die Hauptstadt von Niederösterreich?","St. Pölten",["Wien","Linz","Eisenstadt"],"St. Pölten ist seit 1986 die Landeshauptstadt."),
+    MC("Wie heißt die Hauptstadt der Steiermark?","Graz",["Klagenfurt","Salzburg","Innsbruck"],"Graz liegt an der Mur."),
+    MC("Wie heißt die Hauptstadt von Kärnten?","Klagenfurt",["Villach","Linz","Bregenz"],"Klagenfurt liegt am Wörthersee."),
+    MC("Wie heißt der höchste Berg Österreichs?","Großglockner",["Wildspitze","Dachstein","Zugspitze"],"Der Großglockner ist 3798 m hoch."),
+    MC("Welcher See liegt im Burgenland?","Neusiedler See",["Wörthersee","Attersee","Bodensee"],"Der Neusiedler See ist ein Steppensee."),
+    MC("Welcher große Fluss fließt durch Wien?","Donau",["Inn","Mur","Salzach"],"Die Donau fließt von West nach Ost durch Österreich."),
+    NUM("Wie viele Nachbarländer hat Österreich?",8,"Deutschland, Tschechien, Slowakei, Ungarn, Slowenien, Italien, Schweiz, Liechtenstein.")]},
+  {id:"europa", title:"Europa", items:[
+    "Lage und Grenzen Europas",
+    "Die Nachbarländer Österreichs nennen",
+    "Hauptstädte wichtiger europäischer Länder",
+    "Grundidee der Europäischen Union"],
+   tip:"Mit einem Kartenpuzzle oder einer Lern-App Länder und Hauptstädte spielerisch wiederholen.",
+   pool:[
+    MC("Wie heißt die Hauptstadt von Frankreich?","Paris",["Lyon","Brüssel","Madrid"],"Paris liegt an der Seine."),
+    MC("Wie heißt die Hauptstadt von Italien?","Rom",["Mailand","Venedig","Neapel"],"Rom liegt am Tiber."),
+    MC("Wie heißt die Hauptstadt von Spanien?","Madrid",["Barcelona","Lissabon","Sevilla"],"Madrid liegt im Landesinneren."),
+    MC("Wie heißt die Hauptstadt von Polen?","Warschau",["Krakau","Prag","Budapest"],"Warschau liegt an der Weichsel."),
+    MC("Wie heißt die Hauptstadt von Griechenland?","Athen",["Rom","Istanbul","Sofia"],"Athen ist eine der ältesten Städte Europas."),
+    MC("Was ist die Europäische Union (EU)?","Ein Zusammenschluss vieler europäischer Staaten",["Ein Staat","Ein Fußballverein","Eine Währung allein"],"Die EU-Länder arbeiten in vielen Bereichen zusammen."),
+    MC("Welche Währung gilt in Österreich?","Der Euro",["Der Schilling","Der Franken","Das Pfund"],"Seit 2002 gilt der Euro.")]},
+  {id:"wetter", title:"Wetter und Klima", items:[
+    "Wetter und Klima unterscheiden",
+    "Klimazonen im Überblick",
+    "Eine Wetterkarte lesen"],
+   tip:"Eine Woche lang Temperatur und Wetter protokollieren.",
+   pool:[
+    MC("Was ist der Unterschied zwischen Wetter und Klima?","Wetter ist kurzfristig, Klima ist der Durchschnitt über viele Jahre.",["Das ist dasselbe.","Klima gibt es nur im Sommer.","Wetter gibt es nur im Winter."],"Wetter ändert sich täglich, Klima ist langfristig."),
+    MC("Welches Gerät misst die Temperatur?","Das Thermometer",["Das Barometer","Der Regenmesser","Die Windfahne"],"Thermometer = Temperatur."),
+    MC("Was misst ein Barometer?","Den Luftdruck",["Die Temperatur","Den Regen","Die Windrichtung"],"Barometer = Luftdruck."),
+    MC("Welche Klimazone liegt rund um den Äquator?","Die tropische Zone",["Die polare Zone","Die gemäßigte Zone","Die Wüstenzone"],"Dort ist es das ganze Jahr heiß."),
+    MC("In welcher Klimazone liegt Österreich?","In der gemäßigten Zone",["In der tropischen Zone","In der polaren Zone","In der Wüstenzone"],"Es gibt vier Jahreszeiten."),
+    MC("Was bedeutet ein Hochdruckgebiet meistens?","Schönes, trockenes Wetter",["Sturm und Regen","Dauerfrost","Gewitter"],"Hoch = meist freundlich.")]},
+  {id:"wirtschaft", title:"Wirtschaft und Konsum", items:[
+    "Bedürfnisse und Wünsche unterscheiden",
+    "Mit Taschengeld ein kleines Budget planen",
+    "Preise vergleichen",
+    "Berufe und Wirtschaftsbereiche kennen"],
+   tip:"Einen Familieneinkauf mit Budget planen und Preise vergleichen.",
+   pool:[
+    MC("Was ist ein Grundbedürfnis?","Essen und Trinken",["Ein neues Smartphone","Markenschuhe","Ein Computerspiel"],"Grundbedürfnisse braucht jeder zum Leben."),
+    MC("Was ist ein Wunsch, kein Bedürfnis?","Eine Spielkonsole",["Wasser","Eine Wohnung","Kleidung"],"Wünsche sind schön, aber nicht lebensnotwendig."),
+    MC("Was ist ein Budget?","Ein Plan, wie viel Geld man wofür ausgibt",["Eine Bank","Ein Kredit","Ein Gutschein"],"Ein Budget ordnet Einnahmen und Ausgaben."),
+    MC("Wie vergleichst du Preise richtig?","Ich schaue auf den Preis pro Menge, z. B. pro kg.",["Ich nehme immer das Teuerste.","Ich schaue nur auf die Verpackung.","Ich nehme das Erstbeste."],"Der Preis pro Menge zeigt, was günstiger ist."),
+    MC("Zu welchem Wirtschaftsbereich gehört die Landwirtschaft?","Zum Primärsektor (Rohstoffe)",["Zum Dienstleistungssektor","Zur Industrie","Zum Handel"],"Landwirtschaft gewinnt Rohstoffe aus der Natur."),
+    MC("Welcher Beruf gehört zu den Dienstleistungen?","Friseurin",["Bauer","Bergmann","Fischer"],"Dienstleistungen sind Tätigkeiten für andere Menschen.")]}
+ ]},
+{id:"biologie", name:"Biologie und Umweltbildung", short:["Biologie"], note:NOTE, books:[],
+ tb:[
+  {id:"wirbeltiere", title:"Wirbeltiere", items:[
+    "Die fünf Klassen der Wirbeltiere und ihre Merkmale",
+    "Säugetiere: Haus- und Wildtiere",
+    "Vögel: Körperbau und Anpassung ans Fliegen",
+    "Entwicklung des Frosches und Merkmale der Amphibien",
+    "Fische und Reptilien im Vergleich"],
+   tip:"Steckbriefe zu Tieren aus der Umgebung anlegen.",
+   pool:[
+    NUM("Wie viele Klassen von Wirbeltieren gibt es?",5,"Fische, Amphibien, Reptilien, Vögel und Säugetiere."),
+    MC("Was ist typisch für Säugetiere?","Sie säugen ihre Jungen mit Milch.",["Sie legen alle Eier.","Sie haben Federn.","Sie atmen mit Kiemen."],"Säugetiere haben Milchdrüsen."),
+    MC("Was ist typisch für Vögel?","Federn und Eier mit Schale",["Schuppen und Kiemen","Fell und Milch","Feuchte Haut"],"Vögel brüten Eier aus."),
+    MC("Wie atmen Fische?","Mit Kiemen",["Mit Lungen","Mit der Haut allein","Mit Federn"],"Kiemen nehmen Sauerstoff aus dem Wasser."),
+    MC("Wie heißt die Jugendform des Frosches?","Kaulquappe",["Larve des Käfers","Raupe","Puppe"],"Aus Laich wird eine Kaulquappe, dann ein Frosch."),
+    MC("Welches Tier ist ein Reptil?","Eidechse",["Frosch","Fisch","Maus"],"Reptilien haben trockene Schuppenhaut."),
+    MC("Welches Tier ist ein Amphibium?","Salamander",["Eidechse","Schlange","Igel"],"Amphibien leben im Wasser und an Land."),
+    MC("Wozu haben Vögel hohle Knochen?","Damit sie leichter sind und fliegen können",["Damit sie schwimmen können","Damit sie laut singen","Damit sie wärmer haben"],"Leichter Körper hilft beim Fliegen.")]},
+  {id:"pflanzen", title:"Pflanzen", items:[
+    "Bau einer Blütenpflanze: Wurzel, Spross, Blatt, Blüte",
+    "Fotosynthese in einfachen Worten erklären",
+    "Samen, Frucht und Fortpflanzung",
+    "Häufige heimische Bäume und Pflanzen bestimmen"],
+   tip:"Blätter sammeln, pressen und mit einem Bestimmungsbuch benennen.",
+   pool:[
+    MC("Welche Aufgabe hat die Wurzel?","Sie hält die Pflanze fest und nimmt Wasser auf.",["Sie macht die Blüte.","Sie sammelt Sonnenlicht.","Sie verteilt die Samen."],"Wurzeln verankern und versorgen."),
+    MC("Was brauchen Pflanzen für die Fotosynthese?","Licht, Wasser und Kohlenstoffdioxid",["Nur Erde","Nur Wärme","Zucker und Salz"],"Daraus bilden sie Zucker und Sauerstoff."),
+    MC("Was geben Pflanzen bei der Fotosynthese ab?","Sauerstoff",["Kohlenstoffdioxid","Stickstoff","Wasserstoff"],"Pflanzen produzieren Sauerstoff."),
+    MC("Was entsteht aus der befruchteten Blüte?","Die Frucht mit Samen",["Die Wurzel","Der Stängel","Das Laub"],"Samen sorgen für neue Pflanzen."),
+    MC("Wie nennt man die Übertragung von Blütenstaub von Blüte zu Blüte?","Bestäubung",["Fotosynthese","Keimung","Verdunstung"],"Bienen bestäuben viele Pflanzen."),
+    MC("Welcher Baum ist ein Laubbaum?","Eiche",["Fichte","Tanne","Kiefer"],"Laubbäume haben breite Blätter."),
+    MC("Welcher Teil der Pflanze macht Fotosynthese hauptsächlich?","Das Blatt",["Die Wurzel","Die Blüte","Der Samen"],"Im Blatt steckt das grüne Chlorophyll."),
+    MC("Was ist ein Keimling?","Eine junge Pflanze, die aus dem Samen wächst",["Eine alte Pflanze","Eine Frucht","Ein Blatt"],"Keimen beginnt mit Wasser und Wärme.")]},
+  {id:"lebensraum", title:"Lebensräume", items:[
+    "Wald, Wiese und Gewässer unterscheiden",
+    "Nahrungskette und Nahrungsnetz",
+    "Anpassung an die Jahreszeiten (Winterschlaf, Zugvögel)"],
+   tip:"Einen Waldspaziergang mit Beobachtungsbogen machen.",
+   pool:[
+    MC("Was ist ein Produzent in der Nahrungskette?","Eine Pflanze",["Ein Fuchs","Ein Frosch","Ein Pilz"],"Pflanzen erzeugen Nahrung aus Licht."),
+    MC("Welche Reihenfolge stimmt? Gras – Hase – ?","Fuchs",["Pilz","Eiche","Sonne"],"Fuchs frisst Hase, Hase frisst Gras."),
+    MC("Was frisst ein Pflanzenfresser?","Pflanzen",["Fleisch","Nur Insekten","Gestein"],"Hase und Reh sind Pflanzenfresser."),
+    MC("Was machen Zugvögel im Herbst?","Sie fliegen in wärmere Länder.",["Sie schlafen im Boden.","Sie bauen Schneehöhlen.","Sie bleiben immer da."],"Der Storch fliegt nach Afrika."),
+    MC("Welches Tier hält Winterschlaf?","Igel",["Hase","Fuchs","Reh"],"Der Igel senkt Herzschlag und Körpertemperatur."),
+    MC("Welcher Lebensraum hat stehendes Süßwasser?","Teich",["Wiese","Wald","Hecke"],"Teiche und Seen sind stehende Gewässer.")]},
+  {id:"umwelt", title:"Umwelt und Nachhaltigkeit", items:[
+    "Müll trennen und vermeiden",
+    "Artenschutz und gefährdete Tiere",
+    "Regional und saisonal einkaufen",
+    "Grundidee des Klimawandels"],
+   tip:"Den Müll einer Woche sortieren und auswerten.",
+   pool:[
+    MC("Wohin gehört eine Bananenschale?","In den Biomüll",["Ins Altpapier","Ins Altglas","In den Gelben Sack"],"Bioabfälle werden zu Kompost."),
+    MC("Wohin gehört Altpapier?","In die Papiertonne",["In den Biomüll","In den Restmüll","In den Glascontainer"],"Papier wird recycelt."),
+    MC("Was bedeutet „regional einkaufen“?","Waren aus der eigenen Region kaufen",["Nur Importware kaufen","Nichts kaufen","Nur Süßes kaufen"],"Kurze Wege sparen Energie."),
+    MC("Was heißt „saisonal“?","Passend zur Jahreszeit",["Das ganze Jahr","Nur im Winter","Aus dem Ausland"],"Erdbeeren haben im Frühsommer Saison."),
+    MC("Welches Gas verstärkt den Klimawandel besonders?","Kohlenstoffdioxid (CO₂)",["Sauerstoff","Stickstoff","Helium"],"CO₂ entsteht zum Beispiel beim Verbrennen von Öl und Gas."),
+    MC("Wie kannst du Müll vermeiden?","Mehrweg statt Einweg benutzen",["Mehr Verpackung kaufen","Alles wegwerfen","Nichts trennen"],"Mehrwegflaschen und Stoffbeutel helfen.")]}
+ ]},
+{id:"physik", name:"Physik", short:["Physik"], hours:"1 Wochenstunde",
+ note:"Bei nur einer Wochenstunde setzen Schulen unterschiedliche Schwerpunkte. Die Quizfragen decken den üblichen Einstieg ab. Bitte unbedingt mit der Prüfungsschule abgleichen.", books:[],
+ tb:[
+  {id:"messen", title:"Messen", items:[
+    "Länge, Masse, Zeit und Temperatur messen",
+    "Messgeräte und Einheiten kennen",
+    "Messwerte in einer Tabelle festhalten"],
+   tip:"Mit Lineal, Küchenwaage und Stoppuhr zu Hause messen und protokollieren.",
+   pool:[
+    MC("Womit misst man die Zeit?","Mit der Stoppuhr",["Mit dem Maßband","Mit der Waage","Mit dem Thermometer"],"Zeit misst man in Sekunden, Minuten und Stunden."),
+    MC("Welche Einheit hat die Masse?","Kilogramm",["Meter","Grad Celsius","Sekunde"],"1 kg = 1000 g."),
+    NUM("Wie viele Gramm sind 2 kg?",2000,"1 kg = 1000 g.","g"),
+    MC("Womit misst man die Temperatur?","Mit dem Thermometer",["Mit dem Lineal","Mit der Waage","Mit der Uhr"],"Einheit: Grad Celsius."),
+    MC("Warum misst man oft mehrmals?","Damit man einen genaueren Wert bekommt",["Damit es länger dauert","Weil man es muss","Damit das Gerät warm wird"],"Aus mehreren Messungen bildet man den Mittelwert."),
+    MC("Wie heißt die Grundeinheit der Länge?","Meter",["Kilogramm","Liter","Grad"],"1 m = 100 cm.")]},
+  {id:"waerme", title:"Wärme", items:[
+    "Temperatur und Wärme unterscheiden",
+    "Aggregatzustände und ihre Übergänge",
+    "Wärmeausdehnung erklären",
+    "Wärmeleitung und Wärmedämmung"],
+   tip:"Wasser zu Eis und zu Dampf werden lassen und die Temperatur dabei messen.",
+   pool:[
+    NUM("Bei wie viel Grad Celsius gefriert Wasser?",0,"Wasser wird bei 0 °C zu Eis.","°C"),
+    NUM("Bei wie viel Grad Celsius kocht Wasser?",100,"Bei Normaldruck siedet Wasser bei 100 °C.","°C"),
+    MC("Wie heißt der Übergang von fest zu flüssig?","Schmelzen",["Verdampfen","Erstarren","Kondensieren"],"Eis schmilzt zu Wasser."),
+    MC("Wie heißt der Übergang von flüssig zu gasförmig?","Verdampfen",["Schmelzen","Erstarren","Gefrieren"],"Wasser verdampft zu Wasserdampf."),
+    MC("Was passiert mit den meisten Stoffen, wenn sie warm werden?","Sie dehnen sich aus.",["Sie werden kleiner.","Sie verschwinden.","Sie werden leichter."],"Das nutzt man im Thermometer."),
+    MC("Welches Material leitet Wärme gut?","Metall",["Wolle","Holz","Styropor"],"Darum ist ein Löffel im heißen Tee schnell warm.")]},
+  {id:"licht", title:"Licht und Schatten", items:[
+    "Lichtquellen unterscheiden",
+    "Geradlinige Ausbreitung des Lichts und Schattenbildung",
+    "Reflexion am Spiegel",
+    "Brechung des Lichts (Einstieg)"],
+   tip:"Mit Taschenlampe und Gegenständen Schattenbilder erzeugen.",
+   pool:[
+    MC("Welche Lichtquelle leuchtet selbst?","Die Sonne",["Der Mond","Ein Spiegel","Ein Stein"],"Der Mond wird von der Sonne angestrahlt."),
+    MC("Warum entsteht ein Schatten?","Weil sich Licht geradlinig ausbreitet und ein Gegenstand es aufhält",["Weil Licht kurvt","Weil der Gegenstand leuchtet","Weil Licht Gewicht hat"],"Hinter dem Gegenstand fehlt das Licht."),
+    MC("Wie nennt man das Zurückwerfen von Licht an einem Spiegel?","Reflexion",["Brechung","Absorption","Streuung"],"Einfallswinkel gleich Ausfallswinkel."),
+    MC("Was entsteht, wenn Licht im Wasser abknickt?","Brechung",["Spiegelung","Schatten","Echo"],"Darum wirkt ein Löffel im Glas geknickt."),
+    MC("Wodurch entsteht ein Regenbogen?","Durch Brechung von Sonnenlicht in Wassertropfen",["Durch Spiegel","Durch Schatten","Durch den Mond"],"Weißes Licht wird in Farben zerlegt."),
+    MC("Wie breitet sich Licht aus?","Geradlinig",["In Kreisen","Im Zickzack","Gar nicht"],"Darum sind Schatten scharf begrenzt.")]},
+  {id:"schall", title:"Schall", items:[
+    "Wie Schall entsteht und sich ausbreitet",
+    "Tonhöhe und Lautstärke"],
+   tip:"Mit einem Lineal an der Tischkante verschiedene Töne erzeugen.",
+   pool:[
+    MC("Wie entsteht Schall?","Durch Schwingungen",["Durch Licht","Durch Kälte","Durch Magnetismus"],"Eine schwingende Saite erzeugt Schall."),
+    MC("Wo breitet sich Schall nicht aus?","Im luftleeren Raum",["In der Luft","Im Wasser","In Metall"],"Schall braucht einen Stoff zum Weiterleiten."),
+    MC("Was bestimmt, wie hoch ein Ton klingt?","Wie schnell etwas schwingt",["Wie warm es ist","Wie hell es ist","Wie schwer es ist"],"Schnelle Schwingung = hoher Ton."),
+    MC("In welcher Einheit misst man die Lautstärke?","Dezibel",["Meter","Kilogramm","Sekunde"],"dB."),
+    NUM("Zwischen Blitz und Donner vergehen 6 Sekunden. Wie weit ist das Gewitter ungefähr entfernt (in km)? Pro 3 Sekunden etwa 1 km.",2,"6 : 3 = 2 km.","km"),
+    MC("Was ist ein Echo?","Zurückgeworfener Schall",["Ein sehr leiser Ton","Ein Licht","Ein Wind"],"Schall wird an einer Wand reflektiert.")]}
+ ]},
+{id:"digital", name:"Digitale Grundbildung", short:["Digitale","Grundbildung"], hours:"1 Wochenstunde", note:NOTE, books:[],
+ tb:[
+  {id:"geraete", title:"Geräte und Dateien", items:[
+    "Computer, Tablet und Handy unterscheiden",
+    "Dateien und Ordner anlegen und ordnen",
+    "Speichern und Sichern von Daten",
+    "Tastschreiben üben"],
+   tip:"Ein Ordnersystem für die Lernunterlagen anlegen.",
+   pool:[
+    MC("Was ist Hardware?","Die Teile eines Computers, die man anfassen kann",["Programme","Das Internet","Passwörter"],"Beispiele: Maus, Tastatur, Bildschirm."),
+    MC("Was ist Software?","Programme und Apps",["Die Tastatur","Der Bildschirm","Das Kabel"],"Software ist nicht greifbar."),
+    MC("Welches Gerät ist ein Eingabegerät?","Die Tastatur",["Der Drucker","Der Bildschirm","Der Lautsprecher"],"Eingabe: Tastatur, Maus, Mikrofon."),
+    MC("Welches Gerät ist ein Ausgabegerät?","Der Drucker",["Die Maus","Die Tastatur","Das Mikrofon"],"Ausgabe: Bildschirm, Drucker, Lautsprecher."),
+    MC("Wozu macht man ein Backup?","Damit Daten nicht verloren gehen",["Damit der Computer schneller ist","Damit der Bildschirm heller wird","Damit der Akku länger hält"],"Eine Kopie schützt vor Datenverlust."),
+    MC("Wofür steht die Endung .jpg?","Für ein Bild",["Für ein Textdokument","Für ein Video","Für ein Programm"],"JPG ist ein Bildformat.")]},
+  {id:"sicherheit", title:"Internet und Sicherheit", items:[
+    "Sichere Passwörter wählen",
+    "Persönliche Daten schützen",
+    "Cybermobbing erkennen und wissen, was zu tun ist",
+    "Verlässliche Quellen erkennen",
+    "Urheberrecht bei Bildern beachten"],
+   tip:"Gemeinsam eine Suchanfrage prüfen: Wer hat die Seite gemacht und warum?",
+   pool:[
+    MC("Welches Passwort ist am sichersten?","Kt7!pLm2#Qa9",["123456","passwort","hallo123"],"Lang, gemischt und nicht erratbar."),
+    MC("Was verrätst du im Internet nicht?","Passwort und Adresse",["Deine Lieblingsfarbe","Dein Lieblingstier","Dein Lieblingsessen"],"Persönliche Daten bleiben privat."),
+    MC("Was tust du bei Cybermobbing?","Ich sage es einer Vertrauensperson und sichere Beweise.",["Ich beleidige zurück.","Ich lösche alles und schweige.","Ich mache mit."],"Hilfe holen und nicht allein bleiben."),
+    MC("Was ist Phishing?","Der Versuch, über gefälschte Nachrichten an Passwörter zu kommen",["Ein Fischspiel","Ein Computerprogramm zum Zeichnen","Ein Antivirenprogramm"],"Gefälschte E-Mails sind oft ein Hinweis."),
+    MC("Woran erkennst du eine verlässliche Quelle?","Es gibt einen Autor und die Informationen sind belegt.",["Sie hat viele Werbungen.","Sie hat viele Rechtschreibfehler.","Sie bleibt anonym."],"Autor, Datum und Belege prüfen."),
+    MC("Darf man jedes Bild aus dem Internet überall verwenden?","Nein, oft gilt das Urheberrecht.",["Ja, immer","Nur am Montag","Nur ohne Titel"],"Bilder haben Urheber.")]},
+  {id:"office", title:"Text, Tabellen, Präsentation", items:[
+    "Text formatieren",
+    "Eine einfache Tabelle mit Summe anlegen",
+    "Ein Diagramm erstellen",
+    "Eine kurze Präsentation gestalten"],
+   tip:"Das Referat aus Deutsch als Präsentation umsetzen.",
+   pool:[
+    MC("Mit welcher Tastenkombination kopiert man (Windows)?","Strg + C",["Strg + V","Strg + Z","Strg + S"],"C wie copy."),
+    MC("Mit welcher Tastenkombination fügt man ein (Windows)?","Strg + V",["Strg + C","Strg + X","Strg + A"],"V fügt ein."),
+    MC("Mit welcher Formel addiert man die Zellen A1 bis A5?","=SUMME(A1:A5)",["=A1-A5","=MAL(A1:A5)","=A1,A5"],"Der Doppelpunkt bedeutet: von … bis."),
+    MC("Welches Diagramm eignet sich für Anteile eines Ganzen?","Kreisdiagramm",["Liniendiagramm","Punktdiagramm","Zeichnung"],"Der Kreis zeigt die Teile eines Ganzen."),
+    MC("Was gehört auf eine gute Präsentationsfolie?","Wenige Stichworte und ein Bild",["Der ganze Text","Zehn Schriftarten","Keine Überschrift"],"Weniger Text ist besser."),
+    MC("Wie nennt man das Feld in einer Tabelle, in dem Spalte B und Zeile 3 sich treffen?","B3",["3B","B-3","Zelle Drei"],"Zuerst der Spaltenbuchstabe, dann die Zeilenzahl.")]},
+  {id:"algorithmen", title:"Denken wie ein Computer", items:[
+    "Algorithmen als Schrittfolgen beschreiben",
+    "Schleifen und Bedingungen verstehen",
+    "Mit Blockprogrammierung ein kleines Programm bauen (z. B. in Scratch)",
+    "Fehler im Programm suchen"],
+   tip:"Ein Spiel in Scratch bauen und der Familie vorführen.",
+   pool:[
+    MC("Was ist ein Algorithmus?","Eine genaue Schrittfolge zur Lösung einer Aufgabe",["Ein Computerbauteil","Ein Passwort","Ein Spiel"],"Zum Beispiel ein Rezept."),
+    NUM("Ein Programm sagt: Wiederhole 4-mal: gehe 10 Schritte. Wie viele Schritte sind es insgesamt?",40,"4 · 10 = 40.","Schritte"),
+    MC("Wie nennt man das Wiederholen von Befehlen?","Schleife",["Bedingung","Variable","Fehler"],"Eine Schleife spart Befehle."),
+    MC("Was bedeutet: Wenn es regnet, nimm den Schirm mit?","Eine Bedingung (wenn – dann)",["Eine Schleife","Eine Variable","Einen Fehler"],"Bedingungen prüfen etwas und entscheiden."),
+    MC("Wie nennt man einen Fehler in einem Programm?","Bug",["Update","Icon","Cursor"],"Fehler suchen heißt debuggen."),
+    MC("Wofür steht Scratch?","Für eine Programmierumgebung mit Blöcken",["Für einen Browser","Für ein Textprogramm","Für ein Betriebssystem"],"In Scratch zieht man Blöcke zusammen.")]}
+ ]},
+{id:"kreativ", name:"Kreativ und Praxis", short:["Kreativ &","Praxis"],
+ note:"Wie praktische Fächer bei der Externistenprüfung geprüft werden, mit der Prüfungsschule klären. Laut Merkblatt sind Bewegung und Sport sowie Werken in der Regel ausgenommen. Praktisches lässt sich nicht per Quiz prüfen.", books:[],
+ tb:[
+  {id:"musik", title:"Musik", items:[
+    "Notenwerte und Takt kennen",
+    "Lieder singen und Rhythmen klatschen",
+    "Instrumentenfamilien unterscheiden",
+    "Musik hören und beschreiben"],
+   tip:"Ein Lied lernen und gemeinsam begleiten.",
+   pool:[
+    NUM("Wie viele Viertelschläge dauert eine halbe Note?",2,"Halbe Note = 2 Viertel."),
+    NUM("Wie viele Schläge hat ein 4/4-Takt?",4,"Oben steht die Zahl der Schläge."),
+    MC("Zu welcher Gruppe gehört die Querflöte?","Holzblasinstrumente",["Streichinstrumente","Blechblasinstrumente","Schlaginstrumente"],"Die Querflöte zählt zu den Holzblasinstrumenten."),
+    MC("Zu welcher Gruppe gehört die Posaune?","Blechblasinstrumente",["Streichinstrumente","Holzblasinstrumente","Tasteninstrumente"],"Blech = Metall."),
+    MC("Was bedeutet „forte“?","laut",["leise","schnell","langsam"],"forte = laut, piano = leise."),
+    MC("Wie heißen die fünf Linien, auf denen Noten stehen?","Notensystem",["Taktstrich","Tonleiter","Partitur"],"Auf dem Notensystem stehen die Noten.")]},
+  {id:"kunst", title:"Kunst und Gestaltung", items:[
+    "Farbenlehre: Primär- und Sekundärfarben, Kontraste",
+    "Zeichnen mit Licht und Schatten",
+    "Collage und Drucktechniken ausprobieren",
+    "Kunstwerke betrachten und beschreiben"],
+   tip:"Eine eigene Mappe mit Arbeiten anlegen: das dient auch als Nachweis.",
+   pool:[
+    MC("Welche drei Farben sind die Primärfarben?","Rot, Gelb und Blau",["Rot, Grün und Weiß","Gelb, Grün und Schwarz","Blau, Orange und Lila"],"Aus ihnen mischt man andere Farben."),
+    MC("Was ergibt Blau + Gelb?","Grün",["Orange","Violett","Braun"],"Sekundärfarbe Grün."),
+    MC("Was ergibt Rot + Gelb?","Orange",["Grün","Violett","Rosa"],"Sekundärfarbe Orange."),
+    MC("Welche Farben sind Komplementärfarben (Gegenfarben)?","Rot und Grün",["Rot und Orange","Blau und Violett","Gelb und Grün"],"Komplementärfarben stehen im Farbkreis gegenüber."),
+    MC("Wie nennt man ein Bild aus geklebten Papierstücken?","Collage",["Zeichnung","Foto","Schablone"],"Collage = Kleben."),
+    MC("Wie wirkt Schatten auf einer Zeichnung?","Er macht Dinge räumlich.",["Er macht alles flach.","Er löscht Linien.","Er hellt auf."],"Licht und Schatten erzeugen Tiefe.")]},
+  {id:"technik", title:"Technik und Design", items:[
+    "Materialien und Werkzeuge sicher benutzen",
+    "Eine einfache technische Skizze zeichnen",
+    "Ein Werkstück planen und bauen"],
+   tip:"Ein kleines Projekt planen, skizzieren und bauen, z. B. ein Vogelhaus.",
+   pool:[
+    MC("Womit sägt man Holz?","Mit der Säge",["Mit dem Hammer","Mit dem Pinsel","Mit der Zange"],"Säge zum Trennen von Holz."),
+    MC("Was trägst du beim Arbeiten mit Werkzeug oft zum Schutz?","Eine Schutzbrille",["Eine Mütze","Ein Stirnband","Sandalen"],"Augen schützen vor Splittern."),
+    MC("Was kommt bei einem Werkstück zuerst?","Planen und Skizzieren",["Sägen","Streichen","Verkaufen"],"Erst planen, dann bauen."),
+    MC("Welches Material ist ein Metall?","Aluminium",["Holz","Ton","Papier"],"Aluminium ist ein Leichtmetall."),
+    MC("Wozu dient ein Schraubenzieher?","Zum Drehen von Schrauben",["Zum Sägen","Zum Messen","Zum Kleben"],"Er dreht Schrauben ein und aus."),
+    MC("Welches Werkzeug misst Längen?","Das Maßband",["Die Feile","Der Hammer","Der Bohrer"],"Maßband oder Lineal.")]},
+  {id:"haushalt", title:"Ernährung und Haushalt", items:[
+    "Lebensmittelgruppen und Ernährungspyramide",
+    "Hygiene in der Küche",
+    "Einfache Gerichte selbst zubereiten",
+    "Einkauf und Haushaltsplanung"],
+   tip:"Pro Woche ein Gericht komplett selbst planen, einkaufen und kochen.",
+   pool:[
+    MC("Was steht in der Ernährungspyramide ganz unten und soll am meisten gegessen werden?","Getränke und Gemüse",["Süßigkeiten","Fett","Salz"],"Unten steht, was man reichlich essen soll."),
+    MC("Was machst du vor dem Kochen zuerst?","Hände waschen",["Hände abschlecken","Nichts","Den Boden wischen"],"Hygiene schützt vor Krankheiten."),
+    MC("Wie lagerst du rohes Fleisch im Kühlschrank?","Getrennt und abgedeckt",["Neben dem Salat offen","Auf dem Tisch","Im Schrank"],"So verhinderst du, dass Keime übertragen werden."),
+    MC("Welches Lebensmittel liefert viel Eiweiß?","Ei",["Zucker","Öl","Salz"],"Eier, Milch und Hülsenfrüchte liefern Eiweiß."),
+    MC("Was bedeutet das Mindesthaltbarkeitsdatum?","Bis dahin hält das Produkt mindestens bei richtiger Lagerung.",["Danach ist es sofort giftig.","Das ist das Herstellungsdatum.","Das ist der Preis."],"Oft ist es danach noch genießbar."),
+    MC("Wie planst du einen Einkauf am besten?","Mit einer Einkaufsliste",["Ohne Plan","Nur nach Werbung","Mit leerem Magen und ohne Liste"],"So kaufst du nur, was du brauchst.")]},
+  {id:"sport", title:"Bewegung und Sport", items:[
+    "Ausdauer, Kraft und Beweglichkeit trainieren",
+    "Ballspiele und Regeln",
+    "Grundformen der Leichtathletik",
+    "Fairness und Zusammenspiel"],
+   tip:"Regelmäßige Bewegung in einem Verein oder einer Gruppe ist ein guter Ausgleich.",
+   pool:[
+    MC("Wozu wärmst du dich vor dem Sport auf?","Damit Muskeln und Gelenke vorbereitet sind",["Damit es langweilig wird","Damit man schwitzt","Damit man schneller müde wird"],"Aufwärmen beugt Verletzungen vor."),
+    MC("Was trainierst du beim Dauerlauf vor allem?","Die Ausdauer",["Die Kraft allein","Das Sehen","Das Hören"],"Ausdauer = lange durchhalten."),
+    MC("Was bedeutet Fairplay?","Sich an Regeln halten und andere respektieren",["Um jeden Preis gewinnen","Den Schiedsrichter ärgern","Allein spielen"],"Fairness gehört zum Sport."),
+    MC("Wie viele Spieler stehen pro Mannschaft beim Fußball auf dem Feld?","11",["9","10","12"],"Elf Spieler mit Torwart."),
+    MC("Welche Disziplin gehört zur Leichtathletik?","Weitsprung",["Eishockey","Tennis","Schwimmen"],"Laufen, Springen, Werfen."),
+    MC("Wann trinkst du beim Sport am besten?","Regelmäßig in kleinen Schlucken",["Gar nicht","Nur danach","Nur Limonade"],"Wasser hilft dem Körper.")]}
+ ]},
+{id:"orga", name:"Prüfung und Organisation", short:["Prüfung &","Organisation"], orga:true,
+ note:"Fristen und Abläufe ändern sich. Alles bei der Bildungsdirektion für Wien bestätigen lassen.", books:[],
+ tb:[
+  {id:"vorher", title:"Vor dem Schuljahr", items:[
+    "Häuslichen Unterricht bei der Bildungsdirektion für Wien anzeigen (laut Gesetz vor Beginn des Schuljahres)",
+    "Pädagogisches Konzept bzw. groben Lernplan beilegen",
+    "Bestätigung der Anzeige aufbewahren"],
+   tip:"Das Formular gibt es auf bildung-wien.gv.at."},
+  {id:"pruefung", title:"Externistenprüfung klären", items:[
+    "Zulassung zur Externistenprüfung über die Bildungsdirektion beantragen",
+    "Prüfungstermin an der Prüfungsschule MS1 Koppstraße erfragen",
+    "Bei der MS1 Koppstraße nach Schulbuchliste, Jahresplan und Stoffliste fragen",
+    "Klären, welche Fächer geprüft werden (auch Religion, Sport, Kreativfächer)",
+    "Klären, ob in Deutsch, Mathematik und Englisch das Niveau Standard oder Standard AHS geprüft wird",
+    "Prüfungsform erfragen: schriftlich, mündlich, praktisch",
+    "Fragen, was bei einer nicht bestandenen Prüfung gilt"],
+   tip:"Diese Fragen am besten schriftlich stellen und die Antworten abheften."},
+  {id:"alltag", title:"Lernalltag", items:[
+    "Wochenplan mit festen Lernzeiten erstellen",
+    "Hefte, Arbeitsblätter und Projekte sammeln",
+    "Schulbücher der 2. Klasse besorgen (SBX-Liste der Schulbuchaktion)",
+    "Probeprüfung zu Hause machen",
+    "Einen Wiederholungsblock vor der Prüfung einplanen"],
+   tip:"Mit Schulbüchern aus dem österreichischen Schulbuch-Angebot lernen, damit der Aufbau zur Prüfung passt."}
+ ]}
+];
+</script>
+<script>
+/* ---------- Zustand und Speicher ---------- */
+const QN = 5, PASS = 4;
+const LS = "lernlandkarte-ms2-nathanael-v2";
+let done = {};
+try { done = JSON.parse(localStorage.getItem(LS) || "{}") || {}; } catch (e) { done = {}; }
+function save(){ try { localStorage.setItem(LS, JSON.stringify(done)); } catch (e) {} if (window.pbLernSync) window.pbLernSync.push(); }
+
+const $ = s => document.querySelector(s);
+const state = { view:"home", region:null, q:"", quiz:null, focusTb:null };
+const byId = id => DATA.find(r => r.id === id);
+const qkey = (r,b) => "q."+r.id+"."+b.id;
+const ckey = (r,b,i) => "c."+r.id+"."+b.id+"."+i;
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+function cnt(r){
+  let d=0,t=0;
+  r.tb.forEach(b => {
+    if(r.orga){ b.items.forEach((_,i) => { t++; if(done[ckey(r,b,i)]) d++; }); }
+    else { t++; const rec=done[qkey(r,b)]; if(rec && rec.passed) d++; }
+  });
+  return {d:d,t:t};
+}
+function quizTotals(){ let d=0,t=0; DATA.forEach(r => { if(!r.orga){ const c=cnt(r); d+=c.d; t+=c.t; } }); return {d:d,t:t}; }
+
+/* ---------- Quiz-Logik ---------- */
+function mat(item){
+  const it = typeof item==="function" ? item() : item;
+  if(it.n!==undefined) return {q:it.q, n:it.n, dec:it.dec, e:it.e, u:it.u};
+  return {q:it.q, e:it.e, opts:shuf(it.o.map((t,i) => ({t:t, ok:i===0})))};
+}
+function startQuiz(rid,tid){
+  const r=byId(rid), b=r.tb.find(x => x.id===tid);
+  let txt="", qs;
+  if(b.sets){ const s=pick(b.sets); txt=s.txt; qs=shuf(s.qs).slice(0,QN); }
+  else { qs=shuf(b.pool).slice(0,QN); }
+  state.quiz = { rid:rid, tid:tid, txt:txt, qs:qs.map(mat), i:0, score:0, res:[], phase:"ask", given:null, ok:null };
+  state.view = "quiz"; state.region = rid;
+  render(); $("#panel").scrollIntoView({block:"start"});
+}
+function rightText(q){ return q.opts ? q.opts.find(o => o.ok).t : (String(q.n).replace("-","\u2212") + (q.u?" "+q.u:"")); }
+function answer(val){
+  const qz=state.quiz; if(!qz || qz.phase!=="ask") return;
+  const q=qz.qs[qz.i]; let ok, shown;
+  if(q.opts){ ok = !!q.opts[val].ok; shown = q.opts[val].t; }
+  else { const raw = String(val).trim(); if(!raw) return; if(q.dec){ const x=parseFloat(raw.replace(",",".")), y=parseFloat(String(q.n).replace(",",".")); ok = !isNaN(x) && Math.abs(x-y)<1e-9; } else { const norm = raw.replace(/\s/g,"").replace(/\u2212/g,"-").replace(/\.(?=\d{3})/g,""); ok = norm===q.n; } shown = raw; }
+  qz.phase="fb"; qz.given=val; qz.ok=ok; if(ok) qz.score++;
+  qz.res.push({q:q.q, ok:ok, right:rightText(q), shown:shown, e:q.e});
+  drawPanel(); focusPrimary();
+}
+function nextQ(){
+  const qz=state.quiz; qz.i++; qz.phase="ask"; qz.given=null; qz.ok=null;
+  if(qz.i>=qz.qs.length){ finishQuiz(); }
+  drawPanel(); focusPrimary();
+}
+function finishQuiz(){
+  const qz=state.quiz, r=byId(qz.rid), b=r.tb.find(x => x.id===qz.tid), k=qkey(r,b);
+  const rec = done[k] || {best:0, tries:0, passed:false};
+  rec.tries++; rec.best=Math.max(rec.best,qz.score); if(qz.score>=PASS) rec.passed=true;
+  done[k]=rec; save(); drawMap(); updateTop();
+}
+function focusPrimary(){
+  const el = $("#panel [data-focus]");
+  if(el){ try{ el.focus({preventScroll:true}); }catch(e){ el.focus(); } }
+}
+
+/* ---------- Karte ---------- */
+function blob(cx,cy,rad,seed){
+  const pts=[], n=72;
+  for(let k=0;k<n;k++){
+    const a=k/n*2*Math.PI;
+    const w=1+0.05*Math.sin(a*3+seed)+0.03*Math.sin(a*5+seed*2);
+    pts.push((cx+Math.cos(a)*rad*w).toFixed(1)+","+(cy+Math.sin(a)*rad*w).toFixed(1));
+  }
+  return "M"+pts.join("L")+"Z";
+}
+function drawMap(){
+  const host=$("#mapwrap"); const w=host.clientWidth; if(!w) return;
+  const n=DATA.length, wide=w>=560, cols=3, rows=Math.ceil(n/cols);
+  const W=wide?720:400, H=wide?120+(rows-1)*180+100:100+(n-1)*93+80, R=wide?62:52;
+  const pos=DATA.map((_,i) => {
+    if(wide){ const row=Math.floor(i/cols); let col=i%cols; if(row%2) col=cols-1-col; return [120+col*240,120+row*180]; }
+    return [i%2?295:105,100+i*93];
+  });
+  const gaps=wide?[16,34,52]:[12,24,36];
+  let s='<svg id="map" viewBox="0 0 '+W+' '+H+'" role="group" aria-label="Karte mit allen Fächern">';
+  pos.forEach((p,i) => gaps.forEach((g,j) => { s+='<path class="contour" d="'+blob(p[0],p[1],R+g,i*1.7+j)+'"/>'; }));
+  s+='<path class="trail" d="M'+pos.map(p => p[0]+","+p[1]).join("L")+'"/>';
+  DATA.forEach((r,i) => {
+    const x=pos[i][0], y=pos[i][1], c=cnt(r), f=c.t?c.d/c.t:0, rho=R+7, circ=2*Math.PI*rho;
+    const lines=r.short, base=y-(lines.length===2?10:2);
+    const sel=(state.region===r.id && state.view!=="home" && state.view!=="search");
+    s+='<g class="node'+(sel?" sel":"")+'" tabindex="0" role="button" data-id="'+r.id+'" aria-label="'+esc(r.name)+', '+c.d+' von '+c.t+' geschafft" style="--c:var(--c-'+r.id+')">';
+    s+='<path class="land" d="'+blob(x,y,R,i*2.3)+'"/>';
+    s+='<circle class="track" cx="'+x+'" cy="'+y+'" r="'+rho+'"/>';
+    s+='<circle class="ring" cx="'+x+'" cy="'+y+'" r="'+rho+'" stroke-dasharray="'+(circ*f).toFixed(1)+' '+circ.toFixed(1)+'" transform="rotate(-90 '+x+' '+y+')"/>';
+    lines.forEach((ln,k) => { s+='<text class="nm" x="'+x+'" y="'+(base+k*17)+'">'+esc(ln)+'</text>'; });
+    s+='<text class="ct" x="'+x+'" y="'+(y+R*0.55)+'">'+c.d+' / '+c.t+'</text></g>';
+  });
+  s+='<text class="flag" x="'+pos[0][0]+'" y="'+(pos[0][1]-R-18)+'">START</text></svg>';
+  host.innerHTML=s;
+}
+function updateTop(){
+  const t=quizTotals();
+  $("#pt").textContent = t.d+" von "+t.t+" Quizzen geschafft";
+  $("#pb").style.width = (t.t ? t.d/t.t*100 : 0)+"%";
+}
+
+/* ---------- Panel ---------- */
+function homeHtml(){
+  return '<h2>Los geht\'s</h2>'+
+  '<p>Tippe auf eine Insel, um ein Fach zu öffnen. Zu jedem Teilbereich gibt es ein Quiz mit '+QN+' Fragen. Bei mindestens '+PASS+' richtigen Antworten ist der Teilbereich geschafft. Bei jedem Versuch kommen andere Fragen. Der Ring um die Insel zeigt, wie viele Teilbereiche du schon geschafft hast.</p>'+
+  '<h3>Stundentafel der 2. Klasse</h3>'+
+  '<div class="hr">'+
+   '<div class="row"><span>Mathematik</span><b>4 Wochenstunden</b></div>'+
+   '<div class="row"><span>Geschichte und Politische Bildung</span><b>2 Wochenstunden</b></div>'+
+   '<div class="row"><span>Physik</span><b>1 Wochenstunde</b></div>'+
+   '<div class="row"><span>Digitale Grundbildung</span><b>1 Wochenstunde</b></div>'+
+  '</div>'+
+  '<p class="small muted">Alle anderen Fächer haben je nach Schule unterschiedliche Stundenzahlen.</p>'+
+  '<h3>Zwei Niveaus</h3>'+
+  '<p>In der 6. Schulstufe gibt es in Deutsch, Mathematik und der lebenden Fremdsprache die Leistungsniveaus „Standard“ und „Standard AHS“. Bei der Prüfungsschule MS1 Koppstraße klären, welches Niveau geprüft wird.</p>'+
+  '<h3>Was wird bei der Prüfung geprüft?</h3>'+
+  '<p class="small muted">Laut Merkblatt zur Externistenprüfung im häuslichen Unterricht:</p>'+
+  '<ul class="pts">'+
+   '<li>Geprüft wird der Lehrstoff aller Pflichtgegenstände der Schulstufe.</li>'+
+   '<li>Verbindliche Übungen und Freigegenstände werden nicht geprüft.</li>'+
+   '<li>Bewegung und Sport sowie Werken sind in der Regel ausgenommen.</li>'+
+   '<li>Religion nur auf Anmeldung.</li>'+
+   '<li>Der Prüfungsstoff wird vorab nicht eingeschränkt.</li>'+
+   '<li>Ein „Nicht genügend“ in einem Pflichtgegenstand bedeutet „nicht bestanden“.</li>'+
+  '</ul>'+
+  '<div class="note">Das Merkblatt stammt von der Bildungsdirektion Steiermark. Für Wien bitte an der MS1 Koppstraße bestätigen lassen. Die Quizfragen sind eine Übung, sie ersetzen nicht die Prüfung. Die Themen folgen dem üblichen Aufbau der 6. Schulstufe und sind keine wörtliche Abschrift des Lehrplans.</div>'+
+  '<h3>Quellen</h3>'+
+  '<ul class="links">'+
+   '<li><a href="https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20007850" target="_blank" rel="noopener">Lehrpläne der Mittelschulen (RIS)</a></li>'+
+   '<li><a href="https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40247643/NOR40247643.html" target="_blank" rel="noopener">Schulorganisationsgesetz § 21b (RIS)</a></li>'+
+   '<li><a href="https://rundschreiben.bmbwf.gv.at/download/01_2024_beilage_externistenpr_fung_hu_skriptum_bdst.pdf" target="_blank" rel="noopener">Externistenprüfung im häuslichen Unterricht (Merkblatt, BMBWF-Rundschreiben)</a></li>'+
+   '<li><a href="https://www.bildung-wien.gv.at/dam/jcr:cacd17b3-8a2d-40cb-a218-c8a53b758645/NEU_Anzeige%20HU%20ab%20M_rz%202024.pdf" target="_blank" rel="noopener">Anzeige häuslicher Unterricht (Bildungsdirektion Wien)</a></li>'+
+  '</ul>';
+}
+function regionHead(r,c,label){
+  let h='<button class="back" type="button" data-back>← Alle Fächer</button>';
+  h+='<div class="head"><span class="swatch"></span><h2>'+esc(r.name)+'</h2></div>';
+  h+='<div class="chips">'+(r.hours?'<span class="chip">'+esc(r.hours)+'</span>':'')+(r.level?'<span class="chip">Niveau: Standard / Standard AHS</span>':'')+'<span class="chip" id="rc">'+c.d+' von '+c.t+' '+label+'</span></div>';
+  h+='<div class="bar" style="margin-top:12px"><i id="rb" style="width:'+(c.t?c.d/c.t*100:0)+'%"></i></div>';
+  h+='<div class="note">'+esc(r.note)+'</div>';
+  if(r.books && r.books.length){
+    h+='<h3>Schulbücher</h3><ul class="books">';
+    r.books.forEach(b => { h+='<li><b>'+esc(b.t)+'</b><span>'+esc(b.d)+'</span></li>'; });
+    h+='</ul>';
+  }
+  return h;
+}
+function regionHtml(r){
+  const c=cnt(r);
+  if(r.orga){
+    let h=regionHead(r,c,"erledigt")+'<div class="tbs">';
+    r.tb.forEach(b => {
+      let k=0; b.items.forEach((_,i) => { if(done[ckey(r,b,i)]) k++; });
+      h+='<details class="tb" data-tb="'+b.id+'"'+(state.focusTb===b.id?" open":"")+'><summary><span class="t">'+esc(b.title)+'</span><span class="n" data-n="'+b.id+'">'+k+'/'+b.items.length+'</span></summary><div class="tbbody"><ul class="items">';
+      b.items.forEach((it,i) => { const id=ckey(r,b,i); h+='<li><label><input type="checkbox" data-k="'+id+'" data-tb="'+b.id+'"'+(done[id]?" checked":"")+'><span>'+esc(it)+'</span></label></li>'; });
+      h+='</ul>'+(b.tip?'<p class="tip"><b>Tipp:</b> '+esc(b.tip)+'</p>':'')+'</div></details>';
+    });
+    return h+'</div>';
+  }
+  let h=regionHead(r,c,"geschafft")+'<div class="tbs">';
+  r.tb.forEach(b => {
+    const rec=done[qkey(r,b)];
+    const badge = rec ? (rec.passed ? '<span class="badge ok">✓ Geschafft · beste '+rec.best+'/'+QN+'</span>' : '<span class="badge">Beste '+rec.best+'/'+QN+'</span>') : '<span class="badge">Noch offen</span>';
+    h+='<div class="tbcard'+(rec&&rec.passed?" ok":"")+'" data-tb="'+b.id+'"><div class="tbtop"><h3>'+esc(b.title)+'</h3>'+badge+'</div>';
+    h+='<div><button class="go" type="button" data-start="'+b.id+'">'+(rec?"Quiz wiederholen":"Quiz starten")+'</button></div>';
+    h+='<details class="can"'+(state.focusTb===b.id?" open":"")+'><summary>Das solltest du können</summary><ul>'+b.items.map(it => '<li>'+esc(it)+'</li>').join("")+'</ul>'+(b.tip?'<p class="tip"><b>Tipp:</b> '+esc(b.tip)+'</p>':'')+'</details></div>';
+  });
+  return h+'</div>';
+}
+function quizHtml(){
+  const qz=state.quiz, r=byId(qz.rid), b=r.tb.find(x => x.id===qz.tid);
+  if(qz.i>=qz.qs.length) return resultHtml(qz,r,b);
+  const q=qz.qs[qz.i];
+  let h='<div class="qhead"><button class="back" type="button" data-quit>← Abbrechen</button><span class="muted small">'+esc(r.name)+' · '+esc(b.title)+'</span></div>';
+  h+='<div class="dots" aria-hidden="true">'+qz.qs.map((_,k) => '<span class="dot'+(k<qz.res.length?(qz.res[k].ok?" ok":" bad"):(k===qz.i?" cur":""))+'"></span>').join("")+'</div>';
+  h+='<p class="muted small" style="margin-top:8px">Frage '+(qz.i+1)+' von '+qz.qs.length+'</p>';
+  if(qz.txt) h+='<div class="passage">'+esc(qz.txt)+'</div>';
+  h+='<p class="qtext">'+esc(q.q)+'</p>';
+  const fb = qz.phase==="fb";
+  if(q.opts){
+    h+='<div class="opts">';
+    q.opts.forEach((o,k) => {
+      let cl="opt"; if(fb){ if(o.ok) cl+=" right"; else if(k===qz.given) cl+=" wrong"; }
+      h+='<button type="button" class="'+cl+'" data-opt="'+k+'"'+(fb?" disabled":"")+'>'+esc(o.t)+'</button>';
+    });
+    h+='</div>';
+  } else {
+    const cl = fb ? (qz.ok?"right":"wrong") : "";
+    h+='<div class="numrow"><label class="sr" for="ans">Deine Antwort</label><input id="ans" type="text" inputmode="text" autocomplete="off" class="'+cl+'"'+(fb?' value="'+esc(String(qz.given))+'" disabled':' data-focus')+'>'+(q.u?'<span>'+esc(q.u)+'</span>':'')+(fb?'':'<button type="button" class="go" data-check>Prüfen</button>')+'</div>';
+  }
+  if(fb){
+    const last = qz.i===qz.qs.length-1;
+    h+='<div class="fb '+(qz.ok?"ok":"bad")+'" role="status"><b class="'+(qz.ok?"ok":"bad")+'">'+(qz.ok?"✓ Richtig!":"✗ Leider falsch.")+'</b>'+(qz.ok?'':'<p>Richtig ist: <b>'+esc(rightText(q))+'</b></p>')+(q.e?'<p>'+esc(q.e)+'</p>':'')+'</div>';
+    h+='<div class="nextrow"><button type="button" class="go" data-next data-focus>'+(last?"Ergebnis ansehen":"Weiter")+'</button></div>';
+  }
+  return h;
+}
+function resultHtml(qz,r,b){
+  const ok=qz.score>=PASS, rec=done[qkey(r,b)];
+  let h='<button class="back" type="button" data-quit>← Zurück zum Fach</button>';
+  h+='<h2>'+esc(b.title)+'</h2>';
+  h+='<p class="score">'+qz.score+' von '+qz.qs.length+'</p>';
+  h+='<div class="fb '+(ok?"ok":"bad")+'" role="status"><b class="'+(ok?"ok":"bad")+'">'+(ok?"✓ Geschafft!":"Noch nicht ganz.")+'</b><p>'+(ok?"Dieser Teilbereich zählt jetzt als geschafft. Dein bester Versuch: "+rec.best+" von "+QN+".":"Ab "+PASS+" richtigen Antworten ist der Teilbereich geschafft. Schau dir die Fehler an und versuch es gleich noch einmal.")+'</p></div>';
+  const wrong=qz.res.filter(x => !x.ok);
+  if(wrong.length){
+    h+='<h3>Das schauen wir uns noch einmal an</h3><ul class="review">';
+    wrong.forEach(x => { h+='<li><b>'+esc(x.q)+'</b><small>Deine Antwort: '+esc(x.shown)+'</small><small>Richtig: '+esc(x.right)+(x.e?' · '+esc(x.e):'')+'</small></li>'; });
+    h+='</ul>';
+  }
+  h+='<div class="nextrow"><button type="button" class="go" data-again data-focus>Nochmal versuchen</button><button type="button" class="go ghost" data-quit>Zurück zum Fach</button></div>';
+  return h;
+}
+function searchHtml(q){
+  const ql=q.toLowerCase(); let out=[], n=0;
+  DATA.forEach(r => r.tb.forEach(b => {
+    const hits=b.items.filter(it => it.toLowerCase().includes(ql));
+    const tipHit=b.tip && b.tip.toLowerCase().includes(ql);
+    if(b.title.toLowerCase().includes(ql) || hits.length || tipHit){
+      n++; const sub=hits.length?hits.slice(0,2).join(" · "):(tipHit?b.tip:"");
+      out.push('<button class="res" type="button" data-go="'+r.id+'" data-tb="'+b.id+'"><b>'+esc(b.title)+'</b> <span class="muted">in '+esc(r.name)+'</span>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</button>');
+    }
+  }));
+  return '<button class="back" type="button" data-back>← Zurück zur Karte</button><h2>Suche</h2><p class="muted">'+n+' Treffer für „'+esc(q)+'“</p>'+(out.join("")||'<p>Nichts gefunden. Versuche einen kürzeren Begriff.</p>');
+}
+function drawPanel(){
+  const p=$("#panel");
+  if(state.view==="quiz"){ p.style.setProperty("--c","var(--c-"+state.quiz.rid+")"); p.innerHTML=quizHtml(); }
+  else if(state.view==="region"){ p.style.setProperty("--c","var(--c-"+state.region+")"); p.innerHTML=regionHtml(byId(state.region)); }
+  else if(state.view==="search"){ p.style.setProperty("--c","var(--accent)"); p.innerHTML=searchHtml(state.q); }
+  else { p.style.setProperty("--c","var(--accent)"); p.innerHTML=homeHtml(); }
+}
+function render(){ $("#layout").dataset.view=state.view; drawMap(); drawPanel(); updateTop(); if(state.view==="quiz") focusPrimary(); }
+
+function go(id,tb){
+  state.view="region"; state.region=id; state.focusTb=tb||null; state.q=""; state.quiz=null; $("#q").value="";
+  try{ history.replaceState(null,"","#"+id); }catch(e){}
+  render();
+  if(tb){ const el=document.querySelector('[data-tb="'+tb+'"]'); if(el) el.scrollIntoView({block:"start"}); }
+  else $("#panel").scrollIntoView({block:"start"});
+}
+function home(){
+  state.view="home"; state.region=null; state.q=""; state.quiz=null; $("#q").value="";
+  try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){}
+  render();
+}
+
+/* ---------- Ereignisse ---------- */
+$("#mapwrap").addEventListener("click", e => { const n=e.target.closest(".node"); if(n) go(n.dataset.id); });
+$("#mapwrap").addEventListener("keydown", e => { if(e.key==="Enter"||e.key===" "){ const n=e.target.closest(".node"); if(n){ e.preventDefault(); go(n.dataset.id); } } });
+$("#panel").addEventListener("click", e => {
+  const t=e.target;
+  if(t.closest("[data-back]")){ home(); return; }
+  if(t.closest("[data-quit]")){ go(state.quiz?state.quiz.rid:state.region); return; }
+  const st=t.closest("[data-start]"); if(st){ startQuiz(state.region,st.dataset.start); return; }
+  if(t.closest("[data-again]")){ startQuiz(state.quiz.rid,state.quiz.tid); return; }
+  const op=t.closest("[data-opt]"); if(op){ answer(Number(op.dataset.opt)); return; }
+  if(t.closest("[data-check]")){ answer($("#ans").value); return; }
+  if(t.closest("[data-next]")){ nextQ(); return; }
+  const g=t.closest("[data-go]"); if(g) go(g.dataset.go,g.dataset.tb);
+});
+$("#panel").addEventListener("keydown", e => { if(e.key==="Enter" && e.target.id==="ans"){ e.preventDefault(); answer(e.target.value); } });
+$("#panel").addEventListener("change", e => {
+  const cb=e.target.closest("input[data-k]"); if(!cb) return;
+  if(cb.checked) done[cb.dataset.k]=1; else delete done[cb.dataset.k];
+  save();
+  const r=byId(state.region), c=cnt(r), b=r.tb.find(x => x.id===cb.dataset.tb);
+  let k=0; b.items.forEach((_,i) => { if(done[ckey(r,b,i)]) k++; });
+  $("#rc").textContent=c.d+" von "+c.t+" erledigt"; $("#rb").style.width=(c.t?c.d/c.t*100:0)+"%";
+  const nEl=document.querySelector('[data-n="'+b.id+'"]'); if(nEl) nEl.textContent=k+"/"+b.items.length;
+  drawMap();
+});
+$("#q").addEventListener("input", e => {
+  const v=e.target.value.trim();
+  if(v.length>=2){ state.view="search"; state.q=v; state.quiz=null; render(); }
+  else if(state.view==="search"){ state.view="home"; state.q=""; render(); }
+});
+let resetTimer=null;
+$("#reset").addEventListener("click", e => {
+  const b=e.currentTarget;
+  if(b.dataset.armed){
+    done={}; save(); clearTimeout(resetTimer);
+    b.textContent="Fortschritt zurücksetzen"; b.classList.remove("warn"); delete b.dataset.armed;
+    if(state.view==="quiz"){ state.view="region"; state.quiz=null; }
+    render();
+  } else {
+    b.dataset.armed="1"; b.textContent="Wirklich alles löschen? Nochmal tippen"; b.classList.add("warn");
+    resetTimer=setTimeout(() => { b.textContent="Fortschritt zurücksetzen"; b.classList.remove("warn"); delete b.dataset.armed; },5000);
+  }
+});
+let lastW=0;
+if(window.ResizeObserver){ new ResizeObserver(() => { const w=$("#mapwrap").clientWidth; if(w && Math.abs(w-lastW)>1){ lastW=w; drawMap(); } }).observe($("#mapwrap")); }
+(function init(){
+  const h=(location.hash||"").replace("#","");
+  if(h && byId(h)){ state.view="region"; state.region=h; }
+  render();
+})();
+</script>
+<script src="sync.js" data-kind="nathanael"></script>
+</body>
+</html>

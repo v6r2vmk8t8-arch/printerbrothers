@@ -54,3 +54,11 @@ Einmalig in Netlify einrichten:
    → „Add notification“ → „Email notification“ → Formular `druckidee`, Adresse eintragen
 Alle Anfragen samt Fotos stehen dann unter **Forms → druckidee**. Antworten einfach an die
 E-Mail-Adresse, die der Kunde angegeben hat.
+
+## Lernlandkarten (Marlon und Nathanael)
+Im Admin auf den Tab **Lernen** tippen → Lernlandkarte öffnen. Unten links steht, ob der Fortschritt
+gespeichert ist („Gespeichert“). Quiz-Ergebnisse und Häkchen liegen auf dem Server (Netlify Blobs,
+Speicher `lernen`) – damit sieht man denselben Stand auf Handy, Tablet und Computer.
+- Die Karte im selben Tab öffnen, in dem man im Admin angemeldet ist (sonst „Nicht angemeldet“).
+- Ohne Internet wird im Gerät weitergespeichert und beim nächsten Öffnen nachgeschickt.
+- Dateien: `public/admin/lernen/marlon.html`, `nathanael.html`, `sync.js`.
