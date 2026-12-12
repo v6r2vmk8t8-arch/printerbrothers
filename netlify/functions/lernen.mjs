@@ -1,9 +1,11 @@
 // Admin: Fortschritt der Lernlandkarten (Netlify Blobs, Speicher "lernen")
 //   GET  /api/lernen/<kind>  → { data, updatedAt }   (data = null, wenn noch nichts gespeichert)
 //   PUT  /api/lernen/<kind>  ← { ...Fortschritt }
+//   GET  /api/lernen/avatar/<kind> → Foto (WebP)
 // Nur mit Admin-Login (Passwort oder API-Schlüssel).
 import { getStore } from "@netlify/blobs";
 import { checkAuth, json } from "../lib/shop.mjs";
+import AVATARE from "../lib/avatare.mjs";
 
 const KINDS = ["marlon", "nathanael"];
 const MAX_BYTES = 200 * 1024;
@@ -31,6 +33,13 @@ export default async (req) => {
   const denied = await checkAuth(req);
   if (denied) return denied;
   const kind = new URL(req.url).pathname.replace(/^\/api\/lernen\/?/, "").replace(/\/$/, "");
+  const av = kind.match(/^avatar\/([a-z]+)$/);
+  if (av && req.method === "GET") {
+    if (!KINDS.includes(av[1])) return json({ error: "Unbekannt." }, 404);
+    return new Response(Buffer.from(AVATARE[av[1]], "base64"), {
+      headers: { "content-type": "image/webp", "cache-control": "private, max-age=86400" },
+    });
+  }
   if (!KINDS.includes(kind)) return json({ error: "Unbekannte Lernlandkarte." }, 404);
   const key = "p/" + kind + ".json";
 

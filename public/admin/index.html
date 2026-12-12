@@ -326,12 +326,12 @@ details.fgroup .list{margin-top:8px}
       <p class="hint" style="margin:-6px 0 14px">Der Fortschritt (Quizze und Häkchen) wird hier gespeichert – auf jedem Gerät, auf dem ihr im Admin angemeldet seid.</p>
       <div class="list" id="lernenList">
         <a class="item lern-item" href="/admin/lernen/marlon.html" data-kind="marlon">
-          <div class="thumb lern-thumb"><img src="/admin/lernen/marlon.webp" alt="Marlon"></div>
+          <div class="thumb lern-thumb"><img alt="Marlon" hidden></div>
           <div class="meta"><b>Lernlandkarte Marlon</b><div class="sub"><span class="mono">3. Klasse Volksschule</span><span class="tag lern-tag" hidden></span></div></div>
           <div class="item-actions"><span class="chev" aria-hidden="true">›</span></div>
         </a>
         <a class="item lern-item" href="/admin/lernen/nathanael.html" data-kind="nathanael">
-          <div class="thumb lern-thumb"><img src="/admin/lernen/nathanael.webp" alt="Nathanael"></div>
+          <div class="thumb lern-thumb"><img alt="Nathanael" hidden></div>
           <div class="meta"><b>Lernlandkarte Nathanael</b><div class="sub"><span class="mono">2. Klasse Mittelschule</span><span class="tag lern-tag" hidden></span></div></div>
           <div class="item-actions"><span class="chev" aria-hidden="true">›</span></div>
         </a>
@@ -1035,7 +1035,10 @@ details.fgroup .list{margin-top:8px}
   /* ---------- Lernen ---------- */
   function refreshLernen(){
     document.querySelectorAll('.lern-item').forEach(function(a){
-      var tag = a.querySelector('.lern-tag');
+      var tag = a.querySelector('.lern-tag'), img = a.querySelector('.lern-thumb img');
+      if(img.hidden) fetch('/api/lernen/avatar/' + a.dataset.kind, { headers: { 'x-admin-password': pw } })
+        .then(function(r){ return r.ok ? r.blob() : null; })
+        .then(function(bl){ if(bl){ img.src = URL.createObjectURL(bl); img.hidden = false; } }).catch(function(){});
       fetch('/api/lernen/' + a.dataset.kind, { headers: { 'x-admin-password': pw } })
         .then(function(r){ return r.ok ? r.json() : null; })
         .then(function(res){

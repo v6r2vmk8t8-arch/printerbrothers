@@ -74,6 +74,10 @@
   addEventListener('pagehide', function () { if (timer) pushNow(true); });
 
   /* ---------- Laden ---------- */
+  var av = document.getElementById('pbAvatar');
+  if (av && pw) fetch('/api/lernen/avatar/' + kind, { headers: { 'x-admin-password': pw } })
+    .then(function (r) { return r.ok ? r.blob() : null; })
+    .then(function (bl) { if (bl) { av.src = URL.createObjectURL(bl); av.hidden = false; } }).catch(function () {});
   if (!pw) { status('off', 'Nicht angemeldet – Fortschritt nur auf diesem Gerät', '← Anmelden'); return; }
   status('busy', 'Lädt …');
   if (isDirty()) { pushNow(); return; }   // Änderungen von unterwegs zuerst hochladen
