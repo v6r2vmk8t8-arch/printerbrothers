@@ -77,3 +77,9 @@ Speicher `lernen`) – damit sieht man denselben Stand auf Handy, Tablet und Com
   teilerpaare, gruppen, stellenwert, winkel, rechteck, dreieck, symmetrie, uhr, lineal, koerper,
   saeulen, prozent, schatten, reflexion, brechung, teilchen, aggregat, welle, kompass,
   wasserkreislauf, magnet. Die erlaubten Angaben stehen jeweils als Kommentar über der Grafik.
+- **Übungen:** Am Ende jedes Lernstoffs gibt es ein Kapitel „Übungen“ mit aufklappbaren Lösungen
+  und dem Knopf „Alle Lösungen“. Dateien: `ueben-marlon.js`, `ueben-nathanael.js` (Mathe, Deutsch,
+  Englisch), `ueben-nathanael-2.js` (übrige Fächer). Eine Aufgabe schreibt man so:
+  `<li>Aufgabe || Lösung</li>`, eine schwierigere mit `<li class="plus">` (Abzeichen „Profi“).
+  Teilaufgaben trennt man mit ` ;; ` – sie werden als a), b), c) angezeigt, in Aufgabe und Lösung gleich.
+- **Achtung-Box:** `<div class="achtung">…</div>` zeigt einen typischen Fehler rot umrandet an.

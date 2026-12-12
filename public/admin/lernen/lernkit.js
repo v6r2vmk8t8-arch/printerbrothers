@@ -5,6 +5,7 @@
    Wird VOR dem Hauptskript der Lernlandkarte geladen. Inhalte: lernstoff-<name>.js (window.LERN).
    In Lernstoff-Texten erzeugt [[name]] ein Icon, [[ok]] / [[no]] ein grünes Häkchen / rotes Kreuz. */
 window.LERN = window.LERN || {};
+window.LERN_UEB = window.LERN_UEB || {};   /* Übungen je Thema: <li>Aufgabe || Lösung</li>, <li class="plus"> = Profi-Aufgabe */
 
 /* ---------- Icons ---------- */
 var LK_ICONS = {
@@ -28,6 +29,9 @@ var LK_ICONS = {
   "bookmark": '<path d="M6.5 3.5h11v17L12 16.5l-5.5 4z"/>',
   "pencil": '<path d="M4 20l1-4.5L15.4 5.1a2.1 2.1 0 0 1 3 3L8 18.5zM13.5 7l3 3"/>',
   "bulb": '<path d="M9.5 18h5M10.5 21h3M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/>',
+  "alert": '<path d="M12 4.2L2.8 19.5h18.4zM12 10v4.5M12 17.2v.1"/>',
+  "star": '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/>',
+  "chevron-down": '<path d="M6 9.5l6 6 6-6"/>',
   "target": '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
   "flag": '<path d="M5 21V4M5 4.5h11l-2 3.5 2 3.5H5"/>',
 
@@ -144,6 +148,31 @@ function ic(name, cls) {
     ':root[data-theme="dark"]{--g2:#FFA94D}',
     '#panel[style*="c-sachunterricht"],#panel[style*="c-digital"]{--g2:#1971C2}',
     '@media (prefers-color-scheme:dark){#panel[style*="c-sachunterricht"],#panel[style*="c-digital"]{--g2:#74C0FC}}',
+    /* Übungen */
+    '.lern .ueb{background:var(--surface);border:1px solid color-mix(in oklab,var(--c) 35%,var(--line));border-top:4px solid var(--c)}',
+    '.lern .ueb .lbl{color:var(--c)}.lern .ueb .lbl .sp{flex:1}',
+    '.lern .allsol{all:unset;cursor:pointer;font:600 .8rem var(--body);letter-spacing:0;text-transform:none;color:var(--c);padding:3px 10px;border:1px solid color-mix(in oklab,var(--c) 40%,var(--line));border-radius:999px}',
+    '.lern .allsol:hover{background:color-mix(in oklab,var(--c) 10%,transparent)}.lern .allsol:focus-visible{outline:2px solid var(--accent);outline-offset:2px}',
+    '.lern .subs{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:2px}',
+    '.lern .sub{display:inline-block}.lern .sub>b:first-child{color:var(--c);font-weight:700;margin-right:.15em}',
+    '.lern .uhint{margin:0 0 4px;font-size:.88rem;color:var(--muted)}',
+    '.lern .ueb ol{list-style:none;padding:0;margin:0;counter-reset:u}',
+    '.lern .ueb li{counter-increment:u;position:relative;padding:12px 0 12px 42px;margin:0;border-top:1px dashed var(--line)}',
+    '.lern .ueb li::before{content:counter(u);position:absolute;left:0;top:11px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 .8rem var(--mono);color:var(--c);background:color-mix(in oklab,var(--c) 13%,var(--surface))}',
+    '.lern .ueb li.plus::before{color:#fff;background:var(--c)}',
+    '.lern .ueb .tag{display:inline-flex;align-items:center;gap:.3em;margin-right:.5em;padding:0 .5em;border-radius:999px;font:700 .72rem/1.7 var(--body);letter-spacing:.04em;text-transform:uppercase;color:var(--c);background:color-mix(in oklab,var(--c) 12%,transparent);vertical-align:.1em}',
+    '.lern .ueb .tag .ic{width:1.1em;height:1.1em}',
+    '.lern .ueb details{margin-top:6px}',
+    '.lern .ueb summary{display:inline-flex;align-items:center;gap:.35em;cursor:pointer;list-style:none;font-size:.9rem;font-weight:600;color:var(--c);border-radius:6px}',
+    '.lern .ueb summary::-webkit-details-marker{display:none}',
+    '.lern .ueb summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}',
+    '.lern .ueb summary .ic{width:1.1em;height:1.1em;transition:transform .15s}',
+    '.lern .ueb details[open] summary .ic{transform:rotate(180deg)}',
+    '.lern .ueb .s2,.lern .ueb details[open] .s1{display:none}.lern .ueb details[open] .s2{display:inline}',
+    '.lern .ueb .ua{margin-top:8px;padding:8px 12px;border-left:3px solid var(--ok);border-radius:0 8px 8px 0;background:color-mix(in oklab,var(--ok) 9%,var(--surface))}',
+    '.lern .achtung{background:color-mix(in oklab,var(--bad) 7%,var(--surface));border:1px solid color-mix(in oklab,var(--bad) 28%,var(--line));border-left:4px solid var(--bad)}',
+    '.lern .achtung .lbl{color:var(--bad)}.lern .achtung .lbl .ic{color:var(--bad)}',
+    '@media print{.lern .ueb details>*{display:block}}',
     /* Brüche */
     '.lern :is(p,li,td,th,.box):has(.frac){line-height:2.15}',
     '.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.08;font-size:.84em;margin:-.3em .12em 0;font-variant-numeric:lining-nums tabular-nums}',
@@ -185,6 +214,13 @@ function ic(name, cls) {
 
 /* Sprung zu einem Abschnitt (Inhaltsübersicht) */
 document.addEventListener('click', function (e) {
+  var t = e.target.closest && e.target.closest('[data-allsol]');
+  if (t) {
+    var ds = t.closest('.ueb').querySelectorAll('details'), open = [].some.call(ds, function (d) { return !d.open; });
+    [].forEach.call(ds, function (d) { d.open = open; });
+    t.textContent = open ? 'Lösungen ausblenden' : 'Alle Lösungen';
+    return;
+  }
   var j = e.target.closest && e.target.closest('[data-jump]');
   if (!j) return;
   var el = document.getElementById(j.dataset.jump);
@@ -199,6 +235,16 @@ function lernBtn(r, b) {
 }
 
 /* Bausteine und Platzhalter im Lernstoff-HTML aufbereiten */
+/* Teilaufgaben: „Rechne: 7 · 8 ;; 6 · 9“ → a) 7 · 8   b) 6 · 9  (in Aufgabe und Lösung gleich) */
+function subs(t, isQ) {
+  if (t.indexOf(';;') < 0) return t;
+  var p = t.split(';;'), head = '', m = p[0].match(/^([\s\S]*?(?:[:?]|\.(?=\s)))\s+([\s\S]+)$/);
+  if (isQ && m && /[A-Za-zÄÖÜäöüß]/.test(m[1]) && !/\d\s*:$/.test(m[1])) { head = m[1] + ' '; p[0] = m[2]; }
+  return head + '<span class="subs">' + p.map(function (x, i) {
+    return '<span class="sub"><b>' + String.fromCharCode(97 + i) + ')</b> ' + x.trim() + '</span>';
+  }).join('') + '</span>';
+}
+
 function lernPrep(html) {
   var n = 0, toc = [];
   html = html
@@ -207,6 +253,16 @@ function lernPrep(html) {
       var body = window.LG && LG[g] ? LG[g](args) : '';
       return '<figure class="fig">' + body + (cap ? '<figcaption>' + cap + '</figcaption>' : '') + '</figure>';
     })
+    .replace(/<div class="ueb">([\s\S]*?)<\/div>/g, function (m, body) {
+      var items = [], re = /<li( class="plus")?>([\s\S]*?)<\/li>/g, x;
+      while ((x = re.exec(body))) {
+        var parts = x[2].split('||'), q = subs(parts[0].trim(), 1), a = subs((parts[1] || '').trim());
+        items.push('<li' + (x[1] ? ' class="plus"' : '') + '><div class="uq">' + (x[1] ? '<span class="tag">' + ic('star') + 'Profi</span>' : '') + q + '</div>' +
+          (a ? '<details><summary>' + ic('chevron-down') + '<span class="s1">Lösung zeigen</span><span class="s2">Lösung ausblenden</span></summary><div class="ua">' + a + '</div></details>' : '') + '</li>');
+      }
+      return '<div class="box ueb"><div class="lbl">' + ic('target') + 'Üben<span class="sp"></span><button type="button" class="allsol" data-allsol>Alle Lösungen</button></div>' +
+        '<p class="uhint">Erst selbst rechnen oder überlegen, dann aufklappen und vergleichen.</p><ol>' + items.join('') + '</ol></div>';
+    })
     .replace(/\{(\d+) (\d+)\/(\d+)\}/g, '$1<span class="frac"><span>$2</span><span>$3</span></span>')
     .replace(/\{(\d+)\/(\d+)\}/g, '<span class="frac"><span>$1</span><span>$2</span></span>')
     .replace(/\[\[ok\]\]/g, ic('check', 'ok'))
@@ -214,6 +270,7 @@ function lernPrep(html) {
     .replace(/\[\[([a-z-]+)\]\]/g, function (m, k) { return ic(k, 'pic'); })
     .replace(/<div class="merk">/g, '<div class="box merk"><span class="lbl">' + ic('bookmark') + 'Merke</span>')
     .replace(/<div class="bsp">/g, '<div class="box bsp"><span class="lbl">' + ic('pencil') + 'Beispiel</span>')
+    .replace(/<div class="achtung">/g, '<div class="box achtung"><span class="lbl">' + ic('alert') + 'Achtung, häufiger Fehler</span>')
     .replace(/<div class="tipp">/g, '<div class="box tipp"><span class="lbl">' + ic('bulb') + 'Tipp</span>')
     .replace(/<h4>([\s\S]*?)<\/h4>/g, function (m, t) {
       n++; toc.push(t.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&'));
@@ -226,12 +283,13 @@ function lernHtml(r, b) {
   var list = r.tb.filter(function (x) { return LERN[lernKey(r, x)]; });
   var i = list.indexOf(b), prev = list[i - 1], next = list[i + 1];
   var raw = LERN[lernKey(r, b)] || '<p>Für dieses Thema gibt es noch keinen Lernstoff.</p>';
-  var L = lernPrep(raw);
+  var ueb = LERN_UEB[lernKey(r, b)], nU = ueb ? (ueb.match(/<li[ >]/g) || []).length : 0;
+  var L = lernPrep(raw + (ueb ? '<h4>Übungen</h4><div class="ueb">' + ueb + '</div>' : ''));
   var words = raw.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
   var mins = Math.max(1, Math.round(words / 150));
   var h = '<button class="back" type="button" data-quit>' + ic('arrow-left') + 'Zurück zum Fach</button>';
   h += '<header class="lhead"><span class="tile lg">' + ic(r.id) + '</span><div><p class="kick">Lernstoff · ' + esc(r.name) + '</p><h2>' + esc(b.title) + '</h2></div></header>';
-  h += '<p class="lmeta"><span>' + ic('clock') + 'ca. ' + mins + ' Min. Lesezeit</span><span>' + ic('list') + L.toc.length + ' Abschnitte</span></p>';
+  h += '<p class="lmeta"><span>' + ic('clock') + 'ca. ' + mins + ' Min. Lesezeit</span><span>' + ic('list') + L.toc.length + ' Abschnitte</span>' + (nU ? '<span>' + ic('target') + nU + ' Übungen</span>' : '') + '</p>';
   if (L.toc.length > 2) {
     h += '<nav class="toc" aria-label="Inhalt"><b>' + ic('list') + 'In diesem Kapitel</b><ol>' +
       L.toc.map(function (t, k) { return '<li><button type="button" data-jump="ls-' + (k + 1) + '">' + esc(t) + '</button></li>'; }).join('') + '</ol></nav>';

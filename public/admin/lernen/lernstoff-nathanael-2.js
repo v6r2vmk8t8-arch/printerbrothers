@@ -383,7 +383,10 @@ window.LERN = Object.assign(window.LERN || {}, {
 <tr><th>Zeit (min)</th><td>0</td><td>2</td><td>4</td><td>6</td></tr>
 <tr><th>Temperatur (°C)</th><td>20</td><td>35</td><td>48</td><td>59</td></tr>
 </table>
-<p>Einheiten gehören in die Kopfzeile. Aus der Tabelle kann man ein Diagramm zeichnen.</p>`,
+<p>Einheiten gehören in die Kopfzeile. Aus der Tabelle kann man ein Diagramm zeichnen.</p>
+<h4>Vom Messwert zum Diagramm</h4>
+<p>Aus der Tabelle oben kann man ein <b>Liniendiagramm</b> zeichnen: Die Zeit kommt nach rechts (x-Achse), die Temperatur nach oben (y-Achse). Jeder Messwert wird ein Punkt, dann verbindet man die Punkte.</p>
+<div class="tipp">Beschrifte beide Achsen mit <b>Größe und Einheit</b> – z. B. „Zeit in min“ – und wähle gleich große Abstände für gleich große Schritte.</div>`,
 
 "physik.waerme": `
 <h4>Temperatur und Wärme</h4>
@@ -411,7 +414,8 @@ window.LERN = Object.assign(window.LERN || {}, {
 <ul><li><b>Wärmeleitung:</b> Wärme wandert durch einen Stoff. Metalle leiten gut (Löffel im Tee wird heiß), Holz, Kunststoff, Wolle und vor allem <b>Luft</b> leiten schlecht.</li>
 <li><b>Wärmeströmung:</b> Warme Luft oder warmes Wasser steigt auf und nimmt die Wärme mit (Heizkörper).</li>
 <li><b>Wärmestrahlung:</b> Wärme kommt ohne Stoff an (Sonne, Lagerfeuer).</li></ul>
-<p><b>Wärmedämmung</b> nutzt schlechte Leiter mit eingeschlossener Luft: Styropor, Daunenjacke, Doppelfenster, Thermoskanne.</p>`,
+<p><b>Wärmedämmung</b> nutzt schlechte Leiter mit eingeschlossener Luft: Styropor, Daunenjacke, Doppelfenster, Thermoskanne.</p>
+<div class="achtung">Wärme und Temperatur sind nicht dasselbe: Ein Glas Tee und eine Badewanne mit 60 °C haben die gleiche Temperatur – aber in der Badewanne steckt viel mehr <b>Wärme</b>.</div>`,
 
 "physik.licht": `
 <h4>Lichtquellen und beleuchtete Körper</h4>
@@ -433,7 +437,8 @@ window.LERN = Object.assign(window.LERN || {}, {
 <h4>Brechung (Einstieg)</h4>
 <p>Wenn Licht schräg von einem Stoff in einen anderen geht (Luft → Wasser, Luft → Glas), ändert es seine Richtung: Es wird <b>gebrochen</b>.</p>
 <div class="fig" data-g="brechung" data-a='{}'>Beim Übergang in Wasser wird der Strahl zum Lot hin geknickt.</div>
-<ul><li>Ein Löffel im Wasserglas sieht geknickt aus.</li><li>Ein Bach wirkt weniger tief, als er ist.</li><li><b>Linsen</b> (Lupe, Brille) nutzen die Brechung. Im <b>Regenbogen</b> wird Sonnenlicht in Wassertropfen gebrochen und in seine Farben zerlegt.</li></ul>`,
+<ul><li>Ein Löffel im Wasserglas sieht geknickt aus.</li><li>Ein Bach wirkt weniger tief, als er ist.</li><li><b>Linsen</b> (Lupe, Brille) nutzen die Brechung. Im <b>Regenbogen</b> wird Sonnenlicht in Wassertropfen gebrochen und in seine Farben zerlegt.</li></ul>
+<div class="achtung">Beide Winkel werden zum <b>Lot</b> gemessen, nicht zur Spiegelfläche!</div>`,
 
 "physik.schall": `
 <h4>Wie Schall entsteht</h4>

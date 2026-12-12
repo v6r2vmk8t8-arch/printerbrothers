@@ -95,7 +95,8 @@ window.LERN = Object.assign(window.LERN || {}, {
 <p>Suche immer die <b>Grundform</b>: „Häuser“ findest du bei <b>Haus</b>, „lief“ bei <b>laufen</b>.</p>
 
 <h4>Richtig abschreiben</h4>
-<ol><li><b>Lesen:</b> Lies ein paar Wörter genau.</li><li><b>Merken:</b> Schau weg und sag sie dir leise vor.</li><li><b>Schreiben:</b> Schreibe sie auswendig auf.</li><li><b>Vergleichen:</b> Stimmt jeder Buchstabe? Hake ab.</li></ol>`,
+<ol><li><b>Lesen:</b> Lies ein paar Wörter genau.</li><li><b>Merken:</b> Schau weg und sag sie dir leise vor.</li><li><b>Schreiben:</b> Schreibe sie auswendig auf.</li><li><b>Vergleichen:</b> Stimmt jeder Buchstabe? Hake ab.</li></ol>
+<div class="merk">Nach <b>l, n, r</b> – das merke ja – steht nie <b>tz</b> und nie <b>ck</b>: Wolke, Bank, Herz, Pilz, stark.</div>`,
 
 "deutsch.sprachbetrachtung": `
 <h4>Nomen (Namenwörter)</h4>
@@ -131,7 +132,8 @@ window.LERN = Object.assign(window.LERN || {}, {
 
 <h4>Wortfamilie und Wortfeld</h4>
 <ul><li><b>Wortfamilie:</b> Wörter, die den gleichen Wortstamm haben: <b>fahr</b>en, Fahr­rad, Fahr­er, ab­fahr­en.</li>
-<li><b>Wortfeld:</b> Wörter, die Ähnliches bedeuten: gehen, laufen, rennen, schleichen, hüpfen.</li></ul>`,
+<li><b>Wortfeld:</b> Wörter, die Ähnliches bedeuten: gehen, laufen, rennen, schleichen, hüpfen.</li></ul>
+<div class="achtung">Nicht jedes Wort mit großem Anfangsbuchstaben ist ein Nomen: Am <b>Satzanfang</b> schreibt man jedes Wort groß. Mach die Artikelprobe!</div>`,
 
 /* ======================= MATHEMATIK ======================= */
 
@@ -156,6 +158,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <div class="fig" data-g="zahlenstrahl" data-a='{"a":340,"b":350,"t":1,"l":5,"p":[[347,"347",1]],"j":[[347,350,"aufrunden"]]}'>347 liegt näher bei 350 als bei 340 – darum wird aufgerundet.</div>
 <p><b>Auf Hunderter runden:</b> Schau auf die <b>Zehner</b>.</p>
 <div class="bsp">347 → 300 (4 Zehner → ab) · 362 → 400 (6 Zehner → auf)</div>
+<div class="achtung">Beim Runden auf Hunderter zählt <b>nur die Zehnerziffer</b>: 349 → 300 (4 Zehner → ab). Die 9 Einer sind dabei egal!</div>
 
 <h4>Vorgänger, Nachfolger, Nachbarzahlen</h4>
 <div class="bsp">Vorgänger von 500: <b>499</b> (eins weniger) · Nachfolger von 500: <b>501</b> (eins mehr)<br>Nachbarzehner von 347: <b>340</b> und <b>350</b> · Nachbarhunderter von 347: <b>300</b> und <b>400</b></div>`,
@@ -189,10 +192,16 @@ window.LERN = Object.assign(window.LERN || {}, {
 <li>Zehner: 7 + 1 = 8. 8 plus wie viel ist 3? Geht nicht – 8 plus <b>5</b> ist <b>13</b>. Schreibe 5, merke 1.</li>
 <li>Hunderter: 2 + 1 = 3. 3 plus <b>4</b> ist 7. Schreibe 4.</li></ol>
 <div class="tipp">Probe: 456 + 278 = 734 [[ok]]</div>
+<div class="achtung">Den <b>Übertrag</b> klein dazuschreiben und nicht vergessen! Und: Die Zahlen genau untereinander – Einer unter Einer. Bei 456 + 28 steht die 2 unter der 5, nicht unter der 4.</div>
 
 <h4>Erst schätzen, dann rechnen</h4>
 <p>Runde die Zahlen und rechne im Kopf. So merkst du, ob dein Ergebnis ungefähr stimmen kann.</p>
-<div class="bsp">398 + 213 ≈ 400 + 200 = 600 → das genaue Ergebnis 611 passt!</div>`,
+<div class="bsp">398 + 213 ≈ 400 + 200 = 600 → das genaue Ergebnis 611 passt!</div>
+<h4>Rechentricks</h4>
+<p><b>Nachbarzahlen nutzen:</b> Ist eine Zahl knapp vor einem Hunderter oder Zehner, rechnest du mit dem runden Wert und gleichst danach aus.</p>
+<div class="bsp">398 + 245 = 400 + 245 − 2 = 645 − 2 = <b>643</b><br>523 − 199 = 523 − 200 + 1 = 323 + 1 = <b>324</b></div>
+<p><b>Gleichsinnig verändern beim Minus:</b> Beide Zahlen um gleich viel größer oder kleiner machen – das Ergebnis bleibt gleich.</p>
+<div class="bsp">402 − 197 = 405 − 200 = <b>205</b> (beide + 3)</div>`,
 
 "mathe.malgeteilt": `
 <h4>Das kleine Einmaleins</h4>
@@ -220,6 +229,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <div class="bsp">29 : 4 = 7 Rest 1 → denn 7 · 4 = 28 und bis 29 fehlt noch 1.<br>Probe: 7 · 4 + 1 = 29 [[ok]]</div>
 <div class="fig" data-g="gruppen" data-a='{"n":29,"g":4}'>29 Punkte in Vierergruppen: 7 volle Gruppen, 1 Punkt bleibt übrig.</div>
 <div class="merk">Der Rest muss immer <b>kleiner</b> sein als die Zahl, durch die du teilst.</div>
+<div class="achtung">29 : 4 = 6 Rest 5 ist <b>falsch</b> – der Rest 5 ist größer als 4. Da passt noch eine Vierergruppe hinein: 7 Rest 1.</div>
 <p><b>Große Zahlen zerlegen:</b> 96 : 3 = 90 : 3 + 6 : 3 = 30 + 2 = <b>32</b></p>
 <p><b>Schriftlich teilen:</b></p>
 <pre class="calc">8 5 2 : 3 = 2 8 4
@@ -259,6 +269,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 </table>
 <div class="fig" data-g="uhr" data-a='{"t":["7:15","7:30","7:45"],"l":["viertel 8","halb 8","dreiviertel 8"]}'>Der lange Zeiger zeigt die Minuten, der kurze die Stunden.</div>
 <div class="bsp">Wie lange dauert es von 8:45 bis 10:15?<br>8:45 → 9:00 = 15 min, 9:00 → 10:00 = 1 h, 10:00 → 10:15 = 15 min → <b>1 h 30 min</b></div>
+<div class="achtung">Eine Stunde hat <b>60</b> Minuten, nicht 100! 8:45 + 30 min ist 9:15 – nicht „8:75“. Rechne bis zur vollen Stunde und dann weiter.</div>
 
 <h4>Der Kalender</h4>
 <p>1 Woche = 7 Tage · 1 Jahr = 12 Monate = 365 Tage (im Schaltjahr 366).</p>
@@ -296,6 +307,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <h4>Umfang</h4>
 <p>Der <b>Umfang</b> ist der Weg einmal ganz <b>rundherum</b>. Du zählst alle Seiten zusammen.</p>
 <div class="bsp">Rechteck 5 cm lang, 3 cm breit: 5 + 3 + 5 + 3 = <b>16 cm</b><br>Quadrat mit 4 cm Seite: 4 + 4 + 4 + 4 = 4 · 4 = <b>16 cm</b></div>
+<div class="achtung">Beim Umfang zählst du <b>alle vier</b> Seiten zusammen – nicht nur die zwei, die du siehst, wenn die Länge und Breite angegeben sind.</div>
 <div class="fig" data-g="rechteck" data-a='{"a":5,"b":3,"e":"cm","u":true}'>Beim Umfang gehst du einmal rundherum: 5 + 3 + 5 + 3 = 16 cm.</div>`,
 
 "mathe.sachrechnen": `
@@ -322,7 +334,15 @@ window.LERN = Object.assign(window.LERN || {}, {
 </table>
 <p>In einem <b>Säulendiagramm</b> zeigt jede Säule eine Zahl. Je höher die Säule, desto mehr. Lies zuerst, was unten und an der Seite steht.</p>
 <div class="fig" data-g="saeulen" data-a='{"d":[["Hund",9],["Katze",7],["Pferd",4]],"y":"Kinder"}'>Die Tabelle als Säulendiagramm: Die höchste Säule gewinnt.</div>
-<div class="bsp">Wie viele Kinder mehr mögen Hunde als Pferde? 9 − 4 = <b>5</b> Kinder.</div>`,
+<div class="bsp">Wie viele Kinder mehr mögen Hunde als Pferde? 9 − 4 = <b>5</b> Kinder.</div>
+<h4>Eine Aufgabe Schritt für Schritt</h4>
+<div class="bsp">Die 3. Klasse (24 Kinder) fährt in den Tiergarten. Der Eintritt kostet 5 € pro Kind. Die Klasse hat schon 80 € gesammelt. <u>Wie viel Geld fehlt noch?</u><br>
+<b>1. Was weiß ich?</b> 24 Kinder · 5 € pro Kind · 80 € gesammelt<br>
+<b>2. Was ist gefragt?</b> Wie viel fehlt?<br>
+<b>3. Rechnen:</b> 24 · 5 € = 120 € (alle zusammen) · 120 € − 80 € = 40 €<br>
+<b>4. Antwort:</b> Es fehlen noch <b>40 €</b>.<br>
+<b>5. Kann das stimmen?</b> 80 € sind weniger als 120 € – also muss noch etwas fehlen [[ok]]</div>
+<div class="achtung">Nicht einfach alle Zahlen zusammenzählen! Überlege zuerst, was in der Geschichte passiert – oft braucht man <b>zwei Rechnungen</b>.</div>`,
 
 /* ======================= SACHUNTERRICHT ======================= */
 

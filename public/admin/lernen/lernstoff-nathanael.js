@@ -26,6 +26,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 
 <h4>Primzahlen und Primfaktorzerlegung</h4>
 <p>Eine <b>Primzahl</b> hat <b>genau zwei</b> Teiler: 1 und sich selbst. Die 1 ist <b>keine</b> Primzahl (sie hat nur einen Teiler).</p>
+<div class="achtung"><b>2</b> ist die einzige gerade Primzahl. Und Vorsicht bei Zahlen wie 51, 57 oder 91 – sie sehen wie Primzahlen aus, sind aber 3 · 17, 3 · 19 und 7 · 13.</div>
 <p>Primzahlen bis 50: 2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47</p>
 <p>Jede Zahl lässt sich als Produkt von Primzahlen schreiben. Teile immer durch die kleinste Primzahl, die geht:</p>
 <pre class="calc">60 : 2 = 30
@@ -78,6 +79,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <p><b>Erweitern:</b> Zähler und Nenner mit derselben Zahl <b>multiplizieren</b>. <b>Kürzen:</b> Zähler und Nenner durch dieselbe Zahl <b>dividieren</b>. Der Wert des Bruchs bleibt gleich – nur die Stücke werden feiner oder gröber.</p>
 <div class="bsp">Erweitern mit 4: {2/3} = {8/12}<br>Kürzen durch 6: {18/24} = {3/4} (6 ist der ggT von 18 und 24 → vollständig gekürzt)</div>
 <div class="tipp">Kürze immer so weit wie möglich. Am schnellsten geht es mit dem ggT von Zähler und Nenner.</div>
+<div class="achtung">Immer <b>Zähler und Nenner</b> mit derselben Zahl! {2/3} = {4/3} ist falsch – da wurde nur der Zähler verdoppelt. Und: Kürzen geht nur bei Malrechnungen, nie bei Summen.</div>
 
 <h4>Brüche vergleichen und ordnen</h4>
 <ul><li><b>Gleicher Nenner:</b> Der Bruch mit dem größeren Zähler ist größer ({5/8} &gt; {3/8}).</li>
@@ -98,7 +100,14 @@ window.LERN = Object.assign(window.LERN || {}, {
 
 <h4>Bruchteile von Größen</h4>
 <p>„{3/4} von 20 €“: zuerst durch den Nenner teilen, dann mal den Zähler.</p>
-<div class="bsp">{3/4} von 20 € = 20 € : 4 · 3 = 5 € · 3 = <b>15 €</b><br>{2/5} von 1 h = 60 min : 5 · 2 = <b>24 min</b></div>`,
+<div class="bsp">{3/4} von 20 € = 20 € : 4 · 3 = 5 € · 3 = <b>15 €</b><br>{2/5} von 1 h = 60 min : 5 · 2 = <b>24 min</b></div>
+<h4>Multiplizieren und Dividieren</h4>
+<p><b>Multiplizieren:</b> Zähler mal Zähler, Nenner mal Nenner. Vorher kürzen spart Arbeit („über Kreuz“ kürzen ist erlaubt).</p>
+<div class="bsp">{2/3} · {4/5} = {8/15}<br>{3/4} · {2/9} → über Kreuz kürzen (3 mit 9, 2 mit 4) → {1/2} · {1/3} = <b>{1/6}</b><br>{3/5} · 10 = {30/5} = <b>6</b></div>
+<p>„Mal“ bei Brüchen heißt oft „von“: {1/2} · {3/4} ist die Hälfte von {3/4}, also {3/8}. Das Ergebnis wird <b>kleiner</b>, wenn man mit einem echten Bruch multipliziert.</p>
+<p><b>Dividieren:</b> Mit dem <b>Kehrwert</b> multiplizieren. Den Kehrwert bekommst du, wenn du Zähler und Nenner vertauschst.</p>
+<div class="bsp">{3/4} : {1/2} = {3/4} · {2/1} = {6/4} = <b>{1 1/2}</b> (in {3/4} passt {1/2} anderthalbmal hinein)<br>{4/5} : 2 = {4/5} · {1/2} = <b>{2/5}</b></div>
+<div class="merk">Gemischte Zahlen vor dem Multiplizieren und Dividieren immer zuerst in <b>unechte Brüche</b> umwandeln: {1 1/2} · {2/3} = {3/2} · {2/3} = 1.</div>`,
 
 "mathe.dezimal": `
 <h4>Stellenwerte</h4>
@@ -138,7 +147,8 @@ window.LERN = Object.assign(window.LERN || {}, {
 <tr><th>Zeit</th><td>1 h = 60 min · 1 min = 60 s · 1 d = 24 h</td></tr>
 </table>
 <div class="bsp">2,35 m = 235 cm &nbsp;·&nbsp; 750 g = 75 dag = 0,75 kg &nbsp;·&nbsp; 1,5 h = 1 h 30 min</div>
-<div class="merk">Achtung bei der Zeit: 1,5 h sind <b>nicht</b> 1 h 50 min! Die Zeit hat keine Zehnerschritte (0,5 h = 30 min, 0,25 h = 15 min).</div>`,
+<div class="merk">Achtung bei der Zeit: 1,5 h sind <b>nicht</b> 1 h 50 min! Die Zeit hat keine Zehnerschritte (0,5 h = 30 min, 0,25 h = 15 min).</div>
+<div class="achtung">0,5 · 0,5 = <b>0,25</b> – nicht 2,5 und nicht 0,025. Zähle die Kommastellen beider Faktoren: 1 + 1 = 2. Beim Multiplizieren schreibt man das Komma <b>nicht</b> untereinander – das gilt nur beim Addieren und Subtrahieren.</div>`,
 
 "mathe.prozent": `
 <h4>Was bedeutet Prozent?</h4>
@@ -165,7 +175,17 @@ window.LERN = Object.assign(window.LERN || {}, {
 <ul><li>50 % = die Hälfte → : 2</li><li>25 % = ein Viertel → : 4</li><li>10 % = ein Zehntel → : 10</li><li>1 % → : 100</li></ul>
 <div class="bsp">30 % von 80 €: 10 % = 8 € → 30 % = 3 · 8 € = <b>24 €</b><br>75 % von 60 kg: 25 % = 15 kg → 75 % = <b>45 kg</b><br>5 % von 200 € = die Hälfte von 10 % (20 €) = <b>10 €</b></div>
 <div class="fig" data-g="prozent" data-a='{"g":80,"e":"€","p":30}'>Der Prozentstreifen für 80 €: Jedes Zehntel ist 8 € wert, 30 % sind drei Zehntel.</div>
-<div class="bsp">Ein Pulli kostet 45 €, es gibt 20 % Rabatt.<br>10 % = 4,50 € → 20 % = 9 € → neuer Preis: 45 € − 9 € = <b>36 €</b></div>`,
+<div class="bsp">Ein Pulli kostet 45 €, es gibt 20 % Rabatt.<br>10 % = 4,50 € → 20 % = 9 € → neuer Preis: 45 € − 9 € = <b>36 €</b></div>
+<h4>Die drei Begriffe</h4>
+<table>
+<tr><th>Begriff</th><th>Bedeutung</th><th>im Beispiel „30 % von 80 € sind 24 €“</th></tr>
+<tr><td><b>Grundwert</b> G</td><td>das Ganze (100 %)</td><td>80 €</td></tr>
+<tr><td><b>Prozentsatz</b> p</td><td>der Anteil in %</td><td>30 %</td></tr>
+<tr><td><b>Prozentwert</b> W</td><td>der Anteil als Größe</td><td>24 €</td></tr>
+</table>
+<p><b>Prozentwert:</b> W = G · p : 100 &nbsp;·&nbsp; <b>Prozentsatz:</b> p = W : G · 100 &nbsp;·&nbsp; <b>Grundwert:</b> über 1 % rechnen.</p>
+<div class="bsp">24 von 32 Aufgaben richtig – wie viel Prozent? 24 : 32 = 0,75 → <b>75 %</b><br>15 % der Kinder (6 Kinder) fahren mit dem Rad. Wie viele Kinder gibt es? 15 % = 6 → 5 % = 2 → 100 % = <b>40 Kinder</b></div>
+<div class="achtung">Bei Rabatt und Preiserhöhung nicht vergessen, den Prozentwert <b>abzuziehen bzw. dazuzuzählen</b>! 20 % Rabatt auf 50 € heißt: Du zahlst 40 €, nicht 10 €.</div>`,
 
 "mathe.geo": `
 <h4>Winkel</h4>
@@ -216,7 +236,11 @@ window.LERN = Object.assign(window.LERN || {}, {
 <li><b>Punktsymmetrisch:</b> Dreht man die Figur um 180° um ihren Mittelpunkt, sieht sie gleich aus (Parallelogramm, Buchstaben S, N, Z).</li></ul>
 <div class="fig" data-g="symmetrie" data-a='{}'>Links wird an der Achse gespiegelt, rechts um den Punkt Z gedreht.</div>
 <p>Spiegeln an einer Achse: Jeden Eckpunkt im rechten Winkel zur Achse gleich weit auf die andere Seite übertragen, dann verbinden.</p>
-<div class="tipp">Sauber zeichnen: spitzer Bleistift, Punkte mit kleinem Kreuz markieren und beschriften, das Geodreieck mit der Mittellinie auf die Achse legen.</div>`,
+<div class="tipp">Sauber zeichnen: spitzer Bleistift, Punkte mit kleinem Kreuz markieren und beschriften, das Geodreieck mit der Mittellinie auf die Achse legen.</div>
+<h4>Zusammengesetzte Flächen</h4>
+<p>Viele Flächen lassen sich in Rechtecke zerlegen – oder als großes Rechteck sehen, aus dem ein Stück fehlt.</p>
+<div class="bsp">Ein L-förmiges Zimmer: Das ganze Rechteck wäre 8 m × 6 m = 48 m². Es fehlt eine Ecke mit 3 m × 2 m = 6 m².<br>A = 48 m² − 6 m² = <b>42 m²</b></div>
+<div class="achtung">Umfang und Fläche nicht verwechseln: Der Umfang hat die Einheit <b>cm</b> (eine Länge), die Fläche <b>cm²</b>. Beim L-förmigen Zimmer ist der Umfang trotzdem 2 · (8 m + 6 m) = 28 m – die fehlende Ecke ändert ihn nicht!</div>`,
 
 "mathe.ganze": `
 <h4>Negative Zahlen</h4>
@@ -233,7 +257,8 @@ window.LERN = Object.assign(window.LERN || {}, {
 <p>Denke an den Zahlenstrahl oder ein Thermometer: <b>Plus</b> = nach rechts (wärmer), <b>Minus</b> = nach links (kälter).</p>
 <div class="bsp">−3 + 5 = <b>2</b> (von −3 fünf Schritte nach rechts)<br>2 − 6 = <b>−4</b> (von 2 sechs Schritte nach links)<br>−4 − 3 = <b>−7</b><br>Morgens −6 °C, mittags 4 °C: Unterschied = <b>10 °C</b></div>
 <div class="fig" data-g="zahlenstrahl" data-a='{"a":-5,"b":5,"t":1,"l":1,"j":[[-3,2,"+5"]],"p":[[-3,""],[2,""]]}'>−3 + 5 = 2: Von −3 aus fünf Schritte nach rechts.</div>
-<div class="tipp">Für später: Eine negative Zahl abziehen ist dasselbe wie sie addieren: 3 − (−2) = 3 + 2 = 5.</div>`,
+<div class="tipp">Für später: Eine negative Zahl abziehen ist dasselbe wie sie addieren: 3 − (−2) = 3 + 2 = 5.</div>
+<div class="achtung">−5 ist <b>kleiner</b> als −2, auch wenn 5 größer ist als 2. Denk an die Temperatur: −5 °C ist kälter als −2 °C.</div>`,
 
 /* ======================= DEUTSCH ======================= */
 
@@ -323,7 +348,8 @@ window.LERN = Object.assign(window.LERN || {}, {
 <ol><li>Passt die Überschrift? Gibt es Einleitung, Hauptteil, Schluss?</li>
 <li>Immer dieselbe Zeitform?</li>
 <li>Wortwiederholungen ersetzen, verschiedene Satzanfänge?</li>
-<li>Rechtschreibung und Satzzeichen – laut vorlesen hilft!</li></ol>`,
+<li>Rechtschreibung und Satzzeichen – laut vorlesen hilft!</li></ol>
+<div class="achtung">Die Zeitform nicht wechseln! „Wir gingen in den Wald. Plötzlich <b>sehen</b> wir ein Reh.“ → richtig: „Plötzlich <b>sahen</b> wir ein Reh.“</div>`,
 
 "deutsch.rechtschreibung": `
 <h4>Groß- und Kleinschreibung</h4>
@@ -356,7 +382,8 @@ window.LERN = Object.assign(window.LERN || {}, {
 <h4>Diktat kontrollieren</h4>
 <ol><li>Wort für Wort lesen, mit dem Finger oder Lineal mitfahren.</li>
 <li>Bei jedem Nomen: groß? Bei jedem s-Laut: Regel prüfen.</li>
-<li>Fehlerwörter richtig abschreiben und in eine <b>Wortkartei</b> aufnehmen – die übst du immer wieder.</li></ol>`,
+<li>Fehlerwörter richtig abschreiben und in eine <b>Wortkartei</b> aufnehmen – die übst du immer wieder.</li></ol>
+<div class="achtung">„dass“ steht fast immer nach einem <b>Komma</b> – aber nicht nach jedem Komma steht „dass“! Mach immer die Ersatzprobe mit „welches“.</div>`,
 
 "deutsch.grammatik": `
 <h4>Wortarten</h4>
@@ -414,7 +441,8 @@ window.LERN = Object.assign(window.LERN || {}, {
 <ul><li><b>Wortfamilie:</b> Wörter mit demselben Wortstamm: fahren, Fahrer, Fahrrad, Abfahrt, gefährlich.</li>
 <li><b>Wortfeld:</b> Wörter mit ähnlicher Bedeutung: sprechen, flüstern, rufen, brüllen.</li>
 <li><b>Zusammensetzung:</b> Haus + Tür = die Haustür (das <b>letzte</b> Wort, das Grundwort, bestimmt den Artikel).</li>
-<li><b>Ableitung</b> mit Vor- und Nachsilben: un-, ver-, be- / -ung, -heit, -keit, -lich, -bar → frei → Freiheit, lesen → lesbar.</li></ul>`,
+<li><b>Ableitung</b> mit Vor- und Nachsilben: un-, ver-, be- / -ung, -heit, -keit, -lich, -bar → frei → Freiheit, lesen → lesbar.</li></ul>
+<div class="achtung">Vor <b>weil, dass, wenn, obwohl</b> steht immer ein Komma – auch wenn der Nebensatz vorne steht: „Weil es regnet<b>,</b> bleiben wir drinnen.“</div>`,
 
 /* ======================= ENGLISCH ======================= */
 
@@ -519,7 +547,8 @@ window.LERN = Object.assign(window.LERN || {}, {
 <tr><th>on</th><td>on Monday, on 5th May, on my birthday, on the table, on the wall</td></tr>
 <tr><th>in</th><td>in May, in 2026, in summer, in the morning, in the box, in Vienna</td></tr>
 </table>
-<p>Ort: under, behind, in front of, next to, between, opposite (gegenüber).</p>`,
+<p>Ort: under, behind, in front of, next to, between, opposite (gegenüber).</p>
+<div class="achtung">Typische Fehler: „He <b>play</b> football.“ → He play<b>s</b>. · „She <b>don't</b> like it.“ → She <b>doesn't</b> like it. · „more better“ → nur <b>better</b>.</div>`,
 
 "englisch.wortschatz": `
 <p>Lerne Wörter immer in <b>Themengruppen</b> und mit Beispielsatz. Am besten wiederholen: heute, morgen, in 3 Tagen, in einer Woche (Karteikarten oder App).</p>

@@ -62,7 +62,7 @@
 
   /* Bruchbalken untereinander: {r:["2/3","4/6"], t:["","erweitert mit 2"]} */
   LG['bruch-balken'] = function (a) {
-    var rows = a.r || ['1/2'], W = 330, x0 = 62, s = '', h = 34, gap = 58;
+    var rows = a.r || ['1/2'], W = a.t ? 270 : 330, x0 = 62, s = '', h = 34, gap = 58;
     rows.forEach(function (fs, i) {
       var q = frac(fs), y = 18 + i * gap, cw = W / q.n;
       for (var k = 0; k < q.n; k++) s += R(x0 + k * cw, y, cw, h, (k < q.z ? 'g-f' : 'g-s') + ' g-l');
@@ -70,7 +70,7 @@
       if (a.t && a.t[i]) s += T(x0 + W + 12, y + h / 2 + 5, esc(a.t[i]), 'g-x g-m', 'start');
     });
     if (a.mark) { var mx = x0 + W * a.mark; s += L(mx, 8, mx, 18 + (rows.length - 1) * gap + h + 10, 'g-c g-d'); }
-    return svg(a.t ? 560 : 410, 18 + (rows.length - 1) * gap + h + 18, s);
+    return svg(a.t ? 470 : 410, 18 + (rows.length - 1) * gap + h + 18, s);
   };
 
   /* Zahlenstrahl: {a,b,t,l, n?(Nenner für Bruch-Beschriftung), p:[[wert,"Text"]], j:[[von,bis,"Text"]], leer?:true, w?} */
