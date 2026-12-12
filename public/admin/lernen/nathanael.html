@@ -135,7 +135,7 @@ h1{font-size:clamp(1.9rem,5vw,2.8rem);font-weight:700;letter-spacing:-.01em}
   .btn.warn{border-color:var(--bad);color:var(--bad)}
   </style>
   <div class="foot">
-    <span>Der Fortschritt wird nur in diesem Browser gespeichert.</span>
+    <span>Der Fortschritt wird gespeichert, wenn du im Admin angemeldet bist.</span>
     <button class="btn" id="reset" type="button">Fortschritt zurücksetzen</button>
   </div>
 </div>
@@ -200,6 +200,9 @@ details.tb summary .n{font:600 .82rem var(--body);color:var(--muted);font-varian
 .review small{display:block;color:var(--muted);margin-top:2px}
 </style>
 
+<script src="lernstoff.js"></script>
+<script src="lernstoff-nathanael.js"></script>
+<script src="lernstoff-nathanael-2.js"></script>
 <script>/* ---------- Hilfsfunktionen für Fragen ---------- */
 const ri = (a,b) => Math.floor(Math.random()*(b-a+1))+a;
 const pick = a => a[ri(0,a.length-1)];
@@ -1054,7 +1057,7 @@ function regionHtml(r){
     const rec=done[qkey(r,b)];
     const badge = rec ? (rec.passed ? '<span class="badge ok">✓ Geschafft · beste '+rec.best+'/'+QN+'</span>' : '<span class="badge">Beste '+rec.best+'/'+QN+'</span>') : '<span class="badge">Noch offen</span>';
     h+='<div class="tbcard'+(rec&&rec.passed?" ok":"")+'" data-tb="'+b.id+'"><div class="tbtop"><h3>'+esc(b.title)+'</h3>'+badge+'</div>';
-    h+='<div><button class="go" type="button" data-start="'+b.id+'">'+(rec?"Quiz wiederholen":"Quiz starten")+'</button></div>';
+    h+='<div class="btnrow"><button class="go" type="button" data-start="'+b.id+'">'+(rec?"Quiz wiederholen":"Quiz starten")+'</button>'+lernBtn(r,b)+'</div>';
     h+='<details class="can"'+(state.focusTb===b.id?" open":"")+'><summary>Das solltest du können</summary><ul>'+b.items.map(it => '<li>'+esc(it)+'</li>').join("")+'</ul>'+(b.tip?'<p class="tip"><b>Tipp:</b> '+esc(b.tip)+'</p>':'')+'</details></div>';
   });
   return h+'</div>';
@@ -1099,7 +1102,7 @@ function resultHtml(qz,r,b){
     wrong.forEach(x => { h+='<li><b>'+esc(x.q)+'</b><small>Deine Antwort: '+esc(x.shown)+'</small><small>Richtig: '+esc(x.right)+(x.e?' · '+esc(x.e):'')+'</small></li>'; });
     h+='</ul>';
   }
-  h+='<div class="nextrow"><button type="button" class="go" data-again data-focus>Nochmal versuchen</button><button type="button" class="go ghost" data-quit>Zurück zum Fach</button></div>';
+  h+='<div class="nextrow"><button type="button" class="go" data-again data-focus>Nochmal versuchen</button><button type="button" class="go ghost" data-quit>Zurück zum Fach</button>'+lernBtn(r,b)+'</div>';
   return h;
 }
 function searchHtml(q){
@@ -1110,6 +1113,8 @@ function searchHtml(q){
     if(b.title.toLowerCase().includes(ql) || hits.length || tipHit){
       n++; const sub=hits.length?hits.slice(0,2).join(" · "):(tipHit?b.tip:"");
       out.push('<button class="res" type="button" data-go="'+r.id+'" data-tb="'+b.id+'"><b>'+esc(b.title)+'</b> <span class="muted">in '+esc(r.name)+'</span>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</button>');
+    } else if(lernHit(r,b,ql)){
+      n++; out.push('<button class="res" type="button" data-lern="'+b.id+'" data-r="'+r.id+'"><b>📖 '+esc(b.title)+'</b> <span class="muted">in '+esc(r.name)+'</span><small>Im Lernstoff gefunden</small></button>');
     }
   }));
   return '<button class="back" type="button" data-back>← Zurück zur Karte</button><h2>Suche</h2><p class="muted">'+n+' Treffer für „'+esc(q)+'“</p>'+(out.join("")||'<p>Nichts gefunden. Versuche einen kürzeren Begriff.</p>');
@@ -1118,6 +1123,7 @@ function drawPanel(){
   const p=$("#panel");
   if(state.view==="quiz"){ p.style.setProperty("--c","var(--c-"+state.quiz.rid+")"); p.innerHTML=quizHtml(); }
   else if(state.view==="region"){ p.style.setProperty("--c","var(--c-"+state.region+")"); p.innerHTML=regionHtml(byId(state.region)); }
+  else if(state.view==="lern"){ p.style.setProperty("--c","var(--c-"+state.region+")"); const r=byId(state.region); p.innerHTML=lernHtml(r, r.tb.find(x => x.id===state.lernTb)); }
   else if(state.view==="search"){ p.style.setProperty("--c","var(--accent)"); p.innerHTML=searchHtml(state.q); }
   else { p.style.setProperty("--c","var(--accent)"); p.innerHTML=homeHtml(); }
 }
@@ -1143,6 +1149,7 @@ $("#panel").addEventListener("click", e => {
   const t=e.target;
   if(t.closest("[data-back]")){ home(); return; }
   if(t.closest("[data-quit]")){ go(state.quiz?state.quiz.rid:state.region); return; }
+  const ln=t.closest("[data-lern]"); if(ln){ if(ln.dataset.r) state.region=ln.dataset.r; state.view="lern"; state.lernTb=ln.dataset.lern; state.quiz=null; try{ history.replaceState(null,"","#"+state.region); }catch(e){} render(); $("#panel").scrollIntoView({block:"start"}); return; }
   const st=t.closest("[data-start]"); if(st){ startQuiz(state.region,st.dataset.start); return; }
   if(t.closest("[data-again]")){ startQuiz(state.quiz.rid,state.quiz.tid); return; }
   const op=t.closest("[data-opt]"); if(op){ answer(Number(op.dataset.opt)); return; }

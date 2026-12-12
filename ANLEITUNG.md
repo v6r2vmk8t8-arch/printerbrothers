@@ -62,3 +62,7 @@ Speicher `lernen`) – damit sieht man denselben Stand auf Handy, Tablet und Com
 - Die Karte im selben Tab öffnen, in dem man im Admin angemeldet ist (sonst „Nicht angemeldet“).
 - Ohne Internet wird im Gerät weitergespeichert und beim nächsten Öffnen nachgeschickt.
 - Dateien: `public/admin/lernen/marlon.html`, `nathanael.html`, `sync.js`.
+- **Lernstoff:** Bei jedem Thema gibt es neben „Quiz starten“ den Knopf „📖 Lernstoff“ mit einer
+  kompakten Erklärung (Merksätze, Schritt-für-Schritt, Beispiele). Die Suche findet auch Wörter im
+  Lernstoff (z. B. „kgV“). Texte bearbeiten: `public/admin/lernen/lernstoff-marlon.js`,
+  `lernstoff-nathanael.js` (Mathe, Deutsch, Englisch) und `lernstoff-nathanael-2.js` (übrige Fächer).
