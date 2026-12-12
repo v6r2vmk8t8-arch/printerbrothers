@@ -62,7 +62,7 @@ Speicher `lernen`) – damit sieht man denselben Stand auf Handy, Tablet und Com
 - Die Karte im selben Tab öffnen, in dem man im Admin angemeldet ist (sonst „Nicht angemeldet“).
 - Ohne Internet wird im Gerät weitergespeichert und beim nächsten Öffnen nachgeschickt.
 - Dateien: `public/admin/lernen/marlon.html`, `nathanael.html`, `sync.js`.
-- **Lernstoff:** Bei jedem Thema gibt es neben „Quiz starten“ den Knopf „📖 Lernstoff“ mit einer
+- **Lernstoff:** Bei jedem Thema gibt es neben „Quiz starten“ den Knopf „Lernstoff“ mit einer
   kompakten Erklärung (Merksätze, Schritt-für-Schritt, Beispiele). Die Suche findet auch Wörter im
   Lernstoff (z. B. „kgV“). Texte bearbeiten: `public/admin/lernen/lernstoff-marlon.js`,
   `lernstoff-nathanael.js` (Mathe, Deutsch, Englisch) und `lernstoff-nathanael-2.js` (übrige Fächer).
@@ -70,3 +70,10 @@ Speicher `lernen`) – damit sieht man denselben Stand auf Handy, Tablet und Com
   Im Lernstoff-Text erzeugt `[[name]]` ein Icon aus dem Set (z. B. `[[sun]]`, `[[eye]]`),
   `[[ok]]` ein grünes Häkchen und `[[no]]` ein rotes Kreuz. Bausteine:
   `<div class="merk">`, `<div class="bsp">`, `<div class="tipp">`, `<pre class="calc">`.
+- **Brüche und Grafiken:** `{3/4}` wird als gestapelter Bruch gesetzt, `{2 1/3}` als gemischte Zahl.
+  Grafiken (in `public/admin/lernen/lerngrafik.js`) bindet man so ein:
+  `<div class="fig" data-g="bruch-kreis" data-a='{"f":["3/4"]}'>Bildunterschrift</div>`.
+  Vorhanden: bruch-kreis, bruch-balken, zahlenstrahl, sprung, band, hunderterfeld, punktefeld,
+  teilerpaare, gruppen, stellenwert, winkel, rechteck, dreieck, symmetrie, uhr, lineal, koerper,
+  saeulen, prozent, schatten, reflexion, brechung, teilchen, aggregat, welle, kompass,
+  wasserkreislauf, magnet. Die erlaubten Angaben stehen jeweils als Kommentar über der Grafik.

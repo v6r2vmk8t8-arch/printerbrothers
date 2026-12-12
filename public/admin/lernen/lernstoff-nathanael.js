@@ -10,6 +10,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <p>Eine Zahl <b>t</b> ist ein <b>Teiler</b> von <b>a</b>, wenn a : t ohne Rest aufgeht. Die <b>Vielfachen</b> einer Zahl bekommst du, wenn du sie mit 1, 2, 3, … malnimmst.</p>
 <div class="bsp">Teilermenge von 12: T<sub>12</sub> = {1, 2, 3, 4, 6, 12}<br>Vielfache von 4: V<sub>4</sub> = {4, 8, 12, 16, 20, 24, …}</div>
 <div class="tipp">Teiler findest du paarweise: 1·12, 2·6, 3·4. Sobald sich die Paare wiederholen, bist du fertig.</div>
+<div class="fig" data-g="teilerpaare" data-a='{"n":12}'>Jedes Rechteck aus 12 Kästchen liefert ein Teilerpaar von 12.</div>
 
 <h4>Teilbarkeitsregeln</h4>
 <table>
@@ -43,6 +44,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <p>Das kgV ist die <b>kleinste Zahl, die in beiden Einmaleins-Reihen vorkommt</b>.</p>
 <p><b>Weg 1 – Vielfache aufschreiben</b>, bis die erste Zahl doppelt vorkommt:</p>
 <div class="bsp">kgV(4, 6)?<br>V<sub>4</sub> = {4, 8, <mark>12</mark>, 16, 20, 24, …}<br>V<sub>6</sub> = {6, <mark>12</mark>, 18, 24, …}<br>Die erste gemeinsame Zahl: <b>kgV = 12</b></div>
+<div class="fig" data-g="sprung" data-a='{"s":[4,6],"b":24,"hl":[12,24]}'>Die 4er- und die 6er-Sprünge landen zum ersten Mal gemeinsam bei 12 – das ist das kgV. Danach wieder bei 24, 36 …</div>
 <p><b>Weg 2 – Primfaktoren:</b> Nimm <b>jeden</b> Faktor so oft, wie er <b>höchstens</b> in einer der Zahlen vorkommt.</p>
 <div class="bsp">kgV(12, 18)?<br>12 = 2 · 2 · 3<br>18 = 2 · 3 · 3<br>2 kommt höchstens zweimal vor, 3 höchstens zweimal → 2 · 2 · 3 · 3 = <b>kgV = 36</b></div>
 <p><b>Weg 3 – Vielfache der größeren Zahl prüfen:</b> 18, 36 … – ist 36 durch 12 teilbar? Ja → kgV = 36.</p>
@@ -55,55 +57,61 @@ window.LERN = Object.assign(window.LERN || {}, {
 <tr><td>Schlüsselwörter: „größtmöglich“, „gleich lang“, „ohne Rest aufteilen“</td><td>Schlüsselwörter: „wieder zusammen“, „frühestens“, „gemeinsam“</td></tr>
 </table>
 <div class="bsp">Zwei Bänder sind 24 cm und 36 cm lang. Sie sollen in gleich lange, möglichst lange Stücke geschnitten werden.<br>→ ggT(24, 36) = 12. Jedes Stück ist <b>12 cm</b> lang (2 + 3 = 5 Stücke).</div>
+<div class="fig" data-g="band" data-a='{"l":[24,36],"p":12,"e":"cm"}'>12 cm passt in beide Bänder ohne Rest – und kein längeres Stück tut das.</div>
 <div class="bsp">Bus A fährt alle 12 Minuten, Bus B alle 18 Minuten. Um 8:00 fahren beide gleichzeitig ab. Wann wieder?<br>→ kgV(12, 18) = 36. Um <b>8:36 Uhr</b>.</div>`,
 
 "mathe.bruch": `
 <h4>Was ist ein Bruch?</h4>
-<p>Ein Bruch beschreibt einen Teil eines Ganzen: <b>Zähler / Nenner</b>.</p>
+<p>Ein Bruch beschreibt einen Teil eines Ganzen. Oben steht der <b>Zähler</b>, unten der <b>Nenner</b>.</p>
 <ul><li>Der <b>Nenner</b> (unten) sagt, in wie viele gleiche Teile das Ganze geteilt wird.</li>
 <li>Der <b>Zähler</b> (oben) sagt, wie viele dieser Teile genommen werden.</li></ul>
-<div class="bsp">3/4 einer Pizza: Die Pizza wird in 4 gleiche Stücke geschnitten, du nimmst 3.</div>
+<div class="bsp">{3/4} einer Pizza: Die Pizza wird in 4 gleiche Stücke geschnitten, du nimmst 3.</div>
+<div class="fig" data-g="bruch-kreis" data-a='{"f":["1/2","3/4","5/8","1/3"]}'>Der Nenner sagt, in wie viele gleiche Teile der Kreis geteilt ist – der Zähler, wie viele gefärbt sind.</div>
 
 <h4>Echte, unechte Brüche und gemischte Zahlen</h4>
-<ul><li><b>Echter Bruch:</b> Zähler kleiner als Nenner, also weniger als ein Ganzes (2/5).</li>
-<li><b>Unechter Bruch:</b> Zähler größer oder gleich Nenner (7/3).</li>
-<li><b>Gemischte Zahl:</b> Ganze + Bruch (2 1/3).</li></ul>
-<div class="bsp">Unecht → gemischt: 7/3 → 7 : 3 = 2 Rest 1 → <b>2 1/3</b><br>Gemischt → unecht: 2 3/4 → (2 · 4 + 3)/4 = <b>11/4</b></div>
+<ul><li><b>Echter Bruch:</b> Zähler kleiner als Nenner, also weniger als ein Ganzes ({2/5}).</li>
+<li><b>Unechter Bruch:</b> Zähler größer oder gleich Nenner ({7/3}).</li>
+<li><b>Gemischte Zahl:</b> Ganze + Bruch ({2 1/3}).</li></ul>
+<div class="bsp">Unecht → gemischt: {7/3} → 7 : 3 = 2 Rest 1 → <b>{2 1/3}</b><br>Gemischt → unecht: {2 3/4} → 2 · 4 + 3 = 11 → <b>{11/4}</b></div>
 
 <h4>Erweitern und Kürzen</h4>
 <p><b>Erweitern:</b> Zähler und Nenner mit derselben Zahl <b>multiplizieren</b>. <b>Kürzen:</b> Zähler und Nenner durch dieselbe Zahl <b>dividieren</b>. Der Wert des Bruchs bleibt gleich – nur die Stücke werden feiner oder gröber.</p>
-<div class="bsp">Erweitern mit 4: 2/3 = 8/12<br>Kürzen durch 6: 18/24 = 3/4 (6 ist der ggT von 18 und 24 → vollständig gekürzt)</div>
+<div class="bsp">Erweitern mit 4: {2/3} = {8/12}<br>Kürzen durch 6: {18/24} = {3/4} (6 ist der ggT von 18 und 24 → vollständig gekürzt)</div>
 <div class="tipp">Kürze immer so weit wie möglich. Am schnellsten geht es mit dem ggT von Zähler und Nenner.</div>
 
 <h4>Brüche vergleichen und ordnen</h4>
-<ul><li><b>Gleicher Nenner:</b> Der Bruch mit dem größeren Zähler ist größer (5/8 &gt; 3/8).</li>
-<li><b>Gleicher Zähler:</b> Der Bruch mit dem kleineren Nenner ist größer (1/3 &gt; 1/5 – größere Stücke!).</li>
+<ul><li><b>Gleicher Nenner:</b> Der Bruch mit dem größeren Zähler ist größer ({5/8} &gt; {3/8}).</li>
+<li><b>Gleicher Zähler:</b> Der Bruch mit dem kleineren Nenner ist größer ({1/3} &gt; {1/5} – größere Stücke!).</li>
 <li><b>Sonst:</b> Auf einen gemeinsamen Nenner bringen (am besten das kgV der Nenner).</li></ul>
-<div class="bsp">3/4 oder 5/6? kgV(4, 6) = 12 → 3/4 = 9/12 und 5/6 = 10/12 → <b>5/6 ist größer</b>.</div>
+<div class="bsp">{3/4} oder {5/6}? kgV(4, 6) = 12 → {3/4} = {9/12} und {5/6} = {10/12} → <b>{5/6} ist größer</b>.</div>
+<div class="fig" data-g="bruch-balken" data-a='{"r":["9/12","10/12"],"t":["3/4 = 9/12","5/6 = 10/12"]}'>Mit gleichem Nenner sieht man sofort, welcher Bruch mehr ist.</div>
 
 <h4>Brüche am Zahlenstrahl</h4>
-<p>Teile die Strecke von 0 bis 1 in so viele gleiche Teile, wie der Nenner angibt. Zähle dann so viele Teile ab, wie der Zähler sagt. Für 5/4 gehst du über die 1 hinaus.</p>
+<p>Teile die Strecke von 0 bis 1 in so viele gleiche Teile, wie der Nenner angibt. Zähle dann so viele Teile ab, wie der Zähler sagt. Für {5/4} gehst du über die 1 hinaus.</p>
+<div class="fig" data-g="zahlenstrahl" data-a='{"a":0,"b":2,"t":0.25,"l":1,"n":4,"p":[[1.25,"5/4"]]}'>Viertel am Zahlenstrahl: {5/4} liegt ein Viertel hinter der 1.</div>
 
 <h4>Addieren und Subtrahieren</h4>
-<div class="merk">Nur <b>gleichnamige</b> Brüche (gleicher Nenner) kann man addieren und subtrahieren: Zähler rechnen, Nenner bleibt.<br><span class="bad">Falsch:</span> 1/2 + 1/3 = 2/5 – Nenner werden <b>nie</b> addiert!</div>
-<div class="bsp">Gleichnamig: 2/7 + 3/7 = 5/7<br>Ungleichnamig: 1/4 + 1/6 = 3/12 + 2/12 = <b>5/12</b><br>Subtraktion: 5/6 − 1/4 = 10/12 − 3/12 = <b>7/12</b><br>Gemischte Zahlen: 2 1/2 + 1 1/3 = 3 + 3/6 + 2/6 = <b>3 5/6</b></div>
+<div class="merk">Nur <b>gleichnamige</b> Brüche (gleicher Nenner) kann man addieren und subtrahieren: Zähler rechnen, Nenner bleibt.<br><span class="bad">Falsch:</span> {1/2} + {1/3} = {2/5} – Nenner werden <b>nie</b> addiert!</div>
+<div class="bsp">Gleichnamig: {2/7} + {3/7} = {5/7}<br>Ungleichnamig: {1/4} + {1/6} = {3/12} + {2/12} = <b>{5/12}</b><br>Subtraktion: {5/6} − {1/4} = {10/12} − {3/12} = <b>{7/12}</b><br>Gemischte Zahlen: {2 1/2} + {1 1/3} = 3 + {3/6} + {2/6} = <b>{3 5/6}</b></div>
+<div class="fig" data-g="bruch-balken" data-a='{"r":["1/4","3/12","2/12","5/12"],"t":["1/4","1/4 = 3/12","1/6 = 2/12","zusammen 5/12"]}'>Erst wenn beide Brüche Zwölftel sind, kann man die Stücke einfach zusammenzählen.</div>
 <p>Am Ende: kürzen, und unechte Brüche als gemischte Zahl schreiben.</p>
 
 <h4>Bruchteile von Größen</h4>
-<p>„3/4 von 20 €“: zuerst durch den Nenner teilen, dann mal den Zähler.</p>
-<div class="bsp">3/4 von 20 € = 20 € : 4 · 3 = 5 € · 3 = <b>15 €</b><br>2/5 von 1 h = 60 min : 5 · 2 = <b>24 min</b></div>`,
+<p>„{3/4} von 20 €“: zuerst durch den Nenner teilen, dann mal den Zähler.</p>
+<div class="bsp">{3/4} von 20 € = 20 € : 4 · 3 = 5 € · 3 = <b>15 €</b><br>{2/5} von 1 h = 60 min : 5 · 2 = <b>24 min</b></div>`,
 
 "mathe.dezimal": `
 <h4>Stellenwerte</h4>
 <p>Rechts vom Komma kommen <b>Zehntel</b>, <b>Hundertstel</b>, <b>Tausendstel</b>.</p>
 <table><tr><th>Z</th><th>E</th><th>,</th><th>z</th><th>h</th><th>t</th></tr><tr><td>1</td><td>3</td><td>,</td><td>4</td><td>5</td><td>7</td></tr></table>
-<p>13,457 = 13 + 4/10 + 5/100 + 7/1000</p>
+<p>13,457 = 13 + {4/10} + {5/100} + {7/1000}</p>
 
 <h4>Bruch ↔ Dezimalzahl</h4>
 <ul><li><b>Bruch → Dezimalzahl:</b> auf Nenner 10, 100 oder 1000 erweitern – oder Zähler durch Nenner dividieren.</li>
 <li><b>Dezimalzahl → Bruch:</b> als Zehntel/Hundertstel/Tausendstel schreiben und kürzen.</li></ul>
-<div class="bsp">3/4 = 75/100 = <b>0,75</b> &nbsp;·&nbsp; 1/8 = 1 : 8 = <b>0,125</b> &nbsp;·&nbsp; 1/3 = 0,333… (periodisch)<br>0,35 = 35/100 = <b>7/20</b></div>
-<table><tr><th>1/2</th><th>1/4</th><th>3/4</th><th>1/5</th><th>1/10</th><th>1/100</th></tr><tr><td>0,5</td><td>0,25</td><td>0,75</td><td>0,2</td><td>0,1</td><td>0,01</td></tr></table>
+<div class="bsp">{3/4} = {75/100} = <b>0,75</b> &nbsp;·&nbsp; {1/8} = 1 : 8 = <b>0,125</b> &nbsp;·&nbsp; {1/3} = 0,333… (periodisch)<br>0,35 = {35/100} = <b>{7/20}</b></div>
+<div class="fig" data-g="hunderterfeld" data-a='{"z":35,"t":["0,35","35 %"],"fr":1}'>Dieselbe Menge, drei Schreibweisen: 35 von 100 Kästchen.</div>
+<table><tr><th>{1/2}</th><th>{1/4}</th><th>{3/4}</th><th>{1/5}</th><th>{1/10}</th><th>{1/100}</th></tr><tr><td>0,5</td><td>0,25</td><td>0,75</td><td>0,2</td><td>0,1</td><td>0,01</td></tr></table>
 
 <h4>Vergleichen und Runden</h4>
 <p>Vergleiche Stelle für Stelle von links. Nullen am Ende hängen hilft: 0,5 = 0,50 → 0,50 &gt; 0,45.</p>
@@ -134,27 +142,29 @@ window.LERN = Object.assign(window.LERN || {}, {
 
 "mathe.prozent": `
 <h4>Was bedeutet Prozent?</h4>
-<p><b>Prozent heißt „von Hundert“.</b> 1 % = 1/100 = 0,01. Prozent ist also nur eine andere Schreibweise für Hundertstel.</p>
+<p><b>Prozent heißt „von Hundert“.</b> 1 % = {1/100} = 0,01. Prozent ist also nur eine andere Schreibweise für Hundertstel.</p>
 <table>
 <tr><th>Prozent</th><th>Bruch</th><th>Dezimalzahl</th></tr>
 <tr><td>100 %</td><td>1 (das Ganze)</td><td>1</td></tr>
-<tr><td>75 %</td><td>3/4</td><td>0,75</td></tr>
-<tr><td>50 %</td><td>1/2</td><td>0,5</td></tr>
-<tr><td>25 %</td><td>1/4</td><td>0,25</td></tr>
-<tr><td>20 %</td><td>1/5</td><td>0,2</td></tr>
-<tr><td>10 %</td><td>1/10</td><td>0,1</td></tr>
-<tr><td>1 %</td><td>1/100</td><td>0,01</td></tr>
+<tr><td>75 %</td><td>{3/4}</td><td>0,75</td></tr>
+<tr><td>50 %</td><td>{1/2}</td><td>0,5</td></tr>
+<tr><td>25 %</td><td>{1/4}</td><td>0,25</td></tr>
+<tr><td>20 %</td><td>{1/5}</td><td>0,2</td></tr>
+<tr><td>10 %</td><td>{1/10}</td><td>0,1</td></tr>
+<tr><td>1 %</td><td>{1/100}</td><td>0,01</td></tr>
 </table>
 <div class="merk">Bruch → Prozent: auf Nenner 100 bringen. Dezimalzahl → Prozent: Komma 2 Stellen nach rechts (0,35 = 35 %).</div>
 
 <h4>Anteile in Prozent angeben</h4>
-<div class="bsp">12 von 40 Kindern fahren mit dem Rad.<br>12/40 = 3/10 = 30/100 = <b>30 %</b></div>
-<div class="bsp">7 von 20 Aufgaben richtig: 7/20 = 35/100 = <b>35 %</b></div>
+<div class="bsp">12 von 40 Kindern fahren mit dem Rad.<br>{12/40} = {3/10} = {30/100} = <b>30 %</b></div>
+<div class="fig" data-g="hunderterfeld" data-a='{"z":30,"t":["0,3","30 %"],"fr":1}'>30 % heißt: 30 von 100 Kästchen.</div>
+<div class="bsp">7 von 20 Aufgaben richtig: {7/20} = {35/100} = <b>35 %</b></div>
 
 <h4>Prozent einer Größe berechnen</h4>
 <p>Am leichtesten über <b>10 %</b> oder über den Bruch:</p>
 <ul><li>50 % = die Hälfte → : 2</li><li>25 % = ein Viertel → : 4</li><li>10 % = ein Zehntel → : 10</li><li>1 % → : 100</li></ul>
 <div class="bsp">30 % von 80 €: 10 % = 8 € → 30 % = 3 · 8 € = <b>24 €</b><br>75 % von 60 kg: 25 % = 15 kg → 75 % = <b>45 kg</b><br>5 % von 200 € = die Hälfte von 10 % (20 €) = <b>10 €</b></div>
+<div class="fig" data-g="prozent" data-a='{"g":80,"e":"€","p":30}'>Der Prozentstreifen für 80 €: Jedes Zehntel ist 8 € wert, 30 % sind drei Zehntel.</div>
 <div class="bsp">Ein Pulli kostet 45 €, es gibt 20 % Rabatt.<br>10 % = 4,50 € → 20 % = 9 € → neuer Preis: 45 € − 9 € = <b>36 €</b></div>`,
 
 "mathe.geo": `
@@ -168,6 +178,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <tr><td>überstumpfer Winkel</td><td>zwischen 180° und 360°</td></tr>
 <tr><td>voller Winkel</td><td>360°</td></tr>
 </table>
+<div class="fig" data-g="winkel" data-a='{}'>Die vier wichtigsten Winkelarten. Der rechte Winkel wird mit Viertelkreis und Punkt markiert.</div>
 <p><b>Messen mit dem Geodreieck:</b> Nullpunkt (Mitte der langen Kante) auf den Scheitel, lange Kante genau auf einen Schenkel legen. Dann an der Skala ablesen, die auf diesem Schenkel bei 0° beginnt.</p>
 <div class="tipp">Vorher schätzen! Wenn der Winkel spitz aussieht, kann das Ergebnis nicht 130° sein – dann hast du die falsche Skala gelesen.</div>
 
@@ -195,12 +206,15 @@ window.LERN = Object.assign(window.LERN || {}, {
 <tr><td>Dreieck</td><td>u = a + b + c</td><td>A = g · h : 2</td></tr>
 </table>
 <div class="bsp">Rechteck 8 cm × 5 cm: u = 2 · (8 + 5) = <b>26 cm</b>, A = 8 · 5 = <b>40 cm²</b><br>Dreieck mit Grundlinie g = 6 cm und Höhe h = 4 cm: A = 6 · 4 : 2 = <b>12 cm²</b></div>
+<div class="fig" data-g="rechteck" data-a='{"a":8,"b":5,"e":"cm"}'>Ein Rechteck mit 8 cm × 5 cm wird von 40 Zentimeterquadraten bedeckt.</div>
+<div class="fig" data-g="dreieck" data-a='{"g":6,"h":4}'>Das Dreieck ist genau die Hälfte des Rechtecks mit gleicher Grundlinie und Höhe.</div>
 <p>Die <b>Höhe</b> steht immer im rechten Winkel auf der Grundlinie – sie ist nicht die schräge Seite!</p>
 <div class="merk">Flächeneinheiten haben die Umrechnungszahl <b>100</b>: 1 cm² = 100 mm², 1 dm² = 100 cm², 1 m² = 100 dm².</div>
 
 <h4>Symmetrie</h4>
 <ul><li><b>Achsensymmetrisch:</b> Man kann die Figur entlang einer Linie falten, sodass beide Hälften genau aufeinanderliegen (Quadrat: 4 Achsen, Rechteck: 2).</li>
 <li><b>Punktsymmetrisch:</b> Dreht man die Figur um 180° um ihren Mittelpunkt, sieht sie gleich aus (Parallelogramm, Buchstaben S, N, Z).</li></ul>
+<div class="fig" data-g="symmetrie" data-a='{}'>Links wird an der Achse gespiegelt, rechts um den Punkt Z gedreht.</div>
 <p>Spiegeln an einer Achse: Jeden Eckpunkt im rechten Winkel zur Achse gleich weit auf die andere Seite übertragen, dann verbinden.</p>
 <div class="tipp">Sauber zeichnen: spitzer Bleistift, Punkte mit kleinem Kreuz markieren und beschriften, das Geodreieck mit der Mittellinie auf die Achse legen.</div>`,
 
@@ -208,8 +222,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <h4>Negative Zahlen</h4>
 <p>Zahlen kleiner als 0 heißen <b>negativ</b> und bekommen ein Minus: −1, −2, −3 … Am Zahlenstrahl liegen sie <b>links</b> von der 0.</p>
 <p>Wir brauchen sie für Temperaturen (−5 °C), Kontostände (−20 € Schulden) oder Höhen unter dem Meeresspiegel.</p>
-<pre class="calc">−5  −4  −3  −2  −1   0   1   2   3   4   5
- ├───┼───┼───┼───┼───┼───┼───┼───┼───┼───┤</pre>
+<div class="fig" data-g="zahlenstrahl" data-a='{"a":-5,"b":5,"t":1,"l":1}'>Links von der 0 die negativen, rechts die positiven Zahlen.</div>
 
 <h4>Vergleichen und Ordnen</h4>
 <div class="merk">Je weiter <b>rechts</b> eine Zahl am Zahlenstrahl liegt, desto größer ist sie. Darum gilt: −2 &gt; −5 (−2 ist „wärmer“).</div>
@@ -219,6 +232,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <h4>Einfache Rechnungen</h4>
 <p>Denke an den Zahlenstrahl oder ein Thermometer: <b>Plus</b> = nach rechts (wärmer), <b>Minus</b> = nach links (kälter).</p>
 <div class="bsp">−3 + 5 = <b>2</b> (von −3 fünf Schritte nach rechts)<br>2 − 6 = <b>−4</b> (von 2 sechs Schritte nach links)<br>−4 − 3 = <b>−7</b><br>Morgens −6 °C, mittags 4 °C: Unterschied = <b>10 °C</b></div>
+<div class="fig" data-g="zahlenstrahl" data-a='{"a":-5,"b":5,"t":1,"l":1,"j":[[-3,2,"+5"]],"p":[[-3,""],[2,""]]}'>−3 + 5 = 2: Von −3 aus fünf Schritte nach rechts.</div>
 <div class="tipp">Für später: Eine negative Zahl abziehen ist dasselbe wie sie addieren: 3 − (−2) = 3 + 2 = 5.</div>`,
 
 /* ======================= DEUTSCH ======================= */

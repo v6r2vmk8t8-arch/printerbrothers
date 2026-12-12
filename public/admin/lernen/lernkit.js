@@ -139,7 +139,46 @@ function ic(name, cls) {
     '.lern .ic.pic{width:1.45em;height:1.45em}',
     '.lernnav{margin-top:28px;padding-top:18px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px}',
     '.lernnav .sp{flex:1}',
-    ':root{--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}'
+    ':root{--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;--g2:#D9480F}',
+    '@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--g2:#FFA94D}}',
+    ':root[data-theme="dark"]{--g2:#FFA94D}',
+    '#panel[style*="c-sachunterricht"],#panel[style*="c-digital"]{--g2:#1971C2}',
+    '@media (prefers-color-scheme:dark){#panel[style*="c-sachunterricht"],#panel[style*="c-digital"]{--g2:#74C0FC}}',
+    /* Brüche */
+    '.lern :is(p,li,td,th,.box):has(.frac){line-height:2.15}',
+    '.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.08;font-size:.84em;margin:-.3em .12em 0;font-variant-numeric:lining-nums tabular-nums}',
+    '.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .18em .05em}',
+    '.frac>span:last-child{padding-top:.08em}',
+    /* Grafiken */
+    '.fig{margin:16px 0;padding:18px 14px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}',
+    '.fig svg.g{display:block;width:100%;height:auto;margin:0 auto;overflow:visible}',
+    '.fig figcaption{margin-top:12px;font-size:.88rem;line-height:1.45;color:var(--muted);text-align:center}',
+    '.g text{font-family:var(--body);font-size:14px;fill:var(--ink)}',
+    '.g .g-b{font-weight:700}.g .g-m{fill:var(--muted)}.g .g-xc{fill:var(--c)}.g .g-xc2{fill:var(--g2)}.g .g-on{fill:#fff}',
+    '.g .g-xl{font-size:17px}.g .g-s13{font-size:13px}.g .g-s12{font-size:12px}.g .g-s11{font-size:11px}.g .g-mono{font-family:var(--mono)}',
+    '.g-l{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}',
+    '.g-c{fill:none;stroke:var(--c);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}',
+    '.g-c2{fill:none;stroke:var(--g2);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}',
+    '.g-ray{fill:none;stroke:var(--g2);stroke-width:1.5;stroke-dasharray:6 5}',
+    '.g-ray2{fill:none;stroke:var(--g2);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}',
+    '.g-thin{stroke:var(--muted);stroke-width:1}',
+    '.g-grid{fill:none;stroke:var(--line);stroke-width:1}',
+    '.g-d{stroke-dasharray:6 5}',
+    '.g-w2{stroke-width:2}.g-w3{stroke-width:3}.g-w4{stroke-width:4}.g-w6{stroke-width:6}',
+    '.g-f{fill:color-mix(in oklab,var(--c) 55%,var(--surface))}',
+    '.g-f2{fill:color-mix(in oklab,var(--g2) 55%,var(--surface))}',
+    '.g-f3{fill:color-mix(in oklab,var(--ok) 55%,var(--surface))}',
+    '.g-s{fill:color-mix(in oklab,var(--c) 10%,var(--surface))}',
+    '.g-sf{fill:color-mix(in oklab,var(--c) 32%,var(--surface))}',
+    '.g-w{fill:var(--surface)}',
+    '.g-dot{fill:var(--c);stroke:none}.g-dot2{fill:var(--g2);stroke:none}.g-ink{fill:var(--ink);stroke:none}',
+    '.g-hl{fill:color-mix(in oklab,var(--g2) 15%,transparent);stroke:none}',
+    '.g-shade{fill:color-mix(in oklab,var(--ink) 13%,transparent);stroke:none}',
+    '.g-sun{fill:#FCC419;stroke:#E67700;stroke-width:1.5}.g-sunr{stroke:#F59F00;stroke-width:2;stroke-linecap:round}',
+    '.g-water{fill:color-mix(in oklab,#1C7ED6 22%,var(--surface));stroke:none}',
+    '.g-land{fill:color-mix(in oklab,#2F9E44 24%,var(--surface));stroke:color-mix(in oklab,#2F9E44 60%,var(--surface));stroke-width:1.5}',
+    '.g-cloud{fill:var(--surface);stroke:var(--muted);stroke-width:1.5;stroke-linejoin:round}',
+    '.g-mn{fill:#D6336C}.g-ms{fill:#2F9E44}'
   ].join('\n');
   document.head.appendChild(css);
 })();
@@ -163,6 +202,13 @@ function lernBtn(r, b) {
 function lernPrep(html) {
   var n = 0, toc = [];
   html = html
+    .replace(/<div class="fig" data-g="([a-z-]+)"(?: data-a='([^']*)')?>([\s\S]*?)<\/div>/g, function (m, g, a, cap) {
+      var args = {}; try { args = a ? JSON.parse(a) : {}; } catch (e) {}
+      var body = window.LG && LG[g] ? LG[g](args) : '';
+      return '<figure class="fig">' + body + (cap ? '<figcaption>' + cap + '</figcaption>' : '') + '</figure>';
+    })
+    .replace(/\{(\d+) (\d+)\/(\d+)\}/g, '$1<span class="frac"><span>$2</span><span>$3</span></span>')
+    .replace(/\{(\d+)\/(\d+)\}/g, '<span class="frac"><span>$1</span><span>$2</span></span>')
     .replace(/\[\[ok\]\]/g, ic('check', 'ok'))
     .replace(/\[\[no\]\]/g, ic('cross', 'no'))
     .replace(/\[\[([a-z-]+)\]\]/g, function (m, k) { return ic(k, 'pic'); })
@@ -170,7 +216,7 @@ function lernPrep(html) {
     .replace(/<div class="bsp">/g, '<div class="box bsp"><span class="lbl">' + ic('pencil') + 'Beispiel</span>')
     .replace(/<div class="tipp">/g, '<div class="box tipp"><span class="lbl">' + ic('bulb') + 'Tipp</span>')
     .replace(/<h4>([\s\S]*?)<\/h4>/g, function (m, t) {
-      n++; toc.push(t.replace(/<[^>]+>/g, ''));
+      n++; toc.push(t.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&'));
       return '<h4 id="ls-' + n + '">' + t + '</h4>';
     });
   return { html: html, toc: toc };

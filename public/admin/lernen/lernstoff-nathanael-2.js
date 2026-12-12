@@ -390,6 +390,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <ul><li><b>Temperatur</b> sagt, wie warm oder kalt etwas ist (in °C).</li>
 <li><b>Wärme</b> ist Energie. Sie fließt immer vom <b>wärmeren zum kälteren</b> Körper – bis beide gleich warm sind.</li></ul>
 <p><b>Teilchenmodell:</b> Alle Stoffe bestehen aus winzigen Teilchen, die sich bewegen. Je wärmer, desto schneller bewegen sie sich.</p>
+<div class="fig" data-g="teilchen" data-a='{}'>Das Teilchenmodell: im Feststoff dicht geordnet, in der Flüssigkeit beweglich, im Gas weit auseinander und schnell.</div>
 
 <h4>Aggregatzustände</h4>
 <table>
@@ -398,6 +399,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <tr><td>Eis</td><td>Wasser</td><td>Wasserdampf</td></tr>
 </table>
 <p>Übergänge: fest → flüssig = <b>schmelzen</b> · flüssig → fest = <b>erstarren</b> · flüssig → gasförmig = <b>verdampfen</b> (bzw. verdunsten) · gasförmig → flüssig = <b>kondensieren</b> · fest → gasförmig = <b>sublimieren</b></p>
+<div class="fig" data-g="aggregat" data-a='{}'>Alle Übergänge auf einen Blick. Nach oben braucht es Wärme, nach unten wird Wärme abgegeben.</div>
 <div class="merk">Wasser schmilzt bei <b>0 °C</b> und siedet bei <b>100 °C</b> (auf Meereshöhe).</div>
 
 <h4>Wärmeausdehnung</h4>
@@ -418,16 +420,19 @@ window.LERN = Object.assign(window.LERN || {}, {
 
 <h4>Licht breitet sich geradlinig aus – Schatten</h4>
 <p>Licht läuft in geraden Linien (<b>Lichtstrahlen</b>). Trifft es auf einen undurchsichtigen Körper, entsteht dahinter ein <b>Schatten</b>.</p>
+<div class="fig" data-g="schatten" data-a='{}'>Die Randstrahlen zeigen, wo kein Licht hinkommt.</div>
 <ul><li>Je <b>näher</b> der Gegenstand an der Lampe, desto <b>größer</b> der Schatten.</li>
 <li>Bei zwei Lampen gibt es <b>Kernschatten</b> (ganz dunkel) und <b>Halbschatten</b>.</li>
 <li><b>Mondfinsternis:</b> Der Mond liegt im Erdschatten. <b>Sonnenfinsternis:</b> Der Mond wirft seinen Schatten auf die Erde.</li></ul>
 
 <h4>Reflexion am Spiegel</h4>
 <div class="merk"><b>Einfallswinkel = Reflexionswinkel</b> – Licht wird vom Spiegel so zurückgeworfen, wie ein Ball von der Wand abprallt.</div>
+<div class="fig" data-g="reflexion" data-a='{}'>Beide Winkel werden zum Lot gemessen, der senkrechten Linie auf den Spiegel.</div>
 <p>Im Spiegelbild sind vorne und hinten vertauscht – darum wirkt es, als wären links und rechts vertauscht. Raue Flächen streuen das Licht in alle Richtungen.</p>
 
 <h4>Brechung (Einstieg)</h4>
 <p>Wenn Licht schräg von einem Stoff in einen anderen geht (Luft → Wasser, Luft → Glas), ändert es seine Richtung: Es wird <b>gebrochen</b>.</p>
+<div class="fig" data-g="brechung" data-a='{}'>Beim Übergang in Wasser wird der Strahl zum Lot hin geknickt.</div>
 <ul><li>Ein Löffel im Wasserglas sieht geknickt aus.</li><li>Ein Bach wirkt weniger tief, als er ist.</li><li><b>Linsen</b> (Lupe, Brille) nutzen die Brechung. Im <b>Regenbogen</b> wird Sonnenlicht in Wassertropfen gebrochen und in seine Farben zerlegt.</li></ul>`,
 
 "physik.schall": `
@@ -444,6 +449,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <tr><td><b>Tonhöhe</b></td><td>wie <b>schnell</b> etwas schwingt (Frequenz): schnell = hoch, langsam = tief</td><td>Hertz (Hz)</td></tr>
 <tr><td><b>Lautstärke</b></td><td>wie <b>stark</b> etwas schwingt (Ausschlag)</td><td>Dezibel (dB)</td></tr>
 </table>
+<div class="fig" data-g="welle" data-a='{}'>Schwingungen sichtbar gemacht: Die Anzahl der Wellen bestimmt die Tonhöhe, ihre Höhe die Lautstärke.</div>
 <p>Kurze, dünne, straff gespannte Saiten klingen höher. Menschen hören etwa von 20 Hz bis 20 000 Hz – Hunde und Fledermäuse hören noch höhere Töne (Ultraschall).</p>
 <div class="tipp">Sehr laute Geräusche (Konzert, Kopfhörer auf voller Lautstärke) können das Gehör dauerhaft schädigen. Leiser stellen und Pausen machen!</div>`,
 
