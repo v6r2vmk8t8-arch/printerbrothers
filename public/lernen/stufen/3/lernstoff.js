@@ -1,4 +1,4 @@
-/* Lernstoff für Marlon (Volksschule, 3. Schulstufe)
+/* Lernstoff 3. Schulstufe (Volksschule)
    Schlüssel "<fach>.<thema>" wie in der Lernlandkarte. Inhalt = HTML, einfache Sprache.
    Bausteine: <h4>, <p>, <ul>/<ol>, <table>, <div class="merk">, <div class="bsp">, <div class="tipp">, <pre class="calc"> */
 window.LERN = Object.assign(window.LERN || {}, {
@@ -60,7 +60,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <div class="bsp">Mein Hase heißt Flocke. Er ist klein und hat weißes, weiches Fell. Seine Ohren sind lang und hängen nach unten. Er frisst am liebsten Karotten.</div>
 
 <h4>Brief und Einladung</h4>
-<div class="bsp">Wien, 12. Dezember 2026<br><br>Liebe Lisa,<br>ich lade dich zu meinem Geburtstag ein!<br>Wann: Samstag, 9. Jänner, um 15 Uhr<br>Wo: bei mir zu Hause<br>Bitte bring Hausschuhe mit.<br><br>Liebe Grüße<br>dein Marlon</div>
+<div class="bsp">Wien, 12. Dezember 2026<br><br>Liebe Lisa,<br>ich lade dich zu meinem Geburtstag ein!<br>Wann: Samstag, 9. Jänner, um 15 Uhr<br>Wo: bei mir zu Hause<br>Bitte bring Hausschuhe mit.<br><br>Liebe Grüße<br>dein Leo</div>
 <p>In eine Einladung gehört immer: <b>Was</b> wird gefeiert, <b>wann</b>, <b>wo</b>, und was man mitbringen soll.</p>
 
 <h4>Den eigenen Text verbessern</h4>
@@ -128,7 +128,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 
 <h4>Wörtliche Rede</h4>
 <p>Was jemand genau sagt, steht zwischen <b>Redezeichen</b>: unten am Anfang „ und oben am Ende “.</p>
-<div class="bsp">Mama sagt<b>:</b> <b>„</b>Das Essen ist fertig.<b>“</b><br><b>„</b>Ich komme gleich<b>“,</b> ruft Marlon.</div>
+<div class="bsp">Mama sagt<b>:</b> <b>„</b>Das Essen ist fertig.<b>“</b><br><b>„</b>Ich komme gleich<b>“,</b> ruft Leo.</div>
 
 <h4>Wortfamilie und Wortfeld</h4>
 <ul><li><b>Wortfamilie:</b> Wörter, die den gleichen Wortstamm haben: <b>fahr</b>en, Fahr­rad, Fahr­er, ab­fahr­en.</li>
@@ -521,7 +521,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 </table>
 
 <h4>Introducing yourself – sich vorstellen</h4>
-<div class="bsp">A: Hello! What's your name?<br>B: Hi! My name is Marlon. / I'm Marlon.<br>A: How old are you?<br>B: I'm eight. / I'm nine.<br>A: How are you?<br>B: I'm fine, thank you.</div>
+<div class="bsp">A: Hello! What's your name?<br>B: Hi! My name is Leo. / I'm Leo.<br>A: How old are you?<br>B: I'm eight. / I'm nine.<br>A: How are you?<br>B: I'm fine, thank you.</div>
 
 <h4>I like … – Was ich mag</h4>
 <div class="bsp">I like pizza. [[smile]] · I don't like spiders. [[frown]]<br>Do you like dogs? – Yes, I do. / No, I don't.<br>My favourite colour is blue.</div>

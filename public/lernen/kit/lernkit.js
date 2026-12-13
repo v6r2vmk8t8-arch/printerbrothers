@@ -148,6 +148,7 @@ function ic(name, cls) {
     ':root[data-theme="dark"]{--g2:#FFA94D}',
     '#panel[style*="c-sachunterricht"],#panel[style*="c-digital"]{--g2:#1971C2}',
     '@media (prefers-color-scheme:dark){#panel[style*="c-sachunterricht"],#panel[style*="c-digital"]{--g2:#74C0FC}}',
+    ':root[data-theme="dark"] #panel[style*="c-sachunterricht"],:root[data-theme="dark"] #panel[style*="c-digital"]{--g2:#74C0FC}',
     /* Übungen */
     '.lern .ueb{background:var(--surface);border:1px solid color-mix(in oklab,var(--c) 35%,var(--line));border-top:4px solid var(--c)}',
     '.lern .ueb .lbl{color:var(--c)}.lern .ueb .lbl .sp{flex:1}',

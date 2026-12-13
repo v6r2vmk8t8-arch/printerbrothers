@@ -1,4 +1,4 @@
-/* Lernstoff für Nathanael (Mittelschule, 6. Schulstufe) – Teil 1: Mathematik, Deutsch, Englisch
+/* Lernstoff 6. Schulstufe (Mittelschule, 6. Schulstufe) – Teil 1: Mathematik, Deutsch, Englisch
    Schlüssel "<fach>.<thema>" wie in der Lernlandkarte. Inhalt = HTML.
    Bausteine: <h4>, <p>, <ul>/<ol>, <table>, <div class="merk">, <div class="bsp">, <div class="tipp">, <pre class="calc"> */
 window.LERN = Object.assign(window.LERN || {}, {
@@ -339,7 +339,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <p>Ein Bericht informiert <b>sachlich</b> über ein Ereignis (z. B. Unfall, Schulfest). Er beantwortet die W-Fragen: <b>Wer? Was? Wann? Wo? Wie? Warum? Welche Folgen?</b> Er steht im <b>Präteritum</b>, ohne Gefühle, ohne wörtliche Rede, in der richtigen zeitlichen Reihenfolge.</p>
 
 <h4>Brief und E-Mail</h4>
-<div class="bsp">Wien, 12. Dezember 2026<br><br>Liebe Oma,<br>vielen Dank für dein Paket! …<br><br>Liebe Grüße<br>dein Nathanael</div>
+<div class="bsp">Wien, 12. Dezember 2026<br><br>Liebe Oma,<br>vielen Dank für dein Paket! …<br><br>Liebe Grüße<br>dein Jonas</div>
 <ul><li>Nach der Anrede kommt ein <b>Komma</b>, danach geht es <b>klein</b> weiter.</li>
 <li>Förmlich: „Sehr geehrte Frau Huber,“ und die Anrede <b>Sie, Ihnen, Ihr</b> immer groß.</li>
 <li>E-Mail: aussagekräftiger Betreff, freundlicher Gruß, keine Abkürzungen bei förmlichen Mails.</li></ul>
@@ -448,7 +448,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 
 "englisch.hoeren": `
 <h4>Introducing yourself – sich vorstellen</h4>
-<div class="bsp">Hi, I'm Nathanael. I live in Vienna and I'm in Year 6.<br>I've got one brother. His name is Marlon.<br>My favourite subject is … · In my free time I like playing football / reading / drawing.</div>
+<div class="bsp">Hi, I'm Jonas. I live in Vienna and I'm in Year 6.<br>I've got one brother. His name is Leo.<br>My favourite subject is … · In my free time I like playing football / reading / drawing.</div>
 <p>Fragen: What's your name? · How old are you? · Where do you live? · Have you got any brothers or sisters? · What are your hobbies?</p>
 
 <h4>Asking the way – nach dem Weg fragen</h4>
@@ -479,7 +479,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <li>Unbekannte Wörter: Oft hilft der Zusammenhang oder ein ähnliches deutsches Wort (garden – Garten).</li></ul>
 
 <h4>Writing an e-mail or a postcard</h4>
-<div class="bsp">Hi Tom, / Dear Tom,<br><br>Thanks for your e-mail. I'm on holiday in Italy with my family. The weather is sunny and hot. Yesterday we swam in the sea and ate pizza. Tomorrow we're going to visit Rome.<br><br>Write back soon!<br>Best wishes / Love,<br>Nathanael</div>
+<div class="bsp">Hi Tom, / Dear Tom,<br><br>Thanks for your e-mail. I'm on holiday in Italy with my family. The weather is sunny and hot. Yesterday we swam in the sea and ate pizza. Tomorrow we're going to visit Rome.<br><br>Write back soon!<br>Best wishes / Love,<br>Jonas</div>
 <p>Aufbau: Begrüßung – Einleitung (Thanks for … / How are you?) – Hauptteil – Schluss (Write back soon! / See you soon!) – Gruß.</p>
 
 <h4>Describing – My room, my town</h4>
