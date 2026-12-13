@@ -44,14 +44,17 @@
   function req(method, body, keepalive) {
     var h = { 'content-type': 'application/json' };
     for (var k in Z.headers) h[k] = Z.headers[k];
+    h['x-lern-stufe'] = String(window.LERN_STUFE.nr);
     return fetch(Z.url, { method: method, keepalive: !!keepalive, headers: h, body: body }).then(function (r) {
       if (r.status === 401 || r.status === 403) { blocked = true; throw { auth: r.status }; }
+      if (r.status === 409) { blocked = true; throw { stufe: true }; }
       if (!r.ok) throw new Error('Fehler ' + r.status);
       return r.json();
     });
   }
   function fail(ex) {
-    if (ex && ex.auth) status('off', Z.admin ? 'Bitte im Admin neu anmelden – Fortschritt nur auf diesem Gerät' : 'Link nicht mehr gültig – Fortschritt nur auf diesem Gerät');
+    if (ex && ex.stufe) status('off', 'Schulstufe wurde geändert – bitte Seite neu laden');
+    else if (ex && ex.auth) status('off', Z.admin ? 'Bitte im Admin neu anmelden – Fortschritt nur auf diesem Gerät' : 'Link nicht mehr gültig – Fortschritt nur auf diesem Gerät');
     else status('err', 'Offline – wird später gespeichert');
   }
 

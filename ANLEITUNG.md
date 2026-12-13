@@ -73,6 +73,11 @@ speichert das Kind nur die eigene Karte. Fortschritt liegt auf dem Server (Netli
   1, 2 und 4 teilen sich `stufen/vs-basis.js` (Hilfsfunktionen, Wortlisten, Deutsch-/Englisch-Fragen, Musik/Kunst,
   Prüfungs-Checkliste) und haben je nur `daten.js` (Fächer + Quizfragen) und `lernstoff.js` (Lernstoff + Übungen). Eine neue Stufe:
   Ordner anlegen, in `stufen/stufen.js` eintragen (`bereit: true`) und in `lernen.mjs` bei `STUFEN` ergänzen.
+- **Mein Profil:** Ein Klick auf den Avatar oben links (Stift-Symbol) öffnet ein Fenster, in dem das Kind selbst
+  Figur, Farbe und Schulstufe ändert (Datei `public/lernen/profil.js`, Schnittstelle `PATCH /api/lernen/me`). Den Namen
+  ändert nur der Admin. Der Fortschritt gehört zur Schulstufe: Beim Wechsel (auch im Admin) wird der bisherige als
+  `p/<id>.s<alte Stufe>.json` abgelegt und beim Zurückwechseln wiederhergestellt. Im Gerät liegt er je Stufe unter
+  `lernkarte:<id>:s<stufe>`.
 - **Handy-Ansicht:** Die Kopfzeile stapelt sich unter 640 px Breite (Rang, Fortschritt, Knöpfe und Suche linksbündig über die volle Breite, Titel passt sich der Breite an). Die Regeln stehen in `index.html` im Block `@media (max-width:640px)`.
 - **Profi-Aufgaben:** `stufen/<nr>/profi.js` hängt schwierigere Übungen an jedes Thema an und mischt
   schwerere Mathe-Quizfragen in die Quizze.

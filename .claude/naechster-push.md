@@ -90,4 +90,8 @@ in main gemergt – **ein** Deploy statt vieler.
 - **Kleine Korrekturen:**
   - Bei Übungen in den Stufen 2, 4, 5 und 7 stimmt die Zahl der Teilaufgaben jetzt mit den Lösungen überein.
   - Bei Dezimal-Antworten werden Leerzeichen als Tausendertrenner akzeptiert (z. B. „1 526,04“).
+- **Mein Profil:** Ein Klick auf den Avatar oben links öffnet ein Fenster, in dem das Kind Figur, Farbe und Schulstufe selbst ändert.
+  - Der Fortschritt wird je Schulstufe getrennt gespeichert und kommt beim Zurückwechseln wieder.
+  - Eine noch offene Seite der alten Stufe kann die neue Stufe nicht überschreiben.
+  - Wenn der Admin die Schulstufe ändert, wird der Fortschritt genauso je Stufe getrennt.
 - Name bleibt „Lernlandkarte“.

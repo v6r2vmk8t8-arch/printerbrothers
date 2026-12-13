@@ -13,7 +13,8 @@ function qnFor(b){
 }
 const passFor = n => Math.ceil(n*0.8);
 const PROFIL = window.LERN_PROFIL, STUFE = window.LERN_STUFE;
-const LS = "lernkarte:" + PROFIL.id;
+const LS = "lernkarte:" + PROFIL.id + ":s" + STUFE.nr;   /* Fortschritt im Gerät je Schulstufe */
+try { const alt="lernkarte:"+PROFIL.id; if(!localStorage.getItem(LS) && localStorage.getItem(alt)){ localStorage.setItem(LS, localStorage.getItem(alt)); if(localStorage.getItem(alt+":unsynced")) localStorage.setItem(LS+":unsynced","1"); } localStorage.removeItem(alt); localStorage.removeItem(alt+":unsynced"); } catch (e) {}
 let done = {};
 try { done = JSON.parse(localStorage.getItem(LS) || "{}") || {}; } catch (e) { done = {}; }
 function save(){ try { localStorage.setItem(LS, JSON.stringify(done)); } catch (e) {} if (window.pbLernSync) window.pbLernSync.push(); }

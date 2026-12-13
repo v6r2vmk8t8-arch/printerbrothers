@@ -4,6 +4,7 @@
 //   GET  /api/lernen/me              → { profil }
 //   GET  /api/lernen/me/fortschritt  → { data, updatedAt }
 //   PUT  /api/lernen/me/fortschritt  ← { ...Fortschritt }
+//   PATCH /api/lernen/me             ← { stufe?, avatar? }  → { profil }  (Kind ändert Figur, Farbe, Schulstufe)
 //
 // Freundschaftsquiz (ebenfalls mit "x-lern-token"):
 //   GET  /api/lernen/me/freunde                 → [ meine Freundschaftsquizze ]
@@ -100,13 +101,16 @@ function makeId(name, list) {
   return id;
 }
 
-async function progress(req, id) {
-  const key = "p/" + id + ".json";
+async function progress(req, p) {
+  const key = "p/" + p.id + ".json";
   if (req.method === "GET") {
     const rec = await store().get(key, { type: "json" });
     return json({ data: rec?.data ?? null, updatedAt: rec?.updatedAt ?? null });
   }
   if (req.method === "PUT") {
+    // Eine noch offene Seite der vorigen Schulstufe darf den Fortschritt der neuen nicht überschreiben
+    const st = req.headers.get("x-lern-stufe");
+    if (st && Number(st) !== p.stufe) return json({ error: "Die Schulstufe wurde geändert. Bitte die Seite neu laden.", stufe: p.stufe }, 409);
     const text = await req.text();
     if (text.length > MAX_BYTES) return json({ error: "Zu viele Daten." }, 413);
     const data = sanitize(JSON.parse(text));
@@ -115,6 +119,18 @@ async function progress(req, id) {
     return json({ ok: true, updatedAt });
   }
   return json({ error: "Unbekannte Aktion." }, 405);
+}
+
+// Fortschritt gehört zur Schulstufe: Beim Wechsel wird der bisherige unter p/<id>.s<alt>.json abgelegt
+// und ein früher gespeicherter Fortschritt der neuen Stufe zurückgeholt. p/<id>.json ist immer die aktuelle Stufe.
+async function wechsleStufe(p, neu) {
+  if (p.stufe === neu) return;
+  const s = store(), akt = "p/" + p.id + ".json";
+  const jetzt = await s.get(akt, { type: "json" });
+  if (jetzt) await s.setJSON("p/" + p.id + ".s" + p.stufe + ".json", jetzt);
+  const frueher = await s.get("p/" + p.id + ".s" + neu + ".json", { type: "json" });
+  if (frueher) await s.setJSON(akt, frueher); else await s.delete(akt);
+  p.stufe = neu;
 }
 
 async function summary(id) {
@@ -135,7 +151,14 @@ async function kid(req, rest) {
   if (!p) { await sleep(600); return json({ error: "Dieser Link ist ungültig oder wurde ersetzt." }, 401); }
   if (!p.aktiv) return json({ error: "Dieser Link ist gerade gesperrt." }, 403);
   if (rest === "" && req.method === "GET") return json({ profil: pub(p) });
-  if (rest === "/fortschritt") return progress(req, p.id);
+  if (rest === "" && req.method === "PATCH") {
+    const b = await req.json();
+    if (b.avatar !== undefined) p.avatar = cleanAvatar(b.avatar);
+    if (b.stufe !== undefined) await wechsleStufe(p, cleanStufe(b.stufe));
+    await saveProfile(list);
+    return json({ profil: pub(p) });
+  }
+  if (rest === "/fortschritt") return progress(req, p);
   if (rest === "/freunde" || rest.startsWith("/freunde/")) return freunde(req, p, rest.slice(8));
   return json({ error: "Unbekannt." }, 404);
 }
@@ -267,7 +290,7 @@ async function admin(req, path) {
   const p = list.find((x) => x.id === m[1]);
   if (!p) return json({ error: "Profil nicht gefunden." }, 404);
 
-  if (m[2] === "/fortschritt") return progress(req, p.id);
+  if (m[2] === "/fortschritt") return progress(req, p);
   if (m[2] === "/qr") {
     const svg = await QRCode.toString(linkFor(req, p), { type: "svg", errorCorrectionLevel: "M", margin: 2, color: { dark: "#1E1B3A", light: "#FFFFFF" } });
     return new Response(svg, { headers: { "content-type": "image/svg+xml", "cache-control": "no-store" } });
@@ -276,7 +299,7 @@ async function admin(req, path) {
   if (req.method === "PATCH") {
     const b = await req.json();
     if (b.name !== undefined) p.name = cleanName(b.name);
-    if (b.stufe !== undefined) p.stufe = cleanStufe(b.stufe);
+    if (b.stufe !== undefined) await wechsleStufe(p, cleanStufe(b.stufe));
     if (b.avatar !== undefined) p.avatar = cleanAvatar(b.avatar);
     if (b.aktiv !== undefined) p.aktiv = !!b.aktiv;
     if (b.neuerLink) p.token = newToken();
@@ -286,6 +309,7 @@ async function admin(req, path) {
   if (req.method === "DELETE") {
     await saveProfile(list.filter((x) => x !== p));
     await store().delete("p/" + p.id + ".json");
+    for (const n of STUFEN) await store().delete("p/" + p.id + ".s" + n + ".json");
     return json({ ok: true });
   }
   return json({ error: "Unbekannte Aktion." }, 405);
