@@ -23,5 +23,18 @@ in main gemergt – **ein** Deploy statt vieler.
    - Web-App-Manifest, damit „Zum Home-Bildschirm“ wie eine App im Vollbild öffnet
    - Vorschlag: ein gemeinsames Motiv, farblich je Kind unterschieden (Name als Kurzlabel)
 
+3. **Magisches Design mit Animationen** für Fächer und Fortschritt:
+   - Zauber-/Fantasy-Stil (Sternenhimmel, leuchtende Inseln, Zauberbuch, Funkeln),
+     eigene Gestaltung – keine geschützten Namen, Wappen oder Figuren aus Harry Potter
+   - Fortschritt grafisch (z. B. Sterne sammeln, Tränke füllen), Animationen bei Erfolgen,
+     `prefers-reduced-motion` beachten
+
+4. **Für weitere Kinder öffnen, nach Schulstufen statt nach Namen:**
+   - Inhalte je Schulstufe (jetzt: 3. Schulstufe VS = bisher Marlon, 6. Schulstufe MS = bisher Nathanael),
+     weitere Schulstufen folgen
+   - Kinder-Profile mit Name, Avatar und Schulstufe, im Admin anlegbar; Freunde kommen dazu
+   - bestehender Fortschritt von Marlon und Nathanael wird übernommen
+   - App-Icon dann je Schulstufe bzw. ein gemeinsames Icon (Entwurf in `.claude/icon-entwurf/` anpassen)
+
 ## Weitere Wünsche
 - (hier ergänzen)
