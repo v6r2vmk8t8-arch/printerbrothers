@@ -17,7 +17,7 @@ in main gemergt – **ein** Deploy statt vieler.
    - weiterhin altersgerecht: Marlon 3. Schulstufe VS, Nathanael 6. Schulstufe MS (Wien)
    - Kleinigkeit: am Handy bricht „7 cm“ um → geschützte Leerzeichen zwischen Zahl und Einheit
 
-2. **App-Icon für die Lernlandkarten** (Shop und Admin haben schon eins unter `public/brand/`,
+2. **App-Icon für die Lernlandkarten** – bestätigt: nur für die Lernkarten, nicht für den Shop (Shop und Admin haben schon eins unter `public/brand/`,
    die Lernseiten `public/admin/lernen/*.html` noch keins):
    - eigenes Icon im Lernkarten-Design (SVG + PNG 180/192/512, apple-touch-icon, Favicon)
    - Web-App-Manifest, damit „Zum Home-Bildschirm“ wie eine App im Vollbild öffnet
