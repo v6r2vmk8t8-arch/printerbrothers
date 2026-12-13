@@ -125,6 +125,7 @@ function nextQ(){
   drawPanel(qz.i>=qz.qs.length); focusPrimary();
 }
 function finishQuiz(){
+  if(state.quiz.fq){ FQ.finish(state.quiz); return; }
   const qz=state.quiz, r=byId(qz.rid), b=r.tb.find(x => x.id===qz.tid), k=qkey(r,b);
   const rec = done[k] || {best:0, tries:0, passed:false};
   const before=rang().i, wasPassed=rec.passed;
@@ -175,9 +176,9 @@ function drawMap(){
   const gaps=wide?[18,38]:[14,28];
   let s='<svg id="map" viewBox="0 0 '+W+' '+H+'" role="group" aria-label="Karte mit allen Fächern">';
   s+='<defs><filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>'+
-     '<radialGradient id="landgrad" cx="45%" cy="35%" r="75%"><stop offset="0" stop-color="#34317A"/><stop offset="1" stop-color="#17153F"/></radialGradient>'+
+     '<radialGradient id="landgrad" cx="45%" cy="35%" r="75%"><stop offset="0" style="stop-color:var(--land1)"/><stop offset="1" style="stop-color:var(--land2)"/></radialGradient>'+
      '<linearGradient id="fullgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF3C4"/><stop offset=".5" stop-color="#F6C744"/><stop offset="1" stop-color="#FFB547"/></linearGradient>'+
-     '<linearGradient id="rockgrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A2760"/><stop offset="1" stop-color="#0E0C2A" stop-opacity="0"/></linearGradient></defs>';
+     '<linearGradient id="rockgrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--rock1)"/><stop offset="1" style="stop-color:var(--rock2)" stop-opacity="0"/></linearGradient></defs>';
   pos.forEach((p,i) => gaps.forEach((g,j) => { s+='<path class="contour" d="'+blob(p[0],p[1],R+g,i*1.7+j)+'"/>'; }));
   s+='<path class="trail" d="M'+pos.map(p => p[0]+","+p[1]).join("L")+'"/>';
   DATA.forEach((r,i) => {
@@ -216,6 +217,7 @@ function homeHtml(){
   const rg=rang();
   return '<h2>Willkommen, '+esc(PROFIL.name)+'!</h2>'+
   '<p>Jede Insel ist ein Fach. Tippe auf eine Insel, dann findest du Lernstoff, Übungen und Quizze. Ein Quiz hat 5 oder 10 Fragen, ab 80 % richtigen Antworten (4 von 5 oder 8 von 10) ist der Teilbereich geschafft und der goldene Ring um die Insel wächst. Ist der Ring voll, leuchtet die Insel.</p>'+
+  (window.FQ ? FQ.homeBox() : '')+
   '<h3>Deine Ränge</h3>'+
   '<div class="ranks">'+RAENGE.map((r,k) => '<div class="rk'+(k<=rg.i?" on":"")+(k===rg.i?" cur":"")+'">'+rangIc(r.id)+'<b>'+r.n+'</b><span>'+(r.min>=1?"alles":Math.round(r.min*100)+" %")+'</span></div>').join("")+'</div>'+
   '<p class="small muted">Bei jedem Versuch kommen andere Fragen. Du kannst jedes Quiz so oft machen, wie du willst.</p>'+
@@ -257,10 +259,10 @@ function regionHtml(r){
   return h+'</div>';
 }
 function quizHtml(){
-  const qz=state.quiz, r=byId(qz.rid), b=r.tb.find(x => x.id===qz.tid);
-  if(qz.i>=qz.qs.length) return resultHtml(qz,r,b);
+  const qz=state.quiz, r=qz.fq?null:byId(qz.rid), b=r&&r.tb.find(x => x.id===qz.tid);
+  if(qz.i>=qz.qs.length) return qz.fq ? FQ.resultHtml(qz) : resultHtml(qz,r,b);
   const q=qz.qs[qz.i];
-  let h='<div class="qhead"><button class="back" type="button" data-quit>'+ic('cross')+'Abbrechen</button><span class="muted small">'+esc(r.name)+' · '+esc(b.title)+'</span></div>';
+  let h='<div class="qhead"><button class="back" type="button" data-quit>'+ic('cross')+'Abbrechen</button><span class="muted small">'+(qz.fq?ic('trophy')+' '+esc(qz.fq.titel):esc(r.name)+' · '+esc(b.title))+'</span></div>';
   h+='<div class="dots" aria-hidden="true">'+qz.qs.map((_,k) => '<span class="dot'+(k<qz.res.length?(qz.res[k].ok?" ok":" bad"):(k===qz.i?" cur":""))+'"></span>').join("")+'</div>';
   h+='<p class="muted small" style="margin-top:8px">Frage '+(qz.i+1)+' von '+qz.qs.length+'</p>';
   if(qz.txt) h+='<div class="passage">'+esc(qz.txt)+'</div>';
@@ -287,7 +289,7 @@ function quizHtml(){
 }
 function starsHtml(score,total){
   const n = score>=total ? 3 : score>=passFor(total) ? 2 : score>=Math.ceil(total*0.4) ? 1 : 0;
-  const sv = on => '<svg viewBox="0 0 24 24" class="'+(on?"on":"")+'" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" fill="'+(on?"#F6C744":"rgba(255,255,255,.12)")+'" stroke="'+(on?"#FFE08A":"none")+'" stroke-width="1"/></svg>';
+  const sv = on => '<svg viewBox="0 0 24 24" class="'+(on?"on":"")+'" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" style="fill:'+(on?"#F6C744":"rgb(var(--hi) / .14)")+'" stroke="'+(on?"#FFE08A":"none")+'" stroke-width="1"/></svg>';
   return '<div class="stars3" role="img" aria-label="'+n+' von 3 Sternen">'+sv(n>=1)+sv(n>=2)+sv(n>=3)+'</div>';
 }
 function resultHtml(qz,r,b){
@@ -324,12 +326,13 @@ function searchHtml(q){
 let lastPanelKey="";
 function drawPanel(anim){
   const p=$("#panel");
-  if(state.view==="quiz"){ p.style.setProperty("--c","var(--c-"+state.quiz.rid+")"); p.innerHTML=quizHtml(); }
+  if(state.view==="quiz"){ p.style.setProperty("--c","var(--c-"+state.quiz.rid+",var(--accent))"); p.innerHTML=quizHtml(); }
+  else if(state.view==="freund" && window.FQ){ p.style.setProperty("--c","var(--accent)"); p.innerHTML=FQ.html(); }
   else if(state.view==="region"){ p.style.setProperty("--c","var(--c-"+state.region+")"); p.innerHTML=regionHtml(byId(state.region)); }
   else if(state.view==="lern"){ p.style.setProperty("--c","var(--c-"+state.region+")"); const r=byId(state.region); p.innerHTML=lernHtml(r, r.tb.find(x => x.id===state.lernTb)); }
   else if(state.view==="search"){ p.style.setProperty("--c","var(--accent)"); p.innerHTML=searchHtml(state.q); }
   else { p.style.setProperty("--c","var(--accent)"); p.innerHTML=homeHtml(); }
-  const key=state.view+"|"+state.region+"|"+(state.lernTb||"")+"|"+(state.quiz?state.quiz.i:"");
+  const key=state.view+"|"+state.region+"|"+(state.lernTb||"")+"|"+(state.quiz?state.quiz.i:"")+"|"+(window.FQ?FQ.key():"");
   if(anim!==false && key!==lastPanelKey){ p.classList.remove("enter"); void p.offsetWidth; p.classList.add("enter"); }
   lastPanelKey=key;
 }
@@ -364,7 +367,7 @@ $("#mapwrap").addEventListener("keydown", e => { if(e.key==="Enter"||e.key===" "
 $("#panel").addEventListener("click", e => {
   const t=e.target;
   if(t.closest("[data-back]")){ home(); return; }
-  if(t.closest("[data-quit]")){ go(state.quiz?state.quiz.rid:state.region); return; }
+  if(t.closest("[data-quit]")){ if(state.quiz && state.quiz.fq){ FQ.back(); return; } go(state.quiz?state.quiz.rid:state.region); return; }
   const ln=t.closest("[data-lern]"); if(ln){ if(ln.dataset.r) state.region=ln.dataset.r; state.view="lern"; state.lernTb=ln.dataset.lern; state.quiz=null; setRoute(state.region); render(); $("#panel").scrollIntoView({block:"start"}); return; }
   const st=t.closest("[data-start]"); if(st){ startQuiz(state.region,st.dataset.start); return; }
   if(t.closest("[data-again]")){ startQuiz(state.quiz.rid,state.quiz.tid); return; }

@@ -92,3 +92,10 @@ speichert das Kind nur die eigene Karte. Fortschritt liegt auf dem Server (Netli
   `<li>Aufgabe || Lösung</li>`, eine schwierigere mit `<li class="plus">` (Abzeichen „Profi“).
   Teilaufgaben trennt man mit ` ;; ` – sie werden als a), b), c) angezeigt, in Aufgabe und Lösung gleich.
 - **Achtung-Box:** `<div class="achtung">…</div>` zeigt einen typischen Fehler rot umrandet an.
+
+**Freundschaftsquiz:** Über den Knopf „Freundschaftsquiz“ wählt ein Kind Schulstufe, Fach (optional Thema) und
+10 oder 20 Fragen. Es bekommt einen 6-stelligen Code und einen Link (`/lernen/#q=CODE`) zum Teilen. Mitspielen kann
+jedes Kind mit eigenem Profil; alle bekommen dieselben Fragen, danach gibt es eine Bestenliste (meiste richtige
+Antworten, bei Gleichstand die schnellere Zeit). Nur der erste Versuch zählt, ein Quiz bleibt 60 Tage offen.
+
+**Hell/Dunkel:** Der Knopf mit Sonne/Mond oben rechts schaltet zwischen Nacht- und Tag-Schema um (wird im Gerät gemerkt).

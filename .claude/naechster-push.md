@@ -59,5 +59,11 @@ in main gemergt – **ein** Deploy statt vieler.
       stufen/6/fragen-mehr.js + fragen-mehr-2.js, ~650 neue Fragen) → überall 10 Fragen pro Quiz,
       nur Deutsch „Lesen“ (Lesetexte mit je 5 Fragen) bleibt bei 5.
 
+- [x] Freundschaftsquiz: Schulstufe + Fach (+ optional Thema), 10 oder 20 Fragen → Code/Link (#q=CODE) an beliebig
+      viele Freunde; alle spielen dieselben Fragen, Bestenliste (richtig, dann Zeit), erster Versuch zählt, 60 Tage offen.
+      Dateien: public/lernen/freunde.js, bau.html (Fragen-Werkstatt im iframe), API /api/lernen/me/freunde…, Blobs fq/ und fq-p/
+- [x] Hell/Dunkel-Umschalter oben rechts (Tag = Pergament/Gold, Nacht = Sternenhimmel), gespeichert im Gerät;
+      zusätzlich Knopf „Freundschaftsquiz“ in der Kopfzeile
+
 ## Weitere Wünsche
 - (hier ergänzen)

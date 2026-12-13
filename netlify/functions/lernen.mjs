@@ -5,6 +5,12 @@
 //   GET  /api/lernen/me/fortschritt  → { data, updatedAt }
 //   PUT  /api/lernen/me/fortschritt  ← { ...Fortschritt }
 //
+// Freundschaftsquiz (ebenfalls mit "x-lern-token"):
+//   GET  /api/lernen/me/freunde                 → [ meine Freundschaftsquizze ]
+//   POST /api/lernen/me/freunde                 ← { stufe, fach, thema?, titel, fragen:[…] } → { code }
+//   GET  /api/lernen/me/freunde/<code>          → Quiz mit Fragen und Bestenliste
+//   POST /api/lernen/me/freunde/<code>/ergebnis ← { richtig, ms }  (nur der erste Versuch zählt)
+//
 // Admin (Passwort oder API-Schlüssel):
 //   GET    /api/lernen/profile                  → [ profil + link + zusammenfassung ]
 //   POST   /api/lernen/profile                  ← { name, stufe, avatar:{figur,farbe} }
@@ -130,7 +136,107 @@ async function kid(req, rest) {
   if (!p.aktiv) return json({ error: "Dieser Link ist gerade gesperrt." }, 403);
   if (rest === "" && req.method === "GET") return json({ profil: pub(p) });
   if (rest === "/fortschritt") return progress(req, p.id);
+  if (rest === "/freunde" || rest.startsWith("/freunde/")) return freunde(req, p, rest.slice(8));
   return json({ error: "Unbekannt." }, 404);
+}
+
+/* ---------- Freundschaftsquiz ----------
+   fq/<CODE>.json : { code, titel, stufe, fach, thema, von:{id,name,avatar}, createdAt, fragen:[…], erg:[{id,name,avatar,richtig,n,ms,at}] }
+   fq-p/<id>.json : { codes:[…] }  (die Quizze, die ein Kind erstellt oder mitgespielt hat) */
+const FQ_ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const FQ_CODE = /^[A-Z0-9]{6}$/;
+const FQ_TAGE = 60;
+const txt = (v, max) => String(v ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max);
+const fqKey = (c) => "fq/" + c + ".json";
+const fqListKey = (id) => "fq-p/" + id + ".json";
+
+function cleanFragen(list) {
+  if (!Array.isArray(list) || list.length < 3 || list.length > 20) throw new Error("Ein Freundschaftsquiz braucht 3 bis 20 Fragen.");
+  return list.map((f) => {
+    const q = { q: txt(f?.q, 500) };
+    if (!q.q) throw new Error("Eine Frage ist leer.");
+    if (f.e) q.e = txt(f.e, 600);
+    if (Array.isArray(f.opts)) {
+      const opts = f.opts.slice(0, 6).map((o) => ({ t: txt(o?.t, 200), ok: !!o?.ok }));
+      if (opts.length < 2 || opts.filter((o) => o.ok).length !== 1) throw new Error("Eine Frage hat keine eindeutige Lösung.");
+      q.opts = opts;
+    } else {
+      q.n = txt(f?.n, 30);
+      if (!q.n) throw new Error("Eine Frage hat keine Lösung.");
+      if (f.dec) q.dec = true;
+      if (f.u) q.u = txt(f.u, 20);
+    }
+    return q;
+  });
+}
+async function fqMerk(id, code) {
+  const rec = (await store().get(fqListKey(id), { type: "json" })) || { codes: [] };
+  rec.codes = [code, ...rec.codes.filter((c) => c !== code)].slice(0, 30);
+  await store().setJSON(fqListKey(id), rec);
+}
+function fqAbgelaufen(q) { return Date.now() - Date.parse(q.createdAt) > FQ_TAGE * 864e5; }
+function fqRangliste(q) {
+  return [...q.erg].sort((a, b) => b.richtig - a.richtig || a.ms - b.ms || a.at.localeCompare(b.at));
+}
+function fqKurz(q, p) {
+  const r = fqRangliste(q), mein = q.erg.find((e) => e.id === p.id);
+  return { code: q.code, titel: q.titel, stufe: q.stufe, fach: q.fach, n: q.fragen.length, von: q.von, createdAt: q.createdAt,
+    mitspieler: q.erg.length, gespielt: !!mein, platz: mein ? r.indexOf(mein) + 1 : null, fuehrend: r[0] ? { name: r[0].name, richtig: r[0].richtig } : null };
+}
+
+async function freunde(req, p, rest) {
+  if (rest === "") {
+    if (req.method === "GET") {
+      const rec = (await store().get(fqListKey(p.id), { type: "json" })) || { codes: [] };
+      const out = [];
+      for (const c of rec.codes) {
+        const q = await store().get(fqKey(c), { type: "json" });
+        if (q && !fqAbgelaufen(q)) out.push(fqKurz(q, p));
+      }
+      return json(out);
+    }
+    if (req.method === "POST") {
+      const text = await req.text();
+      if (text.length > MAX_BYTES) return json({ error: "Zu viele Daten." }, 413);
+      const b = JSON.parse(text);
+      const stufe = Number(b.stufe);
+      if (!STUFEN.includes(stufe)) throw new Error("Diese Schulstufe gibt es noch nicht.");
+      let code = "";
+      for (let i = 0; i < 6; i++) {
+        code = Array.from(randomBytes(6), (x) => FQ_ABC[x % FQ_ABC.length]).join("");
+        if (!(await store().get(fqKey(code)))) break;
+      }
+      const q = { code, titel: txt(b.titel, 120) || "Freundschaftsquiz", stufe, fach: txt(b.fach, 40), thema: txt(b.thema, 40),
+        von: pub(p), createdAt: new Date().toISOString(), fragen: cleanFragen(b.fragen), erg: [] };
+      await store().setJSON(fqKey(code), q);
+      await fqMerk(p.id, code);
+      return json({ code }, 201);
+    }
+    return json({ error: "Unbekannte Aktion." }, 405);
+  }
+  const m = rest.match(/^\/([A-Za-z0-9]{6})(\/ergebnis)?$/);
+  if (!m) return json({ error: "Unbekannt." }, 404);
+  const code = m[1].toUpperCase();
+  if (!FQ_CODE.test(code)) return json({ error: "Unbekannt." }, 404);
+  const q = await store().get(fqKey(code), { type: "json" });
+  if (!q || fqAbgelaufen(q)) { await sleep(300); return json({ error: "Dieses Freundschaftsquiz gibt es nicht (mehr). Prüfe den Code." }, 404); }
+  const antwort = () => ({ ...fqKurz(q, p), thema: q.thema, fragen: q.fragen, ich: p.id,
+    rangliste: fqRangliste(q).map((e) => ({ name: e.name, avatar: e.avatar, richtig: e.richtig, n: e.n, ms: e.ms, ich: e.id === p.id })) });
+  if (!m[2] && req.method === "GET") return json(antwort());
+  if (m[2] && req.method === "POST") {
+    const b = await req.json();
+    const n = q.fragen.length;
+    const richtig = Math.max(0, Math.min(n, Math.floor(Number(b.richtig) || 0)));
+    const ms = Math.max(0, Math.min(24 * 3600e3, Math.floor(Number(b.ms) || 0)));
+    if (!q.erg.some((e) => e.id === p.id)) {
+      if (q.erg.length >= 100) return json({ error: "Bei diesem Quiz machen schon sehr viele mit." }, 400);
+      q.erg.push({ id: p.id, name: p.name, avatar: p.avatar, richtig, n, ms, at: new Date().toISOString() });
+      await store().setJSON(fqKey(code), q);
+    }
+    await fqMerk(p.id, code);
+    return json(antwort());
+  }
+  return json({ error: "Unbekannte Aktion." }, 405);
 }
 
 /* ---------- Admin ---------- */

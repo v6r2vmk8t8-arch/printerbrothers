@@ -12,11 +12,11 @@
   var css = document.createElement('style');
   css.textContent =
     '.pb-sync{position:fixed;left:12px;bottom:12px;z-index:50;display:flex;gap:8px;align-items:center;' +
-    'font:600 13px/1.2 var(--body,system-ui),sans-serif;background:rgba(22,21,58,.92);color:var(--ink,#fff);backdrop-filter:blur(6px);' +
+    'font:600 13px/1.2 var(--body,system-ui),sans-serif;background:color-mix(in oklab,var(--surface,#16153A) 92%,transparent);color:var(--ink,#fff);backdrop-filter:blur(6px);' +
     'border:1px solid var(--line,#444);border-radius:999px;padding:6px 12px 6px 8px;box-shadow:0 4px 20px rgba(0,0,0,.35)}' +
     '.pb-sync a{display:inline-flex;align-items:center;gap:5px;color:inherit;text-decoration:none;border:1px solid var(--line,#444);border-radius:999px;padding:4px 10px 4px 8px}' +
     '.pb-sync .ic{width:16px;height:16px}' +
-    '.pb-sync a:hover{background:rgba(255,255,255,.06)}' +
+    '.pb-sync a:hover{background:rgb(var(--hi,255 255 255) / .06)}' +
     '.pb-sync .st{display:flex;align-items:center;gap:6px;color:var(--muted,#aaa)}' +
     '.pb-sync .st .ic{width:18px;height:18px}' +
     '.pb-sync[data-s=ok] .st .ic{color:var(--ok)}.pb-sync[data-s=busy] .st .ic{color:var(--gold,#F6C744)}' +
