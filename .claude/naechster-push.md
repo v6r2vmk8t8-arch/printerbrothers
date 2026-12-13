@@ -54,5 +54,9 @@ in main gemergt – **ein** Deploy statt vieler.
 - Nach dem Deploy: in Netlify prüfen, dass die Funktion `lernen` mit dem neuen Paket `qrcode` baut;
   Links der Kinder im Admin unter Lernen → „Link & QR-Code“ holen.
 
+- [x] Quizlänge: 10 Fragen in Mathe (Zufallsaufgaben, genug Abwechslung), geschafft ab 8 von 10;
+      andere Fächer bleiben bei 5 (4 von 5), bis ihre Fragenpools auf mind. 20 Fragen erweitert sind –
+      dann schalten sie automatisch auf 10 um (offen: Fragenpools erweitern?)
+
 ## Weitere Wünsche
 - (hier ergänzen)

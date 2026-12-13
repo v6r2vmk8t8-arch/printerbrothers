@@ -2,7 +2,16 @@
    Erwartet: LERN_PROFIL, LERN_STUFE, LERN_ZUGANG (start.js), DATA + Generatoren (stufen/<nr>/), lernkit.js. */
 
 /* ---------- Zustand und Speicher ---------- */
-const QN = 5, PASS = 4;
+/* Quizlänge: 10 Fragen, wo genug Abwechslung da ist (Zufallsaufgaben oder mind. 20 Fragen), sonst 5.
+   Geschafft ab 80 % richtig. */
+const QN_KURZ = 5, QN_LANG = 10;
+function qnFor(b){
+  if(b.qn) return b.qn;
+  if(b.sets) return QN_KURZ;
+  const gens = new Set(b.pool.filter(x => typeof x==="function")).size;
+  return (gens>=4 || b.pool.length>=20) ? QN_LANG : QN_KURZ;
+}
+const passFor = n => Math.ceil(n*0.8);
 const PROFIL = window.LERN_PROFIL, STUFE = window.LERN_STUFE;
 const LS = "lernkarte:" + PROFIL.id;
 let done = {};
@@ -92,8 +101,9 @@ function mat(item){
 function startQuiz(rid,tid){
   const r=byId(rid), b=r.tb.find(x => x.id===tid);
   let txt="", qs;
-  if(b.sets){ const s=pick(b.sets); txt=s.txt; qs=shuf(s.qs).slice(0,QN); }
-  else { qs=shuf(b.pool).slice(0,QN); }
+  const n=qnFor(b);
+  if(b.sets){ const s=pick(b.sets); txt=s.txt; qs=shuf(s.qs).slice(0,n); }
+  else { qs=shuf(b.pool); while(qs.length<n) qs=qs.concat(shuf(b.pool.filter(x => typeof x==="function"))); qs=qs.slice(0,n); }
   state.quiz = { rid:rid, tid:tid, txt:txt, qs:qs.map(mat), i:0, score:0, res:[], phase:"ask", given:null, ok:null };
   state.view = "quiz"; state.region = rid;
   render(); $("#panel").scrollIntoView({block:"start"});
@@ -118,11 +128,13 @@ function finishQuiz(){
   const qz=state.quiz, r=byId(qz.rid), b=r.tb.find(x => x.id===qz.tid), k=qkey(r,b);
   const rec = done[k] || {best:0, tries:0, passed:false};
   const before=rang().i, wasPassed=rec.passed;
-  rec.tries++; rec.best=Math.max(rec.best,qz.score); if(qz.score>=PASS) rec.passed=true;
+  const n=qz.qs.length, pass=passFor(n);
+  if(rec.n!==n){ rec.best = rec.n ? Math.round(rec.best/rec.n*n) : (n===QN_KURZ ? rec.best : Math.round(rec.best/QN_KURZ*n)); rec.n=n; }
+  rec.tries++; rec.best=Math.max(rec.best,qz.score); if(qz.score>=pass) rec.passed=true;
   done[k]=rec; save(); drawMap(); updateTop();
   qz.newRank = rang().i>before ? rang().r : null;
   qz.islandFull = !wasPassed && rec.passed && (c => c.d===c.t)(cnt(r));
-  if(qz.score>=PASS) setTimeout(() => sparkle(null, qz.newRank||qz.islandFull?90:46, true), 120);
+  if(qz.score>=pass) setTimeout(() => sparkle(null, qz.newRank||qz.islandFull?90:46, true), 120);
 }
 function focusPrimary(){
   const el = $("#panel [data-focus]");
@@ -203,7 +215,7 @@ function updateTop(){
 function homeHtml(){
   const rg=rang();
   return '<h2>Willkommen, '+esc(PROFIL.name)+'!</h2>'+
-  '<p>Jede Insel ist ein Fach. Tippe auf eine Insel, dann findest du Lernstoff, Übungen und Quizze. Ein Quiz hat '+QN+' Fragen, ab '+PASS+' richtigen Antworten ist der Teilbereich geschafft und der goldene Ring um die Insel wächst. Ist der Ring voll, leuchtet die Insel.</p>'+
+  '<p>Jede Insel ist ein Fach. Tippe auf eine Insel, dann findest du Lernstoff, Übungen und Quizze. Ein Quiz hat 5 oder 10 Fragen, ab 80 % richtigen Antworten (4 von 5 oder 8 von 10) ist der Teilbereich geschafft und der goldene Ring um die Insel wächst. Ist der Ring voll, leuchtet die Insel.</p>'+
   '<h3>Deine Ränge</h3>'+
   '<div class="ranks">'+RAENGE.map((r,k) => '<div class="rk'+(k<=rg.i?" on":"")+(k===rg.i?" cur":"")+'">'+rangIc(r.id)+'<b>'+r.n+'</b><span>'+(r.min>=1?"alles":Math.round(r.min*100)+" %")+'</span></div>').join("")+'</div>'+
   '<p class="small muted">Bei jedem Versuch kommen andere Fragen. Du kannst jedes Quiz so oft machen, wie du willst.</p>'+
@@ -237,7 +249,7 @@ function regionHtml(r){
   let h=regionHead(r,c,"geschafft")+'<div class="tbs">';
   r.tb.forEach(b => {
     const rec=done[qkey(r,b)];
-    const badge = rec ? (rec.passed ? '<span class="badge ok">'+ic('star')+'Geschafft · beste '+rec.best+'/'+QN+'</span>' : '<span class="badge">Beste '+rec.best+'/'+QN+'</span>') : '<span class="badge">Noch offen</span>';
+    const badge = rec ? (rec.passed ? '<span class="badge ok">'+ic('star')+'Geschafft · beste '+rec.best+'/'+(rec.n||QN_KURZ)+'</span>' : '<span class="badge">Beste '+rec.best+'/'+(rec.n||QN_KURZ)+'</span>') : '<span class="badge">Noch offen</span>';
     h+='<div class="tbcard'+(rec&&rec.passed?" ok":"")+'" data-tb="'+b.id+'"><div class="tbtop"><h3>'+esc(b.title)+'</h3>'+badge+'</div>';
     h+='<div class="btnrow"><button class="go" type="button" data-start="'+b.id+'">'+(rec?ic('retry')+"Quiz wiederholen":ic('play')+"Quiz starten")+'</button>'+lernBtn(r,b)+'</div>';
     h+='<details class="can"'+(state.focusTb===b.id?" open":"")+'><summary>Das solltest du können</summary><ul>'+b.items.map(it => '<li>'+esc(it)+'</li>').join("")+'</ul>'+(b.tip?'<p class="tip"><b>Tipp:</b> '+esc(b.tip)+'</p>':'')+'</details></div>';
@@ -273,17 +285,17 @@ function quizHtml(){
   }
   return h;
 }
-function starsHtml(score){
-  const n = score>=QN ? 3 : score>=PASS ? 2 : score>=2 ? 1 : 0;
+function starsHtml(score,total){
+  const n = score>=total ? 3 : score>=passFor(total) ? 2 : score>=Math.ceil(total*0.4) ? 1 : 0;
   const sv = on => '<svg viewBox="0 0 24 24" class="'+(on?"on":"")+'" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" fill="'+(on?"#F6C744":"rgba(255,255,255,.12)")+'" stroke="'+(on?"#FFE08A":"none")+'" stroke-width="1"/></svg>';
   return '<div class="stars3" role="img" aria-label="'+n+' von 3 Sternen">'+sv(n>=1)+sv(n>=2)+sv(n>=3)+'</div>';
 }
 function resultHtml(qz,r,b){
-  const ok=qz.score>=PASS, rec=done[qkey(r,b)];
+  const N=qz.qs.length, PASS=passFor(N), ok=qz.score>=PASS, rec=done[qkey(r,b)];
   let h='<button class="back" type="button" data-quit>'+ic('arrow-left')+'Zurück zum Fach</button>';
   h+='<h2>'+esc(b.title)+'</h2>';
-  h+='<p class="score">'+qz.score+' von '+qz.qs.length+'</p>'+starsHtml(qz.score);
-  h+='<div class="fb '+(ok?"ok":"bad")+'" role="status"><b class="'+(ok?"ok":"bad")+'">'+(ok?ic('check-circle')+"Geschafft!":ic('retry')+"Noch nicht ganz.")+'</b><p>'+(ok?"Dieser Teilbereich zählt jetzt als geschafft. Dein bester Versuch: "+rec.best+" von "+QN+".":"Ab "+PASS+" richtigen Antworten ist der Teilbereich geschafft. Schau dir die Fehler an und versuch es gleich noch einmal.")+'</p>'+
+  h+='<p class="score">'+qz.score+' von '+qz.qs.length+'</p>'+starsHtml(qz.score,N);
+  h+='<div class="fb '+(ok?"ok":"bad")+'" role="status"><b class="'+(ok?"ok":"bad")+'">'+(ok?ic('check-circle')+"Geschafft!":ic('retry')+"Noch nicht ganz.")+'</b><p>'+(ok?"Dieser Teilbereich zählt jetzt als geschafft. Dein bester Versuch: "+rec.best+" von "+N+".":"Ab "+PASS+" richtigen Antworten ist der Teilbereich geschafft. Schau dir die Fehler an und versuch es gleich noch einmal.")+'</p>'+
     (qz.islandFull?'<p><b>Die Insel '+esc(r.name)+' leuchtet jetzt!</b> Alle Teilbereiche sind geschafft.</p>':'')+
     (qz.newRank?'<p><b>Neuer Rang: '+esc(qz.newRank.n)+'!</b></p>':'')+'</div>';
   const wrong=qz.res.filter(x => !x.ok);

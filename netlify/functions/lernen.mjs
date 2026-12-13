@@ -54,7 +54,7 @@ const linkFor = (req, p) => new URL(req.url).origin + "/lernen/#t=" + p.token;
 
 // Erlaubt sind nur die Einträge, die die Lernlandkarte selbst schreibt:
 //   "c.<fach>.<thema>.<nr>": 1                         (abgehakte Punkte)
-//   "q.<fach>.<thema>": { best, tries, passed }        (Quiz-Ergebnisse)
+//   "q.<fach>.<thema>": { best, tries, passed, n }     (Quiz-Ergebnisse, n = Fragen pro Quiz)
 function sanitize(input) {
   const out = {};
   if (!input || typeof input !== "object" || Array.isArray(input)) return out;
@@ -64,6 +64,7 @@ function sanitize(input) {
     else if (k[0] === "q" && v && typeof v === "object") {
       const n = (x) => Math.max(0, Math.min(10000, Math.floor(Number(x) || 0)));
       out[k] = { best: n(v.best), tries: n(v.tries), passed: !!v.passed };
+      if (v.n) out[k].n = Math.max(1, Math.min(50, n(v.n)));   // Anzahl Fragen im Quiz (5 oder 10)
     }
   }
   return out;
