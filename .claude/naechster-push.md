@@ -97,4 +97,5 @@ in main gemergt – **ein** Deploy statt vieler.
 - Name bleibt „Lernlandkarte“.
 
 ## Nächster Sammel-Push
+- [x] **Überschriften am Handy:** „Freundschaftsquiz“ ragte über den Rand der Karte. Lange Titel werden jetzt am Handy etwas kleiner und bei Bedarf getrennt („Freund-schaftsquiz“). Gilt für alle Überschriften im Fachbereich. Geprüft auf iPhone 13 und SE, hell und dunkel.
 - (hier ergänzen)

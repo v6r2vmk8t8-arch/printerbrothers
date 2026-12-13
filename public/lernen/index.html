@@ -117,7 +117,9 @@ h1{font:700 clamp(1.9rem,5vw,2.9rem)/1.1 var(--magic);letter-spacing:.02em;backg
 
 .panel{position:relative;background:linear-gradient(180deg,rgba(31,30,74,.92),rgba(22,21,58,.94));border:1px solid rgba(190,180,255,.16);border-radius:22px;padding:24px;min-width:0;--c:var(--accent);box-shadow:0 20px 60px rgba(0,0,0,.35),inset 0 1px 0 rgb(var(--hi) / .06);backdrop-filter:blur(8px)}
 .panel::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;border-radius:22px 22px 0 0;background:linear-gradient(90deg,transparent,var(--c),transparent);opacity:.8}
-.panel h2{font:700 1.65rem/1.15 var(--magic);letter-spacing:.01em}
+.panel h2{font:700 1.65rem/1.15 var(--magic);letter-spacing:.01em;min-width:0;overflow-wrap:break-word;hyphens:auto}
+.head h2{flex:1 1 12rem}
+@media (max-width:640px){.panel h2{font-size:clamp(1.15rem,5.4vw,1.65rem)}}
 .panel h3{font-size:1.05rem;font-weight:600;margin-top:22px}
 .panel p{margin:10px 0 0}
 .panel.enter{animation:enter .35s cubic-bezier(.2,.8,.2,1)}
