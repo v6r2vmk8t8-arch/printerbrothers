@@ -246,9 +246,13 @@ function subs(t, isQ) {
   }).join('') + '</span>';
 }
 
+/* Zahl und Einheit nicht trennen (z. B. „7 cm“ bricht am Handy sonst um) */
+var LK_UNITS = /(\d)[ \u00A0](cm²|cm³|dm²|dm³|mm²|m²|m³|km²|km\/h|mm|cm|dm|km|kg|dag|mg|ml|dl|cl|hl|min|ha|°C|Uhr|MB|GB|kB|m|g|t|l|h|s|€|ct|%|°)(?![A-Za-zÄÖÜäöüß0-9])/g;
+function nbUnits(t) { return String(t).replace(LK_UNITS, '$1\u00A0$2'); }
+
 function lernPrep(html) {
   var n = 0, toc = [];
-  html = html
+  html = nbUnits(html)
     .replace(/<div class="fig" data-g="([a-z-]+)"(?: data-a='([^']*)')?>([\s\S]*?)<\/div>/g, function (m, g, a, cap) {
       var args = {}; try { args = a ? JSON.parse(a) : {}; } catch (e) {}
       var body = window.LG && LG[g] ? LG[g](args) : '';

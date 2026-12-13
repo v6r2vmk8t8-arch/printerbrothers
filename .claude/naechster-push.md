@@ -41,7 +41,18 @@ in main gemergt – **ein** Deploy statt vieler.
      Übergangslösung – später eigene Website, daher Inhalte und Profile so bauen, dass sie
      leicht umziehen können (kein festes Verdrahten mit dem Printer-Brothers-Admin).
    - **Entschieden – Avatare:** gezeichnete magische Figuren zum Auswählen (z. B. Eule, Drache,
-     Fuchs, Zauberhut), Farben anpassbar, keine Fotos. Offen: ob Marlon und Nathanael ihre Fotos behalten.
+     Fuchs, Zauberhut), Farben anpassbar, keine Fotos. Auch Marlon und Nathanael bekommen gezeichnete Figuren (Fotos entfallen).
+
+## Stand auf dem Branch (noch nicht deployt)
+- [x] 4. Profile nach Schulstufe: `/lernen/` (App), `stufen/3` + `stufen/6`, persönlicher Link + QR-Code,
+      Admin-Tab Lernen neu, Fotos entfernt, alte Adressen leiten weiter, Fortschritt bleibt (p/marlon.json, p/nathanael.json)
+- [x] Gezeichnete Avatare (8 Figuren × 8 Farben): Eule, Drache, Fuchs, Katze, Einhorn, Hase, Stern, Feuervogel
+- [x] 3. Magisches Design: Nachthimmel mit funkelnden Sternen und Sternschnuppe, schwebende leuchtende Inseln,
+      goldene Ringe, Krone + Funkeln bei voller Insel, Ränge (Funke → Galaxie), 0–3 Sterne pro Quiz, Funkenregen
+- [x] 2. App-Icon (Stern über schwebender Insel, ohne Buchstaben), Manifest, apple-touch-icon – Vorschau in `.claude/icon-entwurf/vorschau.png`
+- [x] 1. Schwierigere Aufgaben: `stufen/<nr>/profi.js` (+159 Profi-Übungen, schwerere Mathe-Quizfragen), geschützte Leerzeichen Zahl–Einheit
+- Nach dem Deploy: in Netlify prüfen, dass die Funktion `lernen` mit dem neuen Paket `qrcode` baut;
+  Links der Kinder im Admin unter Lernen → „Link & QR-Code“ holen.
 
 ## Weitere Wünsche
 - (hier ergänzen)

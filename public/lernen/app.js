@@ -14,6 +14,7 @@ const state = { view:"home", region:null, q:"", quiz:null, focusTb:null };
 const byId = id => DATA.find(r => r.id === id);
 const qkey = (r,b) => "q."+r.id+"."+b.id;
 const ckey = (r,b,i) => "c."+r.id+"."+b.id+"."+i;
+const nb = s => window.nbUnits ? nbUnits(s) : s;
 function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 const reduceMotion = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -251,13 +252,13 @@ function quizHtml(){
   h+='<div class="dots" aria-hidden="true">'+qz.qs.map((_,k) => '<span class="dot'+(k<qz.res.length?(qz.res[k].ok?" ok":" bad"):(k===qz.i?" cur":""))+'"></span>').join("")+'</div>';
   h+='<p class="muted small" style="margin-top:8px">Frage '+(qz.i+1)+' von '+qz.qs.length+'</p>';
   if(qz.txt) h+='<div class="passage">'+esc(qz.txt)+'</div>';
-  h+='<p class="qtext">'+esc(q.q)+'</p>';
+  h+='<p class="qtext">'+nb(esc(q.q))+'</p>';
   const fb = qz.phase==="fb";
   if(q.opts){
     h+='<div class="opts">';
     q.opts.forEach((o,k) => {
       let cl="opt"; if(fb){ if(o.ok) cl+=" right"; else if(k===qz.given) cl+=" wrong"; }
-      h+='<button type="button" class="'+cl+'" data-opt="'+k+'"'+(fb?" disabled":"")+'>'+esc(o.t)+'</button>';
+      h+='<button type="button" class="'+cl+'" data-opt="'+k+'"'+(fb?" disabled":"")+'>'+nb(esc(o.t))+'</button>';
     });
     h+='</div>';
   } else {
@@ -267,7 +268,7 @@ function quizHtml(){
   }
   if(fb){
     const last = qz.i===qz.qs.length-1;
-    h+='<div class="fb '+(qz.ok?"ok":"bad")+'" role="status"><b class="'+(qz.ok?"ok":"bad")+'">'+(qz.ok?ic('check-circle')+"Richtig!":ic('cross-circle')+"Leider falsch.")+'</b>'+(qz.ok?'':'<p>Richtig ist: <b>'+esc(rightText(q))+'</b></p>')+(q.e?'<p>'+esc(q.e)+'</p>':'')+'</div>';
+    h+='<div class="fb '+(qz.ok?"ok":"bad")+'" role="status"><b class="'+(qz.ok?"ok":"bad")+'">'+(qz.ok?ic('check-circle')+"Richtig!":ic('cross-circle')+"Leider falsch.")+'</b>'+(qz.ok?'':'<p>Richtig ist: <b>'+esc(rightText(q))+'</b></p>')+(q.e?'<p>'+nb(esc(q.e))+'</p>':'')+'</div>';
     h+='<div class="nextrow"><button type="button" class="go" data-next data-focus>'+(last?"Ergebnis ansehen":"Weiter")+'</button></div>';
   }
   return h;

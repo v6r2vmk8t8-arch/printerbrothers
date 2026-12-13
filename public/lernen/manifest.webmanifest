@@ -1,0 +1,16 @@
+{
+  "name": "Lernlandkarte",
+  "short_name": "Lernkarte",
+  "description": "Fächer als schwebende Inseln entdecken, Lernstoff lesen und Quizze lösen.",
+  "lang": "de",
+  "scope": "/lernen/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0B0A22",
+  "theme_color": "#0B0A22",
+  "icons": [
+    { "src": "/lernen/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/lernen/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/lernen/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

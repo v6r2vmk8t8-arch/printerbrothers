@@ -55,31 +55,40 @@ Einmalig in Netlify einrichten:
 Alle Anfragen samt Fotos stehen dann unter **Forms → druckidee**. Antworten einfach an die
 E-Mail-Adresse, die der Kunde angegeben hat.
 
-## Lernlandkarten (Marlon und Nathanael)
-Im Admin auf den Tab **Lernen** tippen → Lernlandkarte öffnen. Unten links steht, ob der Fortschritt
-gespeichert ist („Gespeichert“). Quiz-Ergebnisse und Häkchen liegen auf dem Server (Netlify Blobs,
-Speicher `lernen`) – damit sieht man denselben Stand auf Handy, Tablet und Computer.
-- Die Karte im selben Tab öffnen, in dem man im Admin angemeldet ist (sonst „Nicht angemeldet“).
-- Ohne Internet wird im Gerät weitergespeichert und beim nächsten Öffnen nachgeschickt.
-- Dateien: `public/admin/lernen/marlon.html`, `nathanael.html`, `sync.js`.
+## Lernlandkarten (für alle Kinder, nach Schulstufe)
+Die Lernlandkarte liegt unter `/lernen/`. Jedes Kind hat ein **Profil** (Name, Schulstufe, gezeichneter
+Avatar) und einen **persönlichen Link** mit QR-Code – ohne Admin-Passwort. Mit dem Link sieht und
+speichert das Kind nur die eigene Karte. Fortschritt liegt auf dem Server (Netlify Blobs, Speicher
+`lernen`: `profile.json` und `p/<id>.json`), also auf Handy, Tablet und Computer gleich.
+- **Admin → Tab Lernen:** Kinder nach Schulstufe gruppiert. „+ Kind hinzufügen“ (Name, Schulstufe,
+  Figur und Farbe), „Bearbeiten“ (auch Löschen), „Link & QR-Code“ (kopieren, teilen, sperren, neu
+  erzeugen – der alte Link funktioniert dann nicht mehr), „Karte öffnen“ (Admin-Ansicht `/lernen/?p=<id>`).
+- **Am Gerät des Kindes:** QR-Code scannen, dann „Zum Home-Bildschirm“ – das App-Icon „Lernkarte“
+  erscheint. Ohne Internet wird im Gerät weitergespeichert und später nachgeschickt.
+- **Dateien:** `public/lernen/index.html` (Aussehen), `start.js` (Anmeldung, lädt die Schulstufe),
+  `app.js` (Karte, Quiz, Ränge), `sync.js` (Speichern), `avatare.js` (Figuren), Server:
+  `netlify/functions/lernen.mjs`.
+- **Schulstufen:** Inhalte liegen in `public/lernen/stufen/<nr>/` (`fragen.js`, `daten.js`,
+  `lernstoff*.js`, `ueben*.js`, `profi.js`). Fertig sind die 3. und 6. Schulstufe. Eine neue Stufe:
+  Ordner anlegen, in `stufen/stufen.js` eintragen (`bereit: true`) und in `lernen.mjs` bei `STUFEN` ergänzen.
+- **Profi-Aufgaben:** `stufen/<nr>/profi.js` hängt schwierigere Übungen an jedes Thema an und mischt
+  schwerere Mathe-Quizfragen in die Quizze.
 - **Lernstoff:** Bei jedem Thema gibt es neben „Quiz starten“ den Knopf „Lernstoff“ mit einer
   kompakten Erklärung (Merksätze, Schritt-für-Schritt, Beispiele). Die Suche findet auch Wörter im
-  Lernstoff (z. B. „kgV“). Texte bearbeiten: `public/admin/lernen/lernstoff-marlon.js`,
-  `lernstoff-nathanael.js` (Mathe, Deutsch, Englisch) und `lernstoff-nathanael-2.js` (übrige Fächer).
-- **Design:** Icons, Schriften und Lernstoff-Layout stecken in `public/admin/lernen/lernkit.js`.
+  Lernstoff (z. B. „kgV“). Texte bearbeiten: `public/lernen/stufen/<nr>/lernstoff*.js`.
+- **Design:** Icons, Schriften und Lernstoff-Layout stecken in `public/lernen/kit/lernkit.js`.
   Im Lernstoff-Text erzeugt `[[name]]` ein Icon aus dem Set (z. B. `[[sun]]`, `[[eye]]`),
   `[[ok]]` ein grünes Häkchen und `[[no]]` ein rotes Kreuz. Bausteine:
   `<div class="merk">`, `<div class="bsp">`, `<div class="tipp">`, `<pre class="calc">`.
 - **Brüche und Grafiken:** `{3/4}` wird als gestapelter Bruch gesetzt, `{2 1/3}` als gemischte Zahl.
-  Grafiken (in `public/admin/lernen/lerngrafik.js`) bindet man so ein:
+  Grafiken (in `public/lernen/kit/lerngrafik.js`) bindet man so ein:
   `<div class="fig" data-g="bruch-kreis" data-a='{"f":["3/4"]}'>Bildunterschrift</div>`.
   Vorhanden: bruch-kreis, bruch-balken, zahlenstrahl, sprung, band, hunderterfeld, punktefeld,
   teilerpaare, gruppen, stellenwert, winkel, rechteck, dreieck, symmetrie, uhr, lineal, koerper,
   saeulen, prozent, schatten, reflexion, brechung, teilchen, aggregat, welle, kompass,
   wasserkreislauf, magnet. Die erlaubten Angaben stehen jeweils als Kommentar über der Grafik.
 - **Übungen:** Am Ende jedes Lernstoffs gibt es ein Kapitel „Übungen“ mit aufklappbaren Lösungen
-  und dem Knopf „Alle Lösungen“. Dateien: `ueben-marlon.js`, `ueben-nathanael.js` (Mathe, Deutsch,
-  Englisch), `ueben-nathanael-2.js` (übrige Fächer). Eine Aufgabe schreibt man so:
+  und dem Knopf „Alle Lösungen“. Dateien: `stufen/<nr>/ueben*.js` und `profi.js`. Eine Aufgabe schreibt man so:
   `<li>Aufgabe || Lösung</li>`, eine schwierigere mit `<li class="plus">` (Abzeichen „Profi“).
   Teilaufgaben trennt man mit ` ;; ` – sie werden als a), b), c) angezeigt, in Aufgabe und Lösung gleich.
 - **Achtung-Box:** `<div class="achtung">…</div>` zeigt einen typischen Fehler rot umrandet an.
