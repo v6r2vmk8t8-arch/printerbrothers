@@ -402,7 +402,7 @@ window.LERN_UEB = Object.assign(window.LERN_UEB || {}, {
 <li class="plus">Schreib einen spannenden Höhepunkt mit wörtlicher Rede (3–4 Sätze). || zum Beispiel: Plötzlich ging das Licht aus. „Wer ist da?“, flüsterte ich …</li>`,
 "deutsch.rechtschreibung": `
 <li>s, ss, ß: Schlo_ ;; Gru_ ;; Mau_ || Schloss ;; Gruß ;; Maus</li>
-<li>das/dass: Ich glaube, ___ ___ Spiel gleich beginnt. || dass ;; das</li>
+<li>das/dass: Ich glaube, ___ ___ Spiel gleich beginnt. || dass; das</li>
 <li>Groß oder klein? Beim (s)chwimmen ;; etwas (n)eues ;; wir (s)chwimmen || Schwimmen ;; Neues ;; schwimmen</li>
 <li>Setze die Kommas: Ich kaufe Brot Milch und Käse weil wir Gäste haben. || Ich kaufe Brot, Milch und Käse, weil wir Gäste haben.</li>
 <li class="plus">Finde den Fehler: „Ich hoffe das du morgen kommst, und mir hilfst.“ || Ich hoffe, dass du morgen kommst und mir hilfst.</li>`,
@@ -410,7 +410,7 @@ window.LERN_UEB = Object.assign(window.LERN_UEB || {}, {
 <li>Wortart? obwohl ;; dort ;; wegen || Konjunktion ;; Adverb ;; Präposition</li>
 <li>Bilde alle Zeitformen von „ich lese“. || ich las, ich habe gelesen, ich hatte gelesen, ich werde lesen, ich werde gelesen haben</li>
 <li>Stammformen: bringen ;; nehmen || brachte, gebracht ;; nahm, genommen</li>
-<li>Bestimme die Satzglieder: „Am Abend schenkt Oma dem Kind ein Buch.“ || Adverbiale der Zeit ;; Prädikat ;; Subjekt ;; Dativobjekt ;; Akkusativobjekt</li>
+<li>Bestimme die Satzglieder: „Am Abend schenkt Oma dem Kind ein Buch.“ || Adverbiale der Zeit; Prädikat; Subjekt; Dativobjekt; Akkusativobjekt</li>
 <li class="plus">Warum ist „Ich hatte gegessen, bevor ich ging.“ im Plusquamperfekt? || Es passierte vor einer anderen vergangenen Handlung.</li>`,
 "englisch.hoeren": `
 <li>Introduce yourself: name, age, home town. || Hi, I'm … I'm eleven. I'm from Vienna.</li>
