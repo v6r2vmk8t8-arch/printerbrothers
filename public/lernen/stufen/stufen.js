@@ -58,7 +58,29 @@
         '<div class="note">Das Merkblatt stammt von der Bildungsdirektion Steiermark. Bitte an der Prüfungsschule bestätigen lassen, welche Schulbücher und welcher Stoffumfang gelten. Die Externistenprüfung der 4. Klasse ist wichtig für den Übertritt in Mittelschule oder Gymnasium. Die Quizfragen sind eine Übung, sie ersetzen nicht die Prüfung.</div>' +
         '<h3>Quellen</h3><ul class="links">' + QUELLE_HU + '</ul>'
     },
-    5: { nr: 5, titel: '5. Schulstufe', schule: 'Mittelschule', klasse: '1. Klasse Mittelschule', bereit: false },
+    5: {
+      nr: 5, titel: '5. Schulstufe', schule: 'AHS / Mittelschule', klasse: '1. Klasse AHS (Gymnasium)', bereit: true,
+      dateien: ['daten.js', 'lernstoff.js'],
+      zahlTastatur: 'text',
+      info:
+        '<h3>Stundentafel der 1. Klasse (Richtwerte)</h3>' +
+        '<div class="hr">' +
+         '<div class="row"><span>Deutsch</span><b>4 Wochenstunden</b></div>' +
+         '<div class="row"><span>Englisch</span><b>4 Wochenstunden</b></div>' +
+         '<div class="row"><span>Mathematik</span><b>4 Wochenstunden</b></div>' +
+         '<div class="row"><span>Geografie und wirtschaftliche Bildung</span><b>2 Wochenstunden</b></div>' +
+         '<div class="row"><span>Biologie und Umweltbildung</span><b>2 Wochenstunden</b></div>' +
+         '<div class="row"><span>Digitale Grundbildung</span><b>1 Wochenstunde</b></div>' +
+        '</div>' +
+        '<p class="small muted">Dazu Musik, Kunst und Gestaltung, Technik und Design, Bewegung und Sport, Religion bzw. Ethik. Die genauen Stunden legt jede Schule fest (Schulautonomie).</p>' +
+        '<h3>AHS und Mittelschule</h3>' +
+        '<p>Seit dem Lehrplan 2023 gilt für die 1. Klasse AHS und die 1. Klasse Mittelschule derselbe Lehrplan. Geschichte und Physik beginnen erst in der 2. Klasse. Mit der Prüfungsschule klären, ob an einer AHS oder Mittelschule geprüft wird.</p>' +
+        EXT +
+        '<div class="note">Das Merkblatt stammt von der Bildungsdirektion Steiermark. Bitte an der Prüfungsschule bestätigen lassen. Die Quizfragen sind eine Übung, sie ersetzen nicht die Prüfung.</div>' +
+        '<h3>Quellen</h3><ul class="links">' +
+         '<li><a href="https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10008568" target="_blank" rel="noopener">Lehrpläne der allgemeinbildenden höheren Schulen (RIS)</a></li>' +
+        '</ul>'
+    },
     6: {
       nr: 6, titel: '6. Schulstufe', schule: 'Mittelschule', klasse: '2. Klasse Mittelschule', bereit: true,
       dateien: ['fragen.js', 'daten.js', 'lernstoff.js', 'lernstoff-2.js', 'ueben.js', 'ueben-2.js', 'profi.js', 'fragen-mehr.js', 'fragen-mehr-2.js'],
