@@ -34,7 +34,8 @@ in main gemergt – **ein** Deploy statt vieler.
      weitere Schulstufen folgen
    - Kinder-Profile mit Name, Avatar und Schulstufe, im Admin anlegbar; Freunde kommen dazu
    - bestehender Fortschritt von Marlon und Nathanael wird übernommen
-   - App-Icon dann je Schulstufe bzw. ein gemeinsames Icon (Entwurf in `.claude/icon-entwurf/` anpassen)
+   - **App-Icon (entschieden):** an den neuen magischen Stil anpassen, **ohne Anfangsbuchstaben**;
+     ein gemeinsames Icon für alle Kinder (Entwurf in `.claude/icon-entwurf/` ist damit überholt)
    - **Entschieden – Zugang:** geheimer persönlicher Link je Kind (QR-Code), ohne Admin-Passwort;
      Link sieht/speichert nur die eigene Karte, im Admin sperr- und neu erzeugbar.
      Übergangslösung – später eigene Website, daher Inhalte und Profile so bauen, dass sie
