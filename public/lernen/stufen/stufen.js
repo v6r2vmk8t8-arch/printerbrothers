@@ -19,8 +19,22 @@
      '<li><a href="https://www.bildung-wien.gv.at/dam/jcr:cacd17b3-8a2d-40cb-a218-c8a53b758645/NEU_Anzeige%20HU%20ab%20M_rz%202024.pdf" target="_blank" rel="noopener">Anzeige häuslicher Unterricht (Bildungsdirektion Wien)</a></li>';
 
   window.LERN_STUFEN = {
-    1: { nr: 1, titel: '1. Schulstufe', schule: 'Volksschule', klasse: '1. Klasse Volksschule', bereit: false },
-    2: { nr: 2, titel: '2. Schulstufe', schule: 'Volksschule', klasse: '2. Klasse Volksschule', bereit: false },
+    1: {
+      nr: 1, titel: '1. Schulstufe', schule: 'Volksschule', klasse: '1. Klasse Volksschule', bereit: true,
+      dateien: ['../vs-basis.js', 'daten.js', 'lernstoff.js'],
+      zahlTastatur: 'numeric',
+      info: EXT +
+        '<div class="note">Das Merkblatt stammt von der Bildungsdirektion Steiermark. Bitte an der Prüfungsschule bestätigen lassen. In der 1. Klasse hängt viel vom Leselehrgang (Fibel) der Schule ab – unbedingt nachfragen, welcher verwendet wird. Die Quizfragen sind eine Übung, sie ersetzen nicht die Prüfung.</div>' +
+        '<h3>Quellen</h3><ul class="links">' + QUELLE_HU + '</ul>'
+    },
+    2: {
+      nr: 2, titel: '2. Schulstufe', schule: 'Volksschule', klasse: '2. Klasse Volksschule', bereit: true,
+      dateien: ['../vs-basis.js', 'daten.js', 'lernstoff.js'],
+      zahlTastatur: 'numeric',
+      info: EXT +
+        '<div class="note">Das Merkblatt stammt von der Bildungsdirektion Steiermark. Bitte an der Prüfungsschule bestätigen lassen, welche Schulbücher und welcher Stoffumfang gelten. Die Quizfragen sind eine Übung, sie ersetzen nicht die Prüfung.</div>' +
+        '<h3>Quellen</h3><ul class="links">' + QUELLE_HU + '</ul>'
+    },
     3: {
       nr: 3, titel: '3. Schulstufe', schule: 'Volksschule', klasse: '3. Klasse Volksschule', bereit: true,
       dateien: ['fragen.js', 'daten.js', 'lernstoff.js', 'ueben.js', 'profi.js', 'fragen-mehr.js'],
