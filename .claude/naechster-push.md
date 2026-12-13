@@ -78,3 +78,16 @@ in main gemergt – **ein** Deploy statt vieler.
   mit Profi-Aufgaben. Gemeinsame Bausteine in `public/lernen/stufen/vs-basis.js`.
   Eingetragen in `stufen/stufen.js` und `STUFEN` in `netlify/functions/lernen.mjs` (jetzt [1, 2, 3, 4, 5, 6]).
 - **Neue 5. Schulstufe (1. Klasse AHS / Mittelschule, Lehrplan 2023)**: Mathe, Deutsch, Englisch, Geografie, Biologie, Digitale Grundbildung, Kreativ & Praxis, Prüfung. Dateien `stufen/5/daten.js` und `lernstoff.js`.
+
+## Nächster Sammel-Push (nach PR #8)
+
+- **Neue 7. und 8. Schulstufe (3./4. Klasse Mittelschule / AHS)**, je mit Lernstoff, Übungen (mit Profi-Aufgaben) und 10 zufälligen Quizfragen pro Thema:
+  - 7.: Mathe, Deutsch, Englisch, Geschichte, Geografie, Biologie, Physik, Digitale Grundbildung, Kreativ & Praxis, Prüfung.
+  - 8.: dieselben Fächer plus **Chemie** (neue Farbe und neues Symbol).
+  - Dateien: `stufen/ms-basis.js`, `stufen/7/` und `stufen/8/` (`daten.js` und `lernstoff.js`).
+  - Eingetragen in `stufen.js` und `STUFEN` (jetzt 1–8).
+- **Handy-Ansicht der Kopfzeile korrigiert:** Rang, Fortschritt und Suche sind nicht mehr nach rechts versetzt, und der Titel läuft auf schmalen Handys (320 px) nicht mehr über den Rand.
+- **Kleine Korrekturen:**
+  - Bei Übungen in den Stufen 2, 4, 5 und 7 stimmt die Zahl der Teilaufgaben jetzt mit den Lösungen überein.
+  - Bei Dezimal-Antworten werden Leerzeichen als Tausendertrenner akzeptiert (z. B. „1 526,04“).
+- Name bleibt „Lernlandkarte“.

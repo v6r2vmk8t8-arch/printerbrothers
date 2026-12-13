@@ -228,7 +228,7 @@ window.LERN_UEB = Object.assign(window.LERN_UEB || {}, {
 <li>Mehrzahl: Baum ;; Kind ;; Maus || Bäume ;; Kinder ;; Mäuse</li>
 <li>Bilde ein zusammengesetztes Wort: Haus + Tür ;; Sonne + Schein || Haustür ;; Sonnenschein</li>
 <li>Gegenteil: heiß ;; laut ;; alt || kalt ;; leise ;; jung (oder neu)</li>
-<li class="plus">Setz ein: ich spiele – du ___ – er ___ || spielst ;; spielt</li>`,
+<li class="plus">Setz ein: ich spiele – du ___ – er ___ || spielst; spielt</li>`,
 "mathe.zahlen": `
 <li>Wie viele Zehner und Einer? 47 ;; 80 ;; 9 || 4 Z 7 E ;; 8 Z 0 E ;; 0 Z 9 E</li>
 <li>Nachbarzahlen: _ 50 _ ;; _ 79 _ || 49 und 51 ;; 78 und 80</li>

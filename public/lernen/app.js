@@ -113,7 +113,7 @@ function answer(val){
   const qz=state.quiz; if(!qz || qz.phase!=="ask") return;
   const q=qz.qs[qz.i]; let ok, shown;
   if(q.opts){ ok = !!q.opts[val].ok; shown = q.opts[val].t; }
-  else { const raw = String(val).trim(); if(!raw) return; if(q.dec){ const x=parseFloat(raw.replace(",",".")), y=parseFloat(String(q.n).replace(",",".")); ok = !isNaN(x) && Math.abs(x-y)<1e-9; } else { const norm = raw.replace(/\s/g,"").replace(/−/g,"-").replace(/\.(?=\d{3})/g,""); ok = norm===q.n; } shown = raw; }
+  else { const raw = String(val).trim(); if(!raw) return; if(q.dec){ const x=parseFloat(raw.replace(/\s/g,"").replace(/−/g,"-").replace(",",".")), y=parseFloat(String(q.n).replace(/\s/g,"").replace(",",".")); ok = !isNaN(x) && Math.abs(x-y)<1e-9; } else { const norm = raw.replace(/\s/g,"").replace(/−/g,"-").replace(/\.(?=\d{3})/g,""); ok = norm===q.n; } shown = raw; }
   qz.phase="fb"; qz.given=val; qz.ok=ok; if(ok) qz.score++;
   qz.res.push({q:q.q, ok:ok, right:rightText(q), shown:shown, e:q.e});
   drawPanel(false); focusPrimary();

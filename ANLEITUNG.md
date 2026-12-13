@@ -69,10 +69,11 @@ speichert das Kind nur die eigene Karte. Fortschritt liegt auf dem Server (Netli
   `app.js` (Karte, Quiz, Ränge), `sync.js` (Speichern), `avatare.js` (Figuren), Server:
   `netlify/functions/lernen.mjs`.
 - **Schulstufen:** Inhalte liegen in `public/lernen/stufen/<nr>/` (`fragen.js`, `daten.js`,
-  `lernstoff*.js`, `ueben*.js`, `profi.js`). Fertig sind die 1. bis 6. Schulstufe (5. = 1. Klasse AHS/Mittelschule, eigene Hilfsfunktionen in `stufen/5/daten.js`). Die Volksschul-Stufen
+  `lernstoff*.js`, `ueben*.js`, `profi.js`). Fertig sind die 1. bis 8. Schulstufe (5. = 1. Klasse AHS/Mittelschule, eigene Hilfsfunktionen in `stufen/5/daten.js`; 7. und 8. = 3./4. Klasse teilen sich `stufen/ms-basis.js` mit Hilfsfunktionen, Wissens-Themen `T(…)` und der Prüfungs-Checkliste `MS_ORGA`). Die 8. Schulstufe hat zusätzlich das Fach Chemie (Farbe `--c-chemie` in `index.html`, Symbol in `kit/lernkit.js`). Die Volksschul-Stufen
   1, 2 und 4 teilen sich `stufen/vs-basis.js` (Hilfsfunktionen, Wortlisten, Deutsch-/Englisch-Fragen, Musik/Kunst,
   Prüfungs-Checkliste) und haben je nur `daten.js` (Fächer + Quizfragen) und `lernstoff.js` (Lernstoff + Übungen). Eine neue Stufe:
   Ordner anlegen, in `stufen/stufen.js` eintragen (`bereit: true`) und in `lernen.mjs` bei `STUFEN` ergänzen.
+- **Handy-Ansicht:** Die Kopfzeile stapelt sich unter 640 px Breite (Rang, Fortschritt, Knöpfe und Suche linksbündig über die volle Breite, Titel passt sich der Breite an). Die Regeln stehen in `index.html` im Block `@media (max-width:640px)`.
 - **Profi-Aufgaben:** `stufen/<nr>/profi.js` hängt schwierigere Übungen an jedes Thema an und mischt
   schwerere Mathe-Quizfragen in die Quizze.
 - **Lernstoff:** Bei jedem Thema gibt es neben „Quiz starten“ den Knopf „Lernstoff“ mit einer

@@ -248,10 +248,10 @@ window.LERN_UEB = Object.assign(window.LERN_UEB || {}, {
 "deutsch.sprache": `
 <li>Welche Wortart? weil ;; unter ;; wir || Bindewort ;; Vorwort ;; Fürwort</li>
 <li>Welcher Fall? dem Kind ;; des Kindes ;; das Kind (Wen?) || 3. Fall ;; 2. Fall ;; 4. Fall</li>
-<li>Subjekt und Prädikat: „Der Hund bellt laut.“ || Subjekt: Der Hund ;; Prädikat: bellt</li>
+<li>Subjekt und Prädikat: „Der Hund bellt laut.“ || Subjekt: Der Hund; Prädikat: bellt</li>
 <li>Setze in die Zukunft: ich lese ;; er läuft || ich werde lesen ;; er wird laufen</li>
 <li>Steigere: gut ;; viel || besser, am besten ;; mehr, am meisten</li>
-<li class="plus">Stelle den Satz zweimal um: „Am Montag besucht Lena ihre Oma.“ || Lena besucht am Montag ihre Oma. ;; Ihre Oma besucht Lena am Montag.</li>`,
+<li class="plus">Stelle den Satz zweimal um: „Am Montag besucht Lena ihre Oma.“ || Lena besucht am Montag ihre Oma.; Ihre Oma besucht Lena am Montag.</li>`,
 "mathe.zahlen": `
 <li>Schreib mit Ziffern: dreihundertvierzigtausendfünfhundert || 340 500</li>
 <li>Welchen Wert hat die 7 in 472 315? || 70 000 (7 ZT)</li>

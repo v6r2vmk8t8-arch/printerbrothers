@@ -103,7 +103,37 @@
          '<li><a href="https://www.ris.bka.gv.at/Dokumente/Bundesnormen/NOR40247643/NOR40247643.html" target="_blank" rel="noopener">Schulorganisationsgesetz § 21b (RIS)</a></li>' +
          QUELLE_HU + '</ul>'
     },
-    7: { nr: 7, titel: '7. Schulstufe', schule: 'Mittelschule', klasse: '3. Klasse Mittelschule', bereit: false },
-    8: { nr: 8, titel: '8. Schulstufe', schule: 'Mittelschule', klasse: '4. Klasse Mittelschule', bereit: false }
+    7: {
+      nr: 7, titel: '7. Schulstufe', schule: 'Mittelschule / AHS', klasse: '3. Klasse Mittelschule / AHS', bereit: true,
+      dateien: ['../ms-basis.js', 'daten.js', 'lernstoff.js'],
+      zahlTastatur: 'text',
+      info:
+        '<h3>Fächer der 3. Klasse</h3>' +
+        '<p>Deutsch, Englisch, Mathematik, Geschichte und Politische Bildung, Geografie und wirtschaftliche Bildung, Biologie und Umweltbildung, Physik, Digitale Grundbildung, Musik, Kunst und Gestaltung, Bewegung und Sport, Religion bzw. Ethik sowie Berufsorientierung. Die genauen Wochenstunden legt jede Schule fest (Schulautonomie).</p>' +
+        '<h3>Zwei Niveaus</h3>' +
+        '<p>In der Mittelschule gibt es in Deutsch, Mathematik und Englisch die Leistungsniveaus „Standard“ und „Standard AHS“. Mit der Prüfungsschule klären, welches Niveau gilt. Für die AHS-Unterstufe gilt seit 2023 derselbe Lehrplan.</p>' +
+        EXT +
+        '<div class="note">Das Merkblatt stammt von der Bildungsdirektion Steiermark. Bitte an der Prüfungsschule bestätigen lassen. Die Quizfragen sind eine Übung, sie ersetzen nicht die Prüfung. Die Themen folgen dem üblichen Aufbau der 7. Schulstufe und sind keine wörtliche Abschrift des Lehrplans.</div>' +
+        '<h3>Quellen</h3><ul class="links">' +
+         '<li><a href="https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20007850" target="_blank" rel="noopener">Lehrpläne der Mittelschulen (RIS)</a></li>' +
+         '<li><a href="https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10008568" target="_blank" rel="noopener">Lehrpläne der AHS (RIS)</a></li>' +
+        '</ul>'
+    },
+    8: {
+      nr: 8, titel: '8. Schulstufe', schule: 'Mittelschule / AHS', klasse: '4. Klasse Mittelschule / AHS', bereit: true,
+      dateien: ['../ms-basis.js', 'daten.js', 'lernstoff.js'],
+      zahlTastatur: 'text',
+      info:
+        '<h3>Fächer der 4. Klasse</h3>' +
+        '<p>Deutsch, Englisch, Mathematik, Geschichte und Politische Bildung, Geografie und wirtschaftliche Bildung, Biologie und Umweltbildung, Physik, Chemie, Digitale Grundbildung, Musik, Kunst und Gestaltung, Bewegung und Sport, Religion bzw. Ethik sowie Berufsorientierung. Die genauen Wochenstunden legt jede Schule fest (Schulautonomie).</p>' +
+        '<h3>Zwei Niveaus</h3>' +
+        '<p>In der Mittelschule gibt es in Deutsch, Mathematik und Englisch die Leistungsniveaus „Standard“ und „Standard AHS“. Mit der Prüfungsschule klären, welches Niveau gilt. Für die AHS-Unterstufe gilt seit 2023 derselbe Lehrplan.</p>' +
+        EXT +
+        '<div class="note">Das Merkblatt stammt von der Bildungsdirektion Steiermark. Bitte an der Prüfungsschule bestätigen lassen. Die Quizfragen sind eine Übung, sie ersetzen nicht die Prüfung. Die Themen folgen dem üblichen Aufbau der 8. Schulstufe und sind keine wörtliche Abschrift des Lehrplans.</div>' +
+        '<h3>Quellen</h3><ul class="links">' +
+         '<li><a href="https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20007850" target="_blank" rel="noopener">Lehrpläne der Mittelschulen (RIS)</a></li>' +
+         '<li><a href="https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10008568" target="_blank" rel="noopener">Lehrpläne der AHS (RIS)</a></li>' +
+        '</ul>'
+    }
   };
 })();
