@@ -1,4 +1,4 @@
-/* Lernlandkarte Nathanael – Übungen (Mathe, Deutsch, Englisch) mit aufklappbaren Lösungen.
+/* 6. Schulstufe – Übungen (Mathe, Deutsch, Englisch) mit aufklappbaren Lösungen.
    Format je Thema:  <li>Aufgabe || Lösung</li>   ·   <li class="plus">…</li> = Profi-Aufgabe
    Erlaubt sind dieselben Bausteine wie im Lernstoff: {3/4}, {2 1/3}, [[icon]], <b>, <br> … (keine <div> in Aufgaben). */
 window.LERN_UEB = Object.assign(window.LERN_UEB || {}, {

@@ -15,3 +15,21 @@
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
     Cache-Control = "no-store"
+
+# Lernlandkarte: für Kinder mit persönlichem Link, nicht in Suchmaschinen
+[[headers]]
+  for = "/lernen/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Referrer-Policy = "no-referrer"
+    Cache-Control = "no-cache"
+
+# Alte Adressen der Lernlandkarten (vor den Profilen)
+[[redirects]]
+  from = "/admin/lernen/marlon.html"
+  to = "/lernen/?p=marlon"
+  status = 301
+[[redirects]]
+  from = "/admin/lernen/nathanael.html"
+  to = "/lernen/?p=nathanael"
+  status = 301

@@ -1,4 +1,4 @@
-/* Lernlandkarte Nathanael – Übungen (Geschichte, Geografie, Biologie, Physik, Digital, Kreativ).
+/* 6. Schulstufe – Übungen (Geschichte, Geografie, Biologie, Physik, Digital, Kreativ).
    Format je Thema:  <li>Aufgabe || Lösung</li>   ·   <li class="plus">…</li> = Profi-Aufgabe */
 window.LERN_UEB = Object.assign(window.LERN_UEB || {}, {
 

@@ -1,0 +1,72 @@
+# Sammel-Push (Netlify-Credits sparen)
+
+Änderungen an der Website werden gesammelt und erst auf Zuruf gemeinsam
+in main gemergt – **ein** Deploy statt vieler.
+
+- Bis dahin nur auf dem Branch `claude/relaxed-pascal-c4j5kv` arbeiten, **keinen PR mergen**.
+- Diese Notiz liegt in `.claude/` – Pushes, die nur `.claude/` ändern, lösen laut
+  `netlify.toml` keinen Deploy aus.
+
+## Wünsche für diesen Push
+
+1. **Die Übungen sollen schwieriger werden** (Lernlandkarten Marlon und Nathanael,
+   Dateien `public/admin/lernen/ueben-*.js`):
+   - mehr mehrschrittige Aufgaben und Sachaufgaben statt reiner Abfrage
+   - mehr Profi-Aufgaben (`<li class="plus">`), auch Begründen/Fehler finden/Transfer
+   - größere Zahlen und schwierigere Brüche, Kombinationen aus mehreren Kapiteln
+   - weiterhin altersgerecht: Marlon 3. Schulstufe VS, Nathanael 6. Schulstufe MS (Wien)
+   - Kleinigkeit: am Handy bricht „7 cm“ um → geschützte Leerzeichen zwischen Zahl und Einheit
+
+2. **App-Icon für die Lernlandkarten** – bestätigt: nur für die Lernkarten, nicht für den Shop (Shop und Admin haben schon eins unter `public/brand/`,
+   die Lernseiten `public/admin/lernen/*.html` noch keins):
+   - eigenes Icon im Lernkarten-Design (SVG + PNG 180/192/512, apple-touch-icon, Favicon)
+   - Web-App-Manifest, damit „Zum Home-Bildschirm“ wie eine App im Vollbild öffnet
+   - Vorschlag: ein gemeinsames Motiv, farblich je Kind unterschieden (Name als Kurzlabel)
+
+3. **Magisches Design mit Animationen** für Fächer und Fortschritt:
+   - Zauber-/Fantasy-Stil (Sternenhimmel, leuchtende Inseln, Zauberbuch, Funkeln),
+     eigene Gestaltung – keine geschützten Namen, Wappen oder Figuren aus Harry Potter
+   - Fortschritt grafisch (z. B. Sterne sammeln, Tränke füllen), Animationen bei Erfolgen,
+     `prefers-reduced-motion` beachten
+
+4. **Für weitere Kinder öffnen, nach Schulstufen statt nach Namen:**
+   - Inhalte je Schulstufe (jetzt: 3. Schulstufe VS = bisher Marlon, 6. Schulstufe MS = bisher Nathanael),
+     weitere Schulstufen folgen
+   - Kinder-Profile mit Name, Avatar und Schulstufe, im Admin anlegbar; Freunde kommen dazu
+   - bestehender Fortschritt von Marlon und Nathanael wird übernommen
+   - **App-Icon (entschieden):** an den neuen magischen Stil anpassen, **ohne Anfangsbuchstaben**;
+     ein gemeinsames Icon für alle Kinder (Entwurf in `.claude/icon-entwurf/` ist damit überholt)
+   - **Entschieden – Zugang:** geheimer persönlicher Link je Kind (QR-Code), ohne Admin-Passwort;
+     Link sieht/speichert nur die eigene Karte, im Admin sperr- und neu erzeugbar.
+     Übergangslösung – später eigene Website, daher Inhalte und Profile so bauen, dass sie
+     leicht umziehen können (kein festes Verdrahten mit dem Printer-Brothers-Admin).
+   - **Entschieden – Avatare:** gezeichnete magische Figuren zum Auswählen (z. B. Eule, Drache,
+     Fuchs, Zauberhut), Farben anpassbar, keine Fotos. Auch Marlon und Nathanael bekommen gezeichnete Figuren (Fotos entfallen).
+
+## Stand auf dem Branch (noch nicht deployt)
+- [x] 4. Profile nach Schulstufe: `/lernen/` (App), `stufen/3` + `stufen/6`, persönlicher Link + QR-Code,
+      Admin-Tab Lernen neu, Fotos entfernt, alte Adressen leiten weiter, Fortschritt bleibt (p/marlon.json, p/nathanael.json)
+- [x] Gezeichnete Avatare (8 Figuren × 8 Farben): Eule, Drache, Fuchs, Katze, Einhorn, Hase, Stern, Feuervogel
+- [x] 3. Magisches Design: Nachthimmel mit funkelnden Sternen und Sternschnuppe, schwebende leuchtende Inseln,
+      goldene Ringe, Krone + Funkeln bei voller Insel, Ränge (Funke → Universum), 0–3 Sterne pro Quiz, Funkenregen
+- [x] 2. App-Icon (Stern über schwebender Insel, ohne Buchstaben), Manifest, apple-touch-icon – Vorschau in `.claude/icon-entwurf/vorschau.png`
+- [x] 1. Schwierigere Aufgaben: `stufen/<nr>/profi.js` (+159 Profi-Übungen, schwerere Mathe-Quizfragen), geschützte Leerzeichen Zahl–Einheit
+- Nach dem Deploy: in Netlify prüfen, dass die Funktion `lernen` mit dem neuen Paket `qrcode` baut;
+  Links der Kinder im Admin unter Lernen → „Link & QR-Code“ holen.
+
+- [x] Quizlänge: 10 Fragen in Mathe (Zufallsaufgaben, genug Abwechslung), geschafft ab 8 von 10;
+      ✅ Fragenpools in ALLEN Fächern auf mind. 20 je Thema erweitert (stufen/3/fragen-mehr.js,
+      stufen/6/fragen-mehr.js + fragen-mehr-2.js, ~650 neue Fragen) → überall 10 Fragen pro Quiz,
+      nur Deutsch „Lesen“ (Lesetexte mit je 5 Fragen) bleibt bei 5.
+
+- [x] Freundschaftsquiz: Schulstufe + Fach (+ optional Thema), 10 oder 20 Fragen → Code/Link (#q=CODE) an beliebig
+      viele Freunde; alle spielen dieselben Fragen, Bestenliste (richtig, dann Zeit), erster Versuch zählt, 60 Tage offen.
+      Dateien: public/lernen/freunde.js, bau.html (Fragen-Werkstatt im iframe), API /api/lernen/me/freunde…, Blobs fq/ und fq-p/
+- [x] Hell/Dunkel-Umschalter oben rechts (Tag = Pergament/Gold, Nacht = Sternenhimmel), gespeichert im Gerät;
+      zusätzlich Knopf „Freundschaftsquiz“ in der Kopfzeile
+
+- [x] Karte ohne „START“ und ohne Pfad: jedes Fach ist eine eigene Galaxie (Spiralarme drehen sich langsam,
+      frei verteilt, keine Reihenfolge); höchster Rang heißt jetzt „Universum“. sync.js robuster bei leerer Antwort.
+
+## Weitere Wünsche
+- (hier ergänzen)

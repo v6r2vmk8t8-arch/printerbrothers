@@ -1,0 +1,422 @@
+/* Lernlandkarte – App (für alle Schulstufen gleich).
+   Erwartet: LERN_PROFIL, LERN_STUFE, LERN_ZUGANG (start.js), DATA + Generatoren (stufen/<nr>/), lernkit.js. */
+
+/* ---------- Zustand und Speicher ---------- */
+/* Quizlänge: 10 Fragen, wo genug Abwechslung da ist (Zufallsaufgaben oder mind. 20 Fragen), sonst 5.
+   Geschafft ab 80 % richtig. */
+const QN_KURZ = 5, QN_LANG = 10;
+function qnFor(b){
+  if(b.qn) return b.qn;
+  if(b.sets) return QN_KURZ;
+  const gens = new Set(b.pool.filter(x => typeof x==="function")).size;
+  return (gens>=4 || b.pool.length>=20) ? QN_LANG : QN_KURZ;
+}
+const passFor = n => Math.ceil(n*0.8);
+const PROFIL = window.LERN_PROFIL, STUFE = window.LERN_STUFE;
+const LS = "lernkarte:" + PROFIL.id;
+let done = {};
+try { done = JSON.parse(localStorage.getItem(LS) || "{}") || {}; } catch (e) { done = {}; }
+function save(){ try { localStorage.setItem(LS, JSON.stringify(done)); } catch (e) {} if (window.pbLernSync) window.pbLernSync.push(); }
+
+const $ = s => document.querySelector(s);
+const state = { view:"home", region:null, q:"", quiz:null, focusTb:null };
+const byId = id => DATA.find(r => r.id === id);
+const qkey = (r,b) => "q."+r.id+"."+b.id;
+const ckey = (r,b,i) => "c."+r.id+"."+b.id+"."+i;
+const nb = s => window.nbUnits ? nbUnits(s) : s;
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+const reduceMotion = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function cnt(r){
+  let d=0,t=0;
+  r.tb.forEach(b => {
+    if(r.orga){ b.items.forEach((_,i) => { t++; if(done[ckey(r,b,i)]) d++; }); }
+    else { t++; const rec=done[qkey(r,b)]; if(rec && rec.passed) d++; }
+  });
+  return {d:d,t:t};
+}
+function quizTotals(){ let d=0,t=0; DATA.forEach(r => { if(!r.orga){ const c=cnt(r); d+=c.d; t+=c.t; } }); return {d:d,t:t}; }
+
+/* ---------- Adresse: #t=<schlüssel>&r=<fach> (der Schlüssel bleibt erhalten) ---------- */
+function hashParams(){
+  const out={};
+  (location.hash||"").replace(/^#/,"").split("&").forEach(kv => { const i=kv.indexOf("="); if(i>0) out[kv.slice(0,i)]=decodeURIComponent(kv.slice(i+1)); else if(kv) out.r=kv; });
+  return out;
+}
+function setRoute(rid){
+  const t=hashParams().t, parts=[];
+  if(t) parts.push("t="+encodeURIComponent(t));
+  if(rid) parts.push("r="+rid);
+  try{ history.replaceState(null,"",location.pathname+location.search+(parts.length?"#"+parts.join("&"):"")); }catch(e){}
+}
+
+/* ---------- Ränge ---------- */
+const RANG_IC = {
+  funke:'<path d="M12 2l1.8 7.2L21 12l-7.2 1.8L12 22l-1.8-8.2L3 12l7.2-2.8z"/>',
+  flamme:'<path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2.2 1-3.6 2.2-4.8.2 1.6 1 2.6 2 3C10.6 8.6 11 5 12 2z"/>',
+  stern:'<path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z"/>',
+  komet:'<circle cx="16" cy="8" r="4.2"/><path d="M13 11L3 21M12.2 8.6L4 13M15.4 12L11 20" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  sonne:'<circle cx="12" cy="12" r="5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+  galaxie:'<path d="M12 12m-1.6 0a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0M12 4.5c4.6 0 7.5 3 7.5 6.6S16.6 17 13.4 17 8.6 14.8 8.6 12.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 19.5c-4.6 0-7.5-3-7.5-6.6S7.4 7 10.6 7s4.8 2.2 4.8 4.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
+};
+const RAENGE = [
+  {id:"funke",  n:"Funke",   min:0},
+  {id:"flamme", n:"Flamme",  min:.15},
+  {id:"stern",  n:"Stern",   min:.35},
+  {id:"komet",  n:"Komet",   min:.6},
+  {id:"sonne",  n:"Sonne",   min:.85},
+  {id:"galaxie",n:"Universum", min:1}
+];
+const rangIc = id => '<svg viewBox="0 0 24 24" fill="#F6C744" aria-hidden="true">'+RANG_IC[id]+'</svg>';
+function rang(){
+  const t=quizTotals(), f=t.t?t.d/t.t:0;
+  let i=0; RAENGE.forEach((r,k) => { if(f>=r.min && (r.min<1 || t.d===t.t)) i=k; });
+  const next=RAENGE[i+1];
+  const need = next ? Math.max(1, Math.ceil(next.min*t.t) - t.d) : 0;
+  return {i:i, r:RAENGE[i], next:next, need:need};
+}
+
+/* ---------- Funkenregen ---------- */
+function sparkle(el, n, big){
+  if(reduceMotion()) return;
+  let x=innerWidth/2, y=innerHeight/3;
+  if(el){ const b=el.getBoundingClientRect(); x=b.left+b.width/2; y=b.top+b.height/2; }
+  const fx=document.createElement("div"); fx.className="fx"; fx.setAttribute("aria-hidden","true");
+  const cols=["#F6C744","#FFE08A","#fff","#B197FC","#3BC9DB","#F783AC"];
+  let s="";
+  for(let i=0;i<n;i++){
+    const a=Math.random()*Math.PI*2, d=(big?120:50)+Math.random()*(big?260:90);
+    s+='<i style="--x:'+x+'px;--y:'+y+'px;--s:'+(6+Math.random()*(big?14:8)).toFixed(0)+'px;--dx:'+(Math.cos(a)*d).toFixed(0)+'px;--dy:'+(Math.sin(a)*d+(big?80:20)).toFixed(0)+'px;--r:'+(Math.random()*360).toFixed(0)+'deg;--t:'+(.7+Math.random()*(big?1.1:.5)).toFixed(2)+'s;--col:'+cols[i%cols.length]+'"></i>';
+  }
+  fx.innerHTML=s; document.body.appendChild(fx);
+  setTimeout(() => fx.remove(), big?2200:1300);
+}
+
+/* ---------- Quiz-Logik ---------- */
+function mat(item){
+  const it = typeof item==="function" ? item() : item;
+  if(it.n!==undefined) return {q:it.q, n:it.n, dec:it.dec, e:it.e, u:it.u};
+  return {q:it.q, e:it.e, opts:shuf(it.o.map((t,i) => ({t:t, ok:i===0})))};
+}
+function startQuiz(rid,tid){
+  const r=byId(rid), b=r.tb.find(x => x.id===tid);
+  let txt="", qs;
+  const n=qnFor(b);
+  if(b.sets){ const s=pick(b.sets); txt=s.txt; qs=shuf(s.qs).slice(0,n); }
+  else { qs=shuf(b.pool); while(qs.length<n) qs=qs.concat(shuf(b.pool.filter(x => typeof x==="function"))); qs=qs.slice(0,n); }
+  state.quiz = { rid:rid, tid:tid, txt:txt, qs:qs.map(mat), i:0, score:0, res:[], phase:"ask", given:null, ok:null };
+  state.view = "quiz"; state.region = rid;
+  render(); $("#panel").scrollIntoView({block:"start"});
+}
+function rightText(q){ return q.opts ? q.opts.find(o => o.ok).t : (String(q.n).replace("-","−") + (q.u?" "+q.u:"")); }
+function answer(val){
+  const qz=state.quiz; if(!qz || qz.phase!=="ask") return;
+  const q=qz.qs[qz.i]; let ok, shown;
+  if(q.opts){ ok = !!q.opts[val].ok; shown = q.opts[val].t; }
+  else { const raw = String(val).trim(); if(!raw) return; if(q.dec){ const x=parseFloat(raw.replace(",",".")), y=parseFloat(String(q.n).replace(",",".")); ok = !isNaN(x) && Math.abs(x-y)<1e-9; } else { const norm = raw.replace(/\s/g,"").replace(/−/g,"-").replace(/\.(?=\d{3})/g,""); ok = norm===q.n; } shown = raw; }
+  qz.phase="fb"; qz.given=val; qz.ok=ok; if(ok) qz.score++;
+  qz.res.push({q:q.q, ok:ok, right:rightText(q), shown:shown, e:q.e});
+  drawPanel(false); focusPrimary();
+  if(ok) sparkle($("#panel .opt.right") || $("#ans"), 14, false);
+}
+function nextQ(){
+  const qz=state.quiz; qz.i++; qz.phase="ask"; qz.given=null; qz.ok=null;
+  if(qz.i>=qz.qs.length){ finishQuiz(); }
+  drawPanel(qz.i>=qz.qs.length); focusPrimary();
+}
+function finishQuiz(){
+  if(state.quiz.fq){ FQ.finish(state.quiz); return; }
+  const qz=state.quiz, r=byId(qz.rid), b=r.tb.find(x => x.id===qz.tid), k=qkey(r,b);
+  const rec = done[k] || {best:0, tries:0, passed:false};
+  const before=rang().i, wasPassed=rec.passed;
+  const n=qz.qs.length, pass=passFor(n);
+  if(rec.n!==n){ rec.best = rec.n ? Math.round(rec.best/rec.n*n) : (n===QN_KURZ ? rec.best : Math.round(rec.best/QN_KURZ*n)); rec.n=n; }
+  rec.tries++; rec.best=Math.max(rec.best,qz.score); if(qz.score>=pass) rec.passed=true;
+  done[k]=rec; save(); drawMap(); updateTop();
+  qz.newRank = rang().i>before ? rang().r : null;
+  qz.islandFull = !wasPassed && rec.passed && (c => c.d===c.t)(cnt(r));
+  if(qz.score>=pass) setTimeout(() => sparkle(null, qz.newRank||qz.islandFull?90:46, true), 120);
+}
+function focusPrimary(){
+  const el = $("#panel [data-focus]");
+  if(el){ try{ el.focus({preventScroll:true}); }catch(e){ el.focus(); } }
+}
+
+/* ---------- Karte: jedes Fach ist eine eigene Galaxie im Universum (keine Reihenfolge, kein Pfad) ---------- */
+function blob(cx,cy,rad,seed){
+  const pts=[], n=72;
+  for(let k=0;k<n;k++){
+    const a=k/n*2*Math.PI;
+    const w=1+0.05*Math.sin(a*3+seed)+0.03*Math.sin(a*5+seed*2);
+    pts.push((cx+Math.cos(a)*rad*w).toFixed(1)+","+(cy+Math.sin(a)*rad*w).toFixed(1));
+  }
+  return "M"+pts.join("L")+"Z";
+}
+function arm(x,y,R,a0){
+  // Spiralarm einer Galaxie: beginnt am Rand des Kerns und dreht sich nach außen
+  let p=""; const n=28;
+  for(let k=0;k<=n;k++){ const t=k/n, a=a0+t*Math.PI*1.25, rr=R*(0.92+t*0.68); p+=(k?"L":"M")+(x+Math.cos(a)*rr).toFixed(1)+","+(y+Math.sin(a)*rr*0.78).toFixed(1); }
+  return p;
+}
+function galaxie(x,y,R,i){
+  const a0=i*1.3, dur=(70+i*13%40), dir=i%2?"reverse":"normal";
+  let s='<g class="gal" style="transform-origin:'+x+'px '+y+'px;animation-duration:'+dur+'s;animation-direction:'+dir+'">';
+  s+='<ellipse class="halo" cx="'+x+'" cy="'+y+'" rx="'+(R*1.65)+'" ry="'+(R*1.3)+'"/>';
+  for(let k=0;k<2;k++){
+    const a=a0+k*Math.PI, d=arm(x,y,R,a);
+    s+='<path class="armw" d="'+d+'"/><path class="arm" d="'+d+'"/>';
+    for(let j=1;j<=6;j++){ const t=j/7+(Math.sin(i*7+j*3+k)*0.04), aa=a+t*Math.PI*1.25, rr=R*(0.92+t*0.68), off=Math.sin(i+j*5+k*2)*5;
+      s+='<circle class="gs" cx="'+(x+Math.cos(aa)*(rr+off)).toFixed(1)+'" cy="'+(y+Math.sin(aa)*(rr+off)*0.78).toFixed(1)+'" r="'+(1+((i+j+k)%3)*0.6).toFixed(1)+'" style="animation-delay:-'+((j*0.7+k)%3).toFixed(1)+'s"/>'; }
+  }
+  return s+'</g>';
+}
+function star(x,y,r){
+  let p=""; for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, rr=i%2?r*0.45:r; p+=(i?"L":"M")+(x+Math.cos(a)*rr).toFixed(1)+","+(y+Math.sin(a)*rr).toFixed(1); }
+  return p+"Z";
+}
+function drawMap(){
+  const host=$("#mapwrap"); const w=host.clientWidth; if(!w) return;
+  const n=DATA.length, wide=w>=560, cols=3, rows=Math.ceil(n/cols);
+  const W=wide?720:400, H=wide?140+(rows-1)*200+50+140:120+(n-1)*105+120, R=wide?60:50;
+  // frei verteilt (leicht versetzt, damit es nicht wie ein Raster oder Weg aussieht)
+  const jx=i => Math.sin(i*2.7+1)*(wide?22:14), jy=i => Math.cos(i*1.9+2)*(wide?16:10);
+  const pos=DATA.map((_,i) => {
+    if(wide){ const row=Math.floor(i/cols), col=i%cols; return [120+col*240+jx(i), 140+row*200+(col===1?50:0)+jy(i)]; }
+    return [(i%2?290:110)+jx(i), 120+i*105+jy(i)];
+  });
+  let s='<svg id="map" viewBox="0 0 '+W+' '+H+'" role="group" aria-label="Karte mit allen Fächern">';
+  s+='<defs><filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>'+
+     '<radialGradient id="landgrad" cx="45%" cy="35%" r="75%"><stop offset="0" style="stop-color:var(--land1)"/><stop offset="1" style="stop-color:var(--land2)"/></radialGradient>'+
+     '<linearGradient id="fullgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF3C4"/><stop offset=".5" stop-color="#F6C744"/><stop offset="1" stop-color="#FFB547"/></linearGradient>'+'</defs>';
+  DATA.forEach((r,i) => {
+    const x=pos[i][0], y=pos[i][1], c=cnt(r), f=c.t?c.d/c.t:0, rho=R+8, circ=2*Math.PI*rho, full=c.t && c.d===c.t;
+    const lines=r.short, base=y-(lines.length===2?8:0);
+    const sel=(state.region===r.id && state.view!=="home" && state.view!=="search");
+    s+='<g class="node'+(sel?" sel":"")+(full?" full":"")+'" tabindex="0" role="button" data-id="'+r.id+'" aria-label="'+esc(r.name)+', '+c.d+' von '+c.t+' geschafft" style="--c:var(--c-'+r.id+')">';
+    s+='<g class="fl" style="--dl:-'+(i*0.9).toFixed(1)+'s">';
+    s+='<circle class="glow" cx="'+x+'" cy="'+y+'" r="'+(R+6)+'"/>';
+    s+=galaxie(x,y,R,i);
+    s+='<path class="land" d="'+blob(x,y,R,i*2.3)+'"/>';
+    s+='<path class="tint" d="'+blob(x,y,R,i*2.3)+'"/>';
+    s+='<circle class="track" cx="'+x+'" cy="'+y+'" r="'+rho+'"/>';
+    if(f>0) s+='<circle class="ring" cx="'+x+'" cy="'+y+'" r="'+rho+'" stroke-dasharray="'+(circ*f).toFixed(1)+' '+circ.toFixed(1)+'" transform="rotate(-90 '+x+' '+y+')"/>';
+    { const isz=R>55?24:20; s+='<use class="nic" href="#i-'+r.id+'" x="'+(x-isz/2)+'" y="'+(base-14-isz)+'" width="'+isz+'" height="'+isz+'"/>'; }
+    lines.forEach((ln,k) => { s+='<text class="nm" x="'+x+'" y="'+(base+6+k*17)+'">'+esc(ln)+'</text>'; });
+    s+='<text class="ct" x="'+x+'" y="'+(y+R*0.62)+'">'+(full?"★ ":"")+c.d+' / '+c.t+'</text>';
+    if(full){
+      s+='<path class="crown" d="'+star(x,y-rho,11)+'"/>';
+      [[-0.9,-0.5],[0.95,-0.2],[0.7,0.8],[-0.75,0.75]].forEach((p,k) => { s+='<path class="spark" style="animation-delay:'+(k*0.4)+'s" d="'+star(x+p[0]*(rho+10),y+p[1]*(rho+10),4)+'"/>'; });
+    }
+    s+='</g></g>';
+  });
+  s+='</svg>';
+  host.innerHTML=s;
+}
+function updateTop(){
+  const t=quizTotals(), rg=rang();
+  $("#pt").textContent = t.d+" von "+t.t+" Quizzen geschafft";
+  $("#pb").style.width = (t.t ? t.d/t.t*100 : 0)+"%";
+  $("#rank").innerHTML = rangIc(rg.r.id)+'<span>Rang: '+rg.r.n+(rg.next?' · noch '+rg.need+' bis '+rg.next.n:' · alles geschafft!')+'</span>';
+}
+
+/* ---------- Panel ---------- */
+function homeHtml(){
+  const rg=rang();
+  return '<h2>Willkommen, '+esc(PROFIL.name)+'!</h2>'+
+  '<p>Jedes Fach ist eine eigene Galaxie in deinem Lern-Universum. Es gibt keine feste Reihenfolge – flieg einfach dorthin, wo du Lust hast. Tippe auf eine Galaxie, dann findest du Lernstoff, Übungen und Quizze. Ein Quiz hat 5 oder 10 Fragen, ab 80 % richtigen Antworten (4 von 5 oder 8 von 10) ist der Teilbereich geschafft und der goldene Ring um die Galaxie wächst. Ist der Ring voll, leuchtet sie mit einer Krone.</p>'+
+  (window.FQ ? FQ.homeBox() : '')+
+  '<h3>Deine Ränge</h3>'+
+  '<div class="ranks">'+RAENGE.map((r,k) => '<div class="rk'+(k<=rg.i?" on":"")+(k===rg.i?" cur":"")+'">'+rangIc(r.id)+'<b>'+r.n+'</b><span>'+(r.min>=1?"alles":Math.round(r.min*100)+" %")+'</span></div>').join("")+'</div>'+
+  '<p class="small muted">Bei jedem Versuch kommen andere Fragen. Du kannst jedes Quiz so oft machen, wie du willst.</p>'+
+  (STUFE.info ? '<details class="fold"><summary>Für Eltern: Prüfung, Schulbücher und Quellen</summary>'+STUFE.info+'</details>' : '');
+}
+function regionHead(r,c,label){
+  let h='<button class="back" type="button" data-back>'+ic('arrow-left')+'Alle Fächer</button>';
+  h+='<div class="head"><span class="tile">'+ic(r.id)+'</span><h2>'+esc(r.name)+'</h2></div>';
+  h+='<div class="chips">'+(r.hours?'<span class="chip">'+esc(r.hours)+'</span>':'')+(r.level?'<span class="chip">Niveau: Standard / Standard AHS</span>':'')+'<span class="chip" id="rc">'+c.d+' von '+c.t+' '+label+'</span></div>';
+  h+='<div class="bar" style="margin-top:12px"><i id="rb" style="width:'+(c.t?c.d/c.t*100:0)+'%"></i></div>';
+  h+='<div class="note">'+esc(r.note)+'</div>';
+  if(r.books && r.books.length){
+    h+='<h3>Schulbücher</h3><ul class="books">';
+    r.books.forEach(b => { h+='<li><b>'+esc(b.t)+'</b><span>'+esc(b.d)+'</span></li>'; });
+    h+='</ul>';
+  }
+  return h;
+}
+function regionHtml(r){
+  const c=cnt(r);
+  if(r.orga){
+    let h=regionHead(r,c,"erledigt")+'<div class="tbs">';
+    r.tb.forEach(b => {
+      let k=0; b.items.forEach((_,i) => { if(done[ckey(r,b,i)]) k++; });
+      h+='<details class="tb" data-tb="'+b.id+'"'+(state.focusTb===b.id?" open":"")+'><summary><span class="t">'+esc(b.title)+'</span><span class="n" data-n="'+b.id+'">'+k+'/'+b.items.length+'</span></summary><div class="tbbody"><ul class="items">';
+      b.items.forEach((it,i) => { const id=ckey(r,b,i); h+='<li><label><input type="checkbox" data-k="'+id+'" data-tb="'+b.id+'"'+(done[id]?" checked":"")+'><span>'+esc(it)+'</span></label></li>'; });
+      h+='</ul>'+(b.tip?'<p class="tip"><b>Tipp:</b> '+esc(b.tip)+'</p>':'')+'</div></details>';
+    });
+    return h+'</div>';
+  }
+  let h=regionHead(r,c,"geschafft")+'<div class="tbs">';
+  r.tb.forEach(b => {
+    const rec=done[qkey(r,b)];
+    const badge = rec ? (rec.passed ? '<span class="badge ok">'+ic('star')+'Geschafft · beste '+rec.best+'/'+(rec.n||QN_KURZ)+'</span>' : '<span class="badge">Beste '+rec.best+'/'+(rec.n||QN_KURZ)+'</span>') : '<span class="badge">Noch offen</span>';
+    h+='<div class="tbcard'+(rec&&rec.passed?" ok":"")+'" data-tb="'+b.id+'"><div class="tbtop"><h3>'+esc(b.title)+'</h3>'+badge+'</div>';
+    h+='<div class="btnrow"><button class="go" type="button" data-start="'+b.id+'">'+(rec?ic('retry')+"Quiz wiederholen":ic('play')+"Quiz starten")+'</button>'+lernBtn(r,b)+'</div>';
+    h+='<details class="can"'+(state.focusTb===b.id?" open":"")+'><summary>Das solltest du können</summary><ul>'+b.items.map(it => '<li>'+esc(it)+'</li>').join("")+'</ul>'+(b.tip?'<p class="tip"><b>Tipp:</b> '+esc(b.tip)+'</p>':'')+'</details></div>';
+  });
+  return h+'</div>';
+}
+function quizHtml(){
+  const qz=state.quiz, r=qz.fq?null:byId(qz.rid), b=r&&r.tb.find(x => x.id===qz.tid);
+  if(qz.i>=qz.qs.length) return qz.fq ? FQ.resultHtml(qz) : resultHtml(qz,r,b);
+  const q=qz.qs[qz.i];
+  let h='<div class="qhead"><button class="back" type="button" data-quit>'+ic('cross')+'Abbrechen</button><span class="muted small">'+(qz.fq?ic('trophy')+' '+esc(qz.fq.titel):esc(r.name)+' · '+esc(b.title))+'</span></div>';
+  h+='<div class="dots" aria-hidden="true">'+qz.qs.map((_,k) => '<span class="dot'+(k<qz.res.length?(qz.res[k].ok?" ok":" bad"):(k===qz.i?" cur":""))+'"></span>').join("")+'</div>';
+  h+='<p class="muted small" style="margin-top:8px">Frage '+(qz.i+1)+' von '+qz.qs.length+'</p>';
+  if(qz.txt) h+='<div class="passage">'+esc(qz.txt)+'</div>';
+  h+='<p class="qtext">'+nb(esc(q.q))+'</p>';
+  const fb = qz.phase==="fb";
+  if(q.opts){
+    h+='<div class="opts">';
+    q.opts.forEach((o,k) => {
+      let cl="opt"; if(fb){ if(o.ok) cl+=" right"; else if(k===qz.given) cl+=" wrong"; }
+      h+='<button type="button" class="'+cl+'" data-opt="'+k+'"'+(fb?" disabled":"")+'>'+nb(esc(o.t))+'</button>';
+    });
+    h+='</div>';
+  } else {
+    const cl = fb ? (qz.ok?"right":"wrong") : "";
+    const im = q.dec || String(q.n).indexOf("-")===0 ? "text" : (STUFE.zahlTastatur||"text");
+    h+='<div class="numrow"><label class="sr" for="ans">Deine Antwort</label><input id="ans" type="text" inputmode="'+im+'" autocomplete="off" class="'+cl+'"'+(fb?' value="'+esc(String(qz.given))+'" disabled':' data-focus')+'>'+(q.u?'<span>'+esc(q.u)+'</span>':'')+(fb?'':'<button type="button" class="go" data-check>Prüfen</button>')+'</div>';
+  }
+  if(fb){
+    const last = qz.i===qz.qs.length-1;
+    h+='<div class="fb '+(qz.ok?"ok":"bad")+'" role="status"><b class="'+(qz.ok?"ok":"bad")+'">'+(qz.ok?ic('check-circle')+"Richtig!":ic('cross-circle')+"Leider falsch.")+'</b>'+(qz.ok?'':'<p>Richtig ist: <b>'+esc(rightText(q))+'</b></p>')+(q.e?'<p>'+nb(esc(q.e))+'</p>':'')+'</div>';
+    h+='<div class="nextrow"><button type="button" class="go" data-next data-focus>'+(last?"Ergebnis ansehen":"Weiter")+'</button></div>';
+  }
+  return h;
+}
+function starsHtml(score,total){
+  const n = score>=total ? 3 : score>=passFor(total) ? 2 : score>=Math.ceil(total*0.4) ? 1 : 0;
+  const sv = on => '<svg viewBox="0 0 24 24" class="'+(on?"on":"")+'" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8z" style="fill:'+(on?"#F6C744":"rgb(var(--hi) / .14)")+'" stroke="'+(on?"#FFE08A":"none")+'" stroke-width="1"/></svg>';
+  return '<div class="stars3" role="img" aria-label="'+n+' von 3 Sternen">'+sv(n>=1)+sv(n>=2)+sv(n>=3)+'</div>';
+}
+function resultHtml(qz,r,b){
+  const N=qz.qs.length, PASS=passFor(N), ok=qz.score>=PASS, rec=done[qkey(r,b)];
+  let h='<button class="back" type="button" data-quit>'+ic('arrow-left')+'Zurück zum Fach</button>';
+  h+='<h2>'+esc(b.title)+'</h2>';
+  h+='<p class="score">'+qz.score+' von '+qz.qs.length+'</p>'+starsHtml(qz.score,N);
+  h+='<div class="fb '+(ok?"ok":"bad")+'" role="status"><b class="'+(ok?"ok":"bad")+'">'+(ok?ic('check-circle')+"Geschafft!":ic('retry')+"Noch nicht ganz.")+'</b><p>'+(ok?"Dieser Teilbereich zählt jetzt als geschafft. Dein bester Versuch: "+rec.best+" von "+N+".":"Ab "+PASS+" richtigen Antworten ist der Teilbereich geschafft. Schau dir die Fehler an und versuch es gleich noch einmal.")+'</p>'+
+    (qz.islandFull?'<p><b>Die Galaxie '+esc(r.name)+' leuchtet jetzt!</b> Alle Teilbereiche sind geschafft.</p>':'')+
+    (qz.newRank?'<p><b>Neuer Rang: '+esc(qz.newRank.n)+'!</b></p>':'')+'</div>';
+  const wrong=qz.res.filter(x => !x.ok);
+  if(wrong.length){
+    h+='<h3>Das schauen wir uns noch einmal an</h3><ul class="review">';
+    wrong.forEach(x => { h+='<li><b>'+esc(x.q)+'</b><small>Deine Antwort: '+esc(x.shown)+'</small><small>Richtig: '+esc(x.right)+(x.e?' · '+esc(x.e):'')+'</small></li>'; });
+    h+='</ul>';
+  }
+  h+='<div class="nextrow"><button type="button" class="go" data-again data-focus>'+ic('retry')+'Nochmal versuchen</button><button type="button" class="go ghost" data-quit>Zurück zum Fach</button>'+lernBtn(r,b)+'</div>';
+  return h;
+}
+function searchHtml(q){
+  const ql=q.toLowerCase(); let out=[], n=0;
+  DATA.forEach(r => r.tb.forEach(b => {
+    const hits=b.items.filter(it => it.toLowerCase().includes(ql));
+    const tipHit=b.tip && b.tip.toLowerCase().includes(ql);
+    if(b.title.toLowerCase().includes(ql) || hits.length || tipHit){
+      n++; const sub=hits.length?hits.slice(0,2).join(" · "):(tipHit?b.tip:"");
+      out.push('<button class="res" type="button" data-go="'+r.id+'" data-tb="'+b.id+'"><b>'+esc(b.title)+'</b> <span class="muted">in '+esc(r.name)+'</span>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</button>');
+    } else if(lernHit(r,b,ql)){
+      n++; out.push('<button class="res" type="button" data-lern="'+b.id+'" data-r="'+r.id+'"><b>'+ic('book')+esc(b.title)+'</b> <span class="muted">in '+esc(r.name)+'</span><small>Im Lernstoff gefunden</small></button>');
+    }
+  }));
+  return '<button class="back" type="button" data-back>'+ic('arrow-left')+'Zurück zur Karte</button><h2>Suche</h2><p class="muted">'+n+' Treffer für „'+esc(q)+'“</p>'+(out.join("")||'<p>Nichts gefunden. Versuche einen kürzeren Begriff.</p>');
+}
+let lastPanelKey="";
+function drawPanel(anim){
+  const p=$("#panel");
+  if(state.view==="quiz"){ p.style.setProperty("--c","var(--c-"+state.quiz.rid+",var(--accent))"); p.innerHTML=quizHtml(); }
+  else if(state.view==="freund" && window.FQ){ p.style.setProperty("--c","var(--accent)"); p.innerHTML=FQ.html(); }
+  else if(state.view==="region"){ p.style.setProperty("--c","var(--c-"+state.region+")"); p.innerHTML=regionHtml(byId(state.region)); }
+  else if(state.view==="lern"){ p.style.setProperty("--c","var(--c-"+state.region+")"); const r=byId(state.region); p.innerHTML=lernHtml(r, r.tb.find(x => x.id===state.lernTb)); }
+  else if(state.view==="search"){ p.style.setProperty("--c","var(--accent)"); p.innerHTML=searchHtml(state.q); }
+  else { p.style.setProperty("--c","var(--accent)"); p.innerHTML=homeHtml(); }
+  const key=state.view+"|"+state.region+"|"+(state.lernTb||"")+"|"+(state.quiz?state.quiz.i:"")+"|"+(window.FQ?FQ.key():"");
+  if(anim!==false && key!==lastPanelKey){ p.classList.remove("enter"); void p.offsetWidth; p.classList.add("enter"); }
+  lastPanelKey=key;
+}
+function render(){ $("#layout").dataset.view=state.view; drawMap(); drawPanel(); updateTop(); if(state.view==="quiz") focusPrimary(); }
+
+function go(id,tb){
+  state.view="region"; state.region=id; state.focusTb=tb||null; state.q=""; state.quiz=null; $("#q").value="";
+  setRoute(id);
+  render();
+  if(tb){ const el=document.querySelector('[data-tb="'+tb+'"]'); if(el) el.scrollIntoView({block:"start"}); }
+  else $("#panel").scrollIntoView({block:"start"});
+}
+function home(){
+  state.view="home"; state.region=null; state.q=""; state.quiz=null; $("#q").value="";
+  setRoute(null);
+  render();
+}
+
+/* ---------- Kopf ---------- */
+(function head(){
+  const a=PROFIL.avatar||{};
+  $("#av").innerHTML = window.LERN_AVATAR ? LERN_AVATAR(a.figur, a.farbe) : "";
+  $("#eyebrow").textContent = STUFE.schule+" · "+STUFE.titel;
+  $("#for").textContent = "Für "+PROFIL.name+": Galaxien erkunden, Lernstoff lesen und mit Quizfragen zeigen, was du schon kannst.";
+  document.title = "Lernlandkarte · "+PROFIL.name;
+  if(!window.LERN_ZUGANG || !LERN_ZUGANG.admin) $("#reset").hidden = true;
+})();
+
+/* ---------- Ereignisse ---------- */
+$("#mapwrap").addEventListener("click", e => { const n=e.target.closest(".node"); if(n) go(n.dataset.id); });
+$("#mapwrap").addEventListener("keydown", e => { if(e.key==="Enter"||e.key===" "){ const n=e.target.closest(".node"); if(n){ e.preventDefault(); go(n.dataset.id); } } });
+$("#panel").addEventListener("click", e => {
+  const t=e.target;
+  if(t.closest("[data-back]")){ home(); return; }
+  if(t.closest("[data-quit]")){ if(state.quiz && state.quiz.fq){ FQ.back(); return; } go(state.quiz?state.quiz.rid:state.region); return; }
+  const ln=t.closest("[data-lern]"); if(ln){ if(ln.dataset.r) state.region=ln.dataset.r; state.view="lern"; state.lernTb=ln.dataset.lern; state.quiz=null; setRoute(state.region); render(); $("#panel").scrollIntoView({block:"start"}); return; }
+  const st=t.closest("[data-start]"); if(st){ startQuiz(state.region,st.dataset.start); return; }
+  if(t.closest("[data-again]")){ startQuiz(state.quiz.rid,state.quiz.tid); return; }
+  const op=t.closest("[data-opt]"); if(op){ answer(Number(op.dataset.opt)); return; }
+  if(t.closest("[data-check]")){ answer($("#ans").value); return; }
+  if(t.closest("[data-next]")){ nextQ(); return; }
+  const g=t.closest("[data-go]"); if(g) go(g.dataset.go,g.dataset.tb);
+});
+$("#panel").addEventListener("keydown", e => { if(e.key==="Enter" && e.target.id==="ans"){ e.preventDefault(); answer(e.target.value); } });
+$("#panel").addEventListener("change", e => {
+  const cb=e.target.closest("input[data-k]"); if(!cb) return;
+  if(cb.checked) done[cb.dataset.k]=1; else delete done[cb.dataset.k];
+  save();
+  const r=byId(state.region), c=cnt(r), b=r.tb.find(x => x.id===cb.dataset.tb);
+  let k=0; b.items.forEach((_,i) => { if(done[ckey(r,b,i)]) k++; });
+  $("#rc").textContent=c.d+" von "+c.t+" erledigt"; $("#rb").style.width=(c.t?c.d/c.t*100:0)+"%";
+  const nEl=document.querySelector('[data-n="'+b.id+'"]'); if(nEl) nEl.textContent=k+"/"+b.items.length;
+  if(cb.checked) sparkle(cb, 10, false);
+  drawMap();
+});
+$("#q").addEventListener("input", e => {
+  const v=e.target.value.trim();
+  if(v.length>=2){ state.view="search"; state.q=v; state.quiz=null; render(); }
+  else if(state.view==="search"){ state.view="home"; state.q=""; render(); }
+});
+let resetTimer=null;
+$("#reset").addEventListener("click", e => {
+  const b=e.currentTarget;
+  if(b.dataset.armed){
+    done={}; save(); clearTimeout(resetTimer);
+    b.textContent="Fortschritt zurücksetzen"; b.classList.remove("warn"); delete b.dataset.armed;
+    if(state.view==="quiz"){ state.view="region"; state.quiz=null; }
+    render();
+  } else {
+    b.dataset.armed="1"; b.textContent="Wirklich alles löschen? Nochmal tippen"; b.classList.add("warn");
+    resetTimer=setTimeout(() => { b.textContent="Fortschritt zurücksetzen"; b.classList.remove("warn"); delete b.dataset.armed; },5000);
+  }
+});
+let lastW=0;
+if(window.ResizeObserver){ new ResizeObserver(() => { const w=$("#mapwrap").clientWidth; if(w && Math.abs(w-lastW)>1){ lastW=w; drawMap(); } }).observe($("#mapwrap")); }
+(function init(){
+  const h=hashParams().r;
+  if(h && byId(h)){ state.view="region"; state.region=h; }
+  render();
+})();

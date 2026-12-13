@@ -1,4 +1,4 @@
-/* Lernstoff für Nathanael – Teil 2: Geschichte, Geografie, Biologie, Physik, Digitale Grundbildung, Kreativ */
+/* Lernstoff 6. Schulstufe – Teil 2: Geschichte, Geografie, Biologie, Physik, Digitale Grundbildung, Kreativ */
 window.LERN = Object.assign(window.LERN || {}, {
 
 /* ======================= GESCHICHTE ======================= */

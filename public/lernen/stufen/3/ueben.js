@@ -1,4 +1,4 @@
-/* Lernlandkarte Marlon – Übungen mit aufklappbaren Lösungen.
+/* 3. Schulstufe – Übungen mit aufklappbaren Lösungen.
    Format je Thema:  <li>Aufgabe || Lösung</li>   ·   <li class="plus">…</li> = Profi-Aufgabe
    Erlaubt sind dieselben Bausteine wie im Lernstoff: {3/4}, [[icon]], <b>, <br> … (keine <div> in Aufgaben). */
 window.LERN_UEB = Object.assign(window.LERN_UEB || {}, {

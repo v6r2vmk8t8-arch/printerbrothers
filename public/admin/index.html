@@ -85,9 +85,27 @@ main{padding:20px 0 calc(140px + var(--badge-space))}
 .item-actions{display:flex;gap:6px;align-items:center}
 .order{display:flex;flex-direction:column;gap:2px}
 .order button{width:34px;height:26px;min-height:26px;padding:0;font-size:.8rem}
-.lern-item{color:inherit;text-decoration:none}
-.lern-thumb{border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px var(--filament)}
-.lern-thumb img{width:100%;height:100%;object-fit:cover}
+.lern-group{margin:18px 0 8px;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);font-weight:600}
+.lern-thumb{border-radius:50%;overflow:hidden;background:none}
+.lern-thumb svg{width:100%;height:100%}
+.lern-card{background:var(--plate);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 14px;margin-bottom:10px}
+.lern-kid{display:flex;flex-direction:column;gap:10px}
+.lern-thumb{width:56px;height:56px;flex:none}
+.lern-card select,.lern-card input{width:100%;max-width:100%;font:inherit;background:var(--plate-2);color:var(--ink);border:1px solid var(--line-strong);border-radius:8px;padding:8px 10px}
+.lern-kid .row1{display:flex;gap:12px;align-items:center}
+.lern-kid .row1 .meta{flex:1}
+.lern-acts{display:flex;flex-wrap:wrap;gap:6px}
+.lern-box{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:12px}
+.lern-qr{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.lern-qr img{width:170px;height:170px;background:#fff;border-radius:10px;padding:6px}
+.lern-link{font:500 .8rem/1.4 ui-monospace,Menlo,monospace;word-break:break-all;background:var(--panel-2,rgba(255,255,255,.05));padding:8px 10px;border-radius:8px}
+.av-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.av-pick button,.col-pick button{border:2px solid transparent;background:none;border-radius:50%;padding:2px;cursor:pointer}
+.av-pick button svg{display:block;width:100%;height:auto}
+.av-pick button[aria-pressed="true"],.col-pick button[aria-pressed="true"]{border-color:var(--filament)}
+.col-pick{display:flex;flex-wrap:wrap;gap:6px}
+.col-pick button i{display:block;width:28px;height:28px;border-radius:50%}
+.lern-off{opacity:.55}
 .empty{padding:40px 16px;text-align:center;color:var(--ink-soft);border:1px dashed var(--line-strong);border-radius:var(--r-md)}
 
 .fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + var(--badge-space) + env(safe-area-inset-bottom));z-index:20;box-shadow:0 12px 30px -10px rgba(57,255,20,.55);padding:14px 22px}
@@ -322,20 +340,11 @@ details.fgroup .list{margin-top:8px}
     </section>
 
     <section id="lernenPane" hidden>
-      <div class="intro"><div><h1>Lernen</h1><p>Lernlandkarten für Marlon und Nathanael.</p></div></div>
-      <p class="hint" style="margin:-6px 0 14px">Der Fortschritt (Quizze und Häkchen) wird hier gespeichert – auf jedem Gerät, auf dem ihr im Admin angemeldet seid.</p>
-      <div class="list" id="lernenList">
-        <a class="item lern-item" href="/admin/lernen/marlon.html" data-kind="marlon">
-          <div class="thumb lern-thumb"><img alt="Marlon" hidden></div>
-          <div class="meta"><b>Lernlandkarte Marlon</b><div class="sub"><span class="mono">3. Klasse Volksschule</span><span class="tag lern-tag" hidden></span></div></div>
-          <div class="item-actions"><span class="chev" aria-hidden="true">›</span></div>
-        </a>
-        <a class="item lern-item" href="/admin/lernen/nathanael.html" data-kind="nathanael">
-          <div class="thumb lern-thumb"><img alt="Nathanael" hidden></div>
-          <div class="meta"><b>Lernlandkarte Nathanael</b><div class="sub"><span class="mono">2. Klasse Mittelschule</span><span class="tag lern-tag" hidden></span></div></div>
-          <div class="item-actions"><span class="chev" aria-hidden="true">›</span></div>
-        </a>
-      </div>
+      <div class="intro"><div><h1>Lernen</h1><p>Lernlandkarten nach Schulstufe. Jedes Kind bekommt einen eigenen Link (QR-Code) – ohne Admin-Passwort.</p></div>
+        <button class="btn btn-primary btn-sm" type="button" id="lernAdd">+ Kind hinzufügen</button></div>
+      <p class="hint" style="margin:-6px 0 14px">Mit dem Link sieht und speichert ein Kind nur die eigene Karte. Link sperren oder neu erzeugen macht den alten Link ungültig.</p>
+      <div class="lern-kid lern-card" id="lernEditor" hidden></div>
+      <div id="lernenList"><div class="empty">Lädt …</div></div>
     </section>
 
     <section id="settingsPane" hidden>
@@ -519,6 +528,8 @@ details.fgroup .list{margin-top:8px}
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="/lernen/avatare.js"></script>
+<script src="/lernen/stufen/stufen.js"></script>
 <script>
 (function(){
   'use strict';
@@ -1032,26 +1043,117 @@ details.fgroup .list{margin-top:8px}
   $('tabReviews').addEventListener('click', function(){ setTab('reviews'); });
   $('tabLernen').addEventListener('click', function(){ setTab('lernen'); });
 
-  /* ---------- Lernen ---------- */
-  function refreshLernen(){
-    document.querySelectorAll('.lern-item').forEach(function(a){
-      var tag = a.querySelector('.lern-tag'), img = a.querySelector('.lern-thumb img');
-      if(img.hidden) fetch('/api/lernen/avatar/' + a.dataset.kind, { headers: { 'x-admin-password': pw } })
-        .then(function(r){ return r.ok ? r.blob() : null; })
-        .then(function(bl){ if(bl){ img.src = URL.createObjectURL(bl); img.hidden = false; } }).catch(function(){});
-      fetch('/api/lernen/' + a.dataset.kind, { headers: { 'x-admin-password': pw } })
-        .then(function(r){ return r.ok ? r.json() : null; })
-        .then(function(res){
-          if(!res) return;
-          var d = res.data || {}, quiz = 0, haken = 0;
-          Object.keys(d).forEach(function(k){ if(k[0] === 'q' && d[k].passed) quiz++; else if(k[0] === 'c') haken++; });
-          tag.textContent = res.updatedAt
-            ? quiz + (quiz === 1 ? ' Quiz' : ' Quizze') + ' geschafft · ' + haken + ' ✓ · zuletzt ' + new Date(res.updatedAt).toLocaleDateString('de-AT')
-            : 'noch nichts gespeichert';
-          tag.hidden = false;
-        }).catch(function(){});
-    });
+  /* ---------- Lernen: Profile nach Schulstufe ---------- */
+  var kids = [], lernOpen = {};
+  function lapi(path, opts){
+    opts = opts || {};
+    opts.headers = Object.assign({ 'x-admin-password': pw }, opts.headers || {});
+    return fetch('/api/lernen/' + path, opts).then(function(r){
+      return r.json().catch(function(){ return {}; }).then(function(body){
+        if(r.status === 401){ logout(); throw new Error(body.error || 'Bitte neu einloggen.'); }
+        if(!r.ok) throw new Error(body.error || ('Fehler ' + r.status));
+        return body;
+      });
+    }, function(){ throw new Error('Keine Verbindung zum Server.'); });
   }
+  function avSvg(a){ a = a || {}; return window.LERN_AVATAR ? LERN_AVATAR(a.figur, a.farbe) : ''; }
+  function refreshLernen(){
+    return lapi('profile').then(function(list){ kids = list; renderLernen(); })
+      .catch(function(ex){ $('lernenList').innerHTML = '<div class="empty">' + escH(ex.message) + '</div>'; });
+  }
+  function renderLernen(){
+    var host = $('lernenList'), ST = window.LERN_STUFEN || {};
+    if(!kids.length){ host.innerHTML = '<div class="empty">Noch keine Kinder. Oben auf „+ Kind hinzufügen“ tippen.</div>'; return; }
+    var stufen = kids.map(function(k){ return k.stufe; }).filter(function(x, i, a){ return a.indexOf(x) === i; }).sort(function(a, b){ return a - b; });
+    var h = '';
+    stufen.forEach(function(n){
+      var st = ST[n] || { titel: n + '. Schulstufe', klasse: '' };
+      h += '<div class="lern-group">' + escH(st.titel) + (st.klasse ? ' · ' + escH(st.klasse) : '') + '</div><div class="list">';
+      kids.filter(function(k){ return k.stufe === n; }).sort(function(a, b){ return a.name.localeCompare(b.name, 'de'); }).forEach(function(k){
+        var info = k.updatedAt ? k.geschafft + (k.geschafft === 1 ? ' Quiz' : ' Quizze') + ' geschafft · zuletzt ' + new Date(k.updatedAt).toLocaleDateString('de-AT') : 'noch nichts gespeichert';
+        h += '<div class="lern-kid lern-card' + (k.aktiv ? '' : ' lern-off') + '" data-id="' + escH(k.id) + '">' +
+          '<div class="row1"><div class="thumb lern-thumb">' + avSvg(k.avatar) + '</div>' +
+          '<div class="meta"><b>' + escH(k.name) + '</b><div class="sub"><span class="tag">' + escH(info) + '</span>' + (k.aktiv ? '' : '<span class="tag">Link gesperrt</span>') + '</div></div></div>' +
+          '<div class="lern-acts"><a class="btn btn-primary btn-sm" href="/lernen/?p=' + encodeURIComponent(k.id) + '">Karte öffnen</a>' +
+          '<button class="btn btn-ghost btn-sm" type="button" data-a="link">Link &amp; QR-Code</button>' +
+          '<button class="btn btn-ghost btn-sm" type="button" data-a="edit">Bearbeiten</button></div>' +
+          (lernOpen[k.id] ? linkBox(k) : '') + '</div>';
+      });
+      h += '</div>';
+    });
+    host.innerHTML = h;
+  }
+  function linkBox(k){
+    return '<div class="lern-box"><div class="lern-qr"><img alt="QR-Code für ' + escH(k.name) + '" src="/api/lernen/profile/' + encodeURIComponent(k.id) + '/qr" data-qr>' +
+      '<div style="flex:1;min-width:200px;display:grid;gap:8px"><div class="lern-link">' + escH(k.link) + '</div>' +
+      '<div class="lern-acts"><button class="btn btn-primary btn-sm" type="button" data-a="copy">Link kopieren</button>' +
+      (navigator.share ? '<button class="btn btn-ghost btn-sm" type="button" data-a="share">Teilen</button>' : '') +
+      '<button class="btn btn-ghost btn-sm" type="button" data-a="block">' + (k.aktiv ? 'Link sperren' : 'Link freigeben') + '</button>' +
+      '<button class="btn btn-ghost btn-sm" type="button" data-a="regen">Neuen Link erzeugen</button></div>' +
+      '<p class="hint" style="margin:0">Den QR-Code mit dem Handy oder Tablet des Kindes scannen und die Seite zum Home-Bildschirm hinzufügen.</p></div></div></div>';
+  }
+  /* QR-Code braucht das Admin-Passwort im Header: als Bild nachladen */
+  var qrObs = new MutationObserver(function(){
+    document.querySelectorAll('img[data-qr]').forEach(function(img){
+      var src = img.getAttribute('src'); img.removeAttribute('data-qr'); img.removeAttribute('src');
+      fetch(src, { headers: { 'x-admin-password': pw } }).then(function(r){ return r.ok ? r.blob() : null; })
+        .then(function(b){ if(b) img.src = URL.createObjectURL(b); }).catch(function(){});
+    });
+  });
+  qrObs.observe($('lernenList'), { childList: true, subtree: true });
+
+  function editor(k){
+    var ed = $('lernEditor'), ST = window.LERN_STUFEN || {};
+    var cur = { figur: (k && k.avatar && k.avatar.figur) || 'eule', farbe: (k && k.avatar && k.avatar.farbe) || 'violett' };
+    function draw(){
+      ed.innerHTML = '<b>' + (k ? escH(k.name) + ' bearbeiten' : 'Neues Kind') + '</b>' +
+        '<label class="field"><span>Name</span><input id="leName" maxlength="40" value="' + escH(k ? k.name : '') + '"></label>' +
+        '<label class="field"><span>Schulstufe</span><select id="leStufe">' + Object.keys(ST).map(function(n){ var s = ST[n];
+          return '<option value="' + n + '"' + (s.bereit ? '' : ' disabled') + ((k ? k.stufe : 3) == n ? ' selected' : '') + '>' + escH(s.titel + ' · ' + s.klasse) + (s.bereit ? '' : ' (in Vorbereitung)') + '</option>'; }).join('') + '</select></label>' +
+        '<div class="field"><span style="font-size:.85rem">Figur</span><div class="av-pick">' + (window.LERN_FIGUREN || []).map(function(f){
+          return '<button type="button" data-fig="' + f.id + '" aria-pressed="' + (cur.figur === f.id) + '" title="' + f.name + '">' + LERN_AVATAR(f.id, cur.farbe) + '</button>'; }).join('') + '</div></div>' +
+        '<div class="field"><span style="font-size:.85rem">Farbe</span><div class="col-pick">' + (window.LERN_FARBEN || []).map(function(c){
+          return '<button type="button" data-col="' + c.id + '" aria-pressed="' + (cur.farbe === c.id) + '" title="' + c.name + '"><i style="background:' + c.hex + '"></i></button>'; }).join('') + '</div></div>' +
+        '<div class="lern-acts"><button class="btn btn-primary btn-sm" type="button" data-e="save">Speichern</button><button class="btn btn-ghost btn-sm" type="button" data-e="cancel">Abbrechen</button>' +
+        (k ? '<button class="btn btn-ghost btn-sm" type="button" data-e="del" style="margin-left:auto">Löschen</button>' : '') + '</div>';
+    }
+    draw(); ed.hidden = false; ed.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    ed.onclick = function(e){
+      var b = e.target.closest('button'); if(!b) return;
+      if(b.dataset.fig || b.dataset.col){
+        var name = $('leName').value, st = $('leStufe').value;
+        if(b.dataset.fig) cur.figur = b.dataset.fig; else cur.farbe = b.dataset.col;
+        draw(); $('leName').value = name; $('leStufe').value = st; return;
+      }
+      if(b.dataset.e === 'cancel'){ ed.hidden = true; return; }
+      if(b.dataset.e === 'del'){
+        if(!confirm('„' + k.name + '“ und den ganzen Fortschritt endgültig löschen?')) return;
+        return lapi('profile/' + encodeURIComponent(k.id), { method: 'DELETE' }).then(function(){ ed.hidden = true; toast('Gelöscht'); refreshLernen(); }).catch(function(ex){ toast(ex.message, 'err'); });
+      }
+      if(b.dataset.e === 'save'){
+        var body = JSON.stringify({ name: $('leName').value, stufe: Number($('leStufe').value), avatar: cur });
+        var req = k ? lapi('profile/' + encodeURIComponent(k.id), { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: body })
+                    : lapi('profile', { method: 'POST', headers: { 'content-type': 'application/json' }, body: body });
+        req.then(function(p){ ed.hidden = true; if(!k) lernOpen[p.id] = true; toast('Gespeichert ✓'); refreshLernen(); }).catch(function(ex){ toast(ex.message, 'err'); });
+      }
+    };
+  }
+  $('lernAdd').addEventListener('click', function(){ editor(null); });
+  $('lernenList').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-a]'); if(!b) return;
+    var card = b.closest('[data-id]'), k = kids.filter(function(x){ return x.id === card.dataset.id; })[0]; if(!k) return;
+    var a = b.dataset.a, path = 'profile/' + encodeURIComponent(k.id);
+    function patch(body, msg){
+      return lapi(path, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+        .then(function(){ toast(msg); return refreshLernen(); }).catch(function(ex){ toast(ex.message, 'err'); });
+    }
+    if(a === 'link'){ lernOpen[k.id] = !lernOpen[k.id]; renderLernen(); }
+    else if(a === 'edit') editor(k);
+    else if(a === 'copy') navigator.clipboard.writeText(k.link).then(function(){ toast('Link kopiert ✓'); }, function(){ toast('Kopieren ging nicht', 'err'); });
+    else if(a === 'share') navigator.share({ title: 'Lernlandkarte', text: 'Deine Lernlandkarte', url: k.link }).catch(function(){});
+    else if(a === 'block') patch({ aktiv: !k.aktiv }, k.aktiv ? 'Link gesperrt' : 'Link freigegeben');
+    else if(a === 'regen'){ if(confirm('Neuen Link für ' + k.name + ' erzeugen? Der alte Link und QR-Code funktionieren dann nicht mehr.')) patch({ neuerLink: true }, 'Neuer Link erzeugt'); }
+  });
 
   /* ---------- Bewertungen ---------- */
   var reviews = [];
