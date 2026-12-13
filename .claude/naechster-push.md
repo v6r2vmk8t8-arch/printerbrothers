@@ -70,3 +70,11 @@ in main gemergt – **ein** Deploy statt vieler.
 
 ## Weitere Wünsche
 - (hier ergänzen)
+
+## Nächster Sammel-Push (nach PR #7)
+
+- **Neue Schulstufen 1, 2 und 4 (Volksschule)** – je Fächer Deutsch, Mathematik, Sachunterricht,
+  Englisch, Musik & Kunst plus Prüfungs-Checkliste; Quizfragen (10 pro Runde, zufällig), Lernstoff und Übungen
+  mit Profi-Aufgaben. Gemeinsame Bausteine in `public/lernen/stufen/vs-basis.js`.
+  Eingetragen in `stufen/stufen.js` und `STUFEN` in `netlify/functions/lernen.mjs` (jetzt [1, 2, 3, 4, 6]).
+- Noch offen: 5. Schulstufe (1. Klasse Mittelschule).

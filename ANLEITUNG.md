@@ -69,7 +69,9 @@ speichert das Kind nur die eigene Karte. Fortschritt liegt auf dem Server (Netli
   `app.js` (Karte, Quiz, Ränge), `sync.js` (Speichern), `avatare.js` (Figuren), Server:
   `netlify/functions/lernen.mjs`.
 - **Schulstufen:** Inhalte liegen in `public/lernen/stufen/<nr>/` (`fragen.js`, `daten.js`,
-  `lernstoff*.js`, `ueben*.js`, `profi.js`). Fertig sind die 3. und 6. Schulstufe. Eine neue Stufe:
+  `lernstoff*.js`, `ueben*.js`, `profi.js`). Fertig sind die 1., 2., 3., 4. und 6. Schulstufe. Die Volksschul-Stufen
+  1, 2 und 4 teilen sich `stufen/vs-basis.js` (Hilfsfunktionen, Wortlisten, Deutsch-/Englisch-Fragen, Musik/Kunst,
+  Prüfungs-Checkliste) und haben je nur `daten.js` (Fächer + Quizfragen) und `lernstoff.js` (Lernstoff + Übungen). Eine neue Stufe:
   Ordner anlegen, in `stufen/stufen.js` eintragen (`bereit: true`) und in `lernen.mjs` bei `STUFEN` ergänzen.
 - **Profi-Aufgaben:** `stufen/<nr>/profi.js` hängt schwierigere Übungen an jedes Thema an und mischt
   schwerere Mathe-Quizfragen in die Quizze.

@@ -50,7 +50,14 @@
         '</div>' +
         '<h3>Quellen</h3><ul class="links">' + QUELLE_HU + '</ul>'
     },
-    4: { nr: 4, titel: '4. Schulstufe', schule: 'Volksschule', klasse: '4. Klasse Volksschule', bereit: false },
+    4: {
+      nr: 4, titel: '4. Schulstufe', schule: 'Volksschule', klasse: '4. Klasse Volksschule', bereit: true,
+      dateien: ['../vs-basis.js', 'daten.js', 'lernstoff.js'],
+      zahlTastatur: 'numeric',
+      info: EXT +
+        '<div class="note">Das Merkblatt stammt von der Bildungsdirektion Steiermark. Bitte an der Prüfungsschule bestätigen lassen, welche Schulbücher und welcher Stoffumfang gelten. Die Externistenprüfung der 4. Klasse ist wichtig für den Übertritt in Mittelschule oder Gymnasium. Die Quizfragen sind eine Übung, sie ersetzen nicht die Prüfung.</div>' +
+        '<h3>Quellen</h3><ul class="links">' + QUELLE_HU + '</ul>'
+    },
     5: { nr: 5, titel: '5. Schulstufe', schule: 'Mittelschule', klasse: '1. Klasse Mittelschule', bereit: false },
     6: {
       nr: 6, titel: '6. Schulstufe', schule: 'Mittelschule', klasse: '2. Klasse Mittelschule', bereit: true,
