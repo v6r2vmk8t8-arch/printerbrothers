@@ -23,7 +23,7 @@
     2: { nr: 2, titel: '2. Schulstufe', schule: 'Volksschule', klasse: '2. Klasse Volksschule', bereit: false },
     3: {
       nr: 3, titel: '3. Schulstufe', schule: 'Volksschule', klasse: '3. Klasse Volksschule', bereit: true,
-      dateien: ['fragen.js', 'daten.js', 'lernstoff.js', 'ueben.js', 'profi.js'],
+      dateien: ['fragen.js', 'daten.js', 'lernstoff.js', 'ueben.js', 'profi.js', 'fragen-mehr.js'],
       zahlTastatur: 'numeric',
       info: EXT +
         '<div class="note">Das Merkblatt stammt von der Bildungsdirektion Steiermark. Bitte an der Prüfungsschule bestätigen lassen. Das gilt besonders für Englisch, das in der Volksschule in der Regel eine verbindliche Übung ist. Die Quizfragen sind eine Übung, sie ersetzen nicht die Prüfung.</div>' +
@@ -40,7 +40,7 @@
     5: { nr: 5, titel: '5. Schulstufe', schule: 'Mittelschule', klasse: '1. Klasse Mittelschule', bereit: false },
     6: {
       nr: 6, titel: '6. Schulstufe', schule: 'Mittelschule', klasse: '2. Klasse Mittelschule', bereit: true,
-      dateien: ['fragen.js', 'daten.js', 'lernstoff.js', 'lernstoff-2.js', 'ueben.js', 'ueben-2.js', 'profi.js'],
+      dateien: ['fragen.js', 'daten.js', 'lernstoff.js', 'lernstoff-2.js', 'ueben.js', 'ueben-2.js', 'profi.js', 'fragen-mehr.js', 'fragen-mehr-2.js'],
       zahlTastatur: 'text',
       info:
         '<h3>Stundentafel der 2. Klasse</h3>' +

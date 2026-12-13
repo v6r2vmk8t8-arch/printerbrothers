@@ -55,8 +55,9 @@ in main gemergt – **ein** Deploy statt vieler.
   Links der Kinder im Admin unter Lernen → „Link & QR-Code“ holen.
 
 - [x] Quizlänge: 10 Fragen in Mathe (Zufallsaufgaben, genug Abwechslung), geschafft ab 8 von 10;
-      andere Fächer bleiben bei 5 (4 von 5), bis ihre Fragenpools auf mind. 20 Fragen erweitert sind –
-      dann schalten sie automatisch auf 10 um (offen: Fragenpools erweitern?)
+      ✅ Fragenpools in ALLEN Fächern auf mind. 20 je Thema erweitert (stufen/3/fragen-mehr.js,
+      stufen/6/fragen-mehr.js + fragen-mehr-2.js, ~650 neue Fragen) → überall 10 Fragen pro Quiz,
+      nur Deutsch „Lesen“ (Lesetexte mit je 5 Fragen) bleibt bei 5.
 
 ## Weitere Wünsche
 - (hier ergänzen)
