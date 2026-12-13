@@ -79,7 +79,7 @@ in main gemergt – **ein** Deploy statt vieler.
   Eingetragen in `stufen/stufen.js` und `STUFEN` in `netlify/functions/lernen.mjs` (jetzt [1, 2, 3, 4, 5, 6]).
 - **Neue 5. Schulstufe (1. Klasse AHS / Mittelschule, Lehrplan 2023)**: Mathe, Deutsch, Englisch, Geografie, Biologie, Digitale Grundbildung, Kreativ & Praxis, Prüfung. Dateien `stufen/5/daten.js` und `lernstoff.js`.
 
-## Nächster Sammel-Push (nach PR #8)
+## Sammel-Push PR #9 – live seit 13.12.2026
 
 - **Neue 7. und 8. Schulstufe (3./4. Klasse Mittelschule / AHS)**, je mit Lernstoff, Übungen (mit Profi-Aufgaben) und 10 zufälligen Quizfragen pro Thema:
   - 7.: Mathe, Deutsch, Englisch, Geschichte, Geografie, Biologie, Physik, Digitale Grundbildung, Kreativ & Praxis, Prüfung.
@@ -95,3 +95,6 @@ in main gemergt – **ein** Deploy statt vieler.
   - Eine noch offene Seite der alten Stufe kann die neue Stufe nicht überschreiben.
   - Wenn der Admin die Schulstufe ändert, wird der Fortschritt genauso je Stufe getrennt.
 - Name bleibt „Lernlandkarte“.
+
+## Nächster Sammel-Push
+- (hier ergänzen)
