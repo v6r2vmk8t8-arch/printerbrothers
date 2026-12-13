@@ -81,7 +81,7 @@
   if (isDirty()) { pushNow(); return; }   // Änderungen von unterwegs zuerst hochladen
   req('GET').then(function (res) {
     if (isDirty()) return pushNow();       // inzwischen schon etwas geändert
-    if (res.data === null) {
+    if (!res || !res.data || typeof res.data !== 'object' || Array.isArray(res.data)) {
       if (Object.keys(done).length) return pushNow();   // bisheriger Fortschritt aus dem Browser
       return status('ok', 'Gespeichert');
     }

@@ -65,7 +65,7 @@ const RAENGE = [
   {id:"stern",  n:"Stern",   min:.35},
   {id:"komet",  n:"Komet",   min:.6},
   {id:"sonne",  n:"Sonne",   min:.85},
-  {id:"galaxie",n:"Galaxie", min:1}
+  {id:"galaxie",n:"Universum", min:1}
 ];
 const rangIc = id => '<svg viewBox="0 0 24 24" fill="#F6C744" aria-hidden="true">'+RANG_IC[id]+'</svg>';
 function rang(){
@@ -142,7 +142,7 @@ function focusPrimary(){
   if(el){ try{ el.focus({preventScroll:true}); }catch(e){ el.focus(); } }
 }
 
-/* ---------- Karte: schwebende Inseln am Nachthimmel ---------- */
+/* ---------- Karte: jedes Fach ist eine eigene Galaxie im Universum (keine Reihenfolge, kein Pfad) ---------- */
 function blob(cx,cy,rad,seed){
   const pts=[], n=72;
   for(let k=0;k<n;k++){
@@ -152,14 +152,23 @@ function blob(cx,cy,rad,seed){
   }
   return "M"+pts.join("L")+"Z";
 }
-function rock(x,y,R,seed){
-  // Felsen unter der Insel (sie schwebt)
-  const j=k => (Math.sin(seed*3+k)*0.08);
-  return "M"+(x-R*0.86)+","+(y+R*0.28)+
-    " Q"+(x-R*0.55)+","+(y+R*(0.95+j(1)))+" "+(x-R*0.18)+","+(y+R*(1.05+j(2)))+
-    " L"+(x+R*0.02)+","+(y+R*(1.42+j(3)))+
-    " L"+(x+R*0.2)+","+(y+R*(1.08+j(4)))+
-    " Q"+(x+R*0.6)+","+(y+R*(0.92+j(5)))+" "+(x+R*0.86)+","+(y+R*0.28)+"Z";
+function arm(x,y,R,a0){
+  // Spiralarm einer Galaxie: beginnt am Rand des Kerns und dreht sich nach außen
+  let p=""; const n=28;
+  for(let k=0;k<=n;k++){ const t=k/n, a=a0+t*Math.PI*1.25, rr=R*(0.92+t*0.68); p+=(k?"L":"M")+(x+Math.cos(a)*rr).toFixed(1)+","+(y+Math.sin(a)*rr*0.78).toFixed(1); }
+  return p;
+}
+function galaxie(x,y,R,i){
+  const a0=i*1.3, dur=(70+i*13%40), dir=i%2?"reverse":"normal";
+  let s='<g class="gal" style="transform-origin:'+x+'px '+y+'px;animation-duration:'+dur+'s;animation-direction:'+dir+'">';
+  s+='<ellipse class="halo" cx="'+x+'" cy="'+y+'" rx="'+(R*1.65)+'" ry="'+(R*1.3)+'"/>';
+  for(let k=0;k<2;k++){
+    const a=a0+k*Math.PI, d=arm(x,y,R,a);
+    s+='<path class="armw" d="'+d+'"/><path class="arm" d="'+d+'"/>';
+    for(let j=1;j<=6;j++){ const t=j/7+(Math.sin(i*7+j*3+k)*0.04), aa=a+t*Math.PI*1.25, rr=R*(0.92+t*0.68), off=Math.sin(i+j*5+k*2)*5;
+      s+='<circle class="gs" cx="'+(x+Math.cos(aa)*(rr+off)).toFixed(1)+'" cy="'+(y+Math.sin(aa)*(rr+off)*0.78).toFixed(1)+'" r="'+(1+((i+j+k)%3)*0.6).toFixed(1)+'" style="animation-delay:-'+((j*0.7+k)%3).toFixed(1)+'s"/>'; }
+  }
+  return s+'</g>';
 }
 function star(x,y,r){
   let p=""; for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, rr=i%2?r*0.45:r; p+=(i?"L":"M")+(x+Math.cos(a)*rr).toFixed(1)+","+(y+Math.sin(a)*rr).toFixed(1); }
@@ -168,19 +177,17 @@ function star(x,y,r){
 function drawMap(){
   const host=$("#mapwrap"); const w=host.clientWidth; if(!w) return;
   const n=DATA.length, wide=w>=560, cols=3, rows=Math.ceil(n/cols);
-  const W=wide?720:400, H=wide?130+(rows-1)*190+120:110+(n-1)*100+100, R=wide?60:50;
+  const W=wide?720:400, H=wide?140+(rows-1)*200+50+140:120+(n-1)*105+120, R=wide?60:50;
+  // frei verteilt (leicht versetzt, damit es nicht wie ein Raster oder Weg aussieht)
+  const jx=i => Math.sin(i*2.7+1)*(wide?22:14), jy=i => Math.cos(i*1.9+2)*(wide?16:10);
   const pos=DATA.map((_,i) => {
-    if(wide){ const row=Math.floor(i/cols); let col=i%cols; if(row%2) col=cols-1-col; return [120+col*240,130+row*190]; }
-    return [i%2?292:108,110+i*100];
+    if(wide){ const row=Math.floor(i/cols), col=i%cols; return [120+col*240+jx(i), 140+row*200+(col===1?50:0)+jy(i)]; }
+    return [(i%2?290:110)+jx(i), 120+i*105+jy(i)];
   });
-  const gaps=wide?[18,38]:[14,28];
   let s='<svg id="map" viewBox="0 0 '+W+' '+H+'" role="group" aria-label="Karte mit allen Fächern">';
   s+='<defs><filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>'+
      '<radialGradient id="landgrad" cx="45%" cy="35%" r="75%"><stop offset="0" style="stop-color:var(--land1)"/><stop offset="1" style="stop-color:var(--land2)"/></radialGradient>'+
-     '<linearGradient id="fullgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF3C4"/><stop offset=".5" stop-color="#F6C744"/><stop offset="1" stop-color="#FFB547"/></linearGradient>'+
-     '<linearGradient id="rockgrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--rock1)"/><stop offset="1" style="stop-color:var(--rock2)" stop-opacity="0"/></linearGradient></defs>';
-  pos.forEach((p,i) => gaps.forEach((g,j) => { s+='<path class="contour" d="'+blob(p[0],p[1],R+g,i*1.7+j)+'"/>'; }));
-  s+='<path class="trail" d="M'+pos.map(p => p[0]+","+p[1]).join("L")+'"/>';
+     '<linearGradient id="fullgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF3C4"/><stop offset=".5" stop-color="#F6C744"/><stop offset="1" stop-color="#FFB547"/></linearGradient>'+'</defs>';
   DATA.forEach((r,i) => {
     const x=pos[i][0], y=pos[i][1], c=cnt(r), f=c.t?c.d/c.t:0, rho=R+8, circ=2*Math.PI*rho, full=c.t && c.d===c.t;
     const lines=r.short, base=y-(lines.length===2?8:0);
@@ -188,7 +195,7 @@ function drawMap(){
     s+='<g class="node'+(sel?" sel":"")+(full?" full":"")+'" tabindex="0" role="button" data-id="'+r.id+'" aria-label="'+esc(r.name)+', '+c.d+' von '+c.t+' geschafft" style="--c:var(--c-'+r.id+')">';
     s+='<g class="fl" style="--dl:-'+(i*0.9).toFixed(1)+'s">';
     s+='<circle class="glow" cx="'+x+'" cy="'+y+'" r="'+(R+6)+'"/>';
-    s+='<path class="under" d="'+rock(x,y,R,i)+'" fill="url(#rockgrad)"/>';
+    s+=galaxie(x,y,R,i);
     s+='<path class="land" d="'+blob(x,y,R,i*2.3)+'"/>';
     s+='<path class="tint" d="'+blob(x,y,R,i*2.3)+'"/>';
     s+='<circle class="track" cx="'+x+'" cy="'+y+'" r="'+rho+'"/>';
@@ -202,7 +209,7 @@ function drawMap(){
     }
     s+='</g></g>';
   });
-  s+='<text class="flag" x="'+pos[0][0]+'" y="'+(pos[0][1]-R-24)+'">START</text></svg>';
+  s+='</svg>';
   host.innerHTML=s;
 }
 function updateTop(){
@@ -216,7 +223,7 @@ function updateTop(){
 function homeHtml(){
   const rg=rang();
   return '<h2>Willkommen, '+esc(PROFIL.name)+'!</h2>'+
-  '<p>Jede Insel ist ein Fach. Tippe auf eine Insel, dann findest du Lernstoff, Übungen und Quizze. Ein Quiz hat 5 oder 10 Fragen, ab 80 % richtigen Antworten (4 von 5 oder 8 von 10) ist der Teilbereich geschafft und der goldene Ring um die Insel wächst. Ist der Ring voll, leuchtet die Insel.</p>'+
+  '<p>Jedes Fach ist eine eigene Galaxie in deinem Lern-Universum. Es gibt keine feste Reihenfolge – flieg einfach dorthin, wo du Lust hast. Tippe auf eine Galaxie, dann findest du Lernstoff, Übungen und Quizze. Ein Quiz hat 5 oder 10 Fragen, ab 80 % richtigen Antworten (4 von 5 oder 8 von 10) ist der Teilbereich geschafft und der goldene Ring um die Galaxie wächst. Ist der Ring voll, leuchtet sie mit einer Krone.</p>'+
   (window.FQ ? FQ.homeBox() : '')+
   '<h3>Deine Ränge</h3>'+
   '<div class="ranks">'+RAENGE.map((r,k) => '<div class="rk'+(k<=rg.i?" on":"")+(k===rg.i?" cur":"")+'">'+rangIc(r.id)+'<b>'+r.n+'</b><span>'+(r.min>=1?"alles":Math.round(r.min*100)+" %")+'</span></div>').join("")+'</div>'+
@@ -298,7 +305,7 @@ function resultHtml(qz,r,b){
   h+='<h2>'+esc(b.title)+'</h2>';
   h+='<p class="score">'+qz.score+' von '+qz.qs.length+'</p>'+starsHtml(qz.score,N);
   h+='<div class="fb '+(ok?"ok":"bad")+'" role="status"><b class="'+(ok?"ok":"bad")+'">'+(ok?ic('check-circle')+"Geschafft!":ic('retry')+"Noch nicht ganz.")+'</b><p>'+(ok?"Dieser Teilbereich zählt jetzt als geschafft. Dein bester Versuch: "+rec.best+" von "+N+".":"Ab "+PASS+" richtigen Antworten ist der Teilbereich geschafft. Schau dir die Fehler an und versuch es gleich noch einmal.")+'</p>'+
-    (qz.islandFull?'<p><b>Die Insel '+esc(r.name)+' leuchtet jetzt!</b> Alle Teilbereiche sind geschafft.</p>':'')+
+    (qz.islandFull?'<p><b>Die Galaxie '+esc(r.name)+' leuchtet jetzt!</b> Alle Teilbereiche sind geschafft.</p>':'')+
     (qz.newRank?'<p><b>Neuer Rang: '+esc(qz.newRank.n)+'!</b></p>':'')+'</div>';
   const wrong=qz.res.filter(x => !x.ok);
   if(wrong.length){
@@ -356,7 +363,7 @@ function home(){
   const a=PROFIL.avatar||{};
   $("#av").innerHTML = window.LERN_AVATAR ? LERN_AVATAR(a.figur, a.farbe) : "";
   $("#eyebrow").textContent = STUFE.schule+" · "+STUFE.titel;
-  $("#for").textContent = "Für "+PROFIL.name+": Inseln erkunden, Lernstoff lesen und mit Quizfragen zeigen, was du schon kannst.";
+  $("#for").textContent = "Für "+PROFIL.name+": Galaxien erkunden, Lernstoff lesen und mit Quizfragen zeigen, was du schon kannst.";
   document.title = "Lernlandkarte · "+PROFIL.name;
   if(!window.LERN_ZUGANG || !LERN_ZUGANG.admin) $("#reset").hidden = true;
 })();

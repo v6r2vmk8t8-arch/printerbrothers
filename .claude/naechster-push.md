@@ -48,7 +48,7 @@ in main gemergt – **ein** Deploy statt vieler.
       Admin-Tab Lernen neu, Fotos entfernt, alte Adressen leiten weiter, Fortschritt bleibt (p/marlon.json, p/nathanael.json)
 - [x] Gezeichnete Avatare (8 Figuren × 8 Farben): Eule, Drache, Fuchs, Katze, Einhorn, Hase, Stern, Feuervogel
 - [x] 3. Magisches Design: Nachthimmel mit funkelnden Sternen und Sternschnuppe, schwebende leuchtende Inseln,
-      goldene Ringe, Krone + Funkeln bei voller Insel, Ränge (Funke → Galaxie), 0–3 Sterne pro Quiz, Funkenregen
+      goldene Ringe, Krone + Funkeln bei voller Insel, Ränge (Funke → Universum), 0–3 Sterne pro Quiz, Funkenregen
 - [x] 2. App-Icon (Stern über schwebender Insel, ohne Buchstaben), Manifest, apple-touch-icon – Vorschau in `.claude/icon-entwurf/vorschau.png`
 - [x] 1. Schwierigere Aufgaben: `stufen/<nr>/profi.js` (+159 Profi-Übungen, schwerere Mathe-Quizfragen), geschützte Leerzeichen Zahl–Einheit
 - Nach dem Deploy: in Netlify prüfen, dass die Funktion `lernen` mit dem neuen Paket `qrcode` baut;
@@ -64,6 +64,9 @@ in main gemergt – **ein** Deploy statt vieler.
       Dateien: public/lernen/freunde.js, bau.html (Fragen-Werkstatt im iframe), API /api/lernen/me/freunde…, Blobs fq/ und fq-p/
 - [x] Hell/Dunkel-Umschalter oben rechts (Tag = Pergament/Gold, Nacht = Sternenhimmel), gespeichert im Gerät;
       zusätzlich Knopf „Freundschaftsquiz“ in der Kopfzeile
+
+- [x] Karte ohne „START“ und ohne Pfad: jedes Fach ist eine eigene Galaxie (Spiralarme drehen sich langsam,
+      frei verteilt, keine Reihenfolge); höchster Rang heißt jetzt „Universum“. sync.js robuster bei leerer Antwort.
 
 ## Weitere Wünsche
 - (hier ergänzen)
