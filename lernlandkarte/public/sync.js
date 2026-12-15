@@ -29,7 +29,7 @@
   bar.className = 'pb-sync';
   var I = window.ic || function () { return ''; };
   var STI = { ok: 'cloud-check', busy: 'cloud-sync', err: 'cloud-off', off: 'cloud-off' };
-  bar.innerHTML = (Z.admin ? '<a href="/admin/#lernen">' + I('arrow-left') + 'Admin</a>' : '') +
+  bar.innerHTML = (Z.admin ? '<a href="/admin/">' + I('arrow-left') + 'Admin</a>' : '') +
     '<span class="st" role="status" aria-live="polite"><b class="sti"></b><span></span></span>';
   document.body.appendChild(bar);
   function status(s, text) {

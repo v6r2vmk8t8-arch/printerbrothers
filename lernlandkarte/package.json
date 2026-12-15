@@ -1,0 +1,9 @@
+{
+  "name": "lernlandkarte",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.0",
+    "qrcode": "^1.5.4"
+  }
+}

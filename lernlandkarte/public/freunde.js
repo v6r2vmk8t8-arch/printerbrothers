@@ -1,6 +1,6 @@
 /* Lernlandkarte – Freundschaftsquiz
    Ein Kind wählt Schulstufe, Fach (und optional ein Thema), die Fragen werden einmal gezogen und am Server gespeichert.
-   Freunde bekommen Code oder Link (/lernen/#q=CODE), spielen dieselben Fragen, danach gibt es eine Bestenliste.
+   Freunde bekommen Code oder Link (/#q=CODE), spielen dieselben Fragen, danach gibt es eine Bestenliste.
    Mitmachen kann jedes Kind mit eigenem Lernkarte-Profil (nicht in der Admin-Ansicht). */
 (function () {
   'use strict';
@@ -37,7 +37,7 @@
     render(); $('#panel').scrollIntoView({ block: 'start' });
   }
   function fehler(e) { fs.busy = false; fs.err = e.message || String(e); redraw(); }
-  function link(code) { return location.origin + '/lernen/#q=' + code; }
+  function link(code) { return location.origin + '/#q=' + code; }
   function zeit(ms) { var s = Math.round(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
   function stufeName(n) { var st = LERN_STUFEN[n]; return st ? st.titel : n + '. Schulstufe'; }
   function av(a, px) { return '<span class="fqav" style="width:' + px + 'px;height:' + px + 'px">' + (window.LERN_AVATAR ? LERN_AVATAR(a && a.figur, a && a.farbe) : '') + '</span>'; }

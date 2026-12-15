@@ -3,7 +3,7 @@
   publish = "public"
   command = "echo 'Keine Build-Schritte nötig'"
   # Nur deployen, wenn sich die Website ändert (spart Netlify-Credits):
-  # Pushes, die nur 3d-druck/ (STL-Dateien, Skripte) oder .claude/ betreffen, werden übersprungen.
+  # Pushes, die nur 3d-druck/, lernlandkarte/ (eigene Netlify-Seite) oder .claude/ betreffen, werden übersprungen.
   ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- public netlify netlify.toml package.json package-lock.json"
 
 [functions]
@@ -16,20 +16,20 @@
     X-Robots-Tag = "noindex, nofollow"
     Cache-Control = "no-store"
 
-# Lernlandkarte: für Kinder mit persönlichem Link, nicht in Suchmaschinen
-[[headers]]
-  for = "/lernen/*"
-  [headers.values]
-    X-Robots-Tag = "noindex, nofollow"
-    Referrer-Policy = "no-referrer"
-    Cache-Control = "no-cache"
-
-# Alte Adressen der Lernlandkarten (vor den Profilen)
+# Die Lernlandkarte hat eine eigene Netlify-Seite (Ordner lernlandkarte/, eigene Deploys).
+# Alte Links leiten weiter; der persönliche Schlüssel (#t=…) bleibt dabei im Browser erhalten.
 [[redirects]]
-  from = "/admin/lernen/marlon.html"
-  to = "/lernen/?p=marlon"
+  from = "/lernen/*"
+  to = "https://lernlandkarte-at.netlify.app/:splat"
   status = 301
+  force = true
 [[redirects]]
-  from = "/admin/lernen/nathanael.html"
-  to = "/lernen/?p=nathanael"
+  from = "/lernen"
+  to = "https://lernlandkarte-at.netlify.app/"
   status = 301
+  force = true
+[[redirects]]
+  from = "/admin/lernen/*"
+  to = "https://lernlandkarte-at.netlify.app/admin/"
+  status = 301
+  force = true
