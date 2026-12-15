@@ -82,7 +82,7 @@
     var h = kopf('Freundschaftsquiz');
     h += '<p>Wähle Schulstufe und Fach, dann lädst du deine Freunde mit einem Code oder Link ein. Alle beantworten dieselben Fragen. Wer die meisten richtig hat, gewinnt – bei Gleichstand zählt die Zeit.</p>';
     h += '<div class="nextrow"><button class="go" type="button" data-fq="neu">' + ic('play') + 'Neues Freundschaftsquiz</button></div>';
-    h += '<h3>Einladungscode eingeben</h3><div class="numrow fqcode"><label class="sr" for="fqcode">Einladungscode</label><input id="fqcode" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="z. B. K7M2QX"><button class="go" type="button" data-fq="code">Mitspielen</button></div>';
+    h += '<h3>Einladungscode eingeben</h3><div class="numrow fqcode"><label class="sr" for="fqcode">Einladungscode</label><input id="fqcode" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7M2QX"><button class="go" type="button" data-fq="code">Mitspielen</button></div>';
     h += fehlerHtml();
     h += '<h3>Deine Freundschaftsquizze</h3>';
     if (!fs.liste) h += '<p class="muted">Wird geladen …</p>';

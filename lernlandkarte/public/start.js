@@ -67,7 +67,7 @@
     window.LERN_PROFIL = profil;
     window.LERN_STUFE = st;
     window.LERN_ZUGANG = zugang;
-    var files = ['kit/lernkit.js', 'kit/lerngrafik.js'].concat(st.dateien.map(function (f) { return 'stufen/' + st.nr + '/' + f; }), ['app.js', 'sync.js', 'freunde.js', 'profil.js']);
+    var files = ['kit/lernkit.js', 'kit/lerngrafik.js'].concat(st.dateien.map(function (f) { return 'stufen/' + st.nr + '/' + f; }), ['app.js', 'sync.js', 'freunde.js', 'profil.js', 'intro.js']);
     document.getElementById('loading').hidden = true;
     document.getElementById('app').hidden = false;
     loadScripts(files, function () {});
