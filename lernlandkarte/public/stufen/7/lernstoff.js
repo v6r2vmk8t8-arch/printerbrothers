@@ -29,13 +29,13 @@ Probe: 5 · 5 − 7 = 18 ✔</pre>`,
 <h4>Die drei Größen</h4>
 <p><b>Grundwert</b> G (das Ganze = 100 %), <b>Prozentsatz</b> p %, <b>Prozentwert</b> W (der Anteil).</p>
 <table><tr><th>Gesucht</th><th>Formel</th></tr>
-<tr><td>Prozentwert</td><td>W = G · p : 100</td></tr>
-<tr><td>Prozentsatz</td><td>p = W : G · 100</td></tr>
-<tr><td>Grundwert</td><td>G = W : p · 100</td></tr></table>
+<tr><td>Prozentwert</td><td>W = {G · p/100}</td></tr>
+<tr><td>Prozentsatz</td><td>p = {W/G} · 100</td></tr>
+<tr><td>Grundwert</td><td>G = {W/p} · 100</td></tr></table>
 <h4>Rabatt und Steuer</h4>
 <p>20 % Rabatt → man zahlt 80 % = Preis · 0,8. In Österreich beträgt die Umsatzsteuer meist <b>20 %</b> (Lebensmittel 10 %): Nettopreis · 1,2 = Bruttopreis.</p>
 <h4>Zinsen</h4>
-<p>Zinsen für ein Jahr: Z = K · p : 100. 500 € mit 3 % → 15 € Zinsen.</p>`,
+<p>Zinsen für ein Jahr: Z = {K · p/100}. 500 € mit 3 % → 15 € Zinsen.</p>`,
 
 "mathe.prop": `
 <h4>Direkt proportional</h4>
@@ -50,10 +50,10 @@ Probe: 5 · 5 − 7 = 18 ✔</pre>`,
 "mathe.flaechen": `
 <h4>Flächenformeln</h4>
 <table><tr><th>Figur</th><th>Fläche</th></tr>
-<tr><td>Dreieck</td><td>A = g · h : 2</td></tr>
+<tr><td>Dreieck</td><td>A = {g · h/2}</td></tr>
 <tr><td>Parallelogramm</td><td>A = a · hₐ</td></tr>
-<tr><td>Trapez</td><td>A = (a + c) · h : 2</td></tr>
-<tr><td>Raute / Deltoid</td><td>A = e · f : 2</td></tr></table>
+<tr><td>Trapez</td><td>A = {(a + c) · h/2}</td></tr>
+<tr><td>Raute / Deltoid</td><td>A = {e · f/2}</td></tr></table>
 <div class="merk">Die Höhe steht immer <b>normal</b> (im rechten Winkel) auf der Grundlinie.</div>
 <h4>Winkelsummen</h4>
 <p>Im Dreieck ist die Winkelsumme <b>180°</b>, im Viereck <b>360°</b>.</p>`,
@@ -68,7 +68,7 @@ Probe: 5 · 5 − 7 = 18 ✔</pre>`,
 
 "mathe.statistik": `
 <h4>Kennzahlen</h4>
-<ul><li><b>Mittelwert</b> (Durchschnitt): Summe : Anzahl. 4, 6, 8 → 18 : 3 = 6.</li>
+<ul><li><b>Mittelwert</b> (Durchschnitt): {Summe/Anzahl}. 4, 6, 8 → 18 : 3 = 6.</li>
 <li><b>Median</b> (Zentralwert): Werte ordnen, der mittlere Wert. Bei gerader Anzahl: Mittelwert der beiden mittleren.</li>
 <li><b>Spannweite</b>: größter − kleinster Wert.</li></ul>
 <h4>Häufigkeiten</h4>

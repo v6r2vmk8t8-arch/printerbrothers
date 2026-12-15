@@ -116,4 +116,5 @@ in main gemergt – **ein** Deploy statt vieler.
 - [x] **Physik-Formeln als Bruch** (7./8. Schulstufe: v = s/t, t = s/v, p = F/A, P = W/t, I = U/R, R = U/I) im Lernstoff, in Quiz-Erklärungen, Antworten und „Das solltest du können“; Formel bricht nicht mehr um. Mathe behält den Doppelpunkt.
 
 ## Nächster Sammel-Push
+- Mathe-Formeln als Brüche (Stufe 6–8): Flächen (Dreieck, Trapez, Raute), Prozent/Zinsen, Formeln umformen (Quiz-Antworten), {x/4}-Gleichungen, Körper (Pyramide/Kegel), Steigung k, Wahrscheinlichkeit; Physik I = P/U. Reine Zahlenrechnungen (24 : 8) bleiben mit „:“. Formel-Markup {Z/N} erlaubt jetzt Klammern, +, −, π, Wörter.
 - (hier ergänzen)

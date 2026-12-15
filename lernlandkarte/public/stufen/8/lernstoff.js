@@ -11,9 +11,9 @@ window.LERN = Object.assign(window.LERN || {}, {
          3x = 21   | : 3
           x = 7</pre>
 <h4>Gleichungen mit Brüchen</h4>
-<p>Mit dem Nenner multiplizieren, damit der Bruch verschwindet: x/4 + 3 = 8 → x/4 = 5 → x = 20.</p>
+<p>Mit dem Nenner multiplizieren, damit der Bruch verschwindet: {x/4} + 3 = 8 → {x/4} = 5 → x&nbsp;=&nbsp;20.</p>
 <h4>Formeln umformen</h4>
-<p>Formeln sind Gleichungen mit Buchstaben. Man formt genauso um: v = s : t &nbsp;→&nbsp; s = v · t &nbsp;→&nbsp; t = s : v.</p>
+<p>Formeln sind Gleichungen mit Buchstaben. Man formt genauso um: v = {s/t} &nbsp;→&nbsp; s = v · t &nbsp;→&nbsp; t = {s/v}.</p>
 <div class="merk">Immer die Probe machen: Lösung in die Ausgangsgleichung einsetzen.</div>`,
 
 "mathe.funktionen": `
@@ -22,8 +22,8 @@ window.LERN = Object.assign(window.LERN || {}, {
 <ul><li><b>k</b> = Steigung: Um wie viel steigt y, wenn x um 1 größer wird? k &gt; 0 steigend, k &lt; 0 fallend.</li>
 <li><b>d</b> = Schnittpunkt mit der y-Achse (bei x = 0).</li></ul>
 <h4>Steigung aus zwei Punkten</h4>
-<div class="merk">k = (y₂ − y₁) : (x₂ − x₁)</div>
-<div class="bsp">P(1 | 2), Q(3 | 8): k = (8 − 2) : (3 − 1) = 3</div>
+<div class="merk">k = {y₂ − y₁/x₂ − x₁}</div>
+<div class="bsp">P(1 | 2), Q(3 | 8): k = {8 − 2/3 − 1} = 3</div>
 <h4>Nullstelle</h4>
 <p>Dort schneidet die Gerade die x-Achse: y = 0 setzen. 2x − 6 = 0 → x = 3.</p>
 <h4>Im Alltag</h4>
@@ -72,7 +72,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <p>Volumen = Grundfläche · Höhe. Zylinder: <b>V = r² · π · h</b>. Mantel: M = 2 · r · π · h.</p>
 <h4>Spitze Körper</h4>
 <p>Pyramide und Kegel haben ein Drittel des Volumens des passenden Prismas bzw. Zylinders.</p>
-<div class="merk">Pyramide: V = G · h : 3 &nbsp; Kegel: V = r² · π · h : 3</div>
+<div class="merk">Pyramide: V = {G · h/3} &nbsp; Kegel: V = {r² · π · h/3}</div>
 <h4>Kugel</h4>
 <div class="merk">V = 4/3 · r³ · π &nbsp; O = 4 · r² · π</div>
 <h4>Einheiten</h4>
@@ -80,13 +80,13 @@ window.LERN = Object.assign(window.LERN || {}, {
 
 "mathe.statistik": `
 <h4>Wahrscheinlichkeit</h4>
-<div class="merk">P = Anzahl der günstigen Ergebnisse : Anzahl der möglichen Ergebnisse</div>
+<div class="merk">P = {Anzahl der günstigen Ergebnisse/Anzahl der möglichen Ergebnisse}</div>
 <p>Würfel: P(6) = 1/6; P(gerade Zahl) = 3/6 = 1/2. Wahrscheinlichkeiten liegen zwischen 0 (unmöglich) und 1 (sicher).</p>
 <p>Zweistufig (z. B. zweimal Münze): Wahrscheinlichkeiten entlang eines Pfades multiplizieren: P(Kopf, Kopf) = 1/2 · 1/2 = 1/4.</p>
 <h4>Prozentuelle Änderung</h4>
 <p>+ 15 % → · 1,15; − 15 % → · 0,85. Zuerst + 25 %, dann − 20 % ergibt wieder den Ausgangswert (1,25 · 0,8 = 1).</p>
 <h4>Zinseszins</h4>
-<p>Zinsen werden mitverzinst: K<sub>n</sub> = K · (1 + p/100)ⁿ. 1 000 € mit 2 % für 2 Jahre: 1 000 · 1,02² = 1 040,40 €.</p>`,
+<p>Zinsen werden mitverzinst: K<sub>n</sub> = K · (1 + {p/100})ⁿ. 1 000 € mit 2 % für 2 Jahre: 1 000 · 1,02² = 1 040,40 €.</p>`,
 
 "deutsch.lesen": `
 <h4>Lesestrategien</h4>
@@ -418,15 +418,15 @@ window.LERN = Object.assign(window.LERN || {}, {
 
 window.LERN_UEB = Object.assign(window.LERN_UEB || {}, {
 "mathe.gleichungen": `
-<li>Löse: 3(x − 2) + 4 = 19 ;; x/5 + 2 = 6 || x = 7 ;; x = 20</li>
+<li>Löse: 3(x − 2) + 4 = 19 ;; {x/5} + 2 = 6 || x = 7 ;; x = 20</li>
 <li>Löse: 2(x + 3) = 5x − 9 || 2x + 6 = 5x − 9 → 15 = 3x → x = 5</li>
-<li>Forme um: v = s : t nach s ;; A = a · b nach a || s = v · t ;; a = A : b</li>
+<li>Forme um: v = {s/t} nach s ;; A = a · b nach a || s = v · t ;; a = {A/b}</li>
 <li>Eine Zahl ist um 6 größer als eine andere. Zusammen ergeben sie 40. Wie heißen die Zahlen? || x + (x + 6) = 40 → x = 17; die Zahlen sind 17 und 23</li>
 <li class="plus">Ein Handyvertrag kostet 15 € Grundgebühr und 2 € pro GB. Die Rechnung beträgt 31 €. Wie viele GB wurden verbraucht? || 15 + 2x = 31 → x = 8 GB</li>`,
 "mathe.funktionen": `
 <li>f(x) = 2x − 3. Berechne f(0) ;; f(4) ;; f(−1) || −3 ;; 5 ;; −5</li>
 <li>Gib Steigung und y-Abschnitt von y = −3x + 5 an. Ist die Gerade steigend? || k = −3, d = 5; fallend</li>
-<li>Eine Gerade geht durch (0 | 1) und (2 | 7). Wie lautet die Gleichung? || k = (7 − 1) : 2 = 3, d = 1 → y = 3x + 1</li>
+<li>Eine Gerade geht durch (0 | 1) und (2 | 7). Wie lautet die Gleichung? || k = {7 − 1/2} = 3, d = 1 → y = 3x + 1</li>
 <li>Berechne die Nullstelle von y = 4x − 12. || 4x − 12 = 0 → x = 3</li>
 <li class="plus">Ein Taxi kostet 4 € Grundgebühr und 1,50 € pro km. Stelle die Funktion auf und berechne den Preis für 10 km. || y = 1,5x + 4; 1,5 · 10 + 4 = 19 €</li>`,
 "mathe.potenzen": `

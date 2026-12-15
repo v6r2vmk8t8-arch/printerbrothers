@@ -183,7 +183,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <tr><td><b>Prozentsatz</b> p</td><td>der Anteil in %</td><td>30 %</td></tr>
 <tr><td><b>Prozentwert</b> W</td><td>der Anteil als Größe</td><td>24 €</td></tr>
 </table>
-<p><b>Prozentwert:</b> W = G · p : 100 &nbsp;·&nbsp; <b>Prozentsatz:</b> p = W : G · 100 &nbsp;·&nbsp; <b>Grundwert:</b> über 1 % rechnen.</p>
+<p><b>Prozentwert:</b> W = {G · p/100} &nbsp;·&nbsp; <b>Prozentsatz:</b> p = {W/G} · 100 &nbsp;·&nbsp; <b>Grundwert:</b> über 1 % rechnen.</p>
 <div class="bsp">24 von 32 Aufgaben richtig – wie viel Prozent? 24 : 32 = 0,75 → <b>75 %</b><br>15 % der Kinder (6 Kinder) fahren mit dem Rad. Wie viele Kinder gibt es? 15 % = 6 → 5 % = 2 → 100 % = <b>40 Kinder</b></div>
 <div class="achtung">Bei Rabatt und Preiserhöhung nicht vergessen, den Prozentwert <b>abzuziehen bzw. dazuzuzählen</b>! 20 % Rabatt auf 50 € heißt: Du zahlst 40 €, nicht 10 €.</div>`,
 
@@ -223,7 +223,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <tr><th>Figur</th><th>Umfang u</th><th>Flächeninhalt A</th></tr>
 <tr><td>Rechteck</td><td>u = 2 · (a + b)</td><td>A = a · b</td></tr>
 <tr><td>Quadrat</td><td>u = 4 · a</td><td>A = a · a</td></tr>
-<tr><td>Dreieck</td><td>u = a + b + c</td><td>A = g · h : 2</td></tr>
+<tr><td>Dreieck</td><td>u = a + b + c</td><td>A = {g · h/2}</td></tr>
 </table>
 <div class="bsp">Rechteck 8 cm × 5 cm: u = 2 · (8 + 5) = <b>26 cm</b>, A = 8 · 5 = <b>40 cm²</b><br>Dreieck mit Grundlinie g = 6 cm und Höhe h = 4 cm: A = 6 · 4 : 2 = <b>12 cm²</b></div>
 <div class="fig" data-g="rechteck" data-a='{"a":8,"b":5,"e":"cm"}'>Ein Rechteck mit 8 cm × 5 cm wird von 40 Zentimeterquadraten bedeckt.</div>

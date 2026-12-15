@@ -246,14 +246,15 @@ function lernBtn(r, b) {
    Dezimalzahlen (0,5/2) und Ketten wie 1/2/3. Formeln mit Buchstaben gezielt mit {s/t} schreiben (geht auch in Quizfragen). */
 var BR_EINZEL = /(^|[^\w\/.,\u00b7-]|·)(\d{1,3})\/(\d{1,3})(?![\w\/,.]\d|[\w\/]|-Takt| ?Takt)/g;
 var BR_GEMISCHT = /(^|[^\w\/.,-])(\d{1,3})(?: |&nbsp;|\u00a0)(\d{1,3})\/(\d{1,3})(?![\w\/,.]\d|[\w\/]|-Takt| ?Takt)/g;
-var BR_FORMEL = /\{([A-Za-zΔ][A-Za-z0-9Δ²³]{0,5}(?: ?· ?[A-Za-z0-9Δ²³]{1,6}){0,2})\/([A-Za-z0-9Δ²³]{1,6}(?: ?· ?[A-Za-z0-9Δ²³]{1,6}){0,2})\}/g;
+var BR_FORMEL = /\{([^{}\/<>"=\n]{1,50})\/([^{}\/<>"=\n]{1,50})\}/g;
+var BR_BUCHST = /[A-Za-zÄÖÜäöüΔπρ+−·]/;
 function bruchSpan(z, n) { return '<span class="frac" role="math" aria-label="' + z + ' durch ' + n + '"><span>' + z + '</span><span>' + n + '</span></span>'; }
 function bruchAuto(html) {
   var teile = String(html).split(/(<pre[\s\S]*?<\/pre>|<[^>]*>)/i);
   for (var i = 0; i < teile.length; i += 2) {
     if (!teile[i] || teile[i].indexOf('/') < 0) continue;
     teile[i] = teile[i]
-      .replace(BR_FORMEL, function (m, z, n) { return bruchSpan(z, n); })
+      .replace(BR_FORMEL, function (m, z, n) { return BR_BUCHST.test(z + n) ? bruchSpan(z.trim(), n.trim()) : m; })
       .replace(BR_GEMISCHT, function (m, v, g, z, n) { return v + g + '\u2009' + bruchSpan(z, n); })
       .replace(BR_EINZEL, function (m, v, z, n) { return v + bruchSpan(z, n); });
   }
@@ -296,9 +297,8 @@ function lernPrep(html) {
     .replace(/\{(\d+) (\d+)\/(\d+)\}/g, '$1<span class="frac"><span>$2</span><span>$3</span></span>')
     .replace(/\{(\d+)\/(\d+)\}/g, '<span class="frac"><span>$1</span><span>$2</span></span>')
     // Formeln mit Buchstaben: {s/t}, {W/t}, {Δs/Δt} → gestapelt
-    .replace(/\{([A-Za-zΔ][A-Za-z0-9Δ²³]{0,5}(?: ?· ?[A-Za-z0-9Δ²³]{1,6}){0,2})\/([A-Za-z0-9Δ²³]{1,6}(?: ?· ?[A-Za-z0-9Δ²³]{1,6}){0,2})\}/g, function (m, z, n) {
-      var k = function (t) { return t; };
-      return '<span class="frac"><span>' + k(z) + '</span><span>' + k(n) + '</span></span>';
+    .replace(BR_FORMEL, function (m, z, n) {
+      return BR_BUCHST.test(z + n) ? bruchSpan(z.trim(), n.trim()) : m;
     })
     .replace(/\[\[ok\]\]/g, ic('check', 'ok'))
     .replace(/\[\[no\]\]/g, ic('cross', 'no'))
