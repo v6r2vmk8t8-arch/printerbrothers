@@ -70,7 +70,11 @@ in main gemergt – **ein** Deploy statt vieler.
 
 ## Weitere Wünsche
 
-- [x] Universum: Galaxien sehen jetzt wie Spiralgalaxien aus (heller Kern, drei Sternenarme aus vielen kleinen Sternen),
+- [ ] (noch nicht live) Fortschritt ohne goldenen Ring: Galaxie leuchtet Schritt für Schritt vom Kern nach außen auf
+      (Arme und Sterne erhellen sich je geschafftem Quiz), volle Galaxie mit pulsierender Aura in eigener Farbe; Krone entfernt.
+      Texte in Startseite, Einführung und Instagram-Vorlage angepasst („Galaxie leuchtet auf“ statt „goldener Ring“).
+
+- [x] (live mit PR #17, 15.12.) Universum: Galaxien sehen jetzt wie Spiralgalaxien aus (heller Kern, drei Sternenarme aus vielen kleinen Sternen),
       volle Galaxien leuchten mit pulsierender goldener Aura; Sternschweif hinter dem Mauszeiger über der Karte
       (Canvas, nur bei Bewegung aktiv, aus bei „weniger Bewegung“). Dateien: lernlandkarte/public/app.js, index.html
 

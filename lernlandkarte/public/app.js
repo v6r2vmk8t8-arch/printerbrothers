@@ -147,27 +147,29 @@ function focusPrimary(){
 /* Spiralgalaxie: heller Kern, drei Spiralarme aus vielen kleinen Sternen, Staubschleier.
    Pseudo-Zufall mit festem Startwert, damit jede Galaxie bei jedem Zeichnen gleich aussieht. */
 function rnd(seed){ let t=seed*9301+49297; return () => { t=(t*9301+49297)%233280; return t/233280; }; }
-function arm(x,y,R,a0,turn){
-  // logarithmische Spirale vom Kern nach außen
-  let p=""; const n=34;
-  for(let k=0;k<=n;k++){ const t=k/n, a=a0+t*turn, rr=R*(0.22+t*1.38); p+=(k?"L":"M")+(x+Math.cos(a)*rr).toFixed(1)+","+(y+Math.sin(a)*rr).toFixed(1); }
+function arm(x,y,R,a0,turn,bis){
+  // logarithmische Spirale vom Kern nach außen (bis: 0–1, wie weit der Arm reicht)
+  let p=""; const n=Math.max(1,Math.round(34*bis));
+  for(let k=0;k<=n;k++){ const t=k/n*bis, a=a0+t*turn, rr=R*(0.22+t*1.38); p+=(k?"L":"M")+(x+Math.cos(a)*rr).toFixed(1)+","+(y+Math.sin(a)*rr).toFixed(1); }
   return p;
 }
-function galaxie(x,y,R,i){
+/* f = Anteil geschafft (0–1): die Galaxie leuchtet vom Kern nach außen Schritt für Schritt auf */
+function galaxie(x,y,R,i,f){
   const r=rnd(i+3), arms=3, turn=Math.PI*1.35, a0=r()*6.28, dur=(80+i*13%40), dir=i%2?"reverse":"normal";
   let s='<g class="gal" style="transform-origin:'+x+'px '+y+'px;animation-duration:'+dur+'s;animation-direction:'+dir+'">';
   for(let k=0;k<arms;k++){
-    const a=a0+k*2*Math.PI/arms, d=arm(x,y,R,a,turn);
+    const a=a0+k*2*Math.PI/arms, d=arm(x,y,R,a,turn,1);
     s+='<path class="armw" d="'+d+'"/><path class="arm" d="'+d+'"/>';
+    if(f>0){ const dl=arm(x,y,R,a,turn,f); s+='<path class="armw an" d="'+dl+'"/><path class="arm an" d="'+dl+'"/>'; }
     for(let j=0;j<22;j++){
       const t=Math.pow(r(),0.8), aa=a+t*turn+(r()-0.5)*0.35, rr=R*(0.22+t*1.38)+(r()-0.5)*R*0.22*(0.4+t);
-      const big=r()<0.12, cls=big?"gs":(r()<0.55?"gd c":"gd");
+      const big=r()<0.12, an=t<=f+0.02, cls=(big?"gs":(r()<0.55?"gd c":"gd"))+(an?" an":"");
       s+='<circle class="'+cls+'" cx="'+(x+Math.cos(aa)*rr).toFixed(1)+'" cy="'+(y+Math.sin(aa)*rr).toFixed(1)+'" r="'+(big?1.4+r()*0.9:0.5+r()*0.9).toFixed(1)+'"'+
-         (big?' style="animation-delay:-'+(r()*3).toFixed(1)+'s"':' opacity="'+(0.35+(1-t)*0.5).toFixed(2)+'"')+'/>';
+         (big?' style="animation-delay:-'+(r()*3).toFixed(1)+'s"':' style="--o:'+(0.45+(1-t)*0.5).toFixed(2)+'"')+'/>';
     }
   }
   // verstreute Sterne zwischen den Armen
-  for(let j=0;j<14;j++){ const a=r()*6.28, rr=R*(0.3+r()*1.3); s+='<circle class="gd" cx="'+(x+Math.cos(a)*rr).toFixed(1)+'" cy="'+(y+Math.sin(a)*rr).toFixed(1)+'" r="'+(0.4+r()*0.6).toFixed(1)+'" opacity="'+(0.2+r()*0.35).toFixed(2)+'"/>'; }
+  for(let j=0;j<14;j++){ const a=r()*6.28, t=r(), rr=R*(0.3+t*1.3); s+='<circle class="gd'+(t<=f?" an":"")+'" cx="'+(x+Math.cos(a)*rr).toFixed(1)+'" cy="'+(y+Math.sin(a)*rr).toFixed(1)+'" r="'+(0.4+r()*0.6).toFixed(1)+'" style="--o:'+(0.25+r()*0.35).toFixed(2)+'"/>'; }
   return s+'</g>';
 }
 function star(x,y,r){
@@ -187,27 +189,24 @@ function drawMap(){
   let s='<svg id="map" viewBox="0 0 '+W+' '+H+'" role="group" aria-label="Karte mit allen Fächern">';
   s+='<defs><filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>'+
      '<radialGradient id="landgrad" cx="45%" cy="35%" r="75%"><stop offset="0" style="stop-color:var(--land1)"/><stop offset="1" style="stop-color:var(--land2)"/></radialGradient>'+
-     '<linearGradient id="fullgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF3C4"/><stop offset=".5" stop-color="#F6C744"/><stop offset="1" stop-color="#FFB547"/></linearGradient>'+'<radialGradient id="aura"><stop offset="0" stop-color="#FFF3C4" stop-opacity=".55"/><stop offset=".35" stop-color="#F6C744" stop-opacity=".32"/><stop offset=".7" stop-color="#FFB547" stop-opacity=".1"/><stop offset="1" stop-color="#FFB547" stop-opacity="0"/></radialGradient>'+'</defs>';
+     '<linearGradient id="fullgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF3C4"/><stop offset=".5" stop-color="#F6C744"/><stop offset="1" stop-color="#FFB547"/></linearGradient>'+''+'</defs>';
   DATA.forEach((r,i) => {
     const x=pos[i][0], y=pos[i][1], c=cnt(r), f=c.t?c.d/c.t:0, rho=R+8, circ=2*Math.PI*rho, full=c.t && c.d===c.t;
     const lines=r.short, base=y-(lines.length===2?8:0);
     const sel=(state.region===r.id && state.view!=="home" && state.view!=="search");
-    s+='<g class="node'+(sel?" sel":"")+(full?" full":"")+'" tabindex="0" role="button" data-id="'+r.id+'" aria-label="'+esc(r.name)+', '+c.d+' von '+c.t+' geschafft" style="--c:var(--c-'+r.id+')">';
+    s+='<g class="node'+(sel?" sel":"")+(full?" full":"")+'" tabindex="0" role="button" data-id="'+r.id+'" aria-label="'+esc(r.name)+', '+c.d+' von '+c.t+' geschafft" style="--c:var(--c-'+r.id+');--f:'+f.toFixed(2)+'">';
     s+='<g class="fl" style="--dl:-'+(i*0.9).toFixed(1)+'s">';
     s+='<radialGradient id="kern'+i+'"><stop offset="0" style="stop-color:#fff;stop-opacity:.95"/><stop offset=".16" style="stop-color:var(--c);stop-opacity:.85"/><stop offset=".5" style="stop-color:var(--c);stop-opacity:.22"/><stop offset="1" style="stop-color:var(--c);stop-opacity:0"/></radialGradient>';
-    if(full) s+='<circle class="aura" cx="'+x+'" cy="'+y+'" r="'+(R*1.9)+'" fill="url(#aura)"/>';
+    if(full) s+='<radialGradient id="aura'+i+'"><stop offset="0" style="stop-color:#fff;stop-opacity:.5"/><stop offset=".3" style="stop-color:var(--c);stop-opacity:.4"/><stop offset=".65" style="stop-color:var(--c);stop-opacity:.12"/><stop offset="1" style="stop-color:var(--c);stop-opacity:0"/></radialGradient><circle class="aura" cx="'+x+'" cy="'+y+'" r="'+(R*2)+'" fill="url(#aura'+i+')"/>';
     s+='<circle class="glow" cx="'+x+'" cy="'+y+'" r="'+(R*1.25)+'"/>';
-    s+=galaxie(x,y,R,i);
+    s+=galaxie(x,y,R,i,f);
     s+='<circle class="kern" cx="'+x+'" cy="'+y+'" r="'+(R*0.95)+'" fill="url(#kern'+i+')"/>';
     s+='<circle class="lens" cx="'+x+'" cy="'+y+'" r="'+(R*0.78)+'"/>';
     s+='<circle class="hit" cx="'+x+'" cy="'+y+'" r="'+(R*1.3)+'"/>';
-    s+='<circle class="track" cx="'+x+'" cy="'+y+'" r="'+rho+'"/>';
-    if(f>0) s+='<circle class="ring" cx="'+x+'" cy="'+y+'" r="'+rho+'" stroke-dasharray="'+(circ*f).toFixed(1)+' '+circ.toFixed(1)+'" transform="rotate(-90 '+x+' '+y+')"/>';
     { const isz=R>55?24:20; s+='<use class="nic" href="#i-'+r.id+'" x="'+(x-isz/2)+'" y="'+(base-14-isz)+'" width="'+isz+'" height="'+isz+'"/>'; }
     lines.forEach((ln,k) => { s+='<text class="nm" x="'+x+'" y="'+(base+6+k*17)+'">'+esc(ln)+'</text>'; });
     s+='<text class="ct" x="'+x+'" y="'+(y+R*0.62)+'">'+(full?"★ ":"")+c.d+' / '+c.t+'</text>';
     if(full){
-      s+='<path class="crown" d="'+star(x,y-rho,11)+'"/>';
       [[-0.9,-0.5],[0.95,-0.2],[0.7,0.8],[-0.75,0.75]].forEach((p,k) => { s+='<path class="spark" style="animation-delay:'+(k*0.4)+'s" d="'+star(x+p[0]*(rho+10),y+p[1]*(rho+10),4)+'"/>'; });
     }
     s+='</g></g>';
@@ -245,7 +244,7 @@ function homeHtml(){
   h+='<h3>So funktioniert’s</h3><ol class="steps">'+
      '<li>'+ic('target')+'<span><b>Galaxie wählen</b>Jedes Fach ist eine Galaxie – die Reihenfolge bestimmst du.</span></li>'+
      '<li>'+ic('book')+'<span><b>Lernen und üben</b>Lernstoff lesen, Übungen mit Lösungen machen.</span></li>'+
-     '<li>'+ic('star')+'<span><b>Quiz schaffen</b>Ab 80 % richtig ist ein Thema geschafft – der goldene Ring wächst.</span></li>'+
+     '<li>'+ic('star')+'<span><b>Quiz schaffen</b>Ab 80 % richtig ist ein Thema geschafft – deine Galaxie leuchtet ein Stück weiter auf.</span></li>'+
      (DATA.some(r=>r.id==='lerntricks')?'<li>'+ic('lerntricks')+'<span><b>Lerntricks und Bewegung</b>In der Galaxie Lerntricks lernst du, wie Lernen leichter geht. Zwischendurch kommt eine kurze Bewegungspause.</span></li>':'')+'</ol>'+
      '<button class="linkbtn" type="button" data-intro>'+ic('play')+'Einführung noch einmal ansehen</button>';
   h+=(window.FQ ? FQ.homeBox() : '')+
