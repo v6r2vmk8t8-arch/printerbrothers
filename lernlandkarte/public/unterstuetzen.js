@@ -2,7 +2,8 @@
    ─────────────────────────────────────────────────────────────────────
    NUR HIER die Kontodaten eintragen. Solange Empfänger oder IBAN fehlen
    oder die IBAN ungültig ist, bleibt der Bereich überall unsichtbar.
-   Erscheint: in der App unter „Für Eltern“ und auf /vorstellen/.
+   Erscheint: in der App auf der Startseite und in „Prüfung & Organisation“ sowie auf /vorstellen/.
+   Darunter eine Zeile für Ideen/Verbesserungsvorschläge (Netlify Forms „ideen“, per E-Mail).
    Der QR-Code ist ein „Zahlen mit Code“-Code (EPC/GiroCode) für
    Banking-Apps; er wird im Browser erzeugt (kit/qrcode.min.js). */
 window.LK_BEITRAG = {
@@ -51,15 +52,27 @@ window.LK_BEITRAG = {
     '.lkb-copy:focus-visible{outline:3px solid var(--g);outline-offset:2px}' +
     '.lkb .lkb-danke{margin:14px 0 0;padding:12px 14px;border-radius:14px;background:color-mix(in oklab,var(--g) 10%,transparent);font-size:.96rem}' +
     '.lkb .lkb-hint{font-size:.86rem;color:var(--muted,#999);margin:12px 0 0}' +
+    '.lkb-idee{margin:16px 0 0;padding:14px 0 0;border-top:1px dashed color-mix(in oklab,var(--g) 45%,transparent)}' +
+    '.lkb-idee .lkb-t2{margin:0 0 8px;font-weight:700}' +
+    '.lkb-idee-row{display:flex;gap:8px;flex-wrap:wrap}' +
+    '.lkb-idee input[type=text],.lkb-idee input[type=email]{flex:1 1 14rem;min-width:0;min-height:42px;padding:0 12px;border-radius:12px;border:1px solid color-mix(in oklab,var(--g) 40%,var(--line,#555));background:rgb(var(--hi,255 255 255) / .05);color:inherit;font:400 .95rem var(--body,system-ui)}' +
+    '.lkb-idee input:focus-visible{outline:3px solid var(--g);outline-offset:1px}' +
+    '.lkb-idee .lkb-k{margin-top:8px;flex-basis:100%}' +
+    '.lkb-send{min-height:42px;padding:0 16px;border-radius:12px;border:0;background:var(--g);color:#06291A;font:700 .95rem var(--body,system-ui);cursor:pointer}' +
+    '.lkb-send:disabled{opacity:.6;cursor:default}' +
+    '.lkb-send:focus-visible{outline:3px solid var(--g-2);outline-offset:2px}' +
+    ':root[data-theme="light"] .lkb-send{color:#fff}' +
+    '.lkb-idee .lkb-msg{margin:8px 0 0;font-size:.9rem;min-height:1em}.lkb-idee .lkb-msg.err{color:var(--bad,#e66)}' +
+    '.lkb-hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}' +
     '@media (max-width:460px){.lkb-row{grid-template-columns:1fr}.lkb-qr{margin:0 auto}}' +
-    '@media print{.lkb{border-color:#9AD5B4;background:#F2FBF6 !important}.lkb h3,.lkb .lkb-t{color:#157A46 !important}.lkb-copy{display:none}}';
+    '@media print{.lkb-idee{display:none}.lkb{border-color:#9AD5B4;background:#F2FBF6 !important}.lkb h3,.lkb .lkb-t{color:#157A46 !important}.lkb-copy{display:none}}';
   document.head.appendChild(css);
 
   /* HTML des Bereichs; ueberschrift=false, wenn die Seite selbst eine Überschrift setzt */
   B.html = function (ueberschrift) {
     return '<div class="lkb">' +
       (ueberschrift === false ? '' : '<p class="lkb-t" role="heading" aria-level="3">Gefällt euch die Lernlandkarte?</p>') +
-      '<p>Die Lernlandkarte ist kostenlos und bleibt es. Wenn sie euch geholfen hat oder die Prüfung gut gelaufen ist, freuen wir uns über einen <b>freiwilligen Beitrag</b> in beliebiger Höhe. Damit bezahlen wir die Website und neue Lerninhalte.</p>' +
+      '<p>Die Lernlandkarte ist kostenlos und bleibt es. Wenn sie euch geholfen hat oder die Prüfung gut gelaufen ist, könnt ihr uns mit einem <b>freiwilligen Beitrag</b> in beliebiger Höhe helfen. Wir freuen uns über <b>jeden Euro</b>, der das Projekt weiter unterstützt – damit bezahlen wir die Website und neue Lerninhalte.</p>' +
       '<div class="lkb-row"><div class="lkb-qr" data-lkb-qr role="img" aria-label="QR-Code zum Bezahlen mit der Banking-App"><small>QR-Code wird geladen …</small></div>' +
       '<div><dl><dt>Empfänger</dt><dd>' + esc(B.empfaenger) + '</dd><dt>IBAN</dt><dd class="lkb-iban">' + esc(ibanSchoen) + '</dd>' +
       (B.bic ? '<dt>BIC</dt><dd>' + esc(String(B.bic).toUpperCase()) + '</dd>' : '') +
@@ -67,8 +80,47 @@ window.LK_BEITRAG = {
       '<button class="lkb-copy" type="button" data-lkb-copy>IBAN kopieren</button></div></div>' +
       (B.danke ? '<p class="lkb-danke">💚 ' + B.danke + '</p>' : '') +
       '<p class="lkb-hint">QR-Code mit der Banking-App scannen („Zahlen mit Code“) – Empfänger und IBAN sind dann schon ausgefüllt, den Betrag wählt ihr selbst. Freiwillig: Der Zugang bleibt für alle gleich.</p>' +
-      '</div>';
+      B.ideeHtml() + '</div>';
   };
+
+  /* Kleine Zeile für Ideen und Verbesserungsvorschläge – geht wie das Anfrage-Formular über Netlify Forms
+     (Formularname „ideen“, in index.html für Netlify angemeldet) und kommt per E-Mail an. */
+  var ideeNr = 0;
+  B.ideeHtml = function () {
+    var n = ++ideeNr;
+    return '<form class="lkb-idee" name="ideen" method="POST" novalidate data-lkb-idee>' +
+      '<input type="hidden" name="form-name" value="ideen">' +
+      '<p class="lkb-t2"><label for="lkbI' + n + '">💡 Ideen, Anregungen oder Verbesserungsvorschläge? Schreibt sie uns!</label></p>' +
+      '<div class="lkb-idee-row"><input type="text" id="lkbI' + n + '" name="idee" maxlength="2000" placeholder="Eure Idee …" autocomplete="off">' +
+      '<button class="lkb-send" type="submit">Schicken</button>' +
+      '<input class="lkb-k" type="email" name="kontakt" maxlength="200" placeholder="E-Mail für eine Antwort (freiwillig)" aria-label="E-Mail für eine Antwort (freiwillig)" autocomplete="email"></div>' +
+      '<p class="lkb-hp" aria-hidden="true"><label>Nicht ausfüllen <input name="bot-feld" tabindex="-1" autocomplete="off"></label></p>' +
+      '<p class="lkb-msg" role="status" aria-live="polite"></p></form>';
+  };
+  function von() {
+    var P = window.LERN_PROFIL, S = window.LERN_STUFE;
+    if (P) return (P.name || 'Kind') + (S && S.titel ? ' · ' + S.titel : '') + ' (Lernlandkarte)';
+    return 'Vorstellseite';
+  }
+  document.addEventListener('submit', function (e) {
+    var f = e.target.closest && e.target.closest('[data-lkb-idee]');
+    if (!f) return;
+    e.preventDefault();
+    var msg = f.querySelector('.lkb-msg'), btn = f.querySelector('.lkb-send');
+    var fehl = function (t, el) { msg.className = 'lkb-msg err'; msg.textContent = t; if (el) el.focus(); };
+    var idee = f.idee.value.trim(), kt = f.kontakt.value.trim();
+    if (idee.length < 3) return fehl('Bitte zuerst eure Idee hineinschreiben.', f.idee);
+    if (kt && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(kt)) return fehl('Die E-Mail-Adresse sieht nicht richtig aus (oder einfach leer lassen).', f.kontakt);
+    var d = new FormData(f); d.append('von', von());
+    btn.disabled = true; msg.className = 'lkb-msg'; msg.textContent = 'Wird geschickt …';
+    fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(d).toString() })
+      .then(function (r) {
+        if (!r.ok) throw r.status;
+        f.idee.value = ''; btn.disabled = false;
+        msg.textContent = 'Danke! Eure Idee ist angekommen.' + (kt ? ' Wir melden uns per E-Mail.' : '');
+      })
+      .catch(function () { btn.disabled = false; fehl('Das hat nicht geklappt. Bitte später noch einmal versuchen.'); });
+  });
 
   var qrLaden = null;
   function qrLib() {

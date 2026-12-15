@@ -251,8 +251,15 @@ function homeHtml(){
   '<h3>Deine Ränge</h3>'+
   '<div class="ranks">'+RAENGE.map((r,k) => '<div class="rk'+(k<=rg.i?" on":"")+(k===rg.i?" cur":"")+'">'+rangIc(r.id)+'<b>'+r.n+'</b><span>'+(r.min>=1?"alles":Math.round(r.min*100)+" %")+'</span></div>').join("")+'</div>'+
   '<p class="small muted">Bei jedem Versuch kommen andere Fragen. Du kannst jedes Quiz so oft machen, wie du willst.</p>'+
-  ((STUFE.info || (window.LK_BEITRAG && LK_BEITRAG.aktiv)) ? '<details class="fold"><summary>Für Eltern: Prüfung, Schulbücher'+(window.LK_BEITRAG && LK_BEITRAG.aktiv ? ', Quellen und Unterstützung' : ' und Quellen')+'</summary>'+(STUFE.info||'')+(window.BEWEGUNG ? BEWEGUNG.eltern() : '')+(window.LK_BEITRAG && LK_BEITRAG.aktiv ? LK_BEITRAG.html() : '')+'</details>' : '');
+  ((STUFE.info || window.BEWEGUNG) ? '<details class="fold"><summary>Für Eltern: Prüfung, Schulbücher und Quellen</summary>'+(STUFE.info||'')+(window.BEWEGUNG ? BEWEGUNG.eltern() : '')+'</details>' : '')+
+  beitragHtml();
   return h;
+}
+/* „Gefällt euch die Lernlandkarte?“ mit Beitrag und Ideen-Zeile (unterstuetzen.js) – sichtbar, nicht eingeklappt */
+function beitragHtml(){
+  if(!window.LK_BEITRAG) return '';
+  if(LK_BEITRAG.aktiv) return LK_BEITRAG.html();
+  return LK_BEITRAG.ideeHtml ? '<div class="lkb">'+LK_BEITRAG.ideeHtml()+'</div>' : '';
 }
 function regionHead(r,c,label){
   let h='<button class="back" type="button" data-back>'+ic('arrow-left')+'Alle Fächer</button>';
@@ -277,7 +284,7 @@ function regionHtml(r){
       b.items.forEach((it,i) => { const id=ckey(r,b,i); h+='<li><label><input type="checkbox" data-k="'+id+'" data-tb="'+b.id+'"'+(done[id]?" checked":"")+'><span>'+esc(it)+'</span></label></li>'; });
       h+='</ul>'+(b.tip?'<p class="tip"><b>Tipp:</b> '+esc(b.tip)+'</p>':'')+(LERN[lernKey(r,b)]?'<div class="btnrow">'+lernBtn(r,b).replace('Lernstoff','Lesen')+'</div>':'')+'</div></details>';
     });
-    return h+'</div>';
+    return h+'</div>'+(r.id==='orga'?beitragHtml():'');
   }
   let h=regionHead(r,c,"geschafft")+'<div class="tbs">';
   r.tb.forEach(b => {
@@ -363,6 +370,7 @@ function drawPanel(anim){
   else if(state.view==="lern"){ p.style.setProperty("--c","var(--c-"+state.region+")"); const r=byId(state.region); p.innerHTML=lernHtml(r, r.tb.find(x => x.id===state.lernTb)); }
   else if(state.view==="search"){ p.style.setProperty("--c","var(--accent)"); p.innerHTML=searchHtml(state.q); }
   else { p.style.setProperty("--c","var(--accent)"); p.innerHTML=homeHtml(); }
+  if(window.LK_BEITRAG && LK_BEITRAG.mount) LK_BEITRAG.mount(p);
   const fq = state.view==="freund" || (state.view==="quiz" && state.quiz && state.quiz.fq);
   p.classList.toggle("fqmode", !!fq);
   if(fq) p.style.setProperty("--c","var(--fq)");
