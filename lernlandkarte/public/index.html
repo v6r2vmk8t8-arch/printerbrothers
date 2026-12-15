@@ -353,6 +353,23 @@ details.tb summary .n{font:600 .82rem var(--body);color:var(--muted);font-varian
 .gate{position:relative;z-index:1;max-width:520px;margin:12vh auto 0;text-align:center}
 .gate .panel{padding:32px 26px}
 .gate p{color:var(--muted)}
+.anfrage{margin-top:22px;padding-top:20px;border-top:1px solid var(--line);text-align:left}
+.anfrage h3{margin:0 0 4px;font:700 1.08rem var(--display);text-align:center}
+.anfrage>p{margin:0 0 14px;text-align:center;font-size:.95rem}
+.anfrage label{display:block;margin:0 0 12px;font-weight:600;font-size:.92rem}
+.anfrage label small{font-weight:400;color:var(--muted)}
+.anfrage input,.anfrage select,.anfrage textarea{display:block;width:100%;box-sizing:border-box;margin-top:5px;font:inherit;font-weight:400;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+.anfrage textarea{min-height:70px;resize:vertical}
+.anfrage input:focus-visible,.anfrage select:focus-visible,.anfrage textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.anfrage .ok-box{display:flex;gap:10px;align-items:flex-start;font-weight:400}
+.anfrage .ok-box input{width:20px;height:20px;min-height:0;margin:2px 0 0;flex:none;accent-color:var(--accent)}
+.anfrage .send{display:block;width:100%;margin-top:6px;font:700 1rem var(--body);color:var(--on-c);background:var(--accent);border:0;border-radius:12px;padding:12px;min-height:48px;cursor:pointer}
+.anfrage .send:disabled{opacity:.6;cursor:wait}
+.anfrage .msg{margin:12px 0 0;text-align:center;font-size:.95rem}
+.anfrage .msg.err{color:var(--bad)}
+.anfrage .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.anfrage-danke{margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
+.anfrage-danke h3{margin:0 0 6px;font:700 1.08rem var(--display)}
 .loading{display:grid;place-items:center;gap:14px;margin-top:20vh;position:relative;z-index:1;color:var(--muted)}
 .loading svg{width:56px;height:56px;animation:spin 2.4s linear infinite;filter:drop-shadow(0 0 10px rgba(246,199,68,.7))}
 </style>
@@ -363,6 +380,24 @@ details.tb summary .n{font:600 .82rem var(--body);color:var(--muted);font-varian
   <div class="panel">
     <h2 id="gateT">Willkommen bei der Lernlandkarte</h2>
     <p id="gateP">Öffne deinen persönlichen Link oder scanne deinen QR-Code, dann geht es los.</p>
+    <form class="anfrage" id="anfrage" name="mitmachen" method="POST" data-netlify="true" netlify-honeypot="bot-feld" hidden novalidate>
+      <input type="hidden" name="form-name" value="mitmachen">
+      <h3>Noch keine Lernlandkarte?</h3>
+      <p>Schick uns eine Anfrage. Wir legen die Karte an und schicken euch den persönlichen Link.</p>
+      <p class="hp"><label>Nicht ausfüllen <input name="bot-feld" tabindex="-1" autocomplete="off"></label></p>
+      <label>Vorname des Kindes
+        <input name="vorname" required maxlength="40" autocomplete="off"></label>
+      <label>Schulstufe
+        <select name="schulstufe"><option value="">bitte wählen</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+      <label>E-Mail-Adresse oder Telefonnummer <small>(eines Elternteils)</small>
+        <input name="kontakt" required maxlength="80" autocomplete="email"></label>
+      <label>Nachricht <small>(freiwillig)</small>
+        <textarea name="nachricht" maxlength="500"></textarea></label>
+      <label class="ok-box"><input type="checkbox" name="einverstanden" value="ja" required>
+        <span>Ich bin ein Elternteil und einverstanden, dass ihr mich wegen der Lernlandkarte kontaktiert. Die Angaben verwenden wir nur dafür.</span></label>
+      <button class="send" type="submit">Anfrage schicken</button>
+      <p class="msg" id="anfrageMsg" role="status" aria-live="polite"></p>
+    </form>
   </div>
 </div>
 

@@ -43,11 +43,37 @@
     try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {}
     return null;
   }
-  function gate(title, text) {
+  function gate(title, text, mitAnfrage) {
     document.getElementById('loading').hidden = true;
     document.getElementById('gate').hidden = false;
     document.getElementById('gateT').textContent = title;
     document.getElementById('gateP').textContent = text;
+    if (mitAnfrage) anfrageZeigen();
+  }
+  /* „Noch keine Lernlandkarte?“ – Anfrage über Netlify Forms (Benachrichtigung per E-Mail in Netlify einstellen) */
+  function anfrageZeigen() {
+    var f = document.getElementById('anfrage'), msg = document.getElementById('anfrageMsg');
+    if (!f || !f.hidden) return;
+    f.hidden = false;
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var fehl = function (t, el) { msg.className = 'msg err'; msg.textContent = t; if (el) el.focus(); };
+      var vn = f.vorname.value.trim(), kt = f.kontakt.value.trim();
+      if (!vn) return fehl('Bitte den Vornamen eintragen.', f.vorname);
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(kt) && (kt.replace(/\D/g, '').length < 6 || /[^\d\s+()\/-]/.test(kt)))
+        return fehl('Bitte eine E-Mail-Adresse oder Telefonnummer eintragen.', f.kontakt);
+      if (!f.einverstanden.checked) return fehl('Bitte das Einverständnis ankreuzen.', f.einverstanden);
+      var btn = f.querySelector('.send'); btn.disabled = true; msg.className = 'msg'; msg.textContent = 'Wird geschickt …';
+      fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(f)).toString() })
+        .then(function (r) {
+          if (!r.ok) throw r.status;
+          var d = document.createElement('div'); d.className = 'anfrage-danke'; d.setAttribute('role', 'status');
+          d.innerHTML = '<h3>Danke, die Anfrage ist da!</h3><p></p>';
+          d.querySelector('p').textContent = 'Wir legen die Lernlandkarte für ' + vn + ' an und melden uns mit dem persönlichen Link. Das kann ein, zwei Tage dauern.';
+          f.replaceWith(d);
+        })
+        .catch(function () { btn.disabled = false; fehl('Das hat nicht geklappt. Bitte später noch einmal versuchen.'); });
+    });
   }
   function loadScripts(list, done) {
     var i = 0;
@@ -93,8 +119,8 @@
   // Einladung zu einem Freundschaftsquiz (#q=CODE): merken, freunde.js öffnet sie nach dem Laden
   if (hp.q && /^[A-Za-z0-9]{6}$/.test(hp.q)) ls('lernkarte-einladung', hp.q.toUpperCase());
   var tok = hp.t || ls(TOKEN_LS) || '';
-  if (!tok && hp.q) return gate('Du wurdest eingeladen!', 'Jemand fordert dich zu einem Freundschaftsquiz heraus. Öffne zuerst deine eigene Lernlandkarte (deinen persönlichen Link oder QR-Code), dann geht es direkt mit dem Quiz los. Der Code ist ' + hp.q.toUpperCase() + '.');
-  if (!tok) return gate('Willkommen bei der Lernlandkarte', 'Öffne deinen persönlichen Link oder scanne deinen QR-Code, dann geht es los.');
+  if (!tok && hp.q) return gate('Du wurdest eingeladen!', 'Jemand fordert dich zu einem Freundschaftsquiz heraus. Öffne zuerst deine eigene Lernlandkarte (deinen persönlichen Link oder QR-Code), dann geht es direkt mit dem Quiz los. Der Code ist ' + hp.q.toUpperCase() + '.', true);
+  if (!tok) return gate('Willkommen bei der Lernlandkarte', 'Öffne deinen persönlichen Link oder scanne deinen QR-Code, dann geht es los.', true);
   var zugang = { admin: false, url: '/api/lernen/me/fortschritt', headers: { 'x-lern-token': tok } };
   fetch('/api/lernen/me', { headers: { 'x-lern-token': tok } })
     .then(function (r) {

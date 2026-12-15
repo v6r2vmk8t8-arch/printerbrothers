@@ -117,4 +117,5 @@ in main gemergt – **ein** Deploy statt vieler.
 
 ## Nächster Sammel-Push
 - Mathe-Formeln als Brüche (Stufe 6–8): Flächen (Dreieck, Trapez, Raute), Prozent/Zinsen, Formeln umformen (Quiz-Antworten), {x/4}-Gleichungen, Körper (Pyramide/Kegel), Steigung k, Wahrscheinlichkeit; Physik I = P/U. Reine Zahlenrechnungen (24 : 8) bleiben mit „:“. Formel-Markup {Z/N} erlaubt jetzt Klammern, +, −, π, Wörter.
+- Startbildschirm ohne Link: Formular „Noch keine Lernlandkarte?“ (Vorname, Schulstufe, E-Mail/Telefon, Nachricht, Einverständnis) über Netlify Forms, Formularname „mitmachen“. NACH dem Deploy in Netlify (lernlandkarte-at): Forms → Formularerkennung aktivieren (falls aus, dann neu deployen) → Form notifications → E-Mail an Nathanaels Adresse.
 - (hier ergänzen)
