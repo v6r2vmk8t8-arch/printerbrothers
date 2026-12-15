@@ -86,6 +86,10 @@ kommen aus diesem Repo:
 - Das **Freundschaftsquiz** hat ein eigenes Farbschema (Rosa→Orange, Variablen `--fq`, `--fq-2`, `--fq-ink` in `index.html`),
   damit es sich von den normalen Quizzen abhebt.
 
+**„Gefällt euch die Lernlandkarte?“ (freiwilliger Beitrag):** Kontodaten nur in `lernlandkarte/public/unterstuetzen.js`
+eintragen (Empfänger, IBAN, optional BIC). Dann erscheint der Bereich in der App unter „Für Eltern“ und auf `/vorstellen/`,
+mit QR-Code für Banking-Apps („Zahlen mit Code“, ohne Betrag) und Knopf „IBAN kopieren“. Ohne gültige IBAN bleibt er versteckt.
+
 **Zum Vorstellen:**
 - Seite für Freunde und Eltern: https://lernlandkarte-at.netlify.app/vorstellen/ (auch als PDF druckbar,
   Datei `lernlandkarte/public/vorstellen/index.html`).

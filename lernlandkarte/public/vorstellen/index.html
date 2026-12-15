@@ -190,7 +190,20 @@ footer{margin-top:40px;font-size:.9rem;color:var(--muted);text-align:center}
   </div>
 </section>
 
+<section id="unterstuetzen" aria-labelledby="ust" hidden>
+  <h2 id="ust">Gefällt euch die Lernlandkarte?</h2>
+  <div id="ustBox"></div>
+</section>
+
 <footer>Lernlandkarte · lernlandkarte-at.netlify.app</footer>
 </div>
+<script src="/unterstuetzen.js"></script>
+<script>
+if (window.LK_BEITRAG && LK_BEITRAG.aktiv) {
+  document.getElementById('ustBox').innerHTML = LK_BEITRAG.html(false);
+  document.getElementById('unterstuetzen').hidden = false;
+  LK_BEITRAG.mount(document.getElementById('unterstuetzen'));
+}
+</script>
 </body>
 </html>
