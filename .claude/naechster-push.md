@@ -69,6 +69,7 @@ in main gemergt – **ein** Deploy statt vieler.
       frei verteilt, keine Reihenfolge); höchster Rang heißt jetzt „Universum“. sync.js robuster bei leerer Antwort.
 
 ## Weitere Wünsche
+- [x] **Brüche wie Formeln:** `3/4` und `2 1/3` werden in Quizfragen, Antworten, Erklärungen und im Lernstoff automatisch gestapelt dargestellt (alle Stufen geprüft, Ausnahmen: Takt, Jahreszahlen, Einheiten). Neu: Buchstaben-Brüche `{s/t}` im Lernstoff.
 - (hier ergänzen)
 
 ## Nächster Sammel-Push (nach PR #7)

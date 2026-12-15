@@ -130,6 +130,9 @@ speichert das Kind nur die eigene Karte. Fortschritt liegt auf dem Server (Netli
   `[[ok]]` ein grünes Häkchen und `[[no]]` ein rotes Kreuz. Bausteine:
   `<div class="merk">`, `<div class="bsp">`, `<div class="tipp">`, `<pre class="calc">`.
 - **Brüche und Grafiken:** `{3/4}` wird als gestapelter Bruch gesetzt, `{2 1/3}` als gemischte Zahl.
+  Auch ohne Klammern werden `3/4` und `2 1/3` im Lernstoff und in Quizfragen, Antworten und Erklärungen automatisch gestapelt
+  (Funktion `bruchAuto` in `kit/lernkit.js`; ausgenommen Taktangaben wie 4/4-Takt, Jahreszahlen, Einheiten wie km/h und `<pre>`-Rechenblöcke).
+  Formeln mit Buchstaben gezielt so schreiben: `v = {s/t}`, `p = {F/A}`, `a = {Δv/Δt}`.
   Grafiken (in `lernlandkarte/public/kit/lerngrafik.js`) bindet man so ein:
   `<div class="fig" data-g="bruch-kreis" data-a='{"f":["3/4"]}'>Bildunterschrift</div>`.
   Vorhanden: bruch-kreis, bruch-balken, zahlenstrahl, sprung, band, hunderterfeld, punktefeld,

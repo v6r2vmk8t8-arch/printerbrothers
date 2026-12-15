@@ -24,7 +24,7 @@ const state = { view:"home", region:null, q:"", quiz:null, focusTb:null };
 const byId = id => DATA.find(r => r.id === id);
 const qkey = (r,b) => "q."+r.id+"."+b.id;
 const ckey = (r,b,i) => "c."+r.id+"."+b.id+"."+i;
-const nb = s => window.nbUnits ? nbUnits(s) : s;
+const nb = s => { s = window.nbUnits ? nbUnits(s) : s; return window.bruchAuto ? bruchAuto(s) : s; };
 function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 const reduceMotion = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -309,7 +309,7 @@ function quizHtml(){
   }
   if(fb){
     const last = qz.i===qz.qs.length-1;
-    h+='<div class="fb '+(qz.ok?"ok":"bad")+'" role="status"><b class="'+(qz.ok?"ok":"bad")+'">'+(qz.ok?ic('check-circle')+"Richtig!":ic('cross-circle')+"Leider falsch.")+'</b>'+(qz.ok?'':'<p>Richtig ist: <b>'+esc(rightText(q))+'</b></p>')+(q.e?'<p>'+nb(esc(q.e))+'</p>':'')+'</div>';
+    h+='<div class="fb '+(qz.ok?"ok":"bad")+'" role="status"><b class="'+(qz.ok?"ok":"bad")+'">'+(qz.ok?ic('check-circle')+"Richtig!":ic('cross-circle')+"Leider falsch.")+'</b>'+(qz.ok?'':'<p>Richtig ist: <b>'+nb(esc(rightText(q)))+'</b></p>')+(q.e?'<p>'+nb(esc(q.e))+'</p>':'')+'</div>';
     h+='<div class="nextrow"><button type="button" class="go" data-next data-focus>'+(last?"Ergebnis ansehen":"Weiter")+'</button></div>';
   }
   return h;
