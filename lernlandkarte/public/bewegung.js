@@ -5,7 +5,7 @@
    Gezählt wird nur Zeit, in der die Seite sichtbar ist und jemand etwas tut (tippen, scrollen, tippen auf Tasten). */
 (function () {
   'use strict';
-  if (!window.LERN_ZUGANG || LERN_ZUGANG.admin) return;
+  if (!window.LERN_ZUGANG) return;
 
   var VS = STUFE.nr <= 4;
   var KEY = 'lernkarte-bewegung:' + PROFIL.id;

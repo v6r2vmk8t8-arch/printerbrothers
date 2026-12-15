@@ -1,10 +1,10 @@
 /* Lernlandkarte – Freundschaftsquiz
    Ein Kind wählt Schulstufe, Fach (und optional ein Thema), die Fragen werden einmal gezogen und am Server gespeichert.
    Freunde bekommen Code oder Link (/#q=CODE), spielen dieselben Fragen, danach gibt es eine Bestenliste.
-   Mitmachen kann jedes Kind mit eigenem Lernkarte-Profil (nicht in der Admin-Ansicht). */
+   Mitmachen kann jedes Kind mit eigenem Lernkarte-Profil; in der Admin-Ansicht (/?p=<id>) im Namen dieses Kindes. */
 (function () {
   'use strict';
-  if (!window.LERN_ZUGANG || LERN_ZUGANG.admin) return;
+  if (!window.LERN_ZUGANG) return;
 
   Object.assign(LK_ICONS, {
     trophy: '<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5a3.5 3.5 0 0 1-3.5 3.5M12 14v3.5M8 20.5h8M9.5 17.5h5v3h-5z"/>',
@@ -13,7 +13,8 @@
     copy: '<rect x="8.5" y="8.5" width="11" height="11" rx="2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/>'
   });
 
-  var API = '/api/lernen/me/freunde', EINL = 'lernkarte-einladung';
+  var BASE = LERN_ZUGANG.admin ? '/api/lernen/profile/' + encodeURIComponent(PROFIL.id) : '/api/lernen/me';
+  var API = BASE + '/freunde', EINL = 'lernkarte-einladung';
   var stufen = Object.keys(window.LERN_STUFEN || {}).map(Number).filter(function (n) { return LERN_STUFEN[n].bereit; });
   var fs = { mode: 'liste', liste: null, quiz: null, err: '', busy: false, hinweis: '', kinder: null, wahl: {}, filter: '', offen: [],
     bau: { stufe: PROFIL.stufe, fach: null, thema: '', n: 10, faecher: null } };
@@ -316,7 +317,7 @@
     fs.filter = e.target.value; var pos = e.target.selectionStart; redraw();
     var neu = document.getElementById('fqsuche'); if (neu) { neu.focus(); try { neu.setSelectionRange(pos, pos); } catch (x) {} }
   });
-  function ladeKinder() { api('', { pfad: '/api/lernen/me/kinder' }).then(function (l) { fs.kinder = l; redraw(); }, fehler); }
+  function ladeKinder() { api('', { pfad: BASE + '/kinder' }).then(function (l) { fs.kinder = l; redraw(); }, fehler); }
   $('#panel').addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'fqcode') { e.preventDefault(); oeffne(e.target.value); } });
 
   window.FQ = {
