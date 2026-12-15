@@ -465,6 +465,10 @@ details.tb summary .n{font:600 .82rem var(--body);color:var(--muted);font-varian
   </div>
 </div>
 
+<!-- Für Netlify Forms: Formular „ideen“ anmelden (das sichtbare Formular baut unterstuetzen.js) -->
+<form name="ideen" method="POST" data-netlify="true" netlify-honeypot="bot-feld" hidden aria-hidden="true">
+  <input type="hidden" name="form-name" value="ideen"><input name="idee"><input name="kontakt"><input name="von"><input name="bot-feld">
+</form>
 <script src="avatare.js"></script>
 <script src="stufen/stufen.js"></script>
 <script src="anfrage.js"></script>

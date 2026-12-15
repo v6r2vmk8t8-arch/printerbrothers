@@ -70,6 +70,11 @@ in main gemergt – **ein** Deploy statt vieler.
 
 ## Weitere Wünsche
 
+- [ ] (noch nicht live) „Gefällt euch die Lernlandkarte?“ sichtbar auf der Startseite der App (nicht mehr unter „Für Eltern“ eingeklappt)
+      und unten in „Prüfung & Organisation“; darunter neue Zeile für Ideen/Verbesserungsvorschläge (+ freiwillige E-Mail),
+      verschickt über Netlify Forms, Formular „ideen“ (mit Absender Name + Schulstufe). Nach dem Deploy in Netlify prüfen,
+      dass die E-Mail-Benachrichtigung auch für „ideen“ gilt (Forms → Form notifications).
+
 - [x] (live mit PR #18, 15.12.) Fortschritt ohne goldenen Ring: Galaxie leuchtet Schritt für Schritt vom Kern nach außen auf
       (Arme und Sterne erhellen sich je geschafftem Quiz), volle Galaxie mit pulsierender Aura in eigener Farbe; Krone entfernt.
       Texte in Startseite, Einführung und Instagram-Vorlage angepasst („Galaxie leuchtet auf“ statt „goldener Ring“).
