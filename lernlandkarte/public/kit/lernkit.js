@@ -48,6 +48,8 @@ var LK_ICONS = {
   "musik": '<path d="M9 18V5.5l11-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
   "sachunterricht": '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8M10.5 14v-3.5M10.5 10.5c0-1.9 1.3-3.2 3.2-3.2 0 1.9-1.3 3.2-3.2 3.2zM10.5 11.6c0-1.5-1.1-2.6-2.6-2.6 0 1.5 1.1 2.6 2.6 2.6z"/>',
   "chemie": '<path d="M9.5 3.5h5M10.5 3.5v5.2L5 18.3a1.6 1.6 0 0 0 1.4 2.2h11.2a1.6 1.6 0 0 0 1.4-2.2l-5.5-9.6V3.5M7.6 14h8.8"/>',
+  "lerntricks": '<path d="M9.5 18h5M10.5 21h3M12 6.5a4.8 4.8 0 0 0-2.9 8.6c.6.5.9 1.1.9 1.9h4c0-.8.3-1.4.9-1.9A4.8 4.8 0 0 0 12 6.5z"/><path d="M12 2v1.6M4.6 5.2l1.1 1.1M19.4 5.2l-1.1 1.1M2.5 11.5h1.6M19.9 11.5h1.6"/>',
+  "bewegung": '<circle cx="13.5" cy="4.5" r="2"/><path d="M8 21l3-6 3 2v4M6.5 11l3.5-3.5h4l2.5 3.5 3 .5M10 7.5l1 7.5M14 7.5l-1 5"/>',
   "orga": '<path d="M9 3.5h6v3H9z"/><path d="M15 5h3a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h3"/><path d="M8.5 13.5l2.4 2.4 4.6-4.9"/>',
 
   /* Bildzeichen für Lernstoff-Texte */
@@ -330,7 +332,7 @@ function lernHtml(r, b) {
       L.toc.map(function (t, k) { return '<li><button type="button" data-jump="ls-' + (k + 1) + '">' + esc(t) + '</button></li>'; }).join('') + '</ol></nav>';
   }
   h += '<div class="lern">' + L.html + '</div>';
-  h += '<div class="lernnav"><button class="go" type="button" data-start="' + b.id + '">' + ic('play') + 'Jetzt das Quiz machen</button>';
+  h += '<div class="lernnav">' + (r.orga ? '<button class="go" type="button" data-quit>' + ic('check') + 'Ausprobieren und abhaken</button>' : '<button class="go" type="button" data-start="' + b.id + '">' + ic('play') + 'Jetzt das Quiz machen</button>');
   h += '<span class="sp"></span>';
   if (prev) h += '<button class="go ghost" type="button" data-lern="' + prev.id + '">' + ic('arrow-left') + esc(prev.title) + '</button>';
   if (next) h += '<button class="go ghost" type="button" data-lern="' + next.id + '">' + esc(next.title) + ic('arrow-right') + '</button>';

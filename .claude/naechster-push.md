@@ -129,4 +129,6 @@ in main gemergt – **ein** Deploy statt vieler.
 
 ## Nächster Sammel-Push
 - Vorstellseite: Knopf „Als PDF speichern“ entfernt.
+- Spezialgalaxie „Lerntricks“ (stufen/lerntricks.js): Lernmethoden für alle Stufen (Gehirn, Abfragen, Lernkartei, Merktricks, Gedächtnispalast, Vokabeln, Rechentricks, Konzentration, Lesen, Mindmap, Prüfung, Bewegung) – ohne Quiz, mit Lesen + Abhaken
+- Bewegungspausen (bewegung.js): nach 15 (VS) / 20 (MS) Min aktiver Lernzeit, nie mitten im Quiz; Countdown mit Avatar, „Andere Übung“, „In 5 Minuten“; Chip auf der Startseite; Einstellung unter „Für Eltern“
 - (hier ergänzen)
