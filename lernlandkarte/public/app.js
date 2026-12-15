@@ -144,31 +144,30 @@ function focusPrimary(){
 }
 
 /* ---------- Karte: jedes Fach ist eine eigene Galaxie im Universum (keine Reihenfolge, kein Pfad) ---------- */
-function blob(cx,cy,rad,seed){
-  const pts=[], n=72;
-  for(let k=0;k<n;k++){
-    const a=k/n*2*Math.PI;
-    const w=1+0.05*Math.sin(a*3+seed)+0.03*Math.sin(a*5+seed*2);
-    pts.push((cx+Math.cos(a)*rad*w).toFixed(1)+","+(cy+Math.sin(a)*rad*w).toFixed(1));
-  }
-  return "M"+pts.join("L")+"Z";
-}
-function arm(x,y,R,a0){
-  // Spiralarm einer Galaxie: beginnt am Rand des Kerns und dreht sich nach außen
-  let p=""; const n=28;
-  for(let k=0;k<=n;k++){ const t=k/n, a=a0+t*Math.PI*1.25, rr=R*(0.92+t*0.68); p+=(k?"L":"M")+(x+Math.cos(a)*rr).toFixed(1)+","+(y+Math.sin(a)*rr*0.78).toFixed(1); }
+/* Spiralgalaxie: heller Kern, drei Spiralarme aus vielen kleinen Sternen, Staubschleier.
+   Pseudo-Zufall mit festem Startwert, damit jede Galaxie bei jedem Zeichnen gleich aussieht. */
+function rnd(seed){ let t=seed*9301+49297; return () => { t=(t*9301+49297)%233280; return t/233280; }; }
+function arm(x,y,R,a0,turn){
+  // logarithmische Spirale vom Kern nach außen
+  let p=""; const n=34;
+  for(let k=0;k<=n;k++){ const t=k/n, a=a0+t*turn, rr=R*(0.22+t*1.38); p+=(k?"L":"M")+(x+Math.cos(a)*rr).toFixed(1)+","+(y+Math.sin(a)*rr).toFixed(1); }
   return p;
 }
 function galaxie(x,y,R,i){
-  const a0=i*1.3, dur=(70+i*13%40), dir=i%2?"reverse":"normal";
+  const r=rnd(i+3), arms=3, turn=Math.PI*1.35, a0=r()*6.28, dur=(80+i*13%40), dir=i%2?"reverse":"normal";
   let s='<g class="gal" style="transform-origin:'+x+'px '+y+'px;animation-duration:'+dur+'s;animation-direction:'+dir+'">';
-  s+='<ellipse class="halo" cx="'+x+'" cy="'+y+'" rx="'+(R*1.65)+'" ry="'+(R*1.3)+'"/>';
-  for(let k=0;k<2;k++){
-    const a=a0+k*Math.PI, d=arm(x,y,R,a);
+  for(let k=0;k<arms;k++){
+    const a=a0+k*2*Math.PI/arms, d=arm(x,y,R,a,turn);
     s+='<path class="armw" d="'+d+'"/><path class="arm" d="'+d+'"/>';
-    for(let j=1;j<=6;j++){ const t=j/7+(Math.sin(i*7+j*3+k)*0.04), aa=a+t*Math.PI*1.25, rr=R*(0.92+t*0.68), off=Math.sin(i+j*5+k*2)*5;
-      s+='<circle class="gs" cx="'+(x+Math.cos(aa)*(rr+off)).toFixed(1)+'" cy="'+(y+Math.sin(aa)*(rr+off)*0.78).toFixed(1)+'" r="'+(1+((i+j+k)%3)*0.6).toFixed(1)+'" style="animation-delay:-'+((j*0.7+k)%3).toFixed(1)+'s"/>'; }
+    for(let j=0;j<22;j++){
+      const t=Math.pow(r(),0.8), aa=a+t*turn+(r()-0.5)*0.35, rr=R*(0.22+t*1.38)+(r()-0.5)*R*0.22*(0.4+t);
+      const big=r()<0.12, cls=big?"gs":(r()<0.55?"gd c":"gd");
+      s+='<circle class="'+cls+'" cx="'+(x+Math.cos(aa)*rr).toFixed(1)+'" cy="'+(y+Math.sin(aa)*rr).toFixed(1)+'" r="'+(big?1.4+r()*0.9:0.5+r()*0.9).toFixed(1)+'"'+
+         (big?' style="animation-delay:-'+(r()*3).toFixed(1)+'s"':' opacity="'+(0.35+(1-t)*0.5).toFixed(2)+'"')+'/>';
+    }
   }
+  // verstreute Sterne zwischen den Armen
+  for(let j=0;j<14;j++){ const a=r()*6.28, rr=R*(0.3+r()*1.3); s+='<circle class="gd" cx="'+(x+Math.cos(a)*rr).toFixed(1)+'" cy="'+(y+Math.sin(a)*rr).toFixed(1)+'" r="'+(0.4+r()*0.6).toFixed(1)+'" opacity="'+(0.2+r()*0.35).toFixed(2)+'"/>'; }
   return s+'</g>';
 }
 function star(x,y,r){
@@ -188,17 +187,20 @@ function drawMap(){
   let s='<svg id="map" viewBox="0 0 '+W+' '+H+'" role="group" aria-label="Karte mit allen Fächern">';
   s+='<defs><filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>'+
      '<radialGradient id="landgrad" cx="45%" cy="35%" r="75%"><stop offset="0" style="stop-color:var(--land1)"/><stop offset="1" style="stop-color:var(--land2)"/></radialGradient>'+
-     '<linearGradient id="fullgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF3C4"/><stop offset=".5" stop-color="#F6C744"/><stop offset="1" stop-color="#FFB547"/></linearGradient>'+'</defs>';
+     '<linearGradient id="fullgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF3C4"/><stop offset=".5" stop-color="#F6C744"/><stop offset="1" stop-color="#FFB547"/></linearGradient>'+'<radialGradient id="aura"><stop offset="0" stop-color="#FFF3C4" stop-opacity=".55"/><stop offset=".35" stop-color="#F6C744" stop-opacity=".32"/><stop offset=".7" stop-color="#FFB547" stop-opacity=".1"/><stop offset="1" stop-color="#FFB547" stop-opacity="0"/></radialGradient>'+'</defs>';
   DATA.forEach((r,i) => {
     const x=pos[i][0], y=pos[i][1], c=cnt(r), f=c.t?c.d/c.t:0, rho=R+8, circ=2*Math.PI*rho, full=c.t && c.d===c.t;
     const lines=r.short, base=y-(lines.length===2?8:0);
     const sel=(state.region===r.id && state.view!=="home" && state.view!=="search");
     s+='<g class="node'+(sel?" sel":"")+(full?" full":"")+'" tabindex="0" role="button" data-id="'+r.id+'" aria-label="'+esc(r.name)+', '+c.d+' von '+c.t+' geschafft" style="--c:var(--c-'+r.id+')">';
     s+='<g class="fl" style="--dl:-'+(i*0.9).toFixed(1)+'s">';
-    s+='<circle class="glow" cx="'+x+'" cy="'+y+'" r="'+(R+6)+'"/>';
+    s+='<radialGradient id="kern'+i+'"><stop offset="0" style="stop-color:#fff;stop-opacity:.95"/><stop offset=".16" style="stop-color:var(--c);stop-opacity:.85"/><stop offset=".5" style="stop-color:var(--c);stop-opacity:.22"/><stop offset="1" style="stop-color:var(--c);stop-opacity:0"/></radialGradient>';
+    if(full) s+='<circle class="aura" cx="'+x+'" cy="'+y+'" r="'+(R*1.9)+'" fill="url(#aura)"/>';
+    s+='<circle class="glow" cx="'+x+'" cy="'+y+'" r="'+(R*1.25)+'"/>';
     s+=galaxie(x,y,R,i);
-    s+='<path class="land" d="'+blob(x,y,R,i*2.3)+'"/>';
-    s+='<path class="tint" d="'+blob(x,y,R,i*2.3)+'"/>';
+    s+='<circle class="kern" cx="'+x+'" cy="'+y+'" r="'+(R*0.95)+'" fill="url(#kern'+i+')"/>';
+    s+='<circle class="lens" cx="'+x+'" cy="'+y+'" r="'+(R*0.78)+'"/>';
+    s+='<circle class="hit" cx="'+x+'" cy="'+y+'" r="'+(R*1.3)+'"/>';
     s+='<circle class="track" cx="'+x+'" cy="'+y+'" r="'+rho+'"/>';
     if(f>0) s+='<circle class="ring" cx="'+x+'" cy="'+y+'" r="'+rho+'" stroke-dasharray="'+(circ*f).toFixed(1)+' '+circ.toFixed(1)+'" transform="rotate(-90 '+x+' '+y+')"/>';
     { const isz=R>55?24:20; s+='<use class="nic" href="#i-'+r.id+'" x="'+(x-isz/2)+'" y="'+(base-14-isz)+'" width="'+isz+'" height="'+isz+'"/>'; }
@@ -441,6 +443,58 @@ $("#reset").addEventListener("click", e => {
     resetTimer=setTimeout(() => { b.textContent="Fortschritt zurücksetzen"; b.classList.remove("warn"); delete b.dataset.armed; },5000);
   }
 });
+/* ---------- Sternschweif: die Maus zieht über dem Universum funkelnde Sterne hinter sich her ---------- */
+(function sternschweif(){
+  if(reduceMotion()) return;
+  const host=$("#mapwrap"), cv=document.createElement("canvas"), cx=cv.getContext("2d");
+  if(!cx) return;
+  cv.className="schweif"; cv.setAttribute("aria-hidden","true");
+  document.body.appendChild(cv);
+  const P=[], MAX=260; let last=null, raf=0, dpr=1, W=0, H=0;
+  function groesse(){ dpr=Math.min(2,window.devicePixelRatio||1); W=innerWidth; H=innerHeight; cv.width=W*dpr; cv.height=H*dpr; }
+  groesse(); addEventListener("resize", groesse);
+  const hell=() => document.documentElement.dataset.theme==="light";
+  const FARBEN=["#FFF6D6","#FFE08A","#F6C744","#FFFFFF","#C9B8FF","#9FE7FF"], FARBEN_HELL=["#D9A22B","#E0A100","#B9822B","#8E6CE0","#F6C744"];
+  function neu(x,y,dx,dy){
+    if(P.length>=MAX) P.shift();
+    const f=hell()?FARBEN_HELL:FARBEN, a=Math.random()*6.283, v=0.15+Math.random()*0.5;
+    P.push({x:x, y:y, vx:Math.cos(a)*v-dx*0.03, vy:Math.sin(a)*v-dy*0.03+0.08, t:0, life:500+Math.random()*700,
+      r:1+Math.random()*2.4, c:f[(Math.random()*f.length)|0], st:Math.random()<0.28, rot:Math.random()*6.283});
+  }
+  function funkel(x,y,r,rot){
+    // vierzackiger Funkelstern
+    cx.save(); cx.translate(x,y); cx.rotate(rot); cx.beginPath();
+    for(let k=0;k<8;k++){ const rr=k%2?r*0.28:r*2.4, a=k*Math.PI/4; cx.lineTo(Math.cos(a)*rr, Math.sin(a)*rr); }
+    cx.closePath(); cx.fill(); cx.restore();
+  }
+  let vorher=0;
+  function frame(now){
+    const dt=Math.min(50, now-(vorher||now)); vorher=now;
+    cx.setTransform(dpr,0,0,dpr,0,0); cx.clearRect(0,0,W,H);
+    cx.globalCompositeOperation=hell()?"source-over":"lighter";
+    for(let i=P.length-1;i>=0;i--){
+      const p=P[i]; p.t+=dt; if(p.t>=p.life){ P.splice(i,1); continue; }
+      const k=dt/16; p.x+=p.vx*k; p.y+=p.vy*k; p.vx*=0.985; p.vy*=0.985; p.rot+=0.04*k;
+      const q=1-p.t/p.life, r=p.r*(0.4+q*0.8);
+      cx.globalAlpha=Math.min(1,q*1.4); cx.fillStyle=p.c;
+      if(p.st) funkel(p.x,p.y,r,p.rot);
+      else { cx.shadowColor=p.c; cx.shadowBlur=hell()?0:8; cx.beginPath(); cx.arc(p.x,p.y,r,0,6.283); cx.fill(); cx.shadowBlur=0; }
+    }
+    cx.globalAlpha=1;
+    if(P.length) raf=requestAnimationFrame(frame); else { raf=0; vorher=0; cx.clearRect(0,0,W,H); }
+  }
+  host.addEventListener("pointermove", e => {
+    const x=e.clientX, y=e.clientY;
+    if(last){
+      const dx=x-last.x, dy=y-last.y, d=Math.hypot(dx,dy), n=Math.min(8, Math.ceil(d/7));
+      for(let k=1;k<=n;k++) neu(last.x+dx*k/n+(Math.random()-0.5)*4, last.y+dy*k/n+(Math.random()-0.5)*4, dx/n, dy/n);
+    } else neu(x,y,0,0);
+    last={x:x,y:y};
+    if(!raf) raf=requestAnimationFrame(frame);
+  }, {passive:true});
+  host.addEventListener("pointerleave", () => { last=null; });
+  addEventListener("scroll", () => { last=null; }, {passive:true});
+})();
 let lastW=0;
 if(window.ResizeObserver){ new ResizeObserver(() => { const w=$("#mapwrap").clientWidth; if(w && Math.abs(w-lastW)>1){ lastW=w; drawMap(); } }).observe($("#mapwrap")); }
 (function init(){

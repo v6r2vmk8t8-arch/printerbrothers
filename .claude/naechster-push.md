@@ -70,6 +70,10 @@ in main gemergt – **ein** Deploy statt vieler.
 
 ## Weitere Wünsche
 
+- [x] Universum: Galaxien sehen jetzt wie Spiralgalaxien aus (heller Kern, drei Sternenarme aus vielen kleinen Sternen),
+      volle Galaxien leuchten mit pulsierender goldener Aura; Sternschweif hinter dem Mauszeiger über der Karte
+      (Canvas, nur bei Bewegung aktiv, aus bei „weniger Bewegung“). Dateien: lernlandkarte/public/app.js, index.html
+
 ## Nächster Sammel-Push (nach PR #7)
 
 - **Neue Schulstufen 1, 2 und 4 (Volksschule)** – je Fächer Deutsch, Mathematik, Sachunterricht,
