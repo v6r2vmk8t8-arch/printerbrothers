@@ -314,13 +314,34 @@ window.LERN = Object.assign(window.LERN || {}, {
 <p>Elemente lassen sich chemisch nicht zerlegen. Verbindungen bestehen aus mehreren Elementen in festem Verhältnis, z. B. Wasser H₂O.</p>`,
 
 "chemie.pse": `
-<h4>Atombau</h4>
-<p>Protonen (+) und Neutronen im Kern, Elektronen (−) in Schalen in der Hülle. Im neutralen Atom gilt: Protonen = Elektronen = <b>Ordnungszahl</b>.</p>
-<h4>Periodensystem</h4>
-<p>Nach Ordnungszahl geordnet (Mendelejew, Meyer, 1869). Zeilen = Perioden (Zahl der Schalen), Spalten = Gruppen (Zahl der Außenelektronen).</p>
-<ul><li>1. Hauptgruppe: Alkalimetalle (Li, Na, K) – sehr reaktiv</li><li>7. Hauptgruppe: Halogene (F, Cl)</li><li>8. Hauptgruppe: Edelgase (He, Ne, Ar) – reaktionsträge</li></ul>
+<h4>Woraus ein Atom besteht</h4>
+<p>Alles um uns besteht aus winzigen <b>Atomen</b>. Jedes Atom hat einen <b>Atomkern</b> in der Mitte und eine <b>Atomhülle</b> rundherum.</p>
+<ul><li><b>Protonen</b> (positiv geladen) und <b>Neutronen</b> (ungeladen) sitzen im Kern.</li>
+<li><b>Elektronen</b> (negativ geladen) bewegen sich in der Hülle auf <b>Schalen</b> um den Kern.</li></ul>
+<div class="fig" data-g="atom" data-a='{"z":3,"info":1}'>Schalenmodell eines Lithium-Atoms: 3 Protonen und 4 Neutronen im Kern, 3 Elektronen auf zwei Schalen (2 · 1).</div>
+<div class="merk">Fast die ganze Masse steckt im Kern, aber fast der ganze Platz gehört der Hülle: Wäre ein Atom so groß wie ein Fußballstadion, wäre der Kern nur so groß wie eine Erbse in der Mitte.</div>
+<h4>Ordnungszahl und Massenzahl</h4>
+<p>Die <b>Ordnungszahl</b> sagt, wie viele Protonen im Kern sind – sie bestimmt, welches Element es ist. Im neutralen Atom gibt es genauso viele Elektronen wie Protonen.</p>
+<p>Die <b>Massenzahl</b> ist Protonen + Neutronen. Kohlenstoff hat 6 Protonen; mit 6 Neutronen ist das C-12, mit 8 Neutronen C-14. Solche Atome desselben Elements mit verschiedener Neutronenzahl heißen <b>Isotope</b>. Mit C-14 kann man das Alter von Funden bestimmen.</p>
+<h4>Schalen und Außenelektronen</h4>
+<p>Die Elektronen verteilen sich von innen nach außen auf die Schalen K, L, M, N … Für die ersten 20 Elemente gilt: Auf die 1. Schale passen 2, auf die 2. Schale 8 Elektronen, auf der 3. Schale kommen zuerst 8.</p>
+<div class="fig" data-g="atom" data-a='{"z":[6,11,17]}'>Kohlenstoff (2 · 4), Natrium (2 · 8 · 1) und Chlor (2 · 8 · 7). Die Elektronen der äußersten Schale heißen Außen- oder Valenzelektronen.</div>
+<p>Die <b>Außenelektronen</b> bestimmen, wie ein Element reagiert. Edelgase haben eine volle Außenschale (8, bei Helium 2) – deshalb reagieren sie kaum.</p>
+<h4>Das Periodensystem</h4>
+<p>Im Periodensystem stehen alle 118 Elemente nach der Ordnungszahl geordnet (Mendelejew und Meyer, 1869).</p>
+<ul><li><b>Perioden</b> (Zeilen): Die Nummer sagt, wie viele Schalen das Atom hat.</li>
+<li><b>Hauptgruppen</b> (Spalten I bis VIII): Die Nummer sagt, wie viele Außenelektronen das Atom hat.</li></ul>
+<div class="fig" data-g="pse"></div>
+<h4>Elementfamilien</h4>
+<ul><li><b>I. Hauptgruppe – Alkalimetalle</b> (Li, Na, K): weiche Metalle, 1 Außenelektron, reagieren heftig mit Wasser.</li>
+<li><b>II. Hauptgruppe – Erdalkalimetalle</b> (Mg, Ca): 2 Außenelektronen, Calcium steckt in Knochen und Kalk.</li>
+<li><b>VII. Hauptgruppe – Halogene</b> (F, Cl, Br, I): 7 Außenelektronen, bilden mit Metallen Salze („Salzbildner“).</li>
+<li><b>VIII. Hauptgruppe – Edelgase</b> (He, Ne, Ar): volle Außenschale, reagieren kaum.</li></ul>
+<h4>Ionen: Elektronen abgeben oder aufnehmen</h4>
+<p>Atome „wollen“ eine volle Außenschale wie die Edelgase. Natrium gibt sein 1 Außenelektron ab und wird zum <b>Na⁺-Ion</b>. Chlor nimmt 1 Elektron auf und wird zum <b>Cl⁻-Ion</b>. Plus und Minus ziehen sich an – so entsteht Kochsalz (NaCl).</p>
+<div class="merk">Metalle geben Elektronen ab (positive Ionen), Nichtmetalle nehmen Elektronen auf (negative Ionen).</div>
 <h4>Wichtige Symbole</h4>
-<p>H Wasserstoff, C Kohlenstoff, N Stickstoff, O Sauerstoff, Na Natrium, Cl Chlor, Ca Calcium, Fe Eisen, Cu Kupfer, Ag Silber, Au Gold, Pb Blei.</p>`,
+<p>H Wasserstoff, C Kohlenstoff, N Stickstoff, O Sauerstoff, Na Natrium, Cl Chlor, Ca Calcium, Fe Eisen, Cu Kupfer, Ag Silber, Au Gold, Pb Blei. Tipp: Viele Symbole kommen vom lateinischen Namen – Au von „aurum“ (Gold), Ag von „argentum“ (Silber), Fe von „ferrum“ (Eisen).</p>`,
 
 "chemie.reaktionen": `
 <h4>Chemische Reaktion</h4>
@@ -577,7 +598,10 @@ window.LERN_UEB = Object.assign(window.LERN_UEB || {}, {
 <li>Symbole: Natrium ;; Eisen ;; Gold || Na ;; Fe ;; Au</li>
 <li>Sauerstoff hat die Ordnungszahl 8. Wie viele Protonen ;; Elektronen hat das Atom? || 8 ;; 8</li>
 <li>Wie heißen die Gruppen der Elemente Li, Na, K ;; He, Ne, Ar? || Alkalimetalle ;; Edelgase</li>
-<li class="plus">Warum reagieren Edelgase kaum? || Ihre äußerste Elektronenschale ist voll besetzt.</li>`,
+<li>Wie verteilen sich die Elektronen von Magnesium (Ordnungszahl 12) auf die Schalen? || 2 · 8 · 2 – also 3 Schalen (3. Periode) und 2 Außenelektronen (II. Hauptgruppe)</li>
+<li>Ein Atom hat 17 Protonen und 18 Neutronen. Welches Element ;; welche Massenzahl? || Chlor (Cl) ;; 35</li>
+<li class="plus">Warum reagieren Edelgase kaum? || Ihre äußerste Elektronenschale ist voll besetzt.</li>
+<li class="plus">Warum wird Kalium zum K⁺-Ion und nicht zum K⁻-Ion? || Kalium hat 1 Außenelektron (2 · 8 · 8 · 1). Es ist leichter, dieses eine abzugeben, als 7 aufzunehmen – danach hat es eine volle Außenschale wie Argon.</li>`,
 "chemie.reaktionen": `
 <li>Chemisch oder physikalisch? Eis schmilzt ;; Holz verbrennt || physikalisch ;; chemisch</li>
 <li>Wie viele Atome hat H₂O ;; CO₂ ;; CH₄? || 3 ;; 3 ;; 5</li>
