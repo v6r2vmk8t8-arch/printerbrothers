@@ -70,7 +70,7 @@ in main gemergt – **ein** Deploy statt vieler.
 
 ## Weitere Wünsche
 
-- [ ] (noch nicht live) Fortschritt ohne goldenen Ring: Galaxie leuchtet Schritt für Schritt vom Kern nach außen auf
+- [x] (live mit PR #18, 15.12.) Fortschritt ohne goldenen Ring: Galaxie leuchtet Schritt für Schritt vom Kern nach außen auf
       (Arme und Sterne erhellen sich je geschafftem Quiz), volle Galaxie mit pulsierender Aura in eigener Farbe; Krone entfernt.
       Texte in Startseite, Einführung und Instagram-Vorlage angepasst („Galaxie leuchtet auf“ statt „goldener Ring“).
 
