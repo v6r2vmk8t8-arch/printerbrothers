@@ -115,7 +115,10 @@ in main gemergt – **ein** Deploy statt vieler.
 - [x] Mehr Platz unten (App, Vorstellen-Seite, Admin), damit Netlifys „Powered by Netlify“-Hinweis (Gratis-Tarif, nicht abschaltbar) nichts verdeckt.
 - [x] **Physik-Formeln als Bruch** (7./8. Schulstufe: v = s/t, t = s/v, p = F/A, P = W/t, I = U/R, R = U/I) im Lernstoff, in Quiz-Erklärungen, Antworten und „Das solltest du können“; Formel bricht nicht mehr um. Mathe behält den Doppelpunkt.
 
-## Nächster Sammel-Push
+## PR #12 (live): Mathe-Brüche, Anfrage-Formular
 - Mathe-Formeln als Brüche (Stufe 6–8): Flächen (Dreieck, Trapez, Raute), Prozent/Zinsen, Formeln umformen (Quiz-Antworten), {x/4}-Gleichungen, Körper (Pyramide/Kegel), Steigung k, Wahrscheinlichkeit; Physik I = P/U. Reine Zahlenrechnungen (24 : 8) bleiben mit „:“. Formel-Markup {Z/N} erlaubt jetzt Klammern, +, −, π, Wörter.
 - Startbildschirm ohne Link: Formular „Noch keine Lernlandkarte?“ (Vorname, Schulstufe, E-Mail/Telefon, Nachricht, Einverständnis) über Netlify Forms, Formularname „mitmachen“. NACH dem Deploy in Netlify (lernlandkarte-at): Forms → Formularerkennung aktivieren (falls aus, dann neu deployen) → Form notifications → E-Mail an Nathanaels Adresse.
+
+## Nächster Sammel-Push
+- Admin: unter „Link & QR-Code“ → „Antwort an die Eltern schicken“: Kontakt einfügen (wird nicht gespeichert), fertiger Text mit Link, Buttons E-Mail öffnen (mailto), WhatsApp, SMS, Text kopieren.
 - (hier ergänzen)
