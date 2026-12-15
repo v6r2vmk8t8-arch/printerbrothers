@@ -273,14 +273,14 @@ Probe: 5 · 5 − 7 = 18 ✔</pre>`,
 <h4>Hebel</h4>
 <div class="merk">Kraft · Kraftarm = Last · Lastarm</div>
 <h4>Druck</h4>
-<p>p = F : A. Kleine Fläche → großer Druck (Messer), große Fläche → kleiner Druck (Schneeschuh). Im Wasser wirkt <b>Auftrieb</b>.</p>`,
+<p>p = {F/A}. Kleine Fläche → großer Druck (Messer), große Fläche → kleiner Druck (Schneeschuh). Im Wasser wirkt <b>Auftrieb</b>.</p>`,
 
 "physik.bewegung": `
 <h4>Geschwindigkeit</h4>
-<div class="merk">v = s : t &nbsp;&nbsp; s = v · t &nbsp;&nbsp; t = s : v</div>
+<div class="merk">v = {s/t} &nbsp;&nbsp; s = v · t &nbsp;&nbsp; t = {s/v}</div>
 <p>1 m/s = 3,6 km/h. 72 km/h = 20 m/s.</p>
 <h4>Arbeit und Leistung</h4>
-<p><b>Arbeit</b> W = F · s (Einheit Joule). <b>Leistung</b> P = W : t (Einheit Watt). Ein Föhn mit 2 000 W braucht in einer Stunde 2 kWh.</p>
+<p><b>Arbeit</b> W = F · s (Einheit Joule). <b>Leistung</b> P = {W/t} (Einheit Watt). Ein Föhn mit 2 000 W braucht in einer Stunde 2 kWh.</p>
 <div class="bsp">Du hebst 50 N auf 2 m Höhe: W = 100 J. Schaffst du das in 2 s, ist P = 50 W.</div>`,
 
 "physik.energie": `

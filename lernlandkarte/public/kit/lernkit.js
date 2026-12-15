@@ -178,7 +178,7 @@ function ic(name, cls) {
     /* Brüche */
     '.lern :is(p,li,td,th,.box):has(.frac){line-height:2.15}',
     ':is(.qtext,.opt,.fb p,.fb b,.lkfrac):has(.frac){line-height:2}',
-    '.opt .frac{font-size:1em}.qtext .frac{font-size:.9em}',
+    '.opt .frac{font-size:1em}.qtext .frac{font-size:.9em}.fml{white-space:nowrap}',
     '.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.08;font-size:.84em;margin:-.3em .12em 0;font-variant-numeric:lining-nums tabular-nums}',
     '.frac>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .18em .05em}',
     '.frac>span:last-child{padding-top:.08em}',
@@ -243,19 +243,22 @@ function lernBtn(r, b) {
 /* Brüche automatisch stapeln: „3/4“ → gestapelter Bruch, „2 1/3“ → gemischte Zahl.
    Nur im Text (nie in HTML-Tags/Attributen), nicht in <pre>-Rechenblöcken.
    Ausnahmen: Taktangaben (4/4-Takt), Jahreszahlen (1900/1920), Einheiten (km/h),
-   Dezimalzahlen (0,5/2) und Ketten wie 1/2/3. Brüche mit Buchstaben gezielt mit {s/t} schreiben. */
+   Dezimalzahlen (0,5/2) und Ketten wie 1/2/3. Formeln mit Buchstaben gezielt mit {s/t} schreiben (geht auch in Quizfragen). */
 var BR_EINZEL = /(^|[^\w\/.,\u00b7-]|·)(\d{1,3})\/(\d{1,3})(?![\w\/,.]\d|[\w\/]|-Takt| ?Takt)/g;
 var BR_GEMISCHT = /(^|[^\w\/.,-])(\d{1,3})(?: |&nbsp;|\u00a0)(\d{1,3})\/(\d{1,3})(?![\w\/,.]\d|[\w\/]|-Takt| ?Takt)/g;
+var BR_FORMEL = /\{([A-Za-zΔ][A-Za-z0-9Δ²³]{0,5}(?: ?· ?[A-Za-z0-9Δ²³]{1,6}){0,2})\/([A-Za-z0-9Δ²³]{1,6}(?: ?· ?[A-Za-z0-9Δ²³]{1,6}){0,2})\}/g;
 function bruchSpan(z, n) { return '<span class="frac" role="math" aria-label="' + z + ' durch ' + n + '"><span>' + z + '</span><span>' + n + '</span></span>'; }
 function bruchAuto(html) {
   var teile = String(html).split(/(<pre[\s\S]*?<\/pre>|<[^>]*>)/i);
   for (var i = 0; i < teile.length; i += 2) {
     if (!teile[i] || teile[i].indexOf('/') < 0) continue;
     teile[i] = teile[i]
+      .replace(BR_FORMEL, function (m, z, n) { return bruchSpan(z, n); })
       .replace(BR_GEMISCHT, function (m, v, g, z, n) { return v + g + '\u2009' + bruchSpan(z, n); })
       .replace(BR_EINZEL, function (m, v, z, n) { return v + bruchSpan(z, n); });
   }
-  return teile.join('');
+  // „P = Bruch“ nicht umbrechen
+  return teile.join('').replace(/([A-Za-zΔρ0-9²³)]) = (<span class="frac"[^>]*><span>[^<]*<\/span><span>[^<]*<\/span><\/span>)/g, '<span class="fml">$1 = $2</span>');
 }
 window.bruchAuto = bruchAuto;
 

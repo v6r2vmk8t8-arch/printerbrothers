@@ -115,4 +115,5 @@ in main gemergt – **ein** Deploy statt vieler.
 - [x] **Brüche wie Formeln:** `3/4` und `2 1/3` werden in Quizfragen, Antworten, Erklärungen und im Lernstoff automatisch gestapelt dargestellt (alle Stufen geprüft, Ausnahmen: Takt, Jahreszahlen, Einheiten). Neu: Buchstaben-Brüche `{s/t}` im Lernstoff.
 - [x] **Admin-Ansicht:** Klick auf den Avatar ändert jetzt auch dort Figur, Farbe und Schulstufe (über die Admin-Schnittstelle, Fortschritt bleibt je Stufe).
 - [x] Mehr Platz unten (App, Vorstellen-Seite, Admin), damit Netlifys „Powered by Netlify“-Hinweis (Gratis-Tarif, nicht abschaltbar) nichts verdeckt.
+- [x] **Physik-Formeln als Bruch** (7./8. Schulstufe: v = s/t, t = s/v, p = F/A, P = W/t, I = U/R, R = U/I) im Lernstoff, in Quiz-Erklärungen, Antworten und „Das solltest du können“; Formel bricht nicht mehr um. Mathe behält den Doppelpunkt.
 - (hier ergänzen)

@@ -281,7 +281,7 @@ function regionHtml(r){
     const badge = rec ? (rec.passed ? '<span class="badge ok">'+ic('star')+'Geschafft · beste '+rec.best+'/'+(rec.n||QN_KURZ)+'</span>' : '<span class="badge">Beste '+rec.best+'/'+(rec.n||QN_KURZ)+'</span>') : '<span class="badge">Noch offen</span>';
     h+='<div class="tbcard'+(rec&&rec.passed?" ok":"")+'" data-tb="'+b.id+'"><div class="tbtop"><h3>'+esc(b.title)+'</h3>'+badge+'</div>';
     h+='<div class="btnrow"><button class="go" type="button" data-start="'+b.id+'">'+(rec?ic('retry')+"Quiz wiederholen":ic('play')+"Quiz starten")+'</button>'+lernBtn(r,b)+'</div>';
-    h+='<details class="can"'+(state.focusTb===b.id?" open":"")+'><summary>Das solltest du können</summary><ul>'+b.items.map(it => '<li>'+esc(it)+'</li>').join("")+'</ul>'+(b.tip?'<p class="tip"><b>Tipp:</b> '+esc(b.tip)+'</p>':'')+'</details></div>';
+    h+='<details class="can"'+(state.focusTb===b.id?" open":"")+'><summary>Das solltest du können</summary><ul>'+b.items.map(it => '<li>'+nb(esc(it))+'</li>').join("")+'</ul>'+(b.tip?'<p class="tip"><b>Tipp:</b> '+esc(b.tip)+'</p>':'')+'</details></div>';
   });
   return h+'</div>';
 }
