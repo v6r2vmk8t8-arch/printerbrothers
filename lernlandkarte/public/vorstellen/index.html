@@ -5,20 +5,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<title>Lernlandkarte – kurz vorgestellt</title>
+<title>Lernlandkarte – Lernen zu Hause, Schulstufe 1 bis 8</title>
 <meta name="theme-color" content="#0B0A22">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,600..800,100&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
 :root{
   --bg:#0B0A22; --surface:#16153A; --surface-2:#1F1E4A; --ink:#F1EEFB; --muted:#ABA8D0; --line:#34326E;
   --gold:#F6C744; --gold-2:#FFE08A; --fq:#FF7AA2; --fq-2:#FFB86B; --fq-ink:#2A0E1C;
   --c1:#8EA2FF; --c2:#F783AC; --c3:#3BC9DB; --c4:#69DB7C;
-  --display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
-  --magic:'Cinzel','Bricolage Grotesque',Georgia,serif;
-  --body:'Source Sans 3','Segoe UI',system-ui,sans-serif;
+  --display:'Fraunces',Georgia,serif;
+  --magic:'Fraunces',Georgia,serif;
+  --body:'Nunito Sans','Segoe UI',system-ui,sans-serif;
 }
 *{box-sizing:border-box}
 html{background:var(--bg)}
@@ -27,7 +27,7 @@ body{margin:0;color:var(--ink);font:400 17px/1.6 var(--body);
   padding:calc(24px + env(safe-area-inset-top,0px)) 18px calc(110px + env(safe-area-inset-bottom,0px))}
 .wrap{max-width:1080px;margin:0 auto}
 h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance}
-h1{font:700 clamp(2.2rem,7vw,4rem)/1.05 var(--magic);letter-spacing:.02em;background:linear-gradient(180deg,#FFF6D6 10%,var(--gold) 60%,#D9A22B);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1{font:700 clamp(2.2rem,7vw,4rem)/1.05 var(--magic);letter-spacing:-.005em;background:linear-gradient(180deg,#FFF6D6 10%,var(--gold) 60%,#D9A22B);-webkit-background-clip:text;background-clip:text;color:transparent}
 h2{font:700 clamp(1.5rem,3.6vw,2.1rem)/1.15 var(--magic);margin-bottom:14px}
 h3{font:700 1.15rem/1.25 var(--display);margin-bottom:4px}
 p{margin:0 0 12px}
@@ -67,18 +67,40 @@ ol.steps p{margin:0;color:#D3CFEE}
 ul.dots{margin:0;padding-left:1.1em}
 ul.dots li{margin-bottom:6px}
 ul.dots li::marker{color:var(--gold)}
+.schon{display:flex;gap:12px;align-items:center;margin-top:18px;padding:12px 16px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-size:.95rem;color:#D3CFEE;max-width:52ch}
+.schon svg{flex:none;width:28px;height:28px;color:var(--gold)}
+.anmelden{display:grid;grid-template-columns:1fr 1.1fr;gap:16px;align-items:start}
+.anfrage{scroll-margin-top:20px}
+.anfrage label{display:block;margin:0 0 14px;font-weight:700;font-size:.95rem}
+.anfrage label small{font-weight:400;color:var(--muted)}
+.anfrage input,.anfrage select,.anfrage textarea{display:block;width:100%;margin-top:6px;font:inherit;font-weight:400;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 13px;min-height:46px}
+.anfrage textarea{min-height:80px;resize:vertical}
+.anfrage input:focus-visible,.anfrage select:focus-visible,.anfrage textarea:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.anfrage .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.anfrage .ok-box{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:.92rem;color:#D3CFEE}
+.anfrage .ok-box input{width:20px;height:20px;min-height:0;margin:2px 0 0;flex:none;accent-color:var(--gold)}
+.anfrage .send{width:100%;justify-content:center;margin-top:4px;min-height:52px;font-size:1.05rem}
+.anfrage .send:disabled{opacity:.6;cursor:wait}
+.anfrage .msg{margin:12px 0 0;text-align:center}
+.anfrage .msg.err{color:#FF8A8A}
+.anfrage .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.anfrage-danke{text-align:center;padding:30px 10px}
+.anfrage-danke h3{font-size:1.4rem;margin-bottom:8px;color:var(--gold-2)}
+.anfrage-danke:focus{outline:none}
+.card.form{border-color:color-mix(in oklab,var(--gold) 45%,var(--line));box-shadow:0 0 60px rgba(246,199,68,.08)}
 footer{margin-top:40px;font-size:.9rem;color:var(--muted);text-align:center}
 @media (max-width:900px){
   .hero{grid-template-columns:1fr;gap:24px}
   .grid4{grid-template-columns:1fr 1fr}
   .phones{grid-template-columns:1fr 1fr}
   .fqgrid{grid-template-columns:1fr}
+  .anmelden{grid-template-columns:1fr}
   .fqgrid img{max-width:260px;margin:0 auto}
 }
 @media (max-width:560px){
   body{font-size:16px}
   .card{padding:20px;border-radius:20px}
-  .grid4,.two{grid-template-columns:1fr}
+  .grid4,.two,.anfrage .row2{grid-template-columns:1fr}
 }
 /* Drucken: hell, kompakt, ohne Knöpfe */
 @media print{
@@ -88,7 +110,7 @@ footer{margin-top:40px;font-size:.9rem;color:var(--muted);text-align:center}
   h1{background:none;color:#8A6410;-webkit-text-fill-color:#8A6410}
   .kick{color:#8A6410}
   .lead,.feat p,ol.steps p{color:#333}
-  .btns,.noprint{display:none !important}
+  .btns,.noprint,.schon{display:none !important}
   .hero{grid-template-columns:1fr 1fr;gap:20px;padding-bottom:10px}
   .hero .shot,.phones img,.fqgrid img{box-shadow:none}
   .card,.feat{break-inside:avoid;background:#fff !important}
@@ -104,6 +126,8 @@ footer{margin-top:40px;font-size:.9rem;color:var(--muted);text-align:center}
   section[aria-labelledby=ansicht]{break-inside:avoid}
   .phones{max-width:150mm;margin:0 auto}
 }
+/* Schrift: Fraunces (weich, „SOFT“) für Überschriften, Nunito Sans für Text */
+h1,h2,h3,h4,.score,.nm{font-variation-settings:'SOFT' 100}
 </style>
 </head>
 <body>
@@ -118,9 +142,10 @@ footer{margin-top:40px;font-size:.9rem;color:var(--muted);text-align:center}
       <li>1. bis 8. Schulstufe</li><li>Nach aktuellem österreichischen Lehrplan</li><li>Handy, Tablet &amp; Computer</li><li>Ohne Werbung</li>
     </ul>
     <div class="btns">
-      <button class="btn" type="button" onclick="window.print()">Als PDF speichern oder drucken</button>
-      <a class="btn ghost" href="#mitmachen">So macht ihr mit</a>
+      <a class="btn" href="#anfrage">Lernlandkarte anfragen</a>
+      <button class="btn ghost" type="button" onclick="window.print()">Als PDF speichern</button>
     </div>
+    <p class="schon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 7h3a5 5 0 0 1 0 10h-3M9 17H6A5 5 0 0 1 6 7h3M8 12h8"/></svg><span><b>Schon eine Lernlandkarte?</b> Öffne deinen persönlichen Link oder scanne deinen QR-Code, dann geht es los.</span></p>
   </div>
   <img class="shot" src="img/desktop.webp" width="1600" height="1000" alt="Die Lernlandkarte am Computer: acht Fächer als leuchtende Galaxien, rechts der Bereich „Als Nächstes“ und das Freundschaftsquiz.">
 </header>
@@ -157,7 +182,7 @@ footer{margin-top:40px;font-size:.9rem;color:var(--muted);text-align:center}
         <h2 id="fqh">Das Freundschaftsquiz</h2>
         <ol class="steps">
           <li><div><h3>Quiz erstellen</h3><p>Auf <b>Freundschaftsquiz</b> tippen, Schulstufe, Fach und Anzahl der Fragen wählen.</p></div></li>
-          <li><div><h3>Freunde einladen</h3><p>Den Link teilen oder den 6-stelligen Code weitersagen, z. B. <b>K7M2QX</b>.</p></div></li>
+          <li><div><h3>Freunde einladen</h3><p>Andere Kinder direkt auf der Lernlandkarte auswählen – die Einladung erscheint auf ihrer Karte. Oder den Link teilen bzw. den Code weitersagen, z. B. <b>K7M2QX</b>.</p></div></li>
           <li><div><h3>Alle spielen dieselben Fragen</h3><p>Jede und jeder auf der eigenen Lernlandkarte. Nur der erste Versuch zählt.</p></div></li>
           <li><div><h3>Bestenliste ansehen</h3><p>Wer die meisten richtig hat, gewinnt – bei Gleichstand zählt die Zeit. Danach kann man in Ruhe weiterüben.</p></div></li>
         </ol>
@@ -168,25 +193,47 @@ footer{margin-top:40px;font-size:.9rem;color:var(--muted);text-align:center}
 </section>
 
 <section id="mitmachen" aria-labelledby="mit">
-  <div class="two">
+  <div class="anmelden">
     <div class="card">
       <h2 id="mit">So macht ihr mit</h2>
       <ol class="steps gold">
-        <li><div><h3>Bei uns melden</h3><p>Sagt uns Name und Schulstufe eures Kindes.</p></div></li>
-        <li><div><h3>Persönlichen Link bekommen</h3><p>Ihr bekommt einen Link oder QR-Code – kein Konto, keine E-Mail-Adresse, kein Passwort.</p></div></li>
-        <li><div><h3>Aufs Handy legen</h3><p>Link öffnen und „Zum Home-Bildschirm“ wählen. Dann startet die Lernlandkarte wie eine App.</p></div></li>
+        <li><div><h3>Anfrage schicken</h3><p>Vorname und Schulstufe eures Kindes und wie wir euch erreichen – das Formular reicht.</p></div></li>
+        <li><div><h3>Persönlichen Link bekommen</h3><p>Wir legen die Lernlandkarte an und schicken euch einen Link. Kein Konto, kein Passwort.</p></div></li>
+        <li><div><h3>Aufs Handy oder Tablet legen</h3><p>Link öffnen und „Zum Home-Bildschirm“ wählen. Dann startet die Lernlandkarte wie eine App.</p></div></li>
       </ol>
     </div>
-    <div class="card">
-      <h2>Für Eltern</h2>
-      <ul class="dots">
-        <li>Inhalte für die <b>1. bis 8. Schulstufe</b>, erstellt nach dem <b>aktuellen österreichischen Lehrplan</b> – gedacht als Begleitung für den häuslichen Unterricht und die Externistenprüfung.</li>
-        <li>Der Fortschritt wird <b>automatisch gespeichert</b> und ist auf jedem Gerät mit demselben Link da.</li>
-        <li>Schulstufe, Figur und Farbe kann das Kind selbst ändern; der Fortschritt bleibt je Schulstufe erhalten.</li>
-        <li>Unter „Für Eltern“ in der App: Prüfungsinfos, Schulbücher und Quellen.</li>
-        <li>Die Lernlandkarte ersetzt keine Prüfungsvorbereitung mit Schulbüchern – sie macht das Üben leichter und sichtbarer.</li>
-      </ul>
+    <div class="card form noprint">
+      <form class="anfrage" id="anfrage" name="mitmachen" method="POST" data-netlify="true" netlify-honeypot="bot-feld" novalidate>
+        <input type="hidden" name="form-name" value="mitmachen">
+        <h2>Lernlandkarte anfragen</h2>
+        <p class="muted">Kostenlos und ohne Werbung. Wir melden uns meist innerhalb von ein, zwei Tagen.</p>
+        <p class="hp"><label>Nicht ausfüllen <input name="bot-feld" tabindex="-1" autocomplete="off"></label></p>
+        <div class="row2">
+          <label>Vorname des Kindes<input name="vorname" required maxlength="40" autocomplete="off"></label>
+          <label>Schulstufe
+            <select name="schulstufe"><option value="">bitte wählen</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
+        </div>
+        <label>E-Mail-Adresse oder Telefonnummer <small>(eines Elternteils)</small><input name="kontakt" required maxlength="80" autocomplete="email"></label>
+        <label>Nachricht <small>(freiwillig)</small><textarea name="nachricht" maxlength="500"></textarea></label>
+        <label class="ok-box"><input type="checkbox" name="einverstanden" value="ja" required>
+          <span>Ich bin ein Elternteil und einverstanden, dass ihr mich wegen der Lernlandkarte kontaktiert. Die Angaben verwenden wir nur dafür.</span></label>
+        <button class="btn send" type="submit">Anfrage schicken</button>
+        <p class="msg" role="status" aria-live="polite"></p>
+      </form>
     </div>
+  </div>
+</section>
+
+<section aria-labelledby="eltern">
+  <div class="card">
+    <h2 id="eltern">Für Eltern</h2>
+    <ul class="dots">
+      <li>Inhalte für die <b>1. bis 8. Schulstufe</b>, erstellt nach dem <b>aktuellen österreichischen Lehrplan</b> – gedacht als Begleitung für den häuslichen Unterricht und die Externistenprüfung.</li>
+      <li>Der Fortschritt wird <b>automatisch gespeichert</b> und ist auf jedem Gerät mit demselben Link da.</li>
+      <li>Schulstufe, Figur und Farbe kann das Kind selbst ändern; der Fortschritt bleibt je Schulstufe erhalten.</li>
+      <li>Unter „Für Eltern“ in der App: Prüfungsinfos, Schulbücher und Quellen.</li>
+      <li>Die Lernlandkarte ersetzt keine Prüfungsvorbereitung mit Schulbüchern – sie macht das Üben leichter und sichtbarer.</li>
+    </ul>
   </div>
 </section>
 
@@ -197,6 +244,8 @@ footer{margin-top:40px;font-size:.9rem;color:var(--muted);text-align:center}
 
 <footer>Lernlandkarte · lernlandkarte-at.netlify.app</footer>
 </div>
+<script src="/anfrage.js"></script>
+<script>LK_ANFRAGE(document.getElementById('anfrage'));</script>
 <script src="/unterstuetzen.js"></script>
 <script>
 if (window.LK_BEITRAG && LK_BEITRAG.aktiv) {

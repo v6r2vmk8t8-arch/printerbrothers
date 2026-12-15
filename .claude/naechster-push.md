@@ -123,4 +123,7 @@ in main gemergt – **ein** Deploy statt vieler.
 - Admin: unter „Link & QR-Code“ → „Antwort an die Eltern schicken“: Kontakt einfügen (wird nicht gespeichert), fertiger Text mit Link, Buttons E-Mail öffnen (mailto), WhatsApp, SMS, Text kopieren.
 
 ## Nächster Sammel-Push
+- Startseite ohne Link → /vorstellen/ (Vorschau + Anfrageformular „Lernlandkarte anfragen“, Hinweis „Schon eine Lernlandkarte?“). Formular-Logik in anfrage.js (auch Einladungs-Gate). Vorschaubilder neu.
+- Freundschaftsquiz: Kinder direkt auf der Plattform einladen (alle aktiven Kinder sichtbar: Vorname, Avatar, Stufe – so gewünscht). Neue API GET /me/kinder, POST /me/freunde/<code>/einladen. Einladung erscheint oben auf der Startseite + Zahl am Freundschaftsquiz-Knopf.
+- Schrift: Fraunces (weich) für Überschriften, Nunito Sans für Text, statt Cinzel/Bricolage/Source Sans (App, Vorstellen, Admin).
 - (hier ergänzen)

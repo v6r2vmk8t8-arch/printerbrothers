@@ -11,6 +11,8 @@
 //   POST /api/lernen/me/freunde                 ← { stufe, fach, thema?, titel, fragen:[…] } → { code }
 //   GET  /api/lernen/me/freunde/<code>          → Quiz mit Fragen und Bestenliste
 //   POST /api/lernen/me/freunde/<code>/ergebnis ← { richtig, ms }  (nur der erste Versuch zählt)
+//   POST /api/lernen/me/freunde/<code>/einladen ← { an:[id,…] }  lädt andere Kinder direkt auf der Plattform ein
+//   GET  /api/lernen/me/kinder                  → [ {id,name,stufe,avatar} ] alle anderen Kinder (zum Einladen)
 //
 // Admin (/admin/, Header "x-admin-password" = Netlify-Variable LERN_ADMIN_PASSWORT, mind. 8 Zeichen):
 //   GET    /api/lernen/profile                  → [ profil + link + zusammenfassung ]
@@ -175,12 +177,15 @@ async function kid(req, rest) {
     return json({ profil: pub(p) });
   }
   if (rest === "/fortschritt") return progress(req, p);
-  if (rest === "/freunde" || rest.startsWith("/freunde/")) return freunde(req, p, rest.slice(8));
+  if (rest === "/freunde" || rest.startsWith("/freunde/")) return freunde(req, p, rest.slice(8), list);
+  if (rest === "/kinder" && req.method === "GET")
+    return json(list.filter((x) => x.aktiv && x.id !== p.id).map(pub).sort((a, b) => a.name.localeCompare(b.name, "de")));
   return json({ error: "Unbekannt." }, 404);
 }
 
 /* ---------- Freundschaftsquiz ----------
-   fq/<CODE>.json : { code, titel, stufe, fach, thema, von:{id,name,avatar}, createdAt, fragen:[…], erg:[{id,name,avatar,richtig,n,ms,at}] }
+   fq/<CODE>.json : { code, titel, stufe, fach, thema, von:{id,name,avatar}, createdAt, fragen:[…], erg:[{id,name,avatar,richtig,n,ms,at}],
+                      eingeladen:[{id,von,at}] (direkt auf der Plattform eingeladene Kinder, von = Name) }
    fq-p/<id>.json : { codes:[…] }  (die Quizze, die ein Kind erstellt oder mitgespielt hat) */
 const FQ_ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const FQ_CODE = /^[A-Z0-9]{6}$/;
@@ -220,10 +225,11 @@ function fqRangliste(q) {
 function fqKurz(q, p) {
   const r = fqRangliste(q), mein = q.erg.find((e) => e.id === p.id);
   return { code: q.code, titel: q.titel, stufe: q.stufe, fach: q.fach, n: q.fragen.length, von: q.von, createdAt: q.createdAt,
-    mitspieler: q.erg.length, gespielt: !!mein, platz: mein ? r.indexOf(mein) + 1 : null, fuehrend: r[0] ? { name: r[0].name, richtig: r[0].richtig } : null };
+    mitspieler: q.erg.length, gespielt: !!mein, platz: mein ? r.indexOf(mein) + 1 : null, fuehrend: r[0] ? { name: r[0].name, richtig: r[0].richtig } : null,
+    eingeladenVon: (!mein && (q.eingeladen || []).find((e) => e.id === p.id)?.von) || null };
 }
 
-async function freunde(req, p, rest) {
+async function freunde(req, p, rest, alle) {
   if (rest === "") {
     if (req.method === "GET") {
       const rec = (await store().get(fqListKey(p.id), { type: "json" })) || { codes: [] };
@@ -253,16 +259,35 @@ async function freunde(req, p, rest) {
     }
     return json({ error: "Unbekannte Aktion." }, 405);
   }
-  const m = rest.match(/^\/([A-Za-z0-9]{6})(\/ergebnis)?$/);
+  const m = rest.match(/^\/([A-Za-z0-9]{6})(\/ergebnis|\/einladen)?$/);
   if (!m) return json({ error: "Unbekannt." }, 404);
   const code = m[1].toUpperCase();
   if (!FQ_CODE.test(code)) return json({ error: "Unbekannt." }, 404);
   const q = await store().get(fqKey(code), { type: "json" });
   if (!q || fqAbgelaufen(q)) { await sleep(300); return json({ error: "Dieses Freundschaftsquiz gibt es nicht (mehr). Prüfe den Code." }, 404); }
   const antwort = () => ({ ...fqKurz(q, p), thema: q.thema, fragen: q.fragen, ich: p.id,
+    eingeladen: (q.eingeladen || []).map((e) => e.id), mitgespielt: q.erg.map((e) => e.id),
     rangliste: fqRangliste(q).map((e) => ({ name: e.name, avatar: e.avatar, richtig: e.richtig, n: e.n, ms: e.ms, ich: e.id === p.id })) });
   if (!m[2] && req.method === "GET") return json(antwort());
-  if (m[2] && req.method === "POST") {
+  if (m[2] === "/einladen" && req.method === "POST") {
+    const b = await req.json();
+    const ids = [...new Set(Array.isArray(b.an) ? b.an.map(String) : [])].slice(0, 50);
+    const ziel = ids.map((id) => alle.find((x) => x.id === id && x.aktiv && x.id !== p.id)).filter(Boolean);
+    if (!ziel.length) return json({ error: "Bitte mindestens ein Kind auswählen." }, 400);
+    q.eingeladen = q.eingeladen || [];
+    let neu = 0;
+    for (const k of ziel) {
+      if (q.eingeladen.some((e) => e.id === k.id) || q.erg.some((e) => e.id === k.id)) continue;
+      if (q.eingeladen.length >= 200) break;
+      q.eingeladen.push({ id: k.id, von: p.name, at: new Date().toISOString() });
+      await fqMerk(k.id, code);
+      neu++;
+    }
+    await store().setJSON(fqKey(code), q);
+    await fqMerk(p.id, code);
+    return json({ ...antwort(), neu });
+  }
+  if (m[2] === "/ergebnis" && req.method === "POST") {
     const b = await req.json();
     const n = q.fragen.length;
     const richtig = Math.max(0, Math.min(n, Math.floor(Number(b.richtig) || 0)));

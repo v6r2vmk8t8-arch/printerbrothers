@@ -233,6 +233,7 @@ function weiter(){
 function homeHtml(){
   const rg=rang(), w=weiter();
   let h='<h2>Willkommen, '+esc(PROFIL.name)+'!</h2>';
+  if(window.FQ && FQ.einlBox) h+=FQ.einlBox();
   if(w){
     const sub = w.rec ? 'Dein bestes Ergebnis: '+w.rec.best+' von '+(w.rec.n||10)+' – noch ein Versuch?' : 'Lernstoff lesen, üben, dann das Quiz.';
     h+='<button class="weiter" type="button" data-weiter="'+w.r.id+'" data-tb="'+w.b.id+'" style="--c:var(--c-'+w.r.id+')"><span class="tile">'+ic(w.r.id)+'</span>'+
