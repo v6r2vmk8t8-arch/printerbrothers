@@ -105,7 +105,7 @@ in main gemergt – **ein** Deploy statt vieler.
 - [x] **Freundschaftsquiz farblich abgehoben** (Rosa→Orange, eigener Balken im Quiz).
 - [x] **Vorstellen-Seite** `/vorstellen/` (druckbar) und **Instagram-Beitrag** in `lernlandkarte/marketing/instagram/`.
 - [x] **„Gefällt euch die Lernlandkarte?“** – freiwilliger Beitrag mit QR-Code und Kontodaten (App unter „Für Eltern“ + /vorstellen/).
-      Kontodaten fehlen noch → in `lernlandkarte/public/unterstuetzen.js` eintragen; bis dahin unsichtbar.
+      Kontodaten eingetragen (Bank Austria), mit Danke von Nathanael und Marlon.
 - **Reihenfolge beim Live-Stellen:** 1. Netlify-Seite `lernlandkarte-at` anlegen + `LERN_ADMIN_PASSWORT` setzen
   → 2. mergen (beide Seiten deployen) → 3. sofort im neuen Admin die Daten übernehmen.
 - (hier ergänzen)

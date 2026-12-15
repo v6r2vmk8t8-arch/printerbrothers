@@ -6,10 +6,11 @@
    Der QR-Code ist ein „Zahlen mit Code“-Code (EPC/GiroCode) für
    Banking-Apps; er wird im Browser erzeugt (kit/qrcode.min.js). */
 window.LK_BEITRAG = {
-  empfaenger: '',            // so wie er beim Konto steht, z. B. 'Maria Muster'
-  iban: '',                  // z. B. 'AT61 1904 3002 3457 3201'
-  bic: '',                   // optional
-  zweck: 'Lernlandkarte'     // Zahlungszweck
+  empfaenger: 'Matthias Habringer',   // so wie er beim Konto steht
+  iban: 'AT63 1200 0009 4355 4220',  // Bank Austria
+  bic: 'BKAUATWW',                   // optional
+  zweck: 'Lernlandkarte',    // Zahlungszweck
+  danke: 'Ein großes Danke auch von <b>Nathanael (12)</b> und <b>Marlon (8)</b> – den Köpfen hinter der Lernlandkarte, die sie mitentwickelt haben.'
 };
 
 (function () {
@@ -48,6 +49,7 @@ window.LK_BEITRAG = {
     '.lkb-copy{margin-top:10px;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:12px;border:1px solid color-mix(in oklab,var(--g) 55%,transparent);background:transparent;color:inherit;font:600 .92rem var(--body,system-ui);cursor:pointer}' +
     '.lkb-copy:hover{background:color-mix(in oklab,var(--g) 14%,transparent)}' +
     '.lkb-copy:focus-visible{outline:3px solid var(--g);outline-offset:2px}' +
+    '.lkb .lkb-danke{margin:14px 0 0;padding:12px 14px;border-radius:14px;background:color-mix(in oklab,var(--g) 10%,transparent);font-size:.96rem}' +
     '.lkb .lkb-hint{font-size:.86rem;color:var(--muted,#999);margin:12px 0 0}' +
     '@media (max-width:460px){.lkb-row{grid-template-columns:1fr}.lkb-qr{margin:0 auto}}' +
     '@media print{.lkb{border-color:#9AD5B4;background:#F2FBF6 !important}.lkb h3,.lkb .lkb-t{color:#157A46 !important}.lkb-copy{display:none}}';
@@ -63,6 +65,7 @@ window.LK_BEITRAG = {
       (B.bic ? '<dt>BIC</dt><dd>' + esc(String(B.bic).toUpperCase()) + '</dd>' : '') +
       (B.zweck ? '<dt>Zweck</dt><dd>' + esc(B.zweck) + '</dd>' : '') + '</dl>' +
       '<button class="lkb-copy" type="button" data-lkb-copy>IBAN kopieren</button></div></div>' +
+      (B.danke ? '<p class="lkb-danke">💚 ' + B.danke + '</p>' : '') +
       '<p class="lkb-hint">QR-Code mit der Banking-App scannen („Zahlen mit Code“) – Empfänger und IBAN sind dann schon ausgefüllt, den Betrag wählt ihr selbst. Freiwillig: Der Zugang bleibt für alle gleich.</p>' +
       '</div>';
   };
