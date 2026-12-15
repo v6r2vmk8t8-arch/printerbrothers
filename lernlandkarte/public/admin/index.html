@@ -39,6 +39,9 @@ input,select{font:inherit;padding:9px 11px;border-radius:10px;border:1px solid v
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:600}
 .toast.err{border-color:var(--bad);color:var(--bad)}
 .err{color:var(--bad);font-weight:600}
+.antwort{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.antwort summary{cursor:pointer;font-weight:700;color:var(--gold)}
+.antwort textarea{font:inherit;font-size:.92rem;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%;min-height:290px;resize:vertical}
 </style>
 </head>
 <body>
@@ -127,7 +130,55 @@ input,select{font:inherit;padding:9px 11px;border-radius:10px;border:1px solid v
     return '<div class="qr"><img alt="QR-Code für ' + esc(k.name) + '" data-qr="profile/' + encodeURIComponent(k.id) + '/qr"><div style="flex:1;min-width:220px;display:grid;gap:8px"><div class="link">' + esc(k.link) + '</div>' +
       '<div class="acts" style="margin:0"><button class="btn pri" type="button" data-a="copy">Link kopieren</button>' + (navigator.share ? '<button class="btn" type="button" data-a="share">Teilen</button>' : '') +
       '<button class="btn" type="button" data-a="block">' + (k.aktiv ? 'Link sperren' : 'Link freigeben') + '</button><button class="btn" type="button" data-a="regen">Neuen Link erzeugen</button></div>' +
-      '<p class="small muted">QR-Code mit dem Gerät des Kindes scannen und die Seite zum Home-Bildschirm hinzufügen.</p></div></div>';
+      '<p class="small muted">QR-Code mit dem Gerät des Kindes scannen und die Seite zum Home-Bildschirm hinzufügen.</p></div></div>' +
+      '<details class="antwort"' + (antwortOffen[k.id] ? ' open' : '') + '><summary>Antwort an die Eltern schicken</summary>' +
+      '<p class="small muted">Die E-Mail-Adresse oder Telefonnummer aus der Anfrage hier einfügen. Sie wird nicht gespeichert.</p>' +
+      '<label class="f">E-Mail oder Telefonnummer der Eltern<input data-kontakt autocomplete="off" value="' + esc(kontakt[k.id] || '') + '"></label>' +
+      '<label class="f">Text (kann geändert werden)<textarea data-text>' + esc(antwortText(k)) + '</textarea></label>' +
+      '<div class="acts"><button class="btn pri" type="button" data-a="mail">E-Mail öffnen</button><button class="btn" type="button" data-a="wa">WhatsApp</button><button class="btn" type="button" data-a="sms">SMS</button><button class="btn" type="button" data-a="copytext">Text kopieren</button></div>' +
+      '<p class="small muted">„E-Mail öffnen“ öffnet dein Mail-Programm mit Empfänger, Betreff und Text. Du musst nur noch auf Senden tippen.</p></details>';
+  }
+  /* ---------- Antwort an die Eltern ---------- */
+  var kontakt = {}, antwortOffen = {}, texte = {};
+  var BETREFF = function(k){ return 'Die Lernlandkarte für ' + k.name + ' ist bereit'; };
+  function antwortText(k){
+    if(texte[k.id]) return texte[k.id];
+    var st = (window.LERN_STUFEN || {})[k.stufe];
+    return 'Hallo!\n\nDanke für eure Anfrage. Die Lernlandkarte für ' + k.name + ' ist angelegt' + (st ? ' (' + st.titel + ')' : '') + '.\n\n' +
+      'Das ist der persönliche Link:\n' + k.link + '\n\n' +
+      'So geht es los:\n1. Den Link auf dem Gerät öffnen, mit dem ' + k.name + ' lernt (Tablet, Handy oder Computer).\n' +
+      '2. Am Tablet oder Handy „Zum Home-Bildschirm hinzufügen“ wählen. Dann ist die Karte wie eine App da.\n' +
+      '3. Der Fortschritt wird automatisch gespeichert.\n\n' +
+      'Bitte den Link nicht weitergeben. Er ist wie ein Schlüssel zur Karte von ' + k.name + '.\n\n' +
+      'Viel Spaß beim Lernen!\nNathanael und Marlon\nLernlandkarte';
+  }
+  function telNummer(t){
+    var d = t.replace(/[^\d+]/g, '');
+    if(d.indexOf('+') === 0) return d.slice(1);
+    if(d.indexOf('00') === 0) return d.slice(2);
+    if(d.indexOf('0') === 0) return '43' + d.slice(1);
+    return d;
+  }
+  $('list').addEventListener('input', function(e){
+    var c = e.target.closest('[data-id]'); if(!c) return;
+    if(e.target.hasAttribute('data-kontakt')) kontakt[c.dataset.id] = e.target.value;
+    if(e.target.hasAttribute('data-text')) texte[c.dataset.id] = e.target.value;
+  });
+  $('list').addEventListener('toggle', function(e){
+    var c = e.target.closest && e.target.closest('[data-id]'); if(c && e.target.classList.contains('antwort')) antwortOffen[c.dataset.id] = e.target.open;
+  }, true);
+  function antworten(k, wie){
+    var text = antwortText(k), an = (kontakt[k.id] || '').trim(), mail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(an);
+    if(wie === 'copytext') return navigator.clipboard.writeText(BETREFF(k) + '\n\n' + text).then(function(){ toast('Text kopiert ✓'); }, function(){ toast('Kopieren ging nicht', 1); });
+    if(wie === 'mail'){
+      if(an && !mail) return toast('Das ist keine E-Mail-Adresse. Für Nummern WhatsApp oder SMS nehmen.', 1);
+      location.href = 'mailto:' + encodeURIComponent(an).replace(/%40/g, '@') + '?subject=' + encodeURIComponent(BETREFF(k)) + '&body=' + encodeURIComponent(text);
+      return;
+    }
+    var nr = telNummer(an);
+    if(mail || nr.length < 6) return toast('Bitte zuerst eine Telefonnummer eintragen.', 1);
+    if(wie === 'wa') window.open('https://wa.me/' + nr + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
+    else location.href = 'sms:+' + nr + '?&body=' + encodeURIComponent(text);
   }
   /* QR-Code braucht das Passwort im Header: als Bild nachladen */
   new MutationObserver(function(){
@@ -182,7 +233,8 @@ input,select{font:inherit;padding:9px 11px;border-radius:10px;border:1px solid v
     else if(a === 'copy') navigator.clipboard.writeText(k.link).then(function(){ toast('Link kopiert ✓'); }, function(){ toast('Kopieren ging nicht', 1); });
     else if(a === 'share') navigator.share({ title: 'Lernlandkarte', text: 'Deine Lernlandkarte', url: k.link }).catch(function(){});
     else if(a === 'block') patch({ aktiv: !k.aktiv }, k.aktiv ? 'Link gesperrt' : 'Link freigegeben');
-    else if(a === 'regen'){ if(confirm('Neuen Link für ' + k.name + ' erzeugen? Der alte Link und QR-Code funktionieren dann nicht mehr.')) patch({ neuerLink: true }, 'Neuer Link erzeugt'); }
+    else if(a === 'mail' || a === 'wa' || a === 'sms' || a === 'copytext') antworten(k, a);
+    else if(a === 'regen'){ if(confirm('Neuen Link für ' + k.name + ' erzeugen? Der alte Link und QR-Code funktionieren dann nicht mehr.')){ delete texte[k.id]; patch({ neuerLink: true }, 'Neuer Link erzeugt'); } }
   });
 
   /* ---------- Umzug von Printer Brothers ---------- */
