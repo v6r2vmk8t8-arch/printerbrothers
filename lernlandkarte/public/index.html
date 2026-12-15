@@ -92,26 +92,38 @@ h1{font:700 clamp(1.9rem,5vw,2.9rem)/1.1 var(--magic);letter-spacing:-.005em;bac
 #map{display:block;width:100%;height:auto;overflow:visible}
 .gal{animation:galspin 80s linear infinite;transform-box:view-box}
 @keyframes galspin{to{transform:rotate(1turn)}}
-.gal .halo{fill:var(--c);opacity:.07;filter:url(#blur)}
-.gal .armw{fill:none;stroke:var(--c);stroke-width:12;stroke-linecap:round;opacity:.08}
-.gal .arm{fill:none;stroke:var(--c);stroke-width:2;stroke-linecap:round;opacity:.45}
-.gal .gs{fill:#fff;opacity:.8;animation:twinkle 2.2s ease-in-out infinite alternate}
-:root[data-theme="light"] .gal .gs{fill:var(--c)}
-:root[data-theme="light"] .gal .arm{opacity:.55}
+.gal .armw{fill:none;stroke:var(--c);stroke-width:16;stroke-linecap:round;opacity:.09}
+.gal .arm{fill:none;stroke:var(--c);stroke-width:4;stroke-linecap:round;opacity:.22}
+.gal .gd{fill:#fff}
+.gal .gd.c{fill:var(--c)}
+.gal .gs{fill:#fff;opacity:.9;animation:twinkle 2.2s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+:root[data-theme="light"] .gal .gs,:root[data-theme="light"] .gal .gd{fill:var(--c)}
+:root[data-theme="light"] .gal .arm{opacity:.35}
 .node{cursor:pointer;outline:none}
 .node .fl{animation:float 6s ease-in-out infinite;animation-delay:var(--dl,0s)}
 @keyframes float{50%{transform:translateY(-6px)}}
-.node .glow{fill:var(--c);opacity:.22;filter:url(#blur);transition:opacity .3s}
-.node:hover .glow,.node.sel .glow,.node:focus-visible .glow{opacity:.5}
-.node .under{fill:color-mix(in oklab,var(--c) 30%,var(--rock));opacity:.9}
-.node .land{fill:url(#landgrad);stroke:var(--c);stroke-width:2;transition:stroke-width .15s}
-.node .tint{fill:var(--c);opacity:.22;pointer-events:none}
-.node:hover .land,.node.sel .land{stroke-width:3.5}
+.node .glow{fill:var(--c);opacity:.16;filter:url(#blur);transition:opacity .3s}
+.node:hover .glow,.node.sel .glow,.node:focus-visible .glow{opacity:.38}
+.node .kern{opacity:.8;transition:opacity .3s}
+.node:hover .kern,.node.sel .kern{opacity:1}
+.node .lens{fill:none}
+.schweif{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:40}
+.node .nic{color:#fff;opacity:.92}
+:root[data-theme="light"] .node .nic{color:var(--c);opacity:1}
+/* Volle Galaxie leuchtet: goldene Aura pulsiert, Kern und Arme strahlen heller */
+.node .aura{animation:leuchten 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes leuchten{0%,100%{opacity:.7;transform:scale(.94)}50%{opacity:1;transform:scale(1.06)}}
+.node.full .glow{opacity:.45;fill:color-mix(in oklab,var(--c) 55%,#F6C744)}
+.node.full .kern{opacity:1}
+.node.full .arm{opacity:.5;stroke:color-mix(in oklab,var(--c) 60%,#FFE08A)}
+.node.full .armw{opacity:.2}
+.node.full .gd.c{fill:#FFE08A}
+:root[data-theme="light"] .node .aura{mix-blend-mode:multiply}
+.node .hit{fill:transparent;stroke:none}
+.node:focus-visible .hit{stroke:var(--gold);stroke-width:2;stroke-dasharray:4 6}
 .node .track{fill:none;stroke:rgb(var(--hi) / .1);stroke-width:5}
 .node .ring{fill:none;stroke:var(--gold);stroke-width:5;stroke-linecap:round;filter:drop-shadow(0 0 4px rgba(246,199,68,.8));transition:stroke-dasharray .8s ease}
 .node.full .ring{stroke:url(#fullgrad)}
-.node .nic{color:var(--c)}
-.node:focus-visible .land{stroke-width:4;stroke:var(--gold)}
 .node .crown{fill:var(--gold);filter:drop-shadow(0 0 6px rgba(246,199,68,.9));animation:pulse 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 .node .spark{fill:#fff;animation:twinkle 1.6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
 @keyframes pulse{50%{transform:scale(1.18)}}
