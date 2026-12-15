@@ -1,6 +1,6 @@
 /* Lernlandkarte – Start: Wer lernt hier? Dann die Inhalte der passenden Schulstufe laden.
-   Zugang für Kinder:  /lernen/#t=<persönlicher Schlüssel>   (der Schlüssel bleibt im Gerät gespeichert)
-   Zugang für Admin:   /lernen/?p=<profil-id>               (Admin-Passwort aus der Admin-Seite, sessionStorage "pbpw") */
+   Zugang für Kinder:  /#t=<persönlicher Schlüssel>   (der Schlüssel bleibt im Gerät gespeichert)
+   Zugang für Admin:   /?p=<profil-id>   (Admin-Passwort aus /admin/, sessionStorage "lkpw") */
 (function () {
   'use strict';
   var TOKEN_LS = 'lernkarte-schluessel', PROFIL_LS = 'lernkarte-profil';
@@ -67,7 +67,7 @@
     window.LERN_PROFIL = profil;
     window.LERN_STUFE = st;
     window.LERN_ZUGANG = zugang;
-    var files = ['kit/lernkit.js', 'kit/lerngrafik.js'].concat(st.dateien.map(function (f) { return 'stufen/' + st.nr + '/' + f; }), ['app.js', 'sync.js', 'freunde.js', 'profil.js']);
+    var files = ['kit/lernkit.js', 'kit/lerngrafik.js'].concat(st.dateien.map(function (f) { return 'stufen/' + st.nr + '/' + f; }), ['unterstuetzen.js', 'app.js', 'sync.js', 'freunde.js', 'profil.js', 'intro.js']);
     document.getElementById('loading').hidden = true;
     document.getElementById('app').hidden = false;
     loadScripts(files, function () {});
@@ -75,7 +75,7 @@
 
   var q = new URLSearchParams(location.search), hp = hashParams();
   var pid = q.get('p'), pw = '';
-  try { pw = sessionStorage.getItem('pbpw') || ''; } catch (e) {}
+  try { pw = sessionStorage.getItem('lkpw') || ''; } catch (e) {}
 
   /* ---------- Admin schaut sich ein Profil an ---------- */
   if (pid) {

@@ -79,7 +79,7 @@ in main gemergt – **ein** Deploy statt vieler.
   Eingetragen in `stufen/stufen.js` und `STUFEN` in `netlify/functions/lernen.mjs` (jetzt [1, 2, 3, 4, 5, 6]).
 - **Neue 5. Schulstufe (1. Klasse AHS / Mittelschule, Lehrplan 2023)**: Mathe, Deutsch, Englisch, Geografie, Biologie, Digitale Grundbildung, Kreativ & Praxis, Prüfung. Dateien `stufen/5/daten.js` und `lernstoff.js`.
 
-## Nächster Sammel-Push (nach PR #8)
+## Sammel-Push PR #9 – live seit 13.12.2026
 
 - **Neue 7. und 8. Schulstufe (3./4. Klasse Mittelschule / AHS)**, je mit Lernstoff, Übungen (mit Profi-Aufgaben) und 10 zufälligen Quizfragen pro Thema:
   - 7.: Mathe, Deutsch, Englisch, Geschichte, Geografie, Biologie, Physik, Digitale Grundbildung, Kreativ & Praxis, Prüfung.
@@ -95,3 +95,17 @@ in main gemergt – **ein** Deploy statt vieler.
   - Eine noch offene Seite der alten Stufe kann die neue Stufe nicht überschreiben.
   - Wenn der Admin die Schulstufe ändert, wird der Fortschritt genauso je Stufe getrennt.
 - Name bleibt „Lernlandkarte“.
+
+## Nächster Sammel-Push
+- [x] **Überschriften am Handy:** „Freundschaftsquiz“ ragte über den Rand der Karte. Lange Titel werden jetzt am Handy etwas kleiner und bei Bedarf getrennt („Freund-schaftsquiz“). Gilt für alle Überschriften im Fachbereich. Geprüft auf iPhone 13 und SE, hell und dunkel.
+- [x] **Eigene Netlify-Seite** https://lernlandkarte-at.netlify.app (Ordner `lernlandkarte/`, Base directory `lernlandkarte`).
+      Printer Brothers leitet `/lernen/…` dorthin weiter und baut bei Änderungen in `lernlandkarte/` nicht mehr neu.
+      Eigener Admin unter `/admin/` (Variable `LERN_ADMIN_PASSWORT`), Daten-Umzug per Knopf „Daten von Printer Brothers übernehmen“.
+- [x] **Einführung für neue Kinder** (5 Schritte, Knopf „?“ zum erneuten Ansehen), Startseite mit „Als Nächstes“ und „So funktioniert’s“.
+- [x] **Freundschaftsquiz farblich abgehoben** (Rosa→Orange, eigener Balken im Quiz).
+- [x] **Vorstellen-Seite** `/vorstellen/` (druckbar) und **Instagram-Beitrag** in `lernlandkarte/marketing/instagram/`.
+- [x] **„Gefällt euch die Lernlandkarte?“** – freiwilliger Beitrag mit QR-Code und Kontodaten (App unter „Für Eltern“ + /vorstellen/).
+      Kontodaten eingetragen (Bank Austria), mit Danke von Nathanael und Marlon.
+- **Reihenfolge beim Live-Stellen:** 1. Netlify-Seite `lernlandkarte-at` anlegen + `LERN_ADMIN_PASSWORT` setzen
+  → 2. mergen (beide Seiten deployen) → 3. sofort im neuen Admin die Daten übernehmen.
+- (hier ergänzen)

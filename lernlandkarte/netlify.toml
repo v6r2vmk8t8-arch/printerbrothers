@@ -1,0 +1,25 @@
+# Lernlandkarte – eigene Netlify-Seite (lernlandkarte-at.netlify.app)
+# In Netlify: Site aus demselben GitHub-Repository, "Base directory" = lernlandkarte, Branch main.
+# Variable LERN_ADMIN_PASSWORT (mind. 8 Zeichen) für /admin/ setzen.
+[build]
+  publish = "public"
+  command = "echo 'Keine Build-Schritte nötig'"
+  # Nur deployen, wenn sich etwas in diesem Ordner ändert (Printer-Brothers-Änderungen lösen hier nichts aus).
+  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- ."
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+# Kinderseiten: nicht in Suchmaschinen, Links nicht weitergeben
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    Referrer-Policy = "no-referrer"
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/admin/*"
+  [headers.values]
+    Cache-Control = "no-store"

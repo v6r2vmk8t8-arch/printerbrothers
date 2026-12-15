@@ -1,6 +1,6 @@
 /* Lernlandkarte – Freundschaftsquiz
    Ein Kind wählt Schulstufe, Fach (und optional ein Thema), die Fragen werden einmal gezogen und am Server gespeichert.
-   Freunde bekommen Code oder Link (/lernen/#q=CODE), spielen dieselben Fragen, danach gibt es eine Bestenliste.
+   Freunde bekommen Code oder Link (/#q=CODE), spielen dieselben Fragen, danach gibt es eine Bestenliste.
    Mitmachen kann jedes Kind mit eigenem Lernkarte-Profil (nicht in der Admin-Ansicht). */
 (function () {
   'use strict';
@@ -37,7 +37,7 @@
     render(); $('#panel').scrollIntoView({ block: 'start' });
   }
   function fehler(e) { fs.busy = false; fs.err = e.message || String(e); redraw(); }
-  function link(code) { return location.origin + '/lernen/#q=' + code; }
+  function link(code) { return location.origin + '/#q=' + code; }
   function zeit(ms) { var s = Math.round(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
   function stufeName(n) { var st = LERN_STUFEN[n]; return st ? st.titel : n + '. Schulstufe'; }
   function av(a, px) { return '<span class="fqav" style="width:' + px + 'px;height:' + px + 'px">' + (window.LERN_AVATAR ? LERN_AVATAR(a && a.figur, a && a.farbe) : '') + '</span>'; }
@@ -82,7 +82,7 @@
     var h = kopf('Freundschaftsquiz');
     h += '<p>Wähle Schulstufe und Fach, dann lädst du deine Freunde mit einem Code oder Link ein. Alle beantworten dieselben Fragen. Wer die meisten richtig hat, gewinnt – bei Gleichstand zählt die Zeit.</p>';
     h += '<div class="nextrow"><button class="go" type="button" data-fq="neu">' + ic('play') + 'Neues Freundschaftsquiz</button></div>';
-    h += '<h3>Einladungscode eingeben</h3><div class="numrow fqcode"><label class="sr" for="fqcode">Einladungscode</label><input id="fqcode" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="z. B. K7M2QX"><button class="go" type="button" data-fq="code">Mitspielen</button></div>';
+    h += '<h3>Einladungscode eingeben</h3><div class="numrow fqcode"><label class="sr" for="fqcode">Einladungscode</label><input id="fqcode" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7M2QX"><button class="go" type="button" data-fq="code">Mitspielen</button></div>';
     h += fehlerHtml();
     h += '<h3>Deine Freundschaftsquizze</h3>';
     if (!fs.liste) h += '<p class="muted">Wird geladen …</p>';

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Lernlandkarte – kurz vorgestellt</title>
+<meta name="theme-color" content="#0B0A22">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+:root{
+  --bg:#0B0A22; --surface:#16153A; --surface-2:#1F1E4A; --ink:#F1EEFB; --muted:#ABA8D0; --line:#34326E;
+  --gold:#F6C744; --gold-2:#FFE08A; --fq:#FF7AA2; --fq-2:#FFB86B; --fq-ink:#2A0E1C;
+  --c1:#8EA2FF; --c2:#F783AC; --c3:#3BC9DB; --c4:#69DB7C;
+  --display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
+  --magic:'Cinzel','Bricolage Grotesque',Georgia,serif;
+  --body:'Source Sans 3','Segoe UI',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:400 17px/1.6 var(--body);
+  background:radial-gradient(1200px 700px at 15% -10%,rgba(110,90,255,.28),transparent 60%),radial-gradient(900px 600px at 100% 10%,rgba(255,122,162,.14),transparent 60%),var(--bg);
+  padding:calc(24px + env(safe-area-inset-top,0px)) 18px calc(48px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:1080px;margin:0 auto}
+h1,h2,h3{margin:0;line-height:1.15;text-wrap:balance}
+h1{font:700 clamp(2.2rem,7vw,4rem)/1.05 var(--magic);letter-spacing:.02em;background:linear-gradient(180deg,#FFF6D6 10%,var(--gold) 60%,#D9A22B);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font:700 clamp(1.5rem,3.6vw,2.1rem)/1.15 var(--magic);margin-bottom:14px}
+h3{font:700 1.15rem/1.25 var(--display);margin-bottom:4px}
+p{margin:0 0 12px}
+.kick{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-2);font-weight:700;margin:0 0 10px}
+.muted{color:var(--muted)}
+.lead{font-size:clamp(1.08rem,2.2vw,1.25rem);color:#DCD8F5;max-width:52ch;margin:16px 0 22px}
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:36px;align-items:center;padding:12px 0 36px}
+.hero .shot{border-radius:18px;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 80px rgba(246,199,68,.1);width:100%;height:auto;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.chips li{font-size:.9rem;font-weight:600;padding:5px 12px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.05)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:14px;font:700 1rem var(--display);text-decoration:none;border:0;cursor:pointer;color:var(--bg);background:linear-gradient(180deg,var(--gold-2),var(--gold))}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:focus-visible{outline:3px solid var(--gold-2);outline-offset:3px}
+section{margin-top:34px}
+.card{background:linear-gradient(180deg,var(--surface-2),var(--surface));border:1px solid var(--line);border-radius:24px;padding:28px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.feat{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:18px;padding:18px}
+.feat i{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;margin-bottom:12px;color:var(--c);background:color-mix(in oklab,var(--c) 18%,transparent);border:1px solid color-mix(in oklab,var(--c) 50%,transparent)}
+.feat i svg{width:24px;height:24px}
+.feat p{font-size:.98rem;color:#D3CFEE;margin:0}
+.phones{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:6px}
+.phones figure{margin:0}
+.phones img{width:100%;height:auto;display:block;border-radius:22px;border:1px solid var(--line);box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.phones figcaption{font-size:.92rem;color:var(--muted);margin-top:8px;text-align:center}
+.fq{position:relative;overflow:hidden;border-color:color-mix(in oklab,var(--fq) 55%,var(--line));background:linear-gradient(160deg,color-mix(in oklab,var(--fq) 16%,var(--surface-2)),var(--surface) 60%)}
+.fq::before{content:"";position:absolute;inset:0 0 auto;height:5px;background:linear-gradient(90deg,var(--fq),var(--fq-2))}
+.fq h2{background:linear-gradient(90deg,var(--fq),var(--fq-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.fqgrid{display:grid;grid-template-columns:1fr 260px;gap:28px;align-items:center}
+.fqgrid img{width:100%;height:auto;border-radius:22px;border:1px solid var(--line)}
+ol.steps{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;gap:14px}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:start}
+ol.steps li::before{content:counter(s);display:grid;place-items:center;width:40px;height:40px;border-radius:12px;font:700 1.1rem var(--display);color:var(--fq-ink);background:linear-gradient(135deg,var(--fq),var(--fq-2))}
+ol.steps.gold li::before{color:var(--bg);background:linear-gradient(180deg,var(--gold-2),var(--gold))}
+ol.steps p{margin:0;color:#D3CFEE}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+ul.dots{margin:0;padding-left:1.1em}
+ul.dots li{margin-bottom:6px}
+ul.dots li::marker{color:var(--gold)}
+footer{margin-top:40px;font-size:.9rem;color:var(--muted);text-align:center}
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;gap:24px}
+  .grid4{grid-template-columns:1fr 1fr}
+  .phones{grid-template-columns:1fr 1fr}
+  .fqgrid{grid-template-columns:1fr}
+  .fqgrid img{max-width:260px;margin:0 auto}
+}
+@media (max-width:560px){
+  body{font-size:16px}
+  .card{padding:20px;border-radius:20px}
+  .grid4,.two{grid-template-columns:1fr}
+}
+/* Drucken: hell, kompakt, ohne Knöpfe */
+@media print{
+  @page{margin:14mm}
+  :root{--ink:#1B1838;--muted:#5D5A7A;--line:#D9D4C4;--surface:#fff;--surface-2:#fff}
+  html,body{background:#fff !important;color:var(--ink);font-size:11.5pt;padding:0}
+  h1{background:none;color:#8A6410;-webkit-text-fill-color:#8A6410}
+  .kick{color:#8A6410}
+  .lead,.feat p,ol.steps p{color:#333}
+  .btns,.noprint{display:none !important}
+  .hero{grid-template-columns:1fr 1fr;gap:20px;padding-bottom:10px}
+  .hero .shot,.phones img,.fqgrid img{box-shadow:none}
+  .card,.feat{break-inside:avoid;background:#fff !important}
+  .fq{background:#FFF5F8 !important}
+  .grid4{grid-template-columns:repeat(4,1fr)}
+  .phones{grid-template-columns:repeat(4,1fr)}
+  .fqgrid{grid-template-columns:1fr 180px}
+  .chips li{background:#fff}
+  section{margin-top:18px}
+  h2{break-after:avoid}
+  .fq h2{background:none;color:#C2255C;-webkit-text-fill-color:#C2255C}
+  .fq .kick{color:#C2255C !important}
+  section[aria-labelledby=ansicht]{break-inside:avoid}
+  .phones{max-width:150mm;margin:0 auto}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div>
+    <p class="kick">Lernen zu Hause · Volksschule bis Mittelschule</p>
+    <h1>Lernlandkarte</h1>
+    <p class="lead">Jedes Fach ist eine Galaxie. Kinder lesen den Lernstoff, üben und zeigen im Quiz, was sie schon können – Schritt für Schritt bis zur Prüfung, in ihrem eigenen Tempo.</p>
+    <ul class="chips" aria-label="Auf einen Blick">
+      <li>1. bis 8. Schulstufe</li><li>Nach aktuellem österreichischen Lehrplan</li><li>Handy, Tablet &amp; Computer</li><li>Ohne Werbung</li>
+    </ul>
+    <div class="btns">
+      <button class="btn" type="button" onclick="window.print()">Als PDF speichern oder drucken</button>
+      <a class="btn ghost" href="#mitmachen">So macht ihr mit</a>
+    </div>
+  </div>
+  <img class="shot" src="img/desktop.webp" width="1600" height="1000" alt="Die Lernlandkarte am Computer: acht Fächer als leuchtende Galaxien, rechts der Bereich „Als Nächstes“ und das Freundschaftsquiz.">
+</header>
+
+<section aria-labelledby="was">
+  <h2 id="was">Was steckt drin?</h2>
+  <div class="grid4">
+    <div class="feat" style="--c:var(--c1)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><ellipse cx="12" cy="12" rx="10" ry="4.5"/><path d="M12 2v2M12 20v2"/></svg></i>
+      <h3>Galaxien statt Hefte</h3><p>Mathe, Deutsch, Englisch, Sachfächer: jedes Fach eine Galaxie mit Themen. Die Reihenfolge wählt das Kind.</p></div>
+    <div class="feat" style="--c:var(--c3)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/></svg></i>
+      <h3>Lernstoff &amp; Übungen</h3><p>Kurze Erklärungen mit Beispielen, dann Übungen – die Lösungen lassen sich aufklappen.</p></div>
+    <div class="feat" style="--c:var(--gold)"><i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5L2.5 9.3l6.6-.8z"/></svg></i>
+      <h3>Quiz &amp; Ränge</h3><p>Ab 80 % richtig ist ein Thema geschafft. Jedes Mal kommen andere Fragen. Vom Funken bis zum Universum.</p></div>
+    <div class="feat" style="--c:var(--fq)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></i>
+      <h3>Freundschaftsquiz</h3><p>Freunde fordern sich gegenseitig heraus – alle bekommen dieselben Fragen, danach gibt es eine Bestenliste.</p></div>
+  </div>
+</section>
+
+<section aria-labelledby="ansicht">
+  <h2 id="ansicht">So sieht es am Handy aus</h2>
+  <div class="phones">
+    <figure><img src="img/intro.webp" width="585" height="1266" loading="lazy" alt="Begrüßung mit eigenem Avatar beim ersten Öffnen."><figcaption>Kurze Einführung beim ersten Mal</figcaption></figure>
+    <figure><img src="img/karte.webp" width="585" height="1266" loading="lazy" alt="Startseite mit Rang, Fortschrittsbalken und den Galaxien."><figcaption>Die eigene Karte mit Fortschritt</figcaption></figure>
+    <figure><img src="img/quiz.webp" width="585" height="1266" loading="lazy" alt="Eine Quizfrage aus Englisch mit vier Antworten."><figcaption>Quiz mit 10 Fragen</figcaption></figure>
+    <figure><img src="img/fq.webp" width="585" height="1266" loading="lazy" alt="Der Bereich Freundschaftsquiz in Rosa und Orange."><figcaption>Freundschaftsquiz</figcaption></figure>
+  </div>
+</section>
+
+<section aria-labelledby="fqh">
+  <div class="card fq">
+    <div class="fqgrid">
+      <div>
+        <p class="kick" style="color:var(--fq)">Gemeinsam lernen</p>
+        <h2 id="fqh">Das Freundschaftsquiz</h2>
+        <ol class="steps">
+          <li><div><h3>Quiz erstellen</h3><p>Auf <b>Freundschaftsquiz</b> tippen, Schulstufe, Fach und Anzahl der Fragen wählen.</p></div></li>
+          <li><div><h3>Freunde einladen</h3><p>Den Link teilen oder den 6-stelligen Code weitersagen, z. B. <b>K7M2QX</b>.</p></div></li>
+          <li><div><h3>Alle spielen dieselben Fragen</h3><p>Jede und jeder auf der eigenen Lernlandkarte. Nur der erste Versuch zählt.</p></div></li>
+          <li><div><h3>Bestenliste ansehen</h3><p>Wer die meisten richtig hat, gewinnt – bei Gleichstand zählt die Zeit. Danach kann man in Ruhe weiterüben.</p></div></li>
+        </ol>
+      </div>
+      <img src="img/fqneu.webp" width="585" height="1266" loading="lazy" alt="Neues Freundschaftsquiz: Schulstufe und Fach auswählen.">
+    </div>
+  </div>
+</section>
+
+<section id="mitmachen" aria-labelledby="mit">
+  <div class="two">
+    <div class="card">
+      <h2 id="mit">So macht ihr mit</h2>
+      <ol class="steps gold">
+        <li><div><h3>Bei uns melden</h3><p>Sagt uns Name und Schulstufe eures Kindes.</p></div></li>
+        <li><div><h3>Persönlichen Link bekommen</h3><p>Ihr bekommt einen Link oder QR-Code – kein Konto, keine E-Mail-Adresse, kein Passwort.</p></div></li>
+        <li><div><h3>Aufs Handy legen</h3><p>Link öffnen und „Zum Home-Bildschirm“ wählen. Dann startet die Lernlandkarte wie eine App.</p></div></li>
+      </ol>
+    </div>
+    <div class="card">
+      <h2>Für Eltern</h2>
+      <ul class="dots">
+        <li>Inhalte für die <b>1. bis 8. Schulstufe</b>, erstellt nach dem <b>aktuellen österreichischen Lehrplan</b> – gedacht als Begleitung für den häuslichen Unterricht und die Externistenprüfung.</li>
+        <li>Der Fortschritt wird <b>automatisch gespeichert</b> und ist auf jedem Gerät mit demselben Link da.</li>
+        <li>Schulstufe, Figur und Farbe kann das Kind selbst ändern; der Fortschritt bleibt je Schulstufe erhalten.</li>
+        <li>Unter „Für Eltern“ in der App: Prüfungsinfos, Schulbücher und Quellen.</li>
+        <li>Die Lernlandkarte ersetzt keine Prüfungsvorbereitung mit Schulbüchern – sie macht das Üben leichter und sichtbarer.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="unterstuetzen" aria-labelledby="ust" hidden>
+  <h2 id="ust">Gefällt euch die Lernlandkarte?</h2>
+  <div id="ustBox"></div>
+</section>
+
+<footer>Lernlandkarte · lernlandkarte-at.netlify.app</footer>
+</div>
+<script src="/unterstuetzen.js"></script>
+<script>
+if (window.LK_BEITRAG && LK_BEITRAG.aktiv) {
+  document.getElementById('ustBox').innerHTML = LK_BEITRAG.html(false);
+  document.getElementById('unterstuetzen').hidden = false;
+  LK_BEITRAG.mount(document.getElementById('unterstuetzen'));
+}
+</script>
+</body>
+</html>

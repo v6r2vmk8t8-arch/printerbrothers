@@ -221,15 +221,34 @@ function updateTop(){
 }
 
 /* ---------- Panel ---------- */
+/* Vorschlag „Als Nächstes“: angefangenes Fach zuerst, darin ein versuchtes oder das erste offene Thema */
+function weiter(){
+  const fs=DATA.filter(r => !r.orga).map(r => ({r:r, c:cnt(r)})).filter(x => x.c.d<x.c.t);
+  if(!fs.length) return null;
+  const an=fs.filter(x => x.c.d>0 || x.r.tb.some(b => done[qkey(x.r,b)])).sort((a,b) => b.c.d/b.c.t-a.c.d/a.c.t);
+  const f=(an[0]||fs[0]).r, offen=f.tb.filter(b => !(done[qkey(f,b)]||{}).passed);
+  const b=offen.find(b => done[qkey(f,b)]) || offen[0];
+  return {r:f, b:b, rec:done[qkey(f,b)]};
+}
 function homeHtml(){
-  const rg=rang();
-  return '<h2>Willkommen, '+esc(PROFIL.name)+'!</h2>'+
-  '<p>Jedes Fach ist eine eigene Galaxie in deinem Lern-Universum. Es gibt keine feste Reihenfolge – flieg einfach dorthin, wo du Lust hast. Tippe auf eine Galaxie, dann findest du Lernstoff, Übungen und Quizze. Ein Quiz hat 5 oder 10 Fragen, ab 80 % richtigen Antworten (4 von 5 oder 8 von 10) ist der Teilbereich geschafft und der goldene Ring um die Galaxie wächst. Ist der Ring voll, leuchtet sie mit einer Krone.</p>'+
-  (window.FQ ? FQ.homeBox() : '')+
+  const rg=rang(), w=weiter();
+  let h='<h2>Willkommen, '+esc(PROFIL.name)+'!</h2>';
+  if(w){
+    const sub = w.rec ? 'Dein bestes Ergebnis: '+w.rec.best+' von '+(w.rec.n||10)+' – noch ein Versuch?' : 'Lernstoff lesen, üben, dann das Quiz.';
+    h+='<button class="weiter" type="button" data-weiter="'+w.r.id+'" data-tb="'+w.b.id+'" style="--c:var(--c-'+w.r.id+')"><span class="tile">'+ic(w.r.id)+'</span>'+
+       '<span class="wtxt"><small>Als Nächstes</small><b>'+esc(w.r.name)+' · '+esc(w.b.title)+'</b><span>'+esc(sub)+'</span></span>'+ic('arrow-right')+'</button>';
+  } else h+='<div class="weiter fertig"><span class="tile">'+ic('star')+'</span><span class="wtxt"><b>Alle Quizze geschafft!</b><span>Du bist ein Universum. Wiederholen hält das Wissen frisch.</span></span></div>';
+  h+='<h3>So funktioniert’s</h3><ol class="steps">'+
+     '<li>'+ic('target')+'<span><b>Galaxie wählen</b>Jedes Fach ist eine Galaxie – die Reihenfolge bestimmst du.</span></li>'+
+     '<li>'+ic('book')+'<span><b>Lernen und üben</b>Lernstoff lesen, Übungen mit Lösungen machen.</span></li>'+
+     '<li>'+ic('star')+'<span><b>Quiz schaffen</b>Ab 80 % richtig ist ein Thema geschafft – der goldene Ring wächst.</span></li></ol>'+
+     '<button class="linkbtn" type="button" data-intro>'+ic('play')+'Einführung noch einmal ansehen</button>';
+  h+=(window.FQ ? FQ.homeBox() : '')+
   '<h3>Deine Ränge</h3>'+
   '<div class="ranks">'+RAENGE.map((r,k) => '<div class="rk'+(k<=rg.i?" on":"")+(k===rg.i?" cur":"")+'">'+rangIc(r.id)+'<b>'+r.n+'</b><span>'+(r.min>=1?"alles":Math.round(r.min*100)+" %")+'</span></div>').join("")+'</div>'+
   '<p class="small muted">Bei jedem Versuch kommen andere Fragen. Du kannst jedes Quiz so oft machen, wie du willst.</p>'+
-  (STUFE.info ? '<details class="fold"><summary>Für Eltern: Prüfung, Schulbücher und Quellen</summary>'+STUFE.info+'</details>' : '');
+  ((STUFE.info || (window.LK_BEITRAG && LK_BEITRAG.aktiv)) ? '<details class="fold"><summary>Für Eltern: Prüfung, Schulbücher'+(window.LK_BEITRAG && LK_BEITRAG.aktiv ? ', Quellen und Unterstützung' : ' und Quellen')+'</summary>'+(STUFE.info||'')+(window.LK_BEITRAG && LK_BEITRAG.aktiv ? LK_BEITRAG.html() : '')+'</details>' : '');
+  return h;
 }
 function regionHead(r,c,label){
   let h='<button class="back" type="button" data-back>'+ic('arrow-left')+'Alle Fächer</button>';
@@ -270,7 +289,7 @@ function quizHtml(){
   const qz=state.quiz, r=qz.fq?null:byId(qz.rid), b=r&&r.tb.find(x => x.id===qz.tid);
   if(qz.i>=qz.qs.length) return qz.fq ? FQ.resultHtml(qz) : resultHtml(qz,r,b);
   const q=qz.qs[qz.i];
-  let h='<div class="qhead"><button class="back" type="button" data-quit>'+ic('cross')+'Abbrechen</button><span class="muted small">'+(qz.fq?ic('trophy')+' '+esc(qz.fq.titel):esc(r.name)+' · '+esc(b.title))+'</span></div>';
+  let h=(qz.fq?'<span class="fqband">'+ic('trophy')+'Freundschaftsquiz'+(qz.uebung?' · Übung':'')+'</span>':'')+'<div class="qhead"><button class="back" type="button" data-quit>'+ic('cross')+'Abbrechen</button><span class="muted small">'+(qz.fq?ic('trophy')+' '+esc(qz.fq.titel):esc(r.name)+' · '+esc(b.title))+'</span></div>';
   h+='<div class="dots" aria-hidden="true">'+qz.qs.map((_,k) => '<span class="dot'+(k<qz.res.length?(qz.res[k].ok?" ok":" bad"):(k===qz.i?" cur":""))+'"></span>').join("")+'</div>';
   h+='<p class="muted small" style="margin-top:8px">Frage '+(qz.i+1)+' von '+qz.qs.length+'</p>';
   if(qz.txt) h+='<div class="passage">'+esc(qz.txt)+'</div>';
@@ -340,6 +359,9 @@ function drawPanel(anim){
   else if(state.view==="lern"){ p.style.setProperty("--c","var(--c-"+state.region+")"); const r=byId(state.region); p.innerHTML=lernHtml(r, r.tb.find(x => x.id===state.lernTb)); }
   else if(state.view==="search"){ p.style.setProperty("--c","var(--accent)"); p.innerHTML=searchHtml(state.q); }
   else { p.style.setProperty("--c","var(--accent)"); p.innerHTML=homeHtml(); }
+  const fq = state.view==="freund" || (state.view==="quiz" && state.quiz && state.quiz.fq);
+  p.classList.toggle("fqmode", !!fq);
+  if(fq) p.style.setProperty("--c","var(--fq)");
   const key=state.view+"|"+state.region+"|"+(state.lernTb||"")+"|"+(state.quiz?state.quiz.i:"")+"|"+(window.FQ?FQ.key():"");
   if(anim!==false && key!==lastPanelKey){ p.classList.remove("enter"); void p.offsetWidth; p.classList.add("enter"); }
   lastPanelKey=key;
@@ -375,6 +397,8 @@ $("#mapwrap").addEventListener("keydown", e => { if(e.key==="Enter"||e.key===" "
 $("#panel").addEventListener("click", e => {
   const t=e.target;
   if(t.closest("[data-back]")){ home(); return; }
+  const wt=t.closest("[data-weiter]"); if(wt){ go(wt.dataset.weiter, wt.dataset.tb); return; }
+  if(t.closest("[data-intro]")){ if(window.LK_INTRO) LK_INTRO.open(); return; }
   if(t.closest("[data-quit]")){ if(state.quiz && state.quiz.fq){ FQ.back(); return; } go(state.quiz?state.quiz.rid:state.region); return; }
   const ln=t.closest("[data-lern]"); if(ln){ if(ln.dataset.r) state.region=ln.dataset.r; state.view="lern"; state.lernTb=ln.dataset.lern; state.quiz=null; setRoute(state.region); render(); $("#panel").scrollIntoView({block:"start"}); return; }
   const st=t.closest("[data-start]"); if(st){ startQuiz(state.region,st.dataset.start); return; }
