@@ -96,7 +96,7 @@ in main gemergt – **ein** Deploy statt vieler.
   - Wenn der Admin die Schulstufe ändert, wird der Fortschritt genauso je Stufe getrennt.
 - Name bleibt „Lernlandkarte“.
 
-## Nächster Sammel-Push
+## Sammel-Push PR #10 – live seit 15.12.2026 (lernlandkarte-at.netlify.app, Daten übernommen)
 - [x] **Überschriften am Handy:** „Freundschaftsquiz“ ragte über den Rand der Karte. Lange Titel werden jetzt am Handy etwas kleiner und bei Bedarf getrennt („Freund-schaftsquiz“). Gilt für alle Überschriften im Fachbereich. Geprüft auf iPhone 13 und SE, hell und dunkel.
 - [x] **Eigene Netlify-Seite** https://lernlandkarte-at.netlify.app (Ordner `lernlandkarte/`, Base directory `lernlandkarte`).
       Printer Brothers leitet `/lernen/…` dorthin weiter und baut bei Änderungen in `lernlandkarte/` nicht mehr neu.
@@ -108,4 +108,8 @@ in main gemergt – **ein** Deploy statt vieler.
       Kontodaten eingetragen (Bank Austria), mit Danke von Nathanael und Marlon.
 - **Reihenfolge beim Live-Stellen:** 1. Netlify-Seite `lernlandkarte-at` anlegen + `LERN_ADMIN_PASSWORT` setzen
   → 2. mergen (beide Seiten deployen) → 3. sofort im neuen Admin die Daten übernehmen.
+- (hier ergänzen)
+
+## Nächster Sammel-Push
+- [x] `lernlandkarte/netlify.toml`: ersten Build nie überspringen (beim Merge von PR #10 wurde der Build abgebrochen, manuell neu gestartet)
 - (hier ergänzen)
