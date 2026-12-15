@@ -69,7 +69,6 @@ in main gemergt – **ein** Deploy statt vieler.
       frei verteilt, keine Reihenfolge); höchster Rang heißt jetzt „Universum“. sync.js robuster bei leerer Antwort.
 
 ## Weitere Wünsche
-- (hier ergänzen)
 
 ## Nächster Sammel-Push (nach PR #7)
 
@@ -108,12 +107,13 @@ in main gemergt – **ein** Deploy statt vieler.
       Kontodaten eingetragen (Bank Austria), mit Danke von Nathanael und Marlon.
 - **Reihenfolge beim Live-Stellen:** 1. Netlify-Seite `lernlandkarte-at` anlegen + `LERN_ADMIN_PASSWORT` setzen
   → 2. mergen (beide Seiten deployen) → 3. sofort im neuen Admin die Daten übernehmen.
-- (hier ergänzen)
 
-## Nächster Sammel-Push
+## Sammel-Push PR #11 – live seit 15.12.2026
 - [x] `lernlandkarte/netlify.toml`: ersten Build nie überspringen (beim Merge von PR #10 wurde der Build abgebrochen, manuell neu gestartet)
 - [x] **Brüche wie Formeln:** `3/4` und `2 1/3` werden in Quizfragen, Antworten, Erklärungen und im Lernstoff automatisch gestapelt dargestellt (alle Stufen geprüft, Ausnahmen: Takt, Jahreszahlen, Einheiten). Neu: Buchstaben-Brüche `{s/t}` im Lernstoff.
 - [x] **Admin-Ansicht:** Klick auf den Avatar ändert jetzt auch dort Figur, Farbe und Schulstufe (über die Admin-Schnittstelle, Fortschritt bleibt je Stufe).
 - [x] Mehr Platz unten (App, Vorstellen-Seite, Admin), damit Netlifys „Powered by Netlify“-Hinweis (Gratis-Tarif, nicht abschaltbar) nichts verdeckt.
 - [x] **Physik-Formeln als Bruch** (7./8. Schulstufe: v = s/t, t = s/v, p = F/A, P = W/t, I = U/R, R = U/I) im Lernstoff, in Quiz-Erklärungen, Antworten und „Das solltest du können“; Formel bricht nicht mehr um. Mathe behält den Doppelpunkt.
+
+## Nächster Sammel-Push
 - (hier ergänzen)
