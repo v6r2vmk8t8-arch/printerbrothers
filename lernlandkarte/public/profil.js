@@ -1,10 +1,12 @@
 /* Lernlandkarte – „Mein Profil“: Klick auf den Avatar oben links.
    Das Kind wählt Figur, Farbe und Schulstufe (PATCH /api/lernen/me). Der Name bleibt (nur im Admin änderbar).
+   In der Admin-Ansicht (/?p=<id>) geht dasselbe über PATCH /api/lernen/profile/<id>.
    Fortschritt gehört zur Schulstufe: Beim Wechsel legt der Server den bisherigen beiseite und holt ihn beim
    Zurückwechseln wieder. Nicht in der Admin-Ansicht (dort ändert man das Profil im Admin-Bereich). */
 (function () {
   'use strict';
-  if (!window.LERN_ZUGANG || LERN_ZUGANG.admin || !window.LERN_AVATAR) return;
+  if (!window.LERN_ZUGANG || !window.LERN_AVATAR) return;
+  var ADMIN = !!LERN_ZUGANG.admin;   // Admin-Ansicht (/?p=<id>): speichert über die Admin-Schnittstelle
 
   var css = document.createElement('style');
   css.textContent =
@@ -111,9 +113,10 @@
     // Vor einem Stufenwechsel den aktuellen Fortschritt sicher hochladen, damit er bei der alten Stufe bleibt
     var vorher = neueStufe ? req(LERN_ZUGANG.url, 'PUT', done, { 'x-lern-stufe': String(STUFE.nr) }) : Promise.resolve();
     vorher.then(function () {
-      return req('/api/lernen/me', 'PATCH', { avatar: { figur: wahl.figur, farbe: wahl.farbe }, stufe: wahl.stufe });
+      return req(ADMIN ? '/api/lernen/profile/' + encodeURIComponent(PROFIL.id) : '/api/lernen/me', 'PATCH', { avatar: { figur: wahl.figur, farbe: wahl.farbe }, stufe: wahl.stufe });
     }).then(function (j) {
-      try { localStorage.setItem('lernkarte-profil', JSON.stringify(j.profil)); } catch (x) {}
+      j = { profil: j.profil || j };
+      if (!ADMIN) { try { localStorage.setItem('lernkarte-profil', JSON.stringify(j.profil)); } catch (x) {} }
       if (neueStufe) {
         try { localStorage.removeItem(LS + ':unsynced'); } catch (x) {}
         location.reload();
