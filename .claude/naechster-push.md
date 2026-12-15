@@ -70,7 +70,7 @@ in main gemergt – **ein** Deploy statt vieler.
 
 ## Weitere Wünsche
 
-- [x] Universum: Galaxien sehen jetzt wie Spiralgalaxien aus (heller Kern, drei Sternenarme aus vielen kleinen Sternen),
+- [x] (live mit PR #17, 15.12.) Universum: Galaxien sehen jetzt wie Spiralgalaxien aus (heller Kern, drei Sternenarme aus vielen kleinen Sternen),
       volle Galaxien leuchten mit pulsierender goldener Aura; Sternschweif hinter dem Mauszeiger über der Karte
       (Canvas, nur bei Bewegung aktiv, aus bei „weniger Bewegung“). Dateien: lernlandkarte/public/app.js, index.html
 
