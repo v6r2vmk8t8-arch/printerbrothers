@@ -11,22 +11,22 @@ const pm = b => b<0 ? " − "+(-b) : " + "+b;
 
 /* Gleichungen und Formeln */
 const g8GlgKl = () => { const x=ri(-6,10), a=ri(2,6), b=ri(-8,8)||3, c=ri(1,9); return NUM("Löse: "+a+"(x"+pm(b)+") − "+c+" = "+neg(a*(x+b)-c), x, "Klammer auflösen: "+a+"x"+pm(a*b)+" − "+c+" = "+neg(a*(x+b)-c)+", dann umformen."); };
-const g8Bruch = () => { const a=ri(2,6), m=ri(-4,9), b=ri(-6,9); return NUM("Löse: x/"+a+pm(b)+" = "+neg(m+b), a*m, (b<0?"+ "+(-b):"− "+b)+" auf beiden Seiten → x/"+a+" = "+neg(m)+", dann · "+a+"."); };
+const g8Bruch = () => { const a=ri(2,6), m=ri(-4,9), b=ri(-6,9); return NUM("Löse: {x/"+a+"}"+pm(b)+" = "+neg(m+b), a*m, (b<0?"+ "+(-b):"− "+b)+" auf beiden Seiten → {x/"+a+"} = "+neg(m)+", dann · "+a+"."); };
 const g8Alter = () => { const b=ri(3,12), k=ri(2,4); return NUM("Lea ist "+k+"-mal so alt wie ihr Bruder. Zusammen sind sie "+(b*(k+1))+" Jahre alt. Wie alt ist der Bruder?", b, "x + "+k+"x = "+(b*(k+1))+" → "+(k+1)+"x = "+(b*(k+1))+".", "Jahre"); };
 const FORMELN = [
- ["A = a · b nach b umformen","b = A : a",["b = A · a","b = a : A","b = A − a"]],
- ["u = 2a + 2b nach a umformen","a = (u − 2b) : 2",["a = u − 2b","a = (u + 2b) : 2","a = 2(u − b)"]],
- ["v = s : t nach t umformen","t = s : v",["t = s · v","t = v : s","t = v − s"]],
- ["U = R · I nach I umformen","I = U : R",["I = U · R","I = R : U","I = U − R"]],
- ["F = m · g nach m umformen","m = F : g",["m = F · g","m = g : F","m = F − g"]],
- ["A = (a + c) · h : 2 nach h umformen","h = 2A : (a + c)",["h = A : (a + c)","h = 2A − (a + c)","h = A · 2 · (a + c)"]],
- ["y = kx + d nach x umformen","x = (y − d) : k",["x = y : k − d","x = (y + d) : k","x = k(y − d)"]],
- ["V = a · b · h nach h umformen","h = V : (a · b)",["h = V · a · b","h = V − a − b","h = (a · b) : V"]]];
+ ["A = a · b nach b umformen","b = {A/a}",["b = A · a","b = {a/A}","b = A − a"]],
+ ["u = 2a + 2b nach a umformen","a = {u − 2b/2}",["a = u − 2b","a = {u + 2b/2}","a = 2(u − b)"]],
+ ["v = {s/t} nach t umformen","t = {s/v}",["t = s · v","t = {v/s}","t = v − s"]],
+ ["U = R · I nach I umformen","I = {U/R}",["I = U · R","I = {R/U}","I = U − R"]],
+ ["F = m · g nach m umformen","m = {F/g}",["m = F · g","m = {g/F}","m = F − g"]],
+ ["A = {(a + c) · h/2} nach h umformen","h = {2A/a + c}",["h = {A/a + c}","h = 2A − (a + c)","h = A · 2 · (a + c)"]],
+ ["y = kx + d nach x umformen","x = {y − d/k}",["x = {y/k} − d","x = {y + d/k}","x = k(y − d)"]],
+ ["V = a · b · h nach h umformen","h = {V/a · b}",["h = V · a · b","h = V − a − b","h = {a · b/V}"]]];
 const g8Formel = () => { const f=pick(FORMELN); return MC(f[0]+":", f[1], f[2], "Umkehroperation auf beiden Seiten: "+f[1]+"."); };
 
 /* Lineare Funktionen */
 const g8FWert = () => { const k=ri(-5,5)||2, d=ri(-9,9), x=ri(-4,6); return NUM("f(x) = "+lin(k,d)+". Berechne f("+neg(x)+").", k*x+d, "Für x den Wert "+neg(x)+" einsetzen: "+neg(k)+" · "+kl(x)+pm(d)+"."); };
-const g8Steig = () => { const x1=ri(-3,2), dx=ri(1,4), k=ri(-4,5)||1, y1=ri(-5,5); return NUM("Eine Gerade geht durch P("+neg(x1)+" | "+neg(y1)+") und Q("+neg(x1+dx)+" | "+neg(y1+k*dx)+"). Wie groß ist die Steigung k?", k, "k = Δy : Δx = "+neg(k*dx)+" : "+dx+"."); };
+const g8Steig = () => { const x1=ri(-3,2), dx=ri(1,4), k=ri(-4,5)||1, y1=ri(-5,5); return NUM("Eine Gerade geht durch P("+neg(x1)+" | "+neg(y1)+") und Q("+neg(x1+dx)+" | "+neg(y1+k*dx)+"). Wie groß ist die Steigung k?", k, "k = {Δy/Δx} = "+neg(k*dx)+" : "+dx+"."); };
 const g8Null = () => { const k=pick([1,2,3,4,5,-1,-2,-3]), x0=ri(-6,6); return NUM("Wo schneidet f(x) = "+lin(k,-k*x0)+" die x-Achse? x = ?", x0, "Nullstelle: "+lin(k,-k*x0)+" = 0 setzen und lösen."); };
 const g8Lage = () => { const k=ri(1,4), d=ri(-6,6)||2; return MCL("Welche Gerade ist steigend und schneidet die y-Achse bei "+neg(d)+"?", "y = "+lin(k,d), ["y = "+lin(-k,d), "y = "+lin(k,-d), "y = "+lin(-k,-d), "y = "+lin(d,k)], "k > 0 heißt steigend, d ist der Schnittpunkt mit der y-Achse."); };
 
@@ -67,14 +67,14 @@ const g8Ring = () => { const r=ri(2,8), R=r+ri(1,6); return DEC("Kreisring: R = 
 
 /* Körper */
 const g8Zyl = () => { const r=ri(1,10), h=ri(2,20); return DEC("Zylinder: r = "+r+" cm, h = "+h+" cm. Volumen? "+PI, r2(r*r*3.14*h), "V = r² · π · h = "+(r*r)+" · 3,14 · "+h+".", "cm³"); };
-const g8Kegel = () => { const r=ri(1,9), h=3*ri(1,6); return DEC("Kegel: r = "+r+" cm, h = "+h+" cm. Volumen? "+PI, r2(r*r*3.14*h/3), "V = r² · π · h : 3.", "cm³"); };
-const g8Pyr = () => { const a=ri(2,12), h=3*ri(1,6); return NUM("Quadratische Pyramide: a = "+a+" cm, h = "+h+" cm. Volumen?", a*a*h/3, "V = a² · h : 3 = "+(a*a)+" · "+h+" : 3.", "cm³"); };
+const g8Kegel = () => { const r=ri(1,9), h=3*ri(1,6); return DEC("Kegel: r = "+r+" cm, h = "+h+" cm. Volumen? "+PI, r2(r*r*3.14*h/3), "V = {r² · π · h/3}.", "cm³"); };
+const g8Pyr = () => { const a=ri(2,12), h=3*ri(1,6); return NUM("Quadratische Pyramide: a = "+a+" cm, h = "+h+" cm. Volumen?", a*a*h/3, "V = {a² · h/3} = "+(a*a)+" · "+h+" : 3.", "cm³"); };
 const g8Kugel = () => { const r=pick([3,6,9]); return DEC("Kugel mit r = "+r+" cm. Volumen? "+PI, r2(4*r*r*r*3.14/3), "V = 4/3 · r³ · π = 4/3 · "+(r*r*r)+" · 3,14.", "cm³"); };
 const g8Liter = () => { const a=ri(2,10)*10, b=ri(2,10)*10, c=ri(1,5)*10; return NUM("Ein Aquarium ist "+a+" cm lang, "+b+" cm breit und "+c+" cm hoch. Wie viele Liter passen hinein?", a*b*c/1000, "1 Liter = 1 dm³ = 1 000 cm³.", "l"); };
 
 /* Wahrscheinlichkeit und Statistik */
 const WUERFEL = [["eine 6","1/6"],["eine gerade Zahl","1/2"],["eine Zahl größer als 4","1/3"],["höchstens eine 2","1/3"],["eine Primzahl (2, 3 oder 5)","1/2"],["keine 6","5/6"],["eine Zahl kleiner als 5","2/3"]];
-const g8Wuerfel = () => { const w=pick(WUERFEL); return MCL("Wie groß ist die Wahrscheinlichkeit, mit einem Würfel "+w[0]+" zu würfeln?", w[1], ["1/6","1/3","1/2","2/3","5/6"], "Günstige Ergebnisse : mögliche Ergebnisse (6)."); };
+const g8Wuerfel = () => { const w=pick(WUERFEL); return MCL("Wie groß ist die Wahrscheinlichkeit, mit einem Würfel "+w[0]+" zu würfeln?", w[1], ["1/6","1/3","1/2","2/3","5/6"], "{Günstige Ergebnisse/mögliche Ergebnisse} (6)."); };
 const fr = (a,b) => { const g=gcd(a,b); return (a/g)+"/"+(b/g); };
 const g8Urne = () => { const r=ri(1,8), b=ri(1,8); return MCL("In einer Schachtel sind "+r+" rote und "+b+" blaue Kugeln. Wie groß ist die Wahrscheinlichkeit, blind eine rote zu ziehen?", fr(r,r+b), [fr(b,r+b), r+"/"+b, fr(1,r+b), fr(r,r+b+1)], r+" günstige von "+(r+b)+" möglichen: "+r+"/"+(r+b)+"."); };
 const g8ZZ = () => { const K=ri(1,20)*1000, p=pick([2,4,5]); return DEC(fmt(K)+" € werden 2 Jahre lang mit "+p+" % verzinst (Zinseszins, ohne Steuer). Wie hoch ist das Kapital danach?", r2(K*(1+p/100)*(1+p/100)), "K · 1,0"+p+" · 1,0"+p+".", "€"); };
@@ -315,7 +315,7 @@ const g8Ohm = () => { const R=ri(2,20)*5, I=ri(1,6), k=ri(0,2);
   if(k===0) return NUM("Ein Widerstand von "+R+" Ω, Stromstärke "+I+" A. Wie groß ist die Spannung?", R*I, "U = R · I.", "V");
   if(k===1) return NUM("Spannung "+(R*I)+" V, Widerstand "+R+" Ω. Wie groß ist die Stromstärke?", I, "I = {U/R}.", "A");
   return NUM("Spannung "+(R*I)+" V, Stromstärke "+I+" A. Wie groß ist der Widerstand?", R, "R = {U/I}.", "Ω"); };
-const g8PUI = () => { const I=pick([2,4,5,10]); return Math.random()<.5 ? NUM("Ein Gerät an 230 V braucht "+I+" A. Wie groß ist die Leistung?", 230*I, "P = U · I.", "W") : NUM("Ein Gerät mit "+(230*I)+" W hängt an 230 V. Welche Stromstärke fließt?", I, "I = P : U.", "A"); };
+const g8PUI = () => { const I=pick([2,4,5,10]); return Math.random()<.5 ? NUM("Ein Gerät an 230 V braucht "+I+" A. Wie groß ist die Leistung?", 230*I, "P = U · I.", "W") : NUM("Ein Gerät mit "+(230*I)+" W hängt an 230 V. Welche Stromstärke fließt?", I, "I = {P/U}.", "A"); };
 const g8Reihe = () => { const a=ri(1,20)*5, b=ri(1,20)*5; return Math.random()<.6 ? NUM("Zwei Widerstände "+a+" Ω und "+b+" Ω sind in Reihe geschaltet. Gesamtwiderstand?", a+b, "Reihenschaltung: R = R₁ + R₂.", "Ω") : NUM("Zwei gleiche Widerstände von je "+(2*a)+" Ω sind parallel geschaltet. Gesamtwiderstand?", a, "Zwei gleiche parallel: halber Widerstand.", "Ω"); };
 const g8kWh = () => { const P=pick([100,200,500,1000,2000]), t=pick([2,3,5,10]); return DEC("Ein Gerät mit "+P+" W läuft "+t+" Stunden. Wie viele kWh verbraucht es?", dzk(P*t/1000), "E = P · t = "+P+" W · "+t+" h = "+(P*t)+" Wh.", "kWh"); };
 const g8Halb = () => { const N=pick([800,1600,3200,6400]), n=ri(1,4), T=pick([5,8,10,30]); return NUM("Ein radioaktiver Stoff hat eine Halbwertszeit von "+T+" Tagen. Anfangs sind "+fmt(N)+" Kerne vorhanden. Wie viele sind nach "+(n*T)+" Tagen noch übrig?", N/Math.pow(2,n), n+"-mal halbieren.", ""); };
@@ -524,7 +524,7 @@ const DATA = [
 {id:"mathe", name:"Mathematik", short:["Mathematik"], hours:"4 Wochenstunden", level:true, note:NOTE, books:[],
  tb:[
   {id:"gleichungen", title:"Gleichungen und Formeln", items:["Gleichungen mit Klammern und Brüchen","Textgleichungen aufstellen","Formeln umformen","Probe machen"],
-   tip:"Formeln aus Physik (v = s : t, U = R · I) nach jeder Größe umformen üben.", pool:[g8GlgKl, g8Bruch, g8Alter, g8Formel]},
+   tip:"Formeln aus Physik (v = {s/t}, U = R · I) nach jeder Größe umformen üben.", pool:[g8GlgKl, g8Bruch, g8Alter, g8Formel]},
   {id:"funktionen", title:"Lineare Funktionen", items:["Funktionsgleichung y = kx + d","Steigung k und Abschnitt d","Graphen zeichnen und ablesen","Nullstelle berechnen"],
    tip:"Den Handytarif (Grundgebühr + Preis pro GB) als Funktion aufschreiben und zeichnen.", pool:[g8FWert, g8Steig, g8Null, g8Lage]},
   {id:"potenzen", title:"Potenzen und Wurzeln", items:["Potenzen mit natürlichen und negativen Hochzahlen","Rechenregeln für Potenzen","Gleitkommadarstellung (wissenschaftliche Schreibweise)","Quadratwurzeln"],
@@ -533,7 +533,7 @@ const DATA = [
    tip:"Die binomische Formel mit Quadraten auf Karopapier zeichnen: (a + b)².", pool:[g8Binom, g8Kopf, g8Fakt, g8Ausm]},
   {id:"kreis", title:"Kreis", items:["Umfang u = 2 · r · π = d · π","Flächeninhalt A = r² · π","Kreisring und Kreisteile","Sachaufgaben"],
    tip:"Den Umfang einer Dose mit einer Schnur messen und durch den Durchmesser dividieren – das ergibt etwa π.", pool:[g8KU, g8KA, g8KD, g8Ring]},
-  {id:"koerper", title:"Körper", items:["Zylinder: V = r² · π · h","Kegel und Pyramide: V = G · h : 3","Kugel: V = 4/3 · r³ · π","Oberfläche, Liter und cm³"],
+  {id:"koerper", title:"Körper", items:["Zylinder: V = r² · π · h","Kegel und Pyramide: V = {G · h/3}","Kugel: V = 4/3 · r³ · π","Oberfläche, Liter und cm³"],
    tip:"Gläser, Dosen und Eistüten im Haushalt vermessen und das Volumen berechnen.", pool:[g8Zyl, g8Kegel, g8Pyr, g8Kugel, g8Liter]},
   {id:"statistik", title:"Wahrscheinlichkeit und Statistik", items:["Wahrscheinlichkeit als Anteil","Zufallsexperimente (Würfel, Münze, Urne)","Prozent: Wachstum und Abnahme","Zinseszins"],
    tip:"100-mal würfeln, die Sechser zählen und mit 1/6 vergleichen.", pool:[g8Wuerfel, g8Urne, g8ZZ, g8Faktor, g8Mittel]}

@@ -38,7 +38,7 @@
 <li class="plus">Ein L-förmiger Garten: ein Rechteck von 12 m mal 8 m, bei dem eine Ecke von 4 m mal 3 m fehlt. Berechne Flächeninhalt und Umfang. || Fläche: 12 · 8 = 96 m², minus 4 · 3 = 12 m² → <b>84 m²</b>.<br>Umfang: Die fehlende Ecke ändert ihn nicht – die zwei inneren Kanten sind zusammen genauso lang wie die fehlenden: 2 · (12 + 8) = <b>40 m</b></li>
 <li class="plus">In einem gleichschenkeligen Dreieck ist der Winkel an der Spitze 40°. Wie groß sind die beiden Basiswinkel? || 180° − 40° = 140°, die Basiswinkel sind gleich groß: 140° : 2 = <b>70°</b></li>
 <li class="plus">Ein Rechteck hat einen Flächeninhalt von 72 cm² und ist 9 cm lang. Wie groß ist der Umfang? || Breite: 72 : 9 = 8 cm. Umfang: 2 · (9 + 8) = <b>34 cm</b></li>
-<li class="plus">Ein Dreieck hat die Grundlinie 9 cm und den Flächeninhalt 27 cm². Wie hoch ist es? || A = g · h : 2 → 27 = 9 · h : 2 → 9 · h = 54 → <b>h = 6 cm</b></li>
+<li class="plus">Ein Dreieck hat die Grundlinie 9 cm und den Flächeninhalt 27 cm². Wie hoch ist es? || A = {g · h/2} → 27 = {9 · h/2} → 9 · h = 54 → <b>h = 6 cm</b></li>
 <li class="plus">Ein Quadrat und ein Rechteck von 12 cm mal 3 cm haben denselben Flächeninhalt. Vergleiche die Umfänge. || Fläche 36 cm² → Quadratseite 6 cm, Umfang <b>24 cm</b>. Rechteck: 2 · (12 + 3) = <b>30 cm</b>. Gleiche Fläche heißt nicht gleicher Umfang!</li>
 `);
   add('mathe.ganze', `

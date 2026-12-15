@@ -20,11 +20,11 @@ const g7Text = () => { const x=ri(5,30), a=ri(2,5), b=ri(3,20); return NUM("Wenn
 
 /* Prozent und Zinsen */
 const g7PW = () => { const p=pick([5,10,12,15,20,25,30,40,50,75]), G=ri(2,40)*20; return DEC(p+" % von "+fmt(G)+" = ?", dzk(G*p/100), G+" · "+p+" : 100."); };
-const g7PS = () => { let G,p; do{ G=pick([20,40,50,80,120,200,400,500]); p=pick([5,10,15,20,25,40,60,75]); }while((G*p)%100); return NUM((G*p/100)+" von "+G+" sind wie viel Prozent?", p, "Anteil : Grundwert · 100 = "+(G*p/100)+" : "+G+" · 100.", "%"); };
+const g7PS = () => { let G,p; do{ G=pick([20,40,50,80,120,200,400,500]); p=pick([5,10,15,20,25,40,60,75]); }while((G*p)%100); return NUM((G*p/100)+" von "+G+" sind wie viel Prozent?", p, "{Anteil/Grundwert} · 100 = "+(G*p/100)+" : "+G+" · 100.", "%"); };
 const g7GW = () => { const p=pick([10,20,25,50]), W=ri(2,30)*5; return NUM(W+" sind "+p+" % – wie groß ist der Grundwert?", W*100/p, W+" : "+p+" · 100."); };
 const g7Rabatt = () => { const pr=ri(4,40)*5, p=pick([10,20,25,30,50]); return DEC("Eine Jacke kostet "+pr+" €. Es gibt "+p+" % Rabatt. Wie viel kostet sie jetzt?", dzk(pr*(100-p)/100), pr+" € · "+(100-p)+" %.", "€"); };
 const g7MwSt = () => { const n=ri(5,60)*10; return DEC("Ein Gerät kostet ohne Mehrwertsteuer "+n+" €. In Österreich kommen 20 % USt dazu. Wie viel kostet es mit Steuer?", dzk(n*1.2), n+" · 1,2.", "€"); };
-const g7Zins = () => { const K=ri(2,50)*100, p=pick([1,2,3,4,5]); return DEC(fmt(K)+" € werden ein Jahr lang mit "+p+" % verzinst. Wie viel Zinsen bekommt man (ohne Steuer)?", dzk(K*p/100), "Z = K · p / 100.", "€"); };
+const g7Zins = () => { const K=ri(2,50)*100, p=pick([1,2,3,4,5]); return DEC(fmt(K)+" € werden ein Jahr lang mit "+p+" % verzinst. Wie viel Zinsen bekommt man (ohne Steuer)?", dzk(K*p/100), "Z = {K · p/100}.", "€"); };
 
 /* Proportionalität */
 const g7Direkt = () => { const n=ri(2,9), p=ri(2,12), m=ri(3,15); return NUM(n+" Hefte kosten "+(n*p)+" €. Wie viel kosten "+m+" Hefte?", m*p, "Direkt proportional: 1 Heft kostet "+p+" €, also "+m+" · "+p+".", "€"); };
@@ -33,10 +33,10 @@ const g7Welche = () => { const t=pick([["Anzahl der Brötchen und Preis","direkt
 const g7Massstab = () => { const m=pick([25000,50000,100000,200000]), cm=ri(2,12); return DEC("Karte 1 : "+fmt(m)+": "+cm+" cm entsprechen wie vielen km?", dzk(cm*m/100000), cm+" · "+fmt(m)+" cm = "+fmt(cm*m)+" cm.", "km"); };
 
 /* Flächen */
-const g7Dreieck = () => { const g=ri(3,16), h=ri(2,12)*2; return NUM("Dreieck: g = "+g+" cm, h = "+h+" cm. Flächeninhalt?", g*h/2, "A = g · h : 2.", "cm²"); };
+const g7Dreieck = () => { const g=ri(3,16), h=ri(2,12)*2; return NUM("Dreieck: g = "+g+" cm, h = "+h+" cm. Flächeninhalt?", g*h/2, "A = {g · h/2}.", "cm²"); };
 const g7Parallelogramm = () => { const a=ri(3,15), h=ri(2,12); return NUM("Parallelogramm: a = "+a+" cm, h = "+h+" cm. Flächeninhalt?", a*h, "A = a · hₐ.", "cm²"); };
-const g7Trapez = () => { const a=ri(6,16), c=ri(2,a-2), h=ri(2,10)*2; return NUM("Trapez: a = "+a+" cm, c = "+c+" cm, h = "+h+" cm. Flächeninhalt?", (a+c)*h/2, "A = (a + c) · h : 2.", "cm²"); };
-const g7Raute = () => { const e=ri(3,14)*2, f=ri(2,12); return NUM("Raute: e = "+e+" cm, f = "+f+" cm. Flächeninhalt?", e*f/2, "A = e · f : 2.", "cm²"); };
+const g7Trapez = () => { const a=ri(6,16), c=ri(2,a-2), h=ri(2,10)*2; return NUM("Trapez: a = "+a+" cm, c = "+c+" cm, h = "+h+" cm. Flächeninhalt?", (a+c)*h/2, "A = {(a + c) · h/2}.", "cm²"); };
+const g7Raute = () => { const e=ri(3,14)*2, f=ri(2,12); return NUM("Raute: e = "+e+" cm, f = "+f+" cm. Flächeninhalt?", e*f/2, "A = {e · f/2}.", "cm²"); };
 const g7Winkel = () => { const a=ri(20,90), b=ri(20,160-a); return Math.random()<.6 ? NUM("Im Dreieck sind α = "+a+"° und β = "+b+"°. Wie groß ist γ?", 180-a-b, "Winkelsumme im Dreieck: 180°.", "°") : NUM("Im Viereck sind drei Winkel "+a+"°, "+b+"° und 90°. Wie groß ist der vierte?", 270-a-b, "Winkelsumme im Viereck: 360°.", "°"); };
 
 /* Pythagoras und Prismen */
