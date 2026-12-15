@@ -127,9 +127,11 @@ in main gemergt – **ein** Deploy statt vieler.
 - Freundschaftsquiz: Kinder direkt auf der Plattform einladen (alle aktiven Kinder sichtbar: Vorname, Avatar, Stufe – so gewünscht). Neue API GET /me/kinder, POST /me/freunde/<code>/einladen. Einladung erscheint oben auf der Startseite + Zahl am Freundschaftsquiz-Knopf.
 - Schrift: Fraunces (weich) für Überschriften, Nunito Sans für Text, statt Cinzel/Bricolage/Source Sans (App, Vorstellen, Admin).
 
-## Nächster Sammel-Push
+## PR #15 (live): Lerntricks-Galaxie, Bewegungspausen, Freundschaftsquiz im Admin
 - Vorstellseite: Knopf „Als PDF speichern“ entfernt.
 - Spezialgalaxie „Lerntricks“ (stufen/lerntricks.js): Lernmethoden für alle Stufen (Gehirn, Abfragen, Lernkartei, Merktricks, Gedächtnispalast, Vokabeln, Rechentricks, Konzentration, Lesen, Mindmap, Prüfung, Bewegung) – ohne Quiz, mit Lesen + Abhaken
 - Bewegungspausen (bewegung.js): nach 15 (VS) / 20 (MS) Min aktiver Lernzeit, nie mitten im Quiz; Countdown mit Avatar, „Andere Übung“, „In 5 Minuten“; Chip auf der Startseite; Einstellung unter „Für Eltern“
 - Admin-Ansicht (/?p=<id>): Freundschaftsquiz und Bewegungspausen jetzt auch dort, im Namen des geöffneten Kindes (neue Admin-Routen /profile/<id>/freunde… und /kinder)
+
+## Nächster Sammel-Push
 - (hier ergänzen)
