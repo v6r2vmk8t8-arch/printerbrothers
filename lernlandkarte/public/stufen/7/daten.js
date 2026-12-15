@@ -282,12 +282,12 @@ const B7_GES = [
 /* ================= PHYSIK ================= */
 const g7Speed = () => { const k=ri(0,2);
   if(k===0){ const v=pick([30,40,50,60,80,100,120]), t=pick([2,3,4]); return NUM("Ein Auto fährt "+t+" h lang mit "+v+" km/h. Wie weit kommt es?", v*t, "s = v · t.", "km"); }
-  if(k===1){ const t=pick([2,3,4,5]), v=pick([15,20,25,60,80]); return NUM("Ein Zug fährt "+(v*t)+" km in "+t+" h. Durchschnittsgeschwindigkeit?", v, "v = s : t.", "km/h"); }
+  if(k===1){ const t=pick([2,3,4,5]), v=pick([15,20,25,60,80]); return NUM("Ein Zug fährt "+(v*t)+" km in "+t+" h. Durchschnittsgeschwindigkeit?", v, "v = {s/t}.", "km/h"); }
   const ms=pick([5,10,15,20,25,30]); return NUM(ms+" m/s sind wie viele km/h?", Math.round(ms*36)/10, "m/s · 3,6 = km/h.", "km/h"); };
 const g7Gewicht = () => { const m=ri(2,90); return NUM("Welche Gewichtskraft hat ein Körper mit "+m+" kg auf der Erde (g ≈ 10 N/kg)?", m*10, "F = m · g.", "N"); };
 const g7Hebel = () => { const F1=pick([10,20,30,40,50]), a1=pick([2,3,4,6]), a2=pick([1,2,3].filter(x => (F1*a1)%x===0 && x<a1)); return NUM("Hebel: "+F1+" N wirken "+a1+" m vom Drehpunkt. Welche Kraft muss "+a2+" m auf der anderen Seite wirken, damit Gleichgewicht herrscht?", F1*a1/a2, "Hebelgesetz: F₁ · a₁ = F₂ · a₂.", "N"); };
-const g7Druck = () => { const F=pick([100,200,400,600,800,1000]), A=pick([2,4,5,10]); return NUM("Eine Kraft von "+F+" N wirkt auf "+A+" cm². Wie groß ist der Druck in N/cm²?", F/A, "p = F : A.", "N/cm²"); };
-const g7Leistung = () => { const W=pick([600,1200,1800,3000,6000]), t=pick([2,3,5,10,60]); return NUM("Eine Arbeit von "+W+" J wird in "+t+" s verrichtet. Wie groß ist die Leistung?", W/t, "P = W : t.", "W"); };
+const g7Druck = () => { const F=pick([100,200,400,600,800,1000]), A=pick([2,4,5,10]); return NUM("Eine Kraft von "+F+" N wirkt auf "+A+" cm². Wie groß ist der Druck in N/cm²?", F/A, "p = {F/A}.", "N/cm²"); };
+const g7Leistung = () => { const W=pick([600,1200,1800,3000,6000]), t=pick([2,3,5,10,60]); return NUM("Eine Arbeit von "+W+" J wird in "+t+" s verrichtet. Wie groß ist die Leistung?", W/t, "P = {W/t}.", "W"); };
 const P7_KRAFT = [
  ["In welcher Einheit misst man Kraft?","Newton (N)",["Kilogramm (kg)","Joule (J)","Watt (W)"]],
  ["Was ist der Unterschied zwischen Masse und Gewichtskraft?","Masse (kg) ist überall gleich, die Gewichtskraft (N) hängt vom Ort ab.",["Es gibt keinen.","Masse ändert sich am Mond.","Gewichtskraft misst man in Metern."]],
@@ -480,7 +480,7 @@ const DATA = [
 {id:"physik", name:"Physik", short:["Physik"], hours:"1–2 Wochenstunden", note:NOTE, books:[],
  tb:[
   T("kraft", "Kräfte und Druck", ["Kraft, Masse, Gewichtskraft","Trägheit und Reibung","Hebel und schiefe Ebene","Druck und Auftrieb"], "Mit einem Lineal und Münzen das Hebelgesetz ausprobieren.", P7_KRAFT, [g7Gewicht, g7Hebel, g7Druck]),
-  {id:"bewegung", title:"Bewegung und Leistung", items:["Geschwindigkeit v = s : t","Umrechnen m/s und km/h","Arbeit und Leistung"], tip:"Mit Handy-Stoppuhr die eigene Laufgeschwindigkeit messen.", pool:[g7Speed, g7Gewicht, g7Hebel, g7Druck, g7Leistung]},
+  {id:"bewegung", title:"Bewegung und Leistung", items:["Geschwindigkeit v = {s/t}","Umrechnen m/s und km/h","Arbeit und Leistung"], tip:"Mit Handy-Stoppuhr die eigene Laufgeschwindigkeit messen.", pool:[g7Speed, g7Gewicht, g7Hebel, g7Druck, g7Leistung]},
   T("energie", "Energie und Wärme", ["Energieformen und Umwandlung","Energieerhaltung","Erneuerbare Energie","Wärmeleitung, Strömung, Strahlung"], "Zu Hause Geräte nach ihrer Leistung (Watt) ordnen.", P7_ENERGIE, [g7Leistung])
  ]},
 {id:"digital", name:"Digitale Grundbildung", short:["Digitale","Grundbildung"], hours:"1 Wochenstunde", note:NOTE, books:[],

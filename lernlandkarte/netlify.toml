@@ -5,7 +5,8 @@
   publish = "public"
   command = "echo 'Keine Build-Schritte nötig'"
   # Nur deployen, wenn sich etwas in diesem Ordner ändert (Printer-Brothers-Änderungen lösen hier nichts aus).
-  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- ."
+  # Beim ersten Build (kein Vergleich möglich) immer bauen, sonst nur bei Änderungen in lernlandkarte/
+  ignore = "[ -n \"$CACHED_COMMIT_REF\" ] && [ \"$CACHED_COMMIT_REF\" != \"$COMMIT_REF\" ] && git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- ."
 
 [functions]
   directory = "netlify/functions"

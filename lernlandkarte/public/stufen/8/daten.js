@@ -313,8 +313,8 @@ const B8_OEKO = [
 /* ================= PHYSIK ================= */
 const g8Ohm = () => { const R=ri(2,20)*5, I=ri(1,6), k=ri(0,2);
   if(k===0) return NUM("Ein Widerstand von "+R+" Ω, Stromstärke "+I+" A. Wie groß ist die Spannung?", R*I, "U = R · I.", "V");
-  if(k===1) return NUM("Spannung "+(R*I)+" V, Widerstand "+R+" Ω. Wie groß ist die Stromstärke?", I, "I = U : R.", "A");
-  return NUM("Spannung "+(R*I)+" V, Stromstärke "+I+" A. Wie groß ist der Widerstand?", R, "R = U : I.", "Ω"); };
+  if(k===1) return NUM("Spannung "+(R*I)+" V, Widerstand "+R+" Ω. Wie groß ist die Stromstärke?", I, "I = {U/R}.", "A");
+  return NUM("Spannung "+(R*I)+" V, Stromstärke "+I+" A. Wie groß ist der Widerstand?", R, "R = {U/I}.", "Ω"); };
 const g8PUI = () => { const I=pick([2,4,5,10]); return Math.random()<.5 ? NUM("Ein Gerät an 230 V braucht "+I+" A. Wie groß ist die Leistung?", 230*I, "P = U · I.", "W") : NUM("Ein Gerät mit "+(230*I)+" W hängt an 230 V. Welche Stromstärke fließt?", I, "I = P : U.", "A"); };
 const g8Reihe = () => { const a=ri(1,20)*5, b=ri(1,20)*5; return Math.random()<.6 ? NUM("Zwei Widerstände "+a+" Ω und "+b+" Ω sind in Reihe geschaltet. Gesamtwiderstand?", a+b, "Reihenschaltung: R = R₁ + R₂.", "Ω") : NUM("Zwei gleiche Widerstände von je "+(2*a)+" Ω sind parallel geschaltet. Gesamtwiderstand?", a, "Zwei gleiche parallel: halber Widerstand.", "Ω"); };
 const g8kWh = () => { const P=pick([100,200,500,1000,2000]), t=pick([2,3,5,10]); return DEC("Ein Gerät mit "+P+" W läuft "+t+" Stunden. Wie viele kWh verbraucht es?", dzk(P*t/1000), "E = P · t = "+P+" W · "+t+" h = "+(P*t)+" Wh.", "kWh"); };
@@ -322,7 +322,7 @@ const g8Halb = () => { const N=pick([800,1600,3200,6400]), n=ri(1,4), T=pick([5,
 const P8_ELEK = [
  ["In welcher Einheit misst man die Spannung?","Volt (V)",["Ampere (A)","Ohm (Ω)","Watt (W)"]],
  ["In welcher Einheit misst man die Stromstärke?","Ampere (A)",["Volt (V)","Ohm (Ω)","Joule (J)"]],
- ["Wie lautet das ohmsche Gesetz?","U = R · I",["P = m · g","E = m · c","v = s : t"]],
+ ["Wie lautet das ohmsche Gesetz?","U = R · I",["P = m · g","E = m · c","v = {s/t}"]],
  ["Wie hoch ist die Netzspannung in österreichischen Steckdosen?","230 V",["12 V","110 V","1 000 V"]],
  ["Was passiert in einer Reihenschaltung, wenn ein Lämpchen kaputtgeht?","Alle gehen aus.",["Die anderen leuchten heller weiter.","Nichts.","Die Batterie lädt sich auf."]],
  ["Warum sind Haushaltsgeräte parallel geschaltet?","Jedes Gerät bekommt die volle Spannung und kann einzeln geschaltet werden.",["weil es billiger ist","damit alle gleichzeitig ausgehen","weil es Vorschrift für Lampen ist"]],
