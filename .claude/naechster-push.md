@@ -70,7 +70,7 @@ in main gemergt – **ein** Deploy statt vieler.
 
 ## Weitere Wünsche
 
-- [ ] (noch nicht live) „Gefällt euch die Lernlandkarte?“ sichtbar auf der Startseite der App (nicht mehr unter „Für Eltern“ eingeklappt)
+- [x] (live mit PR #19, 15.12.) „Gefällt euch die Lernlandkarte?“ sichtbar auf der Startseite der App (nicht mehr unter „Für Eltern“ eingeklappt)
       und unten in „Prüfung & Organisation“; darunter neue Zeile für Ideen/Verbesserungsvorschläge (+ freiwillige E-Mail),
       verschickt über Netlify Forms, Formular „ideen“ (mit Absender Name + Schulstufe). Nach dem Deploy in Netlify prüfen,
       dass die E-Mail-Benachrichtigung auch für „ideen“ gilt (Forms → Form notifications).
