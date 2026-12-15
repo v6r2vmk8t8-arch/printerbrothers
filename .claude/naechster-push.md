@@ -128,4 +128,5 @@ in main gemergt – **ein** Deploy statt vieler.
 - Schrift: Fraunces (weich) für Überschriften, Nunito Sans für Text, statt Cinzel/Bricolage/Source Sans (App, Vorstellen, Admin).
 
 ## Nächster Sammel-Push
+- Vorstellseite: Knopf „Als PDF speichern“ entfernt.
 - (hier ergänzen)
