@@ -72,7 +72,7 @@ window.LK_BEITRAG = {
   B.html = function (ueberschrift) {
     return '<div class="lkb">' +
       (ueberschrift === false ? '' : '<p class="lkb-t" role="heading" aria-level="3">Gefällt euch die Lernlandkarte?</p>') +
-      '<p>Die Lernlandkarte ist kostenlos und bleibt es. Wenn sie euch geholfen hat oder die Prüfung gut gelaufen ist, freuen wir uns über einen <b>freiwilligen Beitrag</b> in beliebiger Höhe. Damit bezahlen wir die Website und neue Lerninhalte.</p>' +
+      '<p>Die Lernlandkarte ist kostenlos und bleibt es. Wenn sie euch geholfen hat oder die Prüfung gut gelaufen ist, könnt ihr uns mit einem <b>freiwilligen Beitrag</b> in beliebiger Höhe helfen. Wir freuen uns über <b>jeden Euro</b>, der das Projekt weiter unterstützt – damit bezahlen wir die Website und neue Lerninhalte.</p>' +
       '<div class="lkb-row"><div class="lkb-qr" data-lkb-qr role="img" aria-label="QR-Code zum Bezahlen mit der Banking-App"><small>QR-Code wird geladen …</small></div>' +
       '<div><dl><dt>Empfänger</dt><dd>' + esc(B.empfaenger) + '</dd><dt>IBAN</dt><dd class="lkb-iban">' + esc(ibanSchoen) + '</dd>' +
       (B.bic ? '<dt>BIC</dt><dd>' + esc(String(B.bic).toUpperCase()) + '</dd>' : '') +
