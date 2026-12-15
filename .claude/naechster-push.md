@@ -119,6 +119,11 @@ in main gemergt – **ein** Deploy statt vieler.
 - Mathe-Formeln als Brüche (Stufe 6–8): Flächen (Dreieck, Trapez, Raute), Prozent/Zinsen, Formeln umformen (Quiz-Antworten), {x/4}-Gleichungen, Körper (Pyramide/Kegel), Steigung k, Wahrscheinlichkeit; Physik I = P/U. Reine Zahlenrechnungen (24 : 8) bleiben mit „:“. Formel-Markup {Z/N} erlaubt jetzt Klammern, +, −, π, Wörter.
 - Startbildschirm ohne Link: Formular „Noch keine Lernlandkarte?“ (Vorname, Schulstufe, E-Mail/Telefon, Nachricht, Einverständnis) über Netlify Forms, Formularname „mitmachen“. NACH dem Deploy in Netlify (lernlandkarte-at): Forms → Formularerkennung aktivieren (falls aus, dann neu deployen) → Form notifications → E-Mail an Nathanaels Adresse.
 
-## Nächster Sammel-Push
+## PR #13 (live): Antwort an die Eltern
 - Admin: unter „Link & QR-Code“ → „Antwort an die Eltern schicken“: Kontakt einfügen (wird nicht gespeichert), fertiger Text mit Link, Buttons E-Mail öffnen (mailto), WhatsApp, SMS, Text kopieren.
+
+## Nächster Sammel-Push
+- Startseite ohne Link → /vorstellen/ (Vorschau + Anfrageformular „Lernlandkarte anfragen“, Hinweis „Schon eine Lernlandkarte?“). Formular-Logik in anfrage.js (auch Einladungs-Gate). Vorschaubilder neu.
+- Freundschaftsquiz: Kinder direkt auf der Plattform einladen (alle aktiven Kinder sichtbar: Vorname, Avatar, Stufe – so gewünscht). Neue API GET /me/kinder, POST /me/freunde/<code>/einladen. Einladung erscheint oben auf der Startseite + Zahl am Freundschaftsquiz-Knopf.
+- Schrift: Fraunces (weich) für Überschriften, Nunito Sans für Text, statt Cinzel/Bricolage/Source Sans (App, Vorstellen, Admin).
 - (hier ergänzen)

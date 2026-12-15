@@ -15,13 +15,13 @@
 
   var API = '/api/lernen/me/freunde', EINL = 'lernkarte-einladung';
   var stufen = Object.keys(window.LERN_STUFEN || {}).map(Number).filter(function (n) { return LERN_STUFEN[n].bereit; });
-  var fs = { mode: 'liste', liste: null, quiz: null, err: '', busy: false, hinweis: '',
+  var fs = { mode: 'liste', liste: null, quiz: null, err: '', busy: false, hinweis: '', kinder: null, wahl: {}, filter: '', offen: [],
     bau: { stufe: PROFIL.stufe, fach: null, thema: '', n: 10, faecher: null } };
 
   function api(path, opts) {
     opts = opts || {};
     var hd = Object.assign({ 'content-type': 'application/json' }, LERN_ZUGANG.headers);
-    return fetch(API + path, { method: opts.method || 'GET', headers: hd, body: opts.body ? JSON.stringify(opts.body) : undefined })
+    return fetch((opts.pfad || API + path), { method: opts.method || 'GET', headers: hd, body: opts.body ? JSON.stringify(opts.body) : undefined })
       .then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (j) {
           if (!r.ok) throw new Error(j.error || 'Das hat nicht geklappt.');
@@ -68,6 +68,32 @@
   }
 
   /* ---------- Ansichten ---------- */
+  function offeneEinladungen() {
+    return (fs.liste || []).filter(function (q) { return !q.gespielt && q.von && q.von.id !== PROFIL.id; });
+  }
+  function ladeEinladungen() {
+    if (fs.laedt) return; fs.laedt = true;
+    api('').then(function (l) { fs.laedt = false; fs.liste = l; badge(); if (state.view === 'home') drawPanel(false); }, function () { fs.laedt = false; });
+  }
+  function badge() {
+    var top = document.getElementById('fqTop'); if (!top) return;
+    var n = offeneEinladungen().length, b = top.querySelector('.fqbadge');
+    if (!n) { if (b) b.remove(); return; }
+    if (!b) { b = document.createElement('span'); b.className = 'fqbadge'; top.appendChild(b); }
+    b.textContent = n; b.setAttribute('aria-label', n + (n === 1 ? ' neue Einladung' : ' neue Einladungen'));
+  }
+  function einlBox() {
+    if (!fs.liste) ladeEinladungen();
+    var ein = offeneEinladungen();
+    if (!ein.length) return '';
+    {
+      var q = ein[0], wer = q.eingeladenVon || q.von.name;
+      return '<div class="fqbox fqeinl"><span class="fqic">' + av(q.von.avatar, 44) + '</span><div><b>' + (ein.length > 1 ? ein.length + ' Einladungen zum Freundschaftsquiz' : 'Einladung zum Freundschaftsquiz') + '</b>' +
+        '<span>' + esc(wer) + ' fordert dich heraus: „' + esc(q.titel) + '“ (' + q.n + ' Fragen).</span></div>' +
+        '<div class="nextrow" style="grid-column:1/-1;margin:0"><button class="go" type="button" data-fqopen="' + q.code + '">' + ic('play') + 'Jetzt spielen</button>' +
+        (ein.length > 1 ? '<button class="go ghost" type="button" data-fq="liste">Alle ansehen</button>' : '') + '</div></div>';
+    }
+  }
   function homeBox() {
     return '<div class="fqbox"><span class="fqic">' + ic('trophy') + '</span><div><b>Freundschaftsquiz</b><span>Fordere Freunde heraus: alle bekommen dieselben Fragen, danach gibt es eine Bestenliste.</span></div>' +
       '<button class="go" type="button" data-fq="liste">' + ic('users') + 'Los geht’s</button></div>';
@@ -80,7 +106,7 @@
 
   function listeHtml() {
     var h = kopf('Freundschaftsquiz');
-    h += '<p>Wähle Schulstufe und Fach, dann lädst du deine Freunde mit einem Code oder Link ein. Alle beantworten dieselben Fragen. Wer die meisten richtig hat, gewinnt – bei Gleichstand zählt die Zeit.</p>';
+    h += '<p>Wähle Schulstufe und Fach, dann lädst du andere Kinder direkt hier auf der Lernlandkarte ein – oder mit einem Code oder Link. Alle beantworten dieselben Fragen. Wer die meisten richtig hat, gewinnt – bei Gleichstand zählt die Zeit.</p>';
     h += '<div class="nextrow"><button class="go" type="button" data-fq="neu">' + ic('play') + 'Neues Freundschaftsquiz</button></div>';
     h += '<h3>Einladungscode eingeben</h3><div class="numrow fqcode"><label class="sr" for="fqcode">Einladungscode</label><input id="fqcode" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7M2QX"><button class="go" type="button" data-fq="code">Mitspielen</button></div>';
     h += fehlerHtml();
@@ -91,7 +117,7 @@
       h += '<div class="tbs">';
       fs.liste.forEach(function (q) {
         h += '<button class="res fqres" type="button" data-fqopen="' + q.code + '"><span class="fqrow">' + av(q.von.avatar, 34) + '<span><b>' + esc(q.titel) + '</b><small>' + esc(stufeName(q.stufe)) + ' · ' + q.n + ' Fragen · von ' + esc(q.von.name) + ' · Code ' + q.code + '</small><small>' +
-          (q.gespielt ? 'Du bist auf Platz ' + q.platz + ' von ' + q.mitspieler : '<b class="fqneu">Noch nicht gespielt</b>' + (q.mitspieler ? ' · ' + q.mitspieler + ' haben schon mitgemacht' : '')) + '</small></span></span></button>';
+          (q.gespielt ? 'Du bist auf Platz ' + q.platz + ' von ' + q.mitspieler : '<b class="fqneu">' + (q.eingeladenVon ? 'Einladung von ' + esc(q.eingeladenVon) : 'Noch nicht gespielt') + '</b>' + (q.mitspieler ? ' · ' + q.mitspieler + ' haben schon mitgemacht' : '')) + '</small></span></span></button>';
       });
       h += '</div>';
     }
@@ -132,9 +158,14 @@
     }).join('') + '</ol>';
   }
   function teilenHtml(q) {
-    return '<div class="fqinvite"><span class="muted small">Einladungscode</span><b class="fqbig">' + q.code + '</b>' +
-      '<div class="nextrow"><button class="go" type="button" data-fq="teilen">' + ic('share') + 'Freunde einladen</button><button class="go ghost" type="button" data-fq="kopieren">' + ic('copy') + 'Link kopieren</button></div>' +
-      (fs.hinweis ? '<p class="small fqok" role="status">' + esc(fs.hinweis) + '</p>' : '') +
+    var n = (q.eingeladen || []).length;
+    return '<div class="fqinvite fqhier"><b>Kinder auf der Lernlandkarte einladen</b><p class="muted small">Such dir aus, wen du herausfordern willst. Die Einladung erscheint dann auf ihrer Karte.' +
+      (n ? ' Schon eingeladen: ' + n + (n === 1 ? ' Kind.' : ' Kinder.') : '') + '</p>' +
+      '<div class="nextrow"><button class="go" type="button" data-fq="waehlen">' + ic('users') + 'Kinder auswählen</button></div>' +
+      (fs.hinweis && fs.hinweisArt === 'hier' ? '<p class="small fqok" role="status">' + esc(fs.hinweis) + '</p>' : '') + '</div>' +
+      '<div class="fqinvite"><span class="muted small">Oder mit Code oder Link einladen</span><b class="fqbig">' + q.code + '</b>' +
+      '<div class="nextrow"><button class="go ghost" type="button" data-fq="teilen">' + ic('share') + 'Link teilen</button><button class="go ghost" type="button" data-fq="kopieren">' + ic('copy') + 'Link kopieren</button></div>' +
+      (fs.hinweis && fs.hinweisArt !== 'hier' ? '<p class="small fqok" role="status">' + esc(fs.hinweis) + '</p>' : '') +
       '<p class="muted small">Deine Freunde brauchen ihre eigene Lernlandkarte. Sie öffnen den Link oder geben den Code unter „Freundschaftsquiz“ ein. Das Quiz bleibt 60 Tage offen.</p></div>';
   }
   function quizHtml() {
@@ -148,6 +179,40 @@
     h += fehlerHtml();
     h += teilenHtml(q);
     return h;
+  }
+
+  function waehlenHtml() {
+    var q = fs.quiz, h = kopf('Kinder einladen', 'quiz');
+    if (!q) return h;
+    h += '<p>Wen forderst du zu „' + esc(q.titel) + '“ heraus? Tippe die Kinder an.</p>';
+    if (!fs.kinder) return h + (fs.err ? fehlerHtml() : '<p class="muted">Wird geladen …</p>');
+    if (!fs.kinder.length) return h + '<p class="muted">Noch keine anderen Kinder auf der Lernlandkarte.</p>';
+    var ein = q.eingeladen || [], mit = q.mitgespielt || [], f = fs.filter.trim().toLowerCase();
+    if (fs.kinder.length > 8) h += '<label class="sr" for="fqsuche">Kind suchen</label><input id="fqsuche" class="fqsel" type="search" placeholder="Name suchen" autocomplete="off" value="' + esc(fs.filter) + '">';
+    var liste = fs.kinder.filter(function (k) { return !f || k.name.toLowerCase().indexOf(f) >= 0; })
+      .sort(function (a, b) { return (a.stufe === q.stufe ? 0 : 1) - (b.stufe === q.stufe ? 0 : 1) || a.name.localeCompare(b.name, 'de'); });
+    h += '<div class="fqkids">' + liste.map(function (k) {
+      var status = mit.indexOf(k.id) >= 0 ? 'hat mitgespielt' : ein.indexOf(k.id) >= 0 ? 'eingeladen' : '';
+      var on = !!fs.wahl[k.id];
+      return '<button type="button" class="fqkid' + (on ? ' on' : '') + '" data-fqkid="' + esc(k.id) + '" aria-pressed="' + on + '"' + (status ? ' disabled' : '') + '>' + av(k.avatar, 40) +
+        '<span><b>' + esc(k.name) + '</b><small>' + esc(status || stufeName(k.stufe)) + '</small></span>' + (on || status ? ic('check', 'fqhak') : '') + '</button>';
+    }).join('') + '</div>';
+    if (!liste.length) h += '<p class="muted">Kein Kind mit diesem Namen.</p>';
+    var n = Object.keys(fs.wahl).filter(function (id) { return fs.wahl[id]; }).length;
+    h += fehlerHtml();
+    h += '<div class="nextrow fqsend"><button class="go" type="button" data-fq="einladen"' + (!n || fs.busy ? ' disabled' : '') + '>' + ic('trophy') +
+      (fs.busy ? 'Wird geschickt …' : n ? 'Einladung an ' + n + (n === 1 ? ' Kind' : ' Kinder') + ' schicken' : 'Kinder antippen') + '</button></div>';
+    return h;
+  }
+  function einladen() {
+    var ids = Object.keys(fs.wahl).filter(function (id) { return fs.wahl[id]; });
+    if (!ids.length || fs.busy) return;
+    fs.busy = true; fs.err = ''; redraw();
+    api('/' + fs.quiz.code + '/einladen', { method: 'POST', body: { an: ids } }).then(function (q) {
+      fs.busy = false; fs.wahl = {}; fs.quiz = q; fs.mode = 'quiz';
+      fs.hinweisArt = 'hier'; fs.hinweis = q.neu === 1 ? 'Einladung verschickt! Sie erscheint auf der Karte des Kindes.' : 'Einladungen verschickt! Sie erscheinen auf den Karten der Kinder.';
+      render(); $('#panel').scrollIntoView({ block: 'start' });
+    }, fehler);
   }
 
   function resultHtml(qz) {
@@ -172,7 +237,7 @@
 
   /* ---------- Aktionen ---------- */
   function ladeListe() {
-    api('').then(function (l) { fs.liste = l; redraw(); }, fehler);
+    api('').then(function (l) { fs.liste = l; badge(); redraw(); }, fehler);
   }
   function oeffne(code) {
     code = String(code || '').trim().toUpperCase();
@@ -227,6 +292,7 @@
     if ((el = t.closest('[data-fqopen]'))) { oeffne(el.dataset.fqopen); return; }
     if ((el = t.closest('[data-fqstufe]'))) { fs.bau.stufe = Number(el.dataset.fqstufe); fs.bau.thema = ''; ladeFaecher(); return; }
     if ((el = t.closest('[data-fqfach]'))) { fs.bau.fach = el.dataset.fqfach; fs.bau.thema = ''; redraw(); return; }
+    if ((el = t.closest('[data-fqkid]'))) { fs.wahl[el.dataset.fqkid] = !fs.wahl[el.dataset.fqkid]; redraw(); return; }
     if ((el = t.closest('[data-fqn]'))) { fs.bau.n = Number(el.dataset.fqn); redraw(); return; }
     if (!(el = t.closest('[data-fq]'))) return;
     var a = el.dataset.fq;
@@ -240,13 +306,23 @@
     else if (a === 'teilen') teilen();
     else if (a === 'kopieren') kopieren();
     else if (a === 'nochmalSenden') senden(state.quiz);
+    else if (a === 'waehlen') { fs.wahl = {}; fs.filter = ''; zeige('waehlen'); if (!fs.kinder) ladeKinder(); }
+    else if (a === 'einladen') einladen();
+    else if (a === 'quiz') { fs.mode = 'quiz'; fs.err = ''; render(); }
   });
   $('#panel').addEventListener('change', function (e) { if (e.target.id === 'fqthema') { fs.bau.thema = e.target.value; } });
+  $('#panel').addEventListener('input', function (e) {
+    if (e.target.id !== 'fqsuche') return;
+    fs.filter = e.target.value; var pos = e.target.selectionStart; redraw();
+    var neu = document.getElementById('fqsuche'); if (neu) { neu.focus(); try { neu.setSelectionRange(pos, pos); } catch (x) {} }
+  });
+  function ladeKinder() { api('', { pfad: '/api/lernen/me/kinder' }).then(function (l) { fs.kinder = l; redraw(); }, fehler); }
   $('#panel').addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'fqcode') { e.preventDefault(); oeffne(e.target.value); } });
 
   window.FQ = {
     homeBox: homeBox,
-    html: function () { return fs.mode === 'neu' ? neuHtml() : fs.mode === 'quiz' ? quizHtml() : listeHtml(); },
+    einlBox: einlBox,
+    html: function () { return fs.mode === 'neu' ? neuHtml() : fs.mode === 'quiz' ? quizHtml() : fs.mode === 'waehlen' ? waehlenHtml() : listeHtml(); },
     resultHtml: resultHtml,
     finish: finish,
     back: function () { state.quiz = null; if (fs.quiz) { fs.mode = 'quiz'; state.view = 'freund'; render(); } else zeige('liste'); },
@@ -260,4 +336,6 @@
   var code = null;
   try { code = localStorage.getItem(EINL); localStorage.removeItem(EINL); } catch (e) {}
   if (code) oeffne(code); else if (state.view === 'home') drawPanel(false);
+  // Einladungen anderer Kinder für die Startseite holen
+  ladeEinladungen();
 })();
