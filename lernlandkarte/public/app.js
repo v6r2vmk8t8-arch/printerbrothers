@@ -239,6 +239,7 @@ function homeHtml(){
     h+='<button class="weiter" type="button" data-weiter="'+w.r.id+'" data-tb="'+w.b.id+'" style="--c:var(--c-'+w.r.id+')"><span class="tile">'+ic(w.r.id)+'</span>'+
        '<span class="wtxt"><small>Als Nächstes</small><b>'+esc(w.r.name)+' · '+esc(w.b.title)+'</b><span>'+esc(sub)+'</span></span>'+ic('arrow-right')+'</button>';
   } else h+='<div class="weiter fertig"><span class="tile">'+ic('star')+'</span><span class="wtxt"><b>Alle Quizze geschafft!</b><span>Du bist ein Universum. Wiederholen hält das Wissen frisch.</span></span></div>';
+  if(window.BEWEGUNG) h+=BEWEGUNG.chip();
   h+='<h3>So funktioniert’s</h3><ol class="steps">'+
      '<li>'+ic('target')+'<span><b>Galaxie wählen</b>Jedes Fach ist eine Galaxie – die Reihenfolge bestimmst du.</span></li>'+
      '<li>'+ic('book')+'<span><b>Lernen und üben</b>Lernstoff lesen, Übungen mit Lösungen machen.</span></li>'+
@@ -248,7 +249,7 @@ function homeHtml(){
   '<h3>Deine Ränge</h3>'+
   '<div class="ranks">'+RAENGE.map((r,k) => '<div class="rk'+(k<=rg.i?" on":"")+(k===rg.i?" cur":"")+'">'+rangIc(r.id)+'<b>'+r.n+'</b><span>'+(r.min>=1?"alles":Math.round(r.min*100)+" %")+'</span></div>').join("")+'</div>'+
   '<p class="small muted">Bei jedem Versuch kommen andere Fragen. Du kannst jedes Quiz so oft machen, wie du willst.</p>'+
-  ((STUFE.info || (window.LK_BEITRAG && LK_BEITRAG.aktiv)) ? '<details class="fold"><summary>Für Eltern: Prüfung, Schulbücher'+(window.LK_BEITRAG && LK_BEITRAG.aktiv ? ', Quellen und Unterstützung' : ' und Quellen')+'</summary>'+(STUFE.info||'')+(window.LK_BEITRAG && LK_BEITRAG.aktiv ? LK_BEITRAG.html() : '')+'</details>' : '');
+  ((STUFE.info || (window.LK_BEITRAG && LK_BEITRAG.aktiv)) ? '<details class="fold"><summary>Für Eltern: Prüfung, Schulbücher'+(window.LK_BEITRAG && LK_BEITRAG.aktiv ? ', Quellen und Unterstützung' : ' und Quellen')+'</summary>'+(STUFE.info||'')+(window.BEWEGUNG ? BEWEGUNG.eltern() : '')+(window.LK_BEITRAG && LK_BEITRAG.aktiv ? LK_BEITRAG.html() : '')+'</details>' : '');
   return h;
 }
 function regionHead(r,c,label){
@@ -272,7 +273,7 @@ function regionHtml(r){
       let k=0; b.items.forEach((_,i) => { if(done[ckey(r,b,i)]) k++; });
       h+='<details class="tb" data-tb="'+b.id+'"'+(state.focusTb===b.id?" open":"")+'><summary><span class="t">'+esc(b.title)+'</span><span class="n" data-n="'+b.id+'">'+k+'/'+b.items.length+'</span></summary><div class="tbbody"><ul class="items">';
       b.items.forEach((it,i) => { const id=ckey(r,b,i); h+='<li><label><input type="checkbox" data-k="'+id+'" data-tb="'+b.id+'"'+(done[id]?" checked":"")+'><span>'+esc(it)+'</span></label></li>'; });
-      h+='</ul>'+(b.tip?'<p class="tip"><b>Tipp:</b> '+esc(b.tip)+'</p>':'')+'</div></details>';
+      h+='</ul>'+(b.tip?'<p class="tip"><b>Tipp:</b> '+esc(b.tip)+'</p>':'')+(LERN[lernKey(r,b)]?'<div class="btnrow">'+lernBtn(r,b).replace('Lernstoff','Lesen')+'</div>':'')+'</div></details>';
     });
     return h+'</div>';
   }

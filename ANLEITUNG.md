@@ -91,8 +91,8 @@ eintragen (Empfänger, IBAN, optional BIC). Dann erscheint der Bereich in der Ap
 mit QR-Code für Banking-Apps („Zahlen mit Code“, ohne Betrag) und Knopf „IBAN kopieren“. Ohne gültige IBAN bleibt er versteckt.
 
 **Zum Vorstellen:**
-- Seite für Freunde und Eltern: https://lernlandkarte-at.netlify.app/vorstellen/ (auch als PDF druckbar,
-  Datei `lernlandkarte/public/vorstellen/index.html`).
+- Seite für Freunde und Eltern: https://lernlandkarte-at.netlify.app/vorstellen/ – gleichzeitig die Startseite
+  ohne persönlichen Link, mit Anfrageformular (Datei `lernlandkarte/public/vorstellen/index.html`).
 - Instagram-Beitrag (5 Bilder 1080×1350 + Text): `lernlandkarte/marketing/instagram/`. Neu erzeugen:
   `beitrag.html` im Browser öffnen bzw. mit Playwright je `#s1`…`#s5` abfotografieren.
 

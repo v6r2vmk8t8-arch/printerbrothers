@@ -122,8 +122,14 @@ in main gemergt – **ein** Deploy statt vieler.
 ## PR #13 (live): Antwort an die Eltern
 - Admin: unter „Link & QR-Code“ → „Antwort an die Eltern schicken“: Kontakt einfügen (wird nicht gespeichert), fertiger Text mit Link, Buttons E-Mail öffnen (mailto), WhatsApp, SMS, Text kopieren.
 
-## Nächster Sammel-Push
+## PR #14 (live): Startseite mit Anfrage, Einladungen, Schriften
 - Startseite ohne Link → /vorstellen/ (Vorschau + Anfrageformular „Lernlandkarte anfragen“, Hinweis „Schon eine Lernlandkarte?“). Formular-Logik in anfrage.js (auch Einladungs-Gate). Vorschaubilder neu.
 - Freundschaftsquiz: Kinder direkt auf der Plattform einladen (alle aktiven Kinder sichtbar: Vorname, Avatar, Stufe – so gewünscht). Neue API GET /me/kinder, POST /me/freunde/<code>/einladen. Einladung erscheint oben auf der Startseite + Zahl am Freundschaftsquiz-Knopf.
 - Schrift: Fraunces (weich) für Überschriften, Nunito Sans für Text, statt Cinzel/Bricolage/Source Sans (App, Vorstellen, Admin).
+
+## Nächster Sammel-Push
+- Vorstellseite: Knopf „Als PDF speichern“ entfernt.
+- Spezialgalaxie „Lerntricks“ (stufen/lerntricks.js): Lernmethoden für alle Stufen (Gehirn, Abfragen, Lernkartei, Merktricks, Gedächtnispalast, Vokabeln, Rechentricks, Konzentration, Lesen, Mindmap, Prüfung, Bewegung) – ohne Quiz, mit Lesen + Abhaken
+- Bewegungspausen (bewegung.js): nach 15 (VS) / 20 (MS) Min aktiver Lernzeit, nie mitten im Quiz; Countdown mit Avatar, „Andere Übung“, „In 5 Minuten“; Chip auf der Startseite; Einstellung unter „Für Eltern“
+- Admin-Ansicht (/?p=<id>): Freundschaftsquiz und Bewegungspausen jetzt auch dort, im Namen des geöffneten Kindes (neue Admin-Routen /profile/<id>/freunde… und /kinder)
 - (hier ergänzen)

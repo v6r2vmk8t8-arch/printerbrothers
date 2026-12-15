@@ -23,6 +23,7 @@
 //   GET    /api/lernen/profile/<id>/fortschritt → { data, updatedAt }
 //   PUT    /api/lernen/profile/<id>/fortschritt ← { ...Fortschritt }
 //   GET    /api/lernen/profile/<id>/qr          → QR-Code (SVG) mit dem persönlichen Link
+//   …      /api/lernen/profile/<id>/freunde…, /kinder → Freundschaftsquiz im Namen dieses Kindes (Admin lernt mit)
 //   GET    /api/lernen/status                   → { profile, leer }  (für den Umzug)
 //   POST   /api/lernen/import                   ← { pbPasswort, ersetzen? }  holt alle Daten von printerbrothers.netlify.app
 //   GET    /api/lernen/export                   → alle gespeicherten Einträge (Sicherung)
@@ -342,12 +343,15 @@ async function admin(req, path) {
     return json({ error: "Unbekannte Aktion." }, 405);
   }
 
-  const m = path.match(/^profile\/([^/]+)(\/fortschritt|\/qr)?$/);
+  const m = path.match(/^profile\/([^/]+)(\/fortschritt|\/qr|\/kinder|\/freunde(?:\/.*)?)?$/);
   if (!m || !ID.test(m[1])) return json({ error: "Unbekannt." }, 404);
   const p = list.find((x) => x.id === m[1]);
   if (!p) return json({ error: "Profil nicht gefunden." }, 404);
 
   if (m[2] === "/fortschritt") return progress(req, p);
+  if (m[2] && m[2].startsWith("/freunde")) return freunde(req, p, m[2].slice(8), list);
+  if (m[2] === "/kinder" && req.method === "GET")
+    return json(list.filter((x) => x.aktiv && x.id !== p.id).map(pub).sort((a, b) => a.name.localeCompare(b.name, "de")));
   if (m[2] === "/qr") {
     const svg = await QRCode.toString(linkFor(req, p), { type: "svg", errorCorrectionLevel: "M", margin: 2, color: { dark: "#1E1B3A", light: "#FFFFFF" } });
     return new Response(svg, { headers: { "content-type": "image/svg+xml", "cache-control": "no-store" } });
