@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Instagram-Beitrag Lernlandkarte (5 Bilder, 1080×1350)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#0B0A22;--ink:#F1EEFB;--muted:#B9B5DC;--line:#3A3878;--gold:#F6C744;--gold-2:#FFE08A;--fq:#FF7AA2;--fq-2:#FFB86B;--fq-ink:#2A0E1C;
+  --display:'Bricolage Grotesque',system-ui,sans-serif;--magic:'Cinzel',Georgia,serif;--body:'Source Sans 3',system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#222;display:grid;gap:40px;justify-content:center;padding:40px}
+.s{position:relative;width:1080px;height:1350px;overflow:hidden;color:var(--ink);font-family:var(--body);
+  background:radial-gradient(900px 700px at 10% 0%,rgba(110,90,255,.38),transparent 60%),radial-gradient(800px 700px at 100% 100%,rgba(246,199,68,.12),transparent 60%),var(--bg);padding:92px 84px}
+.s.pink{background:radial-gradient(900px 700px at 0% 0%,rgba(255,122,162,.34),transparent 60%),radial-gradient(800px 700px at 100% 100%,rgba(255,184,107,.22),transparent 60%),#1A0C26}
+/* Sterne */
+.s::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.8;
+  background-image:radial-gradient(2px 2px at 12% 18%,#fff,transparent),radial-gradient(1.5px 1.5px at 78% 12%,#fff,transparent),radial-gradient(2px 2px at 88% 44%,#FFE08A,transparent),radial-gradient(1.5px 1.5px at 30% 72%,#fff,transparent),radial-gradient(2px 2px at 62% 88%,#fff,transparent),radial-gradient(1.5px 1.5px at 6% 92%,#FFE08A,transparent),radial-gradient(1.5px 1.5px at 50% 34%,#fff,transparent),radial-gradient(2px 2px at 94% 80%,#fff,transparent)}
+.s>*{position:relative}
+.kick{font:700 26px/1 var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--gold-2);margin:0 0 22px}
+.pink .kick{color:var(--fq)}
+h1{margin:0;font:700 104px/1 var(--magic);letter-spacing:.02em;background:linear-gradient(180deg,#FFF6D6 10%,var(--gold) 60%,#D9A22B);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{margin:0;font:700 74px/1.05 var(--magic);letter-spacing:.01em}
+.pink h2{background:linear-gradient(90deg,var(--fq),var(--fq-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:38px;line-height:1.35;color:#DCD8F5;margin:26px 0 0;max-width:860px}
+.lead b{color:#fff}
+.nr{position:absolute;top:92px;right:84px;font:700 24px var(--display);color:var(--muted);letter-spacing:.1em}
+.phone{position:absolute;border-radius:54px;padding:14px;background:linear-gradient(160deg,#3B3880,#16153A);box-shadow:0 40px 90px rgba(0,0,0,.6),0 0 0 2px rgba(255,255,255,.08),0 0 90px rgba(246,199,68,.16)}
+.phone img{display:block;width:100%;border-radius:42px}
+.pink .phone{background:linear-gradient(160deg,#6B2A55,#26122F);box-shadow:0 40px 90px rgba(0,0,0,.6),0 0 0 2px rgba(255,255,255,.08),0 0 90px rgba(255,122,162,.28)}
+.list{margin:60px 0 0;padding:0;list-style:none;display:grid;gap:40px;max-width:470px}
+.list li{display:grid;grid-template-columns:64px 1fr;gap:20px;align-items:center;font:600 34px/1.2 var(--display)}
+.list li i{display:grid;place-items:center;width:64px;height:64px;border-radius:18px;font:800 30px var(--display);font-style:normal;color:var(--bg);background:linear-gradient(180deg,var(--gold-2),var(--gold))}
+.pink .list li i{color:var(--fq-ink);background:linear-gradient(135deg,var(--fq),var(--fq-2))}
+.list small{display:block;font:400 26px/1.3 var(--body);color:var(--muted);margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:14px;margin-top:34px}
+.chips span{font:600 28px var(--display);padding:12px 24px;border-radius:99px;border:2px solid var(--line);background:rgba(255,255,255,.05)}
+.foot{position:absolute;left:84px;right:84px;bottom:70px;display:flex;justify-content:space-between;align-items:center;font:600 26px var(--display);color:var(--muted)}
+.swipe{display:inline-flex;align-items:center;gap:12px;color:var(--gold-2)}
+.pink .swipe{color:var(--fq-2)}
+.cta{display:inline-block;margin-top:44px;padding:26px 44px;border-radius:26px;font:800 40px var(--display);color:var(--bg);background:linear-gradient(180deg,var(--gold-2),var(--gold));box-shadow:0 20px 50px rgba(246,199,68,.3)}
+.ranks{display:flex;gap:26px;margin-top:40px}
+.ranks span{display:grid;justify-items:center;gap:8px;font:700 22px var(--display);color:var(--muted)}
+.ranks svg{width:56px;height:56px;color:var(--gold)}
+</style>
+</head>
+<body>
+
+<!-- 1: Titel -->
+<section class="s" id="s1">
+  <p class="kick">Homeschooling · Österreich</p>
+  <h1>Lernland&shy;karte</h1>
+  <p class="lead">Jedes Schulfach ist eine <b>Galaxie</b>. Lernen, üben, Quiz – Schritt für Schritt bis zur Prüfung.</p>
+  <div class="phone" style="left:84px;top:520px;width:880px;padding:12px;border-radius:30px;transform:rotate(-3deg)"><img src="quelle/desktop.jpg" style="border-radius:20px" alt=""></div>
+  <div class="phone" style="right:60px;top:470px;width:320px;transform:rotate(5deg)"><img src="quelle/karte.jpg" alt=""></div>
+  <div class="foot"><span>1.–8. Schulstufe</span><span class="swipe">Wischen →</span></div>
+</section>
+
+<!-- 2: Galaxien -->
+<section class="s" id="s2">
+  <span class="nr">2 / 5</span>
+  <p class="kick">Die Karte</p>
+  <h2>Jedes Fach<br>eine Galaxie</h2>
+  <ul class="list">
+    <li><i>✦</i><span>Mathe, Deutsch, Englisch &amp; Sachfächer<small>passend zur eigenen Schulstufe</small></span></li>
+    <li><i>◎</i><span>Goldene Ringe zeigen den Fortschritt<small>jedes geschaffte Thema füllt sie weiter</small></span></li>
+    <li><i>☺</i><span>Eigene Figur &amp; Farbe<small>Fuchs, Eule, Drache, Einhorn …</small></span></li>
+  </ul>
+  <div class="phone" style="right:56px;top:380px;width:430px;transform:rotate(3deg)"><img src="quelle/karte.jpg" alt=""></div>
+  <div class="foot"><span>lernlandkarte</span><span class="swipe">Wischen →</span></div>
+</section>
+
+<!-- 3: Lernen, üben, Quiz -->
+<section class="s" id="s3">
+  <span class="nr">3 / 5</span>
+  <p class="kick">So lernt man</p>
+  <h2>Lernen.<br>Üben.<br>Quiz.</h2>
+  <ul class="list">
+    <li><i>1</i><span>Lernstoff lesen<small>kurz erklärt, mit Beispielen</small></span></li>
+    <li><i>2</i><span>Üben<small>Lösungen zum Aufklappen</small></span></li>
+    <li><i>3</i><span>Quiz mit 10 Fragen<small>ab 80 % ist das Thema geschafft</small></span></li>
+  </ul>
+  <div class="ranks" aria-label="Ränge">
+    <span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.8 7.2L21 12l-7.2 1.8L12 21l-1.8-7.2L3 12l7.2-2.8z"/></svg>Funke</span>
+    <span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5L2.5 9.3l6.6-.8z"/></svg>Stern</span>
+    <span><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="5"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1" stroke="currentColor" stroke-width="2"/></svg>Sonne</span>
+  </div>
+  <div class="phone" style="right:56px;top:380px;width:430px;transform:rotate(-3deg)"><img src="quelle/quiz.jpg" alt=""></div>
+  <div class="foot"><span>Vom Funken bis zum Universum</span><span class="swipe">Wischen →</span></div>
+</section>
+
+<!-- 4: Freundschaftsquiz -->
+<section class="s pink" id="s4">
+  <span class="nr">4 / 5</span>
+  <p class="kick">Neu · Gemeinsam lernen</p>
+  <h2>Freundschafts&shy;quiz</h2>
+  <ul class="list">
+    <li><i>1</i><span>Quiz erstellen<small>Schulstufe &amp; Fach wählen</small></span></li>
+    <li><i>2</i><span>Freunde einladen<small>per Link oder 6-stelligem Code</small></span></li>
+    <li><i>3</i><span>Alle spielen dieselben Fragen<small>und sehen die Bestenliste</small></span></li>
+  </ul>
+  <div class="phone" style="right:56px;top:380px;width:430px;transform:rotate(3deg)"><img src="quelle/fq.jpg" alt=""></div>
+  <div class="foot"><span>Wer hat die meisten richtig?</span><span class="swipe">Wischen →</span></div>
+</section>
+
+<!-- 5: Mitmachen -->
+<section class="s" id="s5">
+  <span class="nr">5 / 5</span>
+  <p class="kick">Mitmachen</p>
+  <h2>Euer Kind<br>will mit&shy;spielen?</h2>
+  <p class="lead">Schreibt uns eine Nachricht mit <b>Vorname</b> und <b>Schulstufe</b> – ihr bekommt einen persönlichen Link.</p>
+  <div class="chips"><span>Kein Konto</span><span>Keine E-Mail nötig</span><span>Ohne Werbung</span><span>Handy · Tablet · PC</span></div>
+  <span class="cta">Schreib uns eine DM ✉</span>
+  <div class="phone" style="right:64px;bottom:-200px;width:360px;transform:rotate(-4deg)"><img src="quelle/intro.jpg" alt=""></div>
+  <div class="foot" style="right:470px"><span>Für Homeschooling-Familien</span></div>
+</section>
+
+</body>
+</html>

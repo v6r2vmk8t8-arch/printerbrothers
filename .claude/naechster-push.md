@@ -98,4 +98,12 @@ in main gemergt – **ein** Deploy statt vieler.
 
 ## Nächster Sammel-Push
 - [x] **Überschriften am Handy:** „Freundschaftsquiz“ ragte über den Rand der Karte. Lange Titel werden jetzt am Handy etwas kleiner und bei Bedarf getrennt („Freund-schaftsquiz“). Gilt für alle Überschriften im Fachbereich. Geprüft auf iPhone 13 und SE, hell und dunkel.
+- [x] **Eigene Netlify-Seite** https://lernlandkarte-at.netlify.app (Ordner `lernlandkarte/`, Base directory `lernlandkarte`).
+      Printer Brothers leitet `/lernen/…` dorthin weiter und baut bei Änderungen in `lernlandkarte/` nicht mehr neu.
+      Eigener Admin unter `/admin/` (Variable `LERN_ADMIN_PASSWORT`), Daten-Umzug per Knopf „Daten von Printer Brothers übernehmen“.
+- [x] **Einführung für neue Kinder** (5 Schritte, Knopf „?“ zum erneuten Ansehen), Startseite mit „Als Nächstes“ und „So funktioniert’s“.
+- [x] **Freundschaftsquiz farblich abgehoben** (Rosa→Orange, eigener Balken im Quiz).
+- [x] **Vorstellen-Seite** `/vorstellen/` (druckbar) und **Instagram-Beitrag** in `lernlandkarte/marketing/instagram/`.
+- **Reihenfolge beim Live-Stellen:** 1. Netlify-Seite `lernlandkarte-at` anlegen + `LERN_ADMIN_PASSWORT` setzen
+  → 2. mergen (beide Seiten deployen) → 3. sofort im neuen Admin die Daten übernehmen.
 - (hier ergänzen)

@@ -55,26 +55,63 @@ Einmalig in Netlify einrichten:
 Alle Anfragen samt Fotos stehen dann unter **Forms → druckidee**. Antworten einfach an die
 E-Mail-Adresse, die der Kunde angegeben hat.
 
+## Lernlandkarte (eigene Netlify-Seite)
+Die Lernlandkarte ist von Printer Brothers getrennt, damit sich Deploys nicht vermischen. Beide Seiten
+kommen aus diesem Repo:
+
+| Seite | Netlify-Name | Base directory | baut neu bei Änderungen in |
+|---|---|---|---|
+| Printer Brothers | printerbrothers | (leer) | `public/`, `netlify/`, `netlify.toml`, `package*.json` |
+| Lernlandkarte | lernlandkarte-at | `lernlandkarte` | `lernlandkarte/` |
+
+**Einmalig in Netlify einrichten:**
+1. Netlify → *Add new project* → *Import an existing project* → GitHub → dieses Repo.
+2. Branch `main`, **Base directory `lernlandkarte`** (Publish `public` und Functions kommen aus `lernlandkarte/netlify.toml`).
+3. Projektname `lernlandkarte-at` → Adresse https://lernlandkarte-at.netlify.app.
+4. *Environment variables* → `LERN_ADMIN_PASSWORT` = eigenes Admin-Passwort (mind. 8 Zeichen), dann neu deployen.
+
+**Umzug der Daten (einmalig, direkt nach dem ersten Deploy beider Seiten):**
+1. https://lernlandkarte-at.netlify.app/admin/ öffnen, mit `LERN_ADMIN_PASSWORT` anmelden.
+2. Karte „Daten von Printer Brothers übernehmen“ → Printer-Brothers-Admin-Passwort eingeben → Übernehmen.
+   Profile, Links, Fortschritt (auch je Schulstufe) und Freundschaftsquizze werden kopiert – die bisherigen
+   persönlichen Links und QR-Codes funktionieren weiter.
+3. Bis dahin sehen Kinder „Die Lernlandkarte zieht gerade um“. Alte Adressen `printerbrothers.netlify.app/lernen/…`
+   leiten automatisch auf die neue Seite weiter (inklusive Link-Code).
+- Printer Brothers liefert nur noch `GET /api/lernen/export` (mit Shop-Admin-Passwort) für diesen Umzug.
+
+**Für neue Kinder:**
+- Beim ersten Öffnen zeigt die Karte eine **Einführung in 5 Schritten** (Datei `lernlandkarte/public/intro.js`).
+  Sie wird im Gerät gemerkt; der Knopf **?** oben rechts zeigt sie jederzeit wieder.
+- Die Startseite zeigt **„Als Nächstes“** (angefangenes Fach zuerst, sonst das erste offene Thema) und „So funktioniert’s“.
+- Das **Freundschaftsquiz** hat ein eigenes Farbschema (Rosa→Orange, Variablen `--fq`, `--fq-2`, `--fq-ink` in `index.html`),
+  damit es sich von den normalen Quizzen abhebt.
+
+**Zum Vorstellen:**
+- Seite für Freunde und Eltern: https://lernlandkarte-at.netlify.app/vorstellen/ (auch als PDF druckbar,
+  Datei `lernlandkarte/public/vorstellen/index.html`).
+- Instagram-Beitrag (5 Bilder 1080×1350 + Text): `lernlandkarte/marketing/instagram/`. Neu erzeugen:
+  `beitrag.html` im Browser öffnen bzw. mit Playwright je `#s1`…`#s5` abfotografieren.
+
 ## Lernlandkarten (für alle Kinder, nach Schulstufe)
-Die Lernlandkarte liegt unter `/lernen/`. Jedes Kind hat ein **Profil** (Name, Schulstufe, gezeichneter
+Die Lernlandkarte ist eine **eigene Netlify-Seite**: https://lernlandkarte-at.netlify.app (Ordner `lernlandkarte/` in diesem Repo). Jedes Kind hat ein **Profil** (Name, Schulstufe, gezeichneter
 Avatar) und einen **persönlichen Link** mit QR-Code – ohne Admin-Passwort. Mit dem Link sieht und
 speichert das Kind nur die eigene Karte. Fortschritt liegt auf dem Server (Netlify Blobs, Speicher
 `lernen`: `profile.json` und `p/<id>.json`), also auf Handy, Tablet und Computer gleich.
-- **Admin → Tab Lernen:** Kinder nach Schulstufe gruppiert. „+ Kind hinzufügen“ (Name, Schulstufe,
+- **Admin:** https://lernlandkarte-at.netlify.app/admin/ (eigenes Passwort, siehe unten). Kinder nach Schulstufe gruppiert. „+ Kind hinzufügen“ (Name, Schulstufe,
   Figur und Farbe), „Bearbeiten“ (auch Löschen), „Link & QR-Code“ (kopieren, teilen, sperren, neu
-  erzeugen – der alte Link funktioniert dann nicht mehr), „Karte öffnen“ (Admin-Ansicht `/lernen/?p=<id>`).
+  erzeugen – der alte Link funktioniert dann nicht mehr), „Karte öffnen“ (Admin-Ansicht `/?p=<id>`).
 - **Am Gerät des Kindes:** QR-Code scannen, dann „Zum Home-Bildschirm“ – das App-Icon „Lernkarte“
   erscheint. Ohne Internet wird im Gerät weitergespeichert und später nachgeschickt.
-- **Dateien:** `public/lernen/index.html` (Aussehen), `start.js` (Anmeldung, lädt die Schulstufe),
+- **Dateien:** `lernlandkarte/public/index.html` (Aussehen), `start.js` (Anmeldung, lädt die Schulstufe),
   `app.js` (Karte, Quiz, Ränge), `sync.js` (Speichern), `avatare.js` (Figuren), Server:
-  `netlify/functions/lernen.mjs`.
-- **Schulstufen:** Inhalte liegen in `public/lernen/stufen/<nr>/` (`fragen.js`, `daten.js`,
+  `lernlandkarte/netlify/functions/lernen.mjs`.
+- **Schulstufen:** Inhalte liegen in `lernlandkarte/public/stufen/<nr>/` (`fragen.js`, `daten.js`,
   `lernstoff*.js`, `ueben*.js`, `profi.js`). Fertig sind die 1. bis 8. Schulstufe (5. = 1. Klasse AHS/Mittelschule, eigene Hilfsfunktionen in `stufen/5/daten.js`; 7. und 8. = 3./4. Klasse teilen sich `stufen/ms-basis.js` mit Hilfsfunktionen, Wissens-Themen `T(…)` und der Prüfungs-Checkliste `MS_ORGA`). Die 8. Schulstufe hat zusätzlich das Fach Chemie (Farbe `--c-chemie` in `index.html`, Symbol in `kit/lernkit.js`). Die Volksschul-Stufen
   1, 2 und 4 teilen sich `stufen/vs-basis.js` (Hilfsfunktionen, Wortlisten, Deutsch-/Englisch-Fragen, Musik/Kunst,
   Prüfungs-Checkliste) und haben je nur `daten.js` (Fächer + Quizfragen) und `lernstoff.js` (Lernstoff + Übungen). Eine neue Stufe:
-  Ordner anlegen, in `stufen/stufen.js` eintragen (`bereit: true`) und in `lernen.mjs` bei `STUFEN` ergänzen.
+  Ordner anlegen, in `stufen/stufen.js` eintragen (`bereit: true`) und in `lernlandkarte/netlify/functions/lernen.mjs` bei `STUFEN` ergänzen.
 - **Mein Profil:** Ein Klick auf den Avatar oben links (Stift-Symbol) öffnet ein Fenster, in dem das Kind selbst
-  Figur, Farbe und Schulstufe ändert (Datei `public/lernen/profil.js`, Schnittstelle `PATCH /api/lernen/me`). Den Namen
+  Figur, Farbe und Schulstufe ändert (Datei `lernlandkarte/public/profil.js`, Schnittstelle `PATCH /api/lernen/me`). Den Namen
   ändert nur der Admin. Der Fortschritt gehört zur Schulstufe: Beim Wechsel (auch im Admin) wird der bisherige als
   `p/<id>.s<alte Stufe>.json` abgelegt und beim Zurückwechseln wiederhergestellt. Im Gerät liegt er je Stufe unter
   `lernkarte:<id>:s<stufe>`.
@@ -83,13 +120,13 @@ speichert das Kind nur die eigene Karte. Fortschritt liegt auf dem Server (Netli
   schwerere Mathe-Quizfragen in die Quizze.
 - **Lernstoff:** Bei jedem Thema gibt es neben „Quiz starten“ den Knopf „Lernstoff“ mit einer
   kompakten Erklärung (Merksätze, Schritt-für-Schritt, Beispiele). Die Suche findet auch Wörter im
-  Lernstoff (z. B. „kgV“). Texte bearbeiten: `public/lernen/stufen/<nr>/lernstoff*.js`.
-- **Design:** Icons, Schriften und Lernstoff-Layout stecken in `public/lernen/kit/lernkit.js`.
+  Lernstoff (z. B. „kgV“). Texte bearbeiten: `lernlandkarte/public/stufen/<nr>/lernstoff*.js`.
+- **Design:** Icons, Schriften und Lernstoff-Layout stecken in `lernlandkarte/public/kit/lernkit.js`.
   Im Lernstoff-Text erzeugt `[[name]]` ein Icon aus dem Set (z. B. `[[sun]]`, `[[eye]]`),
   `[[ok]]` ein grünes Häkchen und `[[no]]` ein rotes Kreuz. Bausteine:
   `<div class="merk">`, `<div class="bsp">`, `<div class="tipp">`, `<pre class="calc">`.
 - **Brüche und Grafiken:** `{3/4}` wird als gestapelter Bruch gesetzt, `{2 1/3}` als gemischte Zahl.
-  Grafiken (in `public/lernen/kit/lerngrafik.js`) bindet man so ein:
+  Grafiken (in `lernlandkarte/public/kit/lerngrafik.js`) bindet man so ein:
   `<div class="fig" data-g="bruch-kreis" data-a='{"f":["3/4"]}'>Bildunterschrift</div>`.
   Vorhanden: bruch-kreis, bruch-balken, zahlenstrahl, sprung, band, hunderterfeld, punktefeld,
   teilerpaare, gruppen, stellenwert, winkel, rechteck, dreieck, symmetrie, uhr, lineal, koerper,
@@ -102,7 +139,7 @@ speichert das Kind nur die eigene Karte. Fortschritt liegt auf dem Server (Netli
 - **Achtung-Box:** `<div class="achtung">…</div>` zeigt einen typischen Fehler rot umrandet an.
 
 **Freundschaftsquiz:** Über den Knopf „Freundschaftsquiz“ wählt ein Kind Schulstufe, Fach (optional Thema) und
-10 oder 20 Fragen. Es bekommt einen 6-stelligen Code und einen Link (`/lernen/#q=CODE`) zum Teilen. Mitspielen kann
+10 oder 20 Fragen. Es bekommt einen 6-stelligen Code und einen Link (`/#q=CODE`) zum Teilen. Mitspielen kann
 jedes Kind mit eigenem Profil; alle bekommen dieselben Fragen, danach gibt es eine Bestenliste (meiste richtige
 Antworten, bei Gleichstand die schnellere Zeit). Nur der erste Versuch zählt, ein Quiz bleibt 60 Tage offen.
 
