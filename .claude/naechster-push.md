@@ -134,4 +134,7 @@ in main gemergt – **ein** Deploy statt vieler.
 - Admin-Ansicht (/?p=<id>): Freundschaftsquiz und Bewegungspausen jetzt auch dort, im Namen des geöffneten Kindes (neue Admin-Routen /profile/<id>/freunde… und /kinder)
 
 ## Nächster Sammel-Push
+- Vorstellseite: „Was steckt drin?“ mit Lerntricks und Bewegungspausen (6 Kacheln), neuer Abschnitt „Lernen lernen – und zwischendurch bewegen“ mit 2 Bildern, neue Vorschaubilder (desktop, karte), Eltern-Hinweis
+- App: Einführung jetzt 6 Schritte (neu: Lerntricks und Bewegungspausen), „So funktioniert’s“ mit 4. Punkt
+- ANLEITUNG.md: Lerntricks, Bewegungspausen, Freundschaftsquiz im Admin
 - (hier ergänzen)

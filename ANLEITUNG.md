@@ -80,9 +80,9 @@ kommen aus diesem Repo:
 - Printer Brothers liefert nur noch `GET /api/lernen/export` (mit Shop-Admin-Passwort) für diesen Umzug.
 
 **Für neue Kinder:**
-- Beim ersten Öffnen zeigt die Karte eine **Einführung in 5 Schritten** (Datei `lernlandkarte/public/intro.js`).
+- Beim ersten Öffnen zeigt die Karte eine **Einführung in 6 Schritten** (Datei `lernlandkarte/public/intro.js`).
   Sie wird im Gerät gemerkt; der Knopf **?** oben rechts zeigt sie jederzeit wieder.
-- Die Startseite zeigt **„Als Nächstes“** (angefangenes Fach zuerst, sonst das erste offene Thema) und „So funktioniert’s“.
+- Die Startseite zeigt **„Als Nächstes“** (angefangenes Fach zuerst, sonst das erste offene Thema), den Knopf **„Bewegungspause“** und „So funktioniert’s“.
 - Das **Freundschaftsquiz** hat ein eigenes Farbschema (Rosa→Orange, Variablen `--fq`, `--fq-2`, `--fq-ink` in `index.html`),
   damit es sich von den normalen Quizzen abhebt.
 
@@ -149,5 +149,21 @@ speichert das Kind nur die eigene Karte. Fortschritt liegt auf dem Server (Netli
 10 oder 20 Fragen. Es bekommt einen 6-stelligen Code und einen Link (`/#q=CODE`) zum Teilen. Mitspielen kann
 jedes Kind mit eigenem Profil; alle bekommen dieselben Fragen, danach gibt es eine Bestenliste (meiste richtige
 Antworten, bei Gleichstand die schnellere Zeit). Nur der erste Versuch zählt, ein Quiz bleibt 60 Tage offen.
+In der Admin-Ansicht (`/?p=<id>`, „Karte öffnen“) gibt es das Freundschaftsquiz auch – es läuft dann im Namen
+des geöffneten Kindes (Schnittstelle `/api/lernen/profile/<id>/freunde…` mit Admin-Passwort).
+
+**Galaxie „Lerntricks“:** Eine Spezialgalaxie in jeder Schulstufe (Datei `lernlandkarte/public/stufen/lerntricks.js`)
+mit Lernmethoden, die gut erforscht sind: So lernt dein Gehirn, Abfragen statt anschauen, Lernkartei, Merktricks und
+Eselsbrücken, Gedächtnispalast, Vokabeln, Rechentricks, Konzentration (Lerntomate), Schlau lesen, Mindmap, Vor der Prüfung,
+Bewegung beim Lernen. Kein Quiz: Jedes Thema hat Lernstoff zum Lesen (teils mit Übungen) und Punkte zum Abhaken.
+Welche Themen erscheinen, steht bei `ab:` (ab welcher Schulstufe); Texte für Volksschule und Mittelschule wählt `w(vs, ms)`.
+Farbe `--c-lerntricks` in `index.html`, Symbol in `kit/lernkit.js`. Sie zählt nicht zu den Quizzen und Rängen.
+
+**Bewegungspausen:** Datei `lernlandkarte/public/bewegung.js`. Nach 15 Minuten aktiver Lernzeit (Volksschule) bzw. 20 Minuten
+(ab der 5. Schulstufe) erscheint eine kurze Bewegungsaufgabe mit Countdown und dem Avatar des Kindes. Gezählt wird nur,
+wenn die Seite sichtbar ist und jemand etwas tut; nie mitten im Quiz oder beim Tippen. Knöpfe: „Los geht’s“, „Andere Übung“,
+„In 5 Minuten“. Auf der Startseite startet der Knopf „Bewegungspause“ jederzeit eine Pause. Unter „Für Eltern“ lässt sich der
+Abstand (10–45 Minuten) einstellen oder abschalten – gespeichert im Gerät (`lernkarte-bewegung:<id>`). Übungen stehen in der
+Liste `UEBUNGEN` am Anfang der Datei.
 
 **Hell/Dunkel:** Der Knopf mit Sonne/Mond oben rechts schaltet zwischen Nacht- und Tag-Schema um (wird im Gerät gemerkt).

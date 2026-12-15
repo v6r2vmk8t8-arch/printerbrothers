@@ -1,4 +1,4 @@
-/* Lernlandkarte – Einführung für neue Kinder (5 kurze Schritte).
+/* Lernlandkarte – Einführung für neue Kinder (6 kurze Schritte).
    Erscheint beim ersten Öffnen eines Profils automatisch, später über den „?“-Knopf oben oder
    „Einführung noch einmal ansehen“ auf der Startseite. Gemerkt im Gerät: lernkarte-intro:<id>. */
 (function () {
@@ -66,7 +66,10 @@
       { kick: 'Schritt 3', t: 'Ringe füllen, Ränge sammeln',
         bild: '<div class="irang">' + RAENGE.map(function (r) { return '<span>' + rangIc(r.id) + e(r.n) + '</span>'; }).join('') + '</div>',
         p: 'Ab <b>80 %</b> richtigen Antworten ist ein Thema geschafft und der goldene Ring um die Galaxie wächst. Mit jedem geschafften Quiz steigst du auf – vom Funken bis zum Universum. Du kannst jedes Quiz so oft machen, wie du willst.' },
-      { kick: 'Schritt 4', t: 'Freunde und dein Profil',
+      { kick: 'Schritt 4', t: 'Lerntricks und Bewegungspausen',
+        bild: '<div class="igal"><span style="--c:var(--c-lerntricks)" title="Lerntricks">' + ic('lerntricks') + '</span><span style="--c:var(--c-sachunterricht)" title="Bewegung">' + ic('bewegung') + '</span></div>',
+        p: 'In der Galaxie <b>Lerntricks</b> findest du Tipps, wie du dir Sachen leichter merkst und besser lernst – ohne Quiz, zum Ausprobieren und Abhaken. Wenn du eine Weile gelernt hast, kommt eine kurze <b>Bewegungspause</b>: aufstehen, hüpfen, durchatmen.' },
+      { kick: 'Schritt 5', t: 'Freunde und dein Profil',
         bild: '<div class="iduo"><span class="fqic">' + ic('trophy') + '</span><span class="iav">' + LERN_AVATAR(a.figur, a.farbe) + '<i>' + ic('pencil') + '</i></span></div>',
         p: 'Mit dem <b>Freundschaftsquiz</b> forderst du Freunde heraus – alle bekommen dieselben Fragen. Tippe auf <b>deinen Avatar</b>, um Figur, Farbe oder Schulstufe zu ändern. Dein Fortschritt wird automatisch gespeichert.' }
     ];
