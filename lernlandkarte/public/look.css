@@ -197,3 +197,34 @@
 }
 :root[data-look] .rank svg,:root[data-look] .rk svg{fill:var(--accent)}
 @media (max-width:360px){:root[data-look] .eyebrow{font-size:.6rem;letter-spacing:.04em}}
+
+/* =========================================================
+   Entwurf A „Orbit“: Galaxien (app.js → orbitKnoten)
+   ========================================================= */
+:root[data-look="orbit"] .node .fl{animation:none}
+.ogal .oarm{fill:none;stroke:var(--c);stroke-width:.9;stroke-linecap:round;opacity:.38}
+.ogal .oarm.an{opacity:.85;stroke-width:1.1}
+.ogal .od{fill:var(--ink);opacity:calc(var(--o,.5)*.7)}
+.ogal .od.c{fill:var(--c)}
+.ogal .od.an{opacity:var(--o,.7)}
+.ogal .os{fill:var(--ink);opacity:.55}
+.ogal .os.an{opacity:1;animation:twinkle 2.4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+.node .oglow{fill:var(--c);opacity:calc(.1 + .2*var(--f,0));filter:url(#blur)}
+.node .okern{fill:color-mix(in oklab,var(--c) 30%,var(--bg));stroke:var(--c);stroke-width:1;opacity:.95}
+.node .ohalo{opacity:calc(.55 + .45*var(--f,0))}
+.node .obahn{fill:none;stroke:var(--line);stroke-width:1;stroke-dasharray:2 4}
+.node .obog{fill:none;stroke:var(--c);stroke-width:1.6;stroke-linecap:round}
+.node .osat{fill:var(--accent);stroke:var(--bg);stroke-width:1.5}
+.node.full .osat{fill:var(--c)}
+:root[data-look] .node .onic{color:var(--ink);opacity:.95}
+:root[data-look][data-theme="light"] .node .onic{color:#fff;opacity:1}
+.node .onr{font:500 11px var(--mono);letter-spacing:.14em;fill:var(--c);text-anchor:middle}
+.node .onm{font:600 16px var(--display);letter-spacing:-.015em;fill:var(--ink);text-anchor:middle}
+.node .oct{font:500 11px var(--mono);letter-spacing:.12em;fill:var(--muted);text-anchor:middle}
+.node:hover .obahn,.node.sel .obahn{stroke:var(--c);stroke-dasharray:none;opacity:.5}
+.node:hover .oglow,.node.sel .oglow{opacity:.3}
+.node:focus-visible .onm{text-decoration:underline}
+:root[data-theme="light"] .ogal .od{fill:var(--c)}
+:root[data-theme="light"] .ogal .os{fill:var(--c)}
+:root[data-theme="light"] .node .okern{fill:var(--c)}
+:root[data-theme="light"] .node .oglow{opacity:calc(.05 + .1*var(--f,0))}
