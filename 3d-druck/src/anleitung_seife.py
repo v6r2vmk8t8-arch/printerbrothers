@@ -264,22 +264,22 @@ def page():
     d.text((M + 2, 182), "Anleitung für die Seifen-Gussform · Kugel ⌀ 6 cm · Printer Brothers", font=font(36), fill=MUTED)
 
     # Das brauchst du
-    y0, bh = 262, 250
+    y0, bh = 262, 226
     d.rounded_rectangle((M, y0, W - M, y0 + bh), 22, fill=LILA_HELL)
     d.text((M + 36, y0 + 26), "Das brauchst du", font=font(42, True), fill=LILA)
     colw = (W - 2 * M - 72) / 3
     for k, (a, b) in enumerate(BRAUCHST):
         cx = M + 36 + (k % 3) * colw
-        cy = y0 + 98 + (k // 3) * 72
+        cy = y0 + 92 + (k // 3) * 66
         d.ellipse((cx, cy + 9, cx + 14, cy + 23), fill=LILA)
         d.text((cx + 28, cy), a, font=font(30, True), fill=INK)
         if b:
             d.text((cx + 28, cy + 36), b, font=font(24), fill=MUTED)
 
     # Schritte: 3 Spalten × 2 Reihen
-    gap, top = 46, y0 + bh + 54
+    gap, top = 46, y0 + bh + 40
     pw = int((W - 2 * M - 2 * gap) / 3)
-    row_h = pw + 330
+    row_h = pw + 304
     for i, (title, text) in enumerate(SCHRITTE):
         x = M + (i % 3) * (pw + gap)
         y = top + (i // 3) * row_h
@@ -298,20 +298,21 @@ def page():
             ty += 38
 
     # Hinweise
-    fy = top + 2 * row_h + 4
-    d.rounded_rectangle((M, fy, W - M, fy + 190), 22, outline="#E3D9F2", width=3)
+    fy = top + 2 * row_h + 14
+    box = (M, fy, W - M, 0)
     tips = [("Tipp:", "Bläschen an der Oberfläche verschwinden, wenn du sie mit etwas Alkohol aus der Sprühflasche besprühst."),
             ("Achtung:", "Geschmolzene Seife ist heiß – Kinder nur mit Erwachsenen gießen lassen. Seife nicht über 70 °C "
-                         "erhitzen, damit die Form ihre Form behält.")]
-    ty = fy + 28
+                         "erhitzen, damit die Gussform formstabil bleibt.")]
+    ty = fy + 26
     for label, text in tips:
         lw = d.textlength(label + " ", font=font(27, True))
         d.text((M + 34, ty), label, font=font(27, True), fill=LILA if label == "Tipp:" else "#B8452E")
         lines = wrap(d, text, font(27), W - 2 * M - 68 - lw)
         for k, line in enumerate(lines):
             d.text((M + 34 + lw, ty + 38 * k), line, font=font(27), fill=MUTED)
-        ty += 38 * len(lines) + 16
-    d.text((W - M, H - 60), "SEIFEN-GUSSFORM · Printer Brothers", font=font(26), fill=MUTED, anchor="rs")
+        ty += 38 * len(lines) + 14
+    d.rounded_rectangle((box[0], box[1], box[2], ty + 12), 22, outline="#E3D9F2", width=3)
+    assert ty + 12 < H - 40, "Seite zu voll"
 
     out = DIR / "seifenform_anleitung.png"
     im.save(out, optimize=True)
