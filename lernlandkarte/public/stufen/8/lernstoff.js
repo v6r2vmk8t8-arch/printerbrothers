@@ -59,6 +59,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 "mathe.kreis": `
 <h4>Begriffe</h4>
 <p>Radius r (Mittelpunkt bis Rand), Durchmesser d = 2r. Die Kreiszahl <b>π ≈ 3,14</b> ist das Verhältnis von Umfang zu Durchmesser.</p>
+<div class="fig" data-g="kreis">Radius, Durchmesser und Kreisring.</div>
 <h4>Formeln</h4>
 <div class="merk">Umfang: u = 2 · r · π = d · π<br>Fläche: A = r² · π</div>
 <div class="bsp">r = 5 cm: u = 2 · 5 · 3,14 = 31,4 cm; A = 25 · 3,14 = 78,5 cm²</div>
@@ -70,6 +71,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 "mathe.koerper": `
 <h4>Prismen und Zylinder</h4>
 <p>Volumen = Grundfläche · Höhe. Zylinder: <b>V = r² · π · h</b>. Mantel: M = 2 · r · π · h.</p>
+<div class="fig" data-g="koerper">Geometrische Körper im Überblick.</div>
 <h4>Spitze Körper</h4>
 <p>Pyramide und Kegel haben ein Drittel des Volumens des passenden Prismas bzw. Zylinders.</p>
 <div class="merk">Pyramide: V = {G · h/3} &nbsp; Kegel: V = {r² · π · h/3}</div>
@@ -240,6 +242,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 "geografie.klima": `
 <h4>Treibhauseffekt</h4>
 <p>Gase wie CO₂ und Methan halten Wärme in der Atmosphäre. Der natürliche Treibhauseffekt macht Leben möglich; durch Verbrennung von Kohle, Öl und Gas verstärkt der Mensch ihn.</p>
+<div class="fig" data-g="treibhaus">Der Treibhauseffekt: Gase in der Luft halten Wärme zurück.</div>
 <h4>Folgen</h4>
 <p>In Österreich: schmelzende Gletscher, tauender Permafrost, Hitzetage, Trockenheit, Starkregen. Weltweit: steigender Meeresspiegel, Dürren, Flucht.</p>
 <h4>Klimaschutz</h4>
@@ -249,8 +252,10 @@ window.LERN = Object.assign(window.LERN || {}, {
 "biologie.genetik": `
 <h4>DNA und Chromosomen</h4>
 <p>Die Erbinformation liegt als <b>DNA</b> (Doppelhelix) im Zellkern. Sie ist auf Chromosomen verpackt: Der Mensch hat 46 Chromosomen (23 Paare). Ein <b>Gen</b> ist ein DNA-Abschnitt für ein Merkmal.</p>
+<div class="fig" data-g="dna">Von der Zelle bis zur DNA.</div>
 <h4>Vererbung nach Mendel</h4>
 <p>Gregor Mendel kreuzte Erbsen. Jedes Merkmal hat zwei Anlagen (eine von jedem Elternteil). <b>Dominante</b> Anlagen setzen sich gegenüber <b>rezessiven</b> durch.</p>
+<div class="fig" data-g="mendel">Kreuzungsschema: Zwei mischerbige rote Blumen (Rr) bekommen Nachkommen.</div>
 <h4>Geschlecht</h4>
 <p>Frauen XX, Männer XY. Die Eizelle trägt immer ein X, die Samenzelle X oder Y.</p>
 <h4>Zellteilung und Mutation</h4>
@@ -259,6 +264,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 "biologie.evolution": `
 <h4>Evolution</h4>
 <p>Lebewesen verändern sich über viele Generationen. <b>Charles Darwin</b> erklärte das mit der natürlichen Auslese: Die besser Angepassten überleben und haben mehr Nachkommen.</p>
+<div class="fig" data-g="erdzeit">Die Geschichte des Lebens auf der Erde.</div>
 <h4>Belege</h4>
 <p>Fossilien, Übergangsformen (Archaeopteryx), homologe Organe (Arm, Flügel, Flosse), Ähnlichkeit der DNA.</p>
 <h4>Der Mensch</h4>
@@ -270,6 +276,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <h4>Rollen</h4>
 <ul><li><b>Produzenten</b>: grüne Pflanzen (Photosynthese)</li><li><b>Konsumenten</b>: Pflanzen- und Fleischfresser</li><li><b>Destruenten</b>: Pilze und Bakterien zersetzen Totes</li></ul>
 <div class="merk">Photosynthese: Kohlenstoffdioxid + Wasser + Licht → Traubenzucker + Sauerstoff</div>
+<div class="fig" data-g="oekopyramide">Die ökologische Pyramide.</div>
 <h4>Biodiversität</h4>
 <p>Vielfalt an Arten, Genen und Lebensräumen. Bedroht durch Versiegelung, Monokulturen, Pestizide, Klimawandel und eingeschleppte Arten (Neobiota).</p>`,
 
@@ -281,12 +288,14 @@ window.LERN = Object.assign(window.LERN || {}, {
 <div class="merk">Ohmsches Gesetz: U = R · I &nbsp; Leistung: P = U · I &nbsp; Energie: E = P · t</div>
 <h4>Schaltungen</h4>
 <p>Reihenschaltung: R = R₁ + R₂, überall gleicher Strom. Parallelschaltung: überall gleiche Spannung; so sind Geräte im Haushalt angeschlossen.</p>
+<div class="fig" data-g="stromkreis">Reihen- und Parallelschaltung.</div>
 <h4>Sicherheit</h4>
 <p>230 V aus der Steckdose sind lebensgefährlich. Sicherungen und FI-Schalter schützen.</p>`,
 
 "physik.magnetismus": `
 <h4>Magnete</h4>
 <p>Nord- und Südpol. Gleiche Pole stoßen sich ab, ungleiche ziehen sich an. Eisen, Nickel und Kobalt werden angezogen. Die Erde ist selbst ein großer Magnet (Kompass).</p>
+<div class="fig" data-g="magnet">Gleiche Pole stoßen sich ab, ungleiche ziehen sich an.</div>
 <h4>Elektromagnetismus</h4>
 <p>Strom durch eine Spule erzeugt ein Magnetfeld – ein Eisenkern verstärkt es (Elektromagnet). Der Elektromotor wandelt so elektrische Energie in Bewegung um.</p>
 <h4>Induktion</h4>
@@ -295,9 +304,11 @@ window.LERN = Object.assign(window.LERN || {}, {
 "physik.atom": `
 <h4>Atombau</h4>
 <p>Kern aus Protonen (+) und Neutronen (neutral), Hülle aus Elektronen (−).</p>
+<div class="fig" data-g="atom" data-a='{"z":6,"info":1}'>Schalenmodell eines Kohlenstoff-Atoms.</div>
 <h4>Radioaktivität</h4>
 <p>Instabile Kerne zerfallen und senden Alpha-, Beta- oder Gammastrahlung aus. Die <b>Halbwertszeit</b> ist die Zeit, nach der die Hälfte der Kerne zerfallen ist.</p>
 <div class="bsp">Halbwertszeit 8 Tage, 800 Kerne: nach 8 Tagen 400, nach 16 Tagen 200, nach 24 Tagen 100.</div>
+<div class="fig" data-g="halbwert">Nach jeder Halbwertszeit ist nur noch die Hälfte der radioaktiven Kerne übrig.</div>
 <h4>Kernenergie</h4>
 <p>Kernspaltung (Atomkraftwerk) und Kernfusion (Sonne). Österreich nutzt keine Atomkraft (Volksabstimmung Zwentendorf 1978).</p>
 <h4>Schutz</h4>
@@ -308,8 +319,10 @@ window.LERN = Object.assign(window.LERN || {}, {
 <p>Reinstoffe bestehen aus einer Stoffart (destilliertes Wasser, Gold). Gemische bestehen aus mehreren: Lösung (Salzwasser), Suspension (Sand in Wasser), Emulsion (Milch), Legierung (Bronze).</p>
 <h4>Trennverfahren</h4>
 <ul><li>Filtrieren: fest aus flüssig</li><li>Eindampfen: gelösten Stoff zurückgewinnen</li><li>Destillieren: nach Siedetemperatur trennen</li><li>Magnetscheiden, Sieben, Dekantieren</li></ul>
+<div class="fig" data-g="trennen">Filtrieren und Destillieren.</div>
 <h4>Aggregatzustände</h4>
 <p>fest ⇄ flüssig (Schmelzen/Erstarren), flüssig ⇄ gasförmig (Verdampfen/Kondensieren).</p>
+<div class="fig" data-g="aggregat">Die Aggregatzustände und ihre Übergänge.</div>
 <h4>Element und Verbindung</h4>
 <p>Elemente lassen sich chemisch nicht zerlegen. Verbindungen bestehen aus mehreren Elementen in festem Verhältnis, z. B. Wasser H₂O.</p>`,
 
@@ -349,12 +362,15 @@ window.LERN = Object.assign(window.LERN || {}, {
 <div class="merk">Gesetz von der Erhaltung der Masse: Die Gesamtmasse bleibt gleich.</div>
 <h4>Verbrennung</h4>
 <p>Ein Stoff reagiert mit Sauerstoff (Oxidation). Feuer braucht Brennstoff, Sauerstoff und Zündtemperatur – fehlt eines, erlischt es.</p>
+<div class="fig" data-g="feuer">Das Verbrennungsdreieck.</div>
 <h4>Formeln lesen</h4>
-<p>H₂O: 2 Wasserstoff-Atome und 1 Sauerstoff-Atom. CO₂: 1 C und 2 O. Reaktion: C + O₂ → CO₂.</p>`,
+<p>H₂O: 2 Wasserstoff-Atome und 1 Sauerstoff-Atom. CO₂: 1 C und 2 O. Reaktion: C + O₂ → CO₂.</p>
+<div class="fig" data-g="molekuele">Molekülmodelle: Die Atome werden neu verbunden, keines geht verloren.</div>`,
 
 "chemie.saeuren": `
 <h4>pH-Wert</h4>
 <p>0–6 sauer, 7 neutral, 8–14 basisch (alkalisch). Indikatoren wie Universalindikator oder Rotkrautsaft zeigen ihn durch Farbe an.</p>
+<div class="fig" data-g="ph">Die pH-Skala mit Beispielen aus dem Alltag.</div>
 <h4>Im Alltag</h4>
 <p>Sauer: Zitronensaft, Essig, Magensaft (Salzsäure), Cola. Basisch: Seife, Backpulver, Abflussreiniger (Natronlauge).</p>
 <h4>Neutralisation</h4>
@@ -369,8 +385,10 @@ window.LERN = Object.assign(window.LERN || {}, {
 <p>Tenside lösen Fett. Niemals Reiniger mischen – es können giftige Gase entstehen.</p>
 <h4>Gefahrenpiktogramme</h4>
 <p>Rot umrandete Rauten: Flamme (entzündbar), Totenkopf (giftig), Ätzwirkung, Ausrufezeichen (reizend), toter Baum und Fisch (umweltgefährlich).</p>
+<div class="fig" data-g="ghs">Die wichtigsten Gefahrenpiktogramme.</div>
 <h4>Luft</h4>
-<p>78 % Stickstoff, 21 % Sauerstoff, Rest Argon, CO₂ u. a. Die Ozonschicht schützt vor UV-Strahlung.</p>`,
+<p>78 % Stickstoff, 21 % Sauerstoff, Rest Argon, CO₂ u. a. Die Ozonschicht schützt vor UV-Strahlung.</p>
+<div class="fig" data-g="luft">Woraus Luft besteht.</div>`,
 
 "digital.ki": `
 <h4>Wie KI lernt</h4>

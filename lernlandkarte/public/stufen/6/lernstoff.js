@@ -217,6 +217,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <tr><td><b>Deltoid (Drachen)</b></td><td>2 Paare gleich langer Nachbarseiten</td></tr>
 </table>
 
+<div class="fig" data-g="vierecke">Die wichtigsten Vierecke und woran man sie erkennt.</div>
 <h4>Umfang und Flächeninhalt</h4>
 <p>Der <b>Umfang</b> ist der Weg einmal rundherum (in cm, m …). Der <b>Flächeninhalt</b> ist, wie viel Fläche bedeckt ist (in cm², m² …).</p>
 <table>

@@ -75,6 +75,13 @@ in main gemergt – **ein** Deploy statt vieler.
       kreisendem Schalenmodell, Protonen/Neutronen/Elektronen, Fakten) und Grafik „atom“ (beschriftet oder mehrere nebeneinander).
       Lernstoff chemie.pse neu (Atombau, Isotope, Schalen, Familien, Ionen) + 3 neue Übungen.
 
+- [ ] (noch nicht live, Vorschlag) ~40 neue Lerngrafiken in kit/bilder.js (in start.js geladen), 62× eingebaut im Lernstoff
+      der Stufen 5–8: Biologie (Pflanze, Blüte, Fotosynthese, Nahrungskette, Wald, Wirbeltiere, Frosch, Kreislauf, Verdauung,
+      Nervenzelle, Bedürfnispyramide, DNA, Mendel, Erdzeitalter, Ökopyramide), Geometrie (Vierecke, Koordinaten,
+      Flächenformeln, Winkelsumme, Pythagoras, Kreis), Physik (Hebel, Energiekette, Stromkreis, Halbwertszeit, Diagramme),
+      Geografie (Gradnetz, Jahreszeiten, Klimazonen, Maßstab, Wirtschaftssektoren, Klimadiagramm Wien, Treibhaus),
+      Chemie (Stofftrennung, Molekülmodelle, Verbrennungsdreieck, pH-Skala, GHS-Zeichen, Luft-Zusammensetzung).
+
 - [x] (live mit PR #19, 15.12.) „Gefällt euch die Lernlandkarte?“ sichtbar auf der Startseite der App (nicht mehr unter „Für Eltern“ eingeklappt)
       und unten in „Prüfung & Organisation“; darunter neue Zeile für Ideen/Verbesserungsvorschläge (+ freiwillige E-Mail),
       verschickt über Netlify Forms, Formular „ideen“ (mit Absender Name + Schulstufe). Nach dem Deploy in Netlify prüfen,

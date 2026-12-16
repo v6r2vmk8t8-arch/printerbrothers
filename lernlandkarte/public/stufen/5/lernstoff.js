@@ -91,12 +91,16 @@ window.LERN = Object.assign(window.LERN || {}, {
 <tr><td>spitz</td><td>kleiner als 90°</td></tr><tr><td>recht</td><td>genau 90°</td></tr>
 <tr><td>stumpf</td><td>zwischen 90° und 180°</td></tr><tr><td>gestreckt</td><td>genau 180°</td></tr>
 <tr><td>erhaben</td><td>zwischen 180° und 360°</td></tr><tr><td>voll</td><td>360°</td></tr></table>
+<div class="fig" data-g="winkel">Spitzer, rechter, stumpfer und gestreckter Winkel.</div>
 <h4>Rechteck und Quadrat</h4>
 <p>Rechteck: u = 2 · a + 2 · b, A = a · b. Quadrat: u = 4 · a, A = a · a.</p>
+<div class="fig" data-g="vierecke">Die wichtigsten Vierecke und woran man sie erkennt.</div>
 <h4>Quader und Würfel</h4>
 <p>Volumen: V = a · b · c. Oberfläche: O = 2 · (a·b + a·c + b·c). Würfel: V = a³, O = 6 · a².</p>
+<div class="fig" data-g="koerper">Geometrische Körper im Überblick.</div>
 <h4>Koordinatensystem</h4>
-<p>P(3|5): zuerst 3 nach rechts (x-Achse), dann 5 nach oben (y-Achse).</p>`,
+<p>P(3|5): zuerst 3 nach rechts (x-Achse), dann 5 nach oben (y-Achse).</p>
+<div class="fig" data-g="koordinaten">Punkte im Koordinatensystem: zuerst x, dann y.</div>`,
 
 "deutsch.lesen": `
 <h4>Lesestrategien</h4>
@@ -193,14 +197,18 @@ window.LERN = Object.assign(window.LERN || {}, {
 <p><b>Ozeane</b>: Pazifik (größter), Atlantik, Indischer Ozean, dazu Arktischer und Südlicher Ozean. Etwa <b>70 %</b> der Erde sind mit Wasser bedeckt.</p>
 <h4>Das Gradnetz</h4>
 <p>Der <b>Äquator</b> teilt die Erde in Nord- und Südhalbkugel. <b>Breitenkreise</b> verlaufen parallel zum Äquator, <b>Längenkreise</b> (Meridiane) von Pol zu Pol. Der <b>Nullmeridian</b> geht durch Greenwich (London).</p>
+<div class="fig" data-g="gradnetz">Breiten- und Längenkreise bilden das Gradnetz der Erde.</div>
 <h4>Tag, Nacht und Jahreszeiten</h4>
-<p>Die Erde dreht sich in <b>24 Stunden</b> einmal um sich selbst (Tag und Nacht) und braucht ein <b>Jahr</b> für eine Runde um die Sonne. Weil die Erdachse <b>schräg</b> steht, gibt es Jahreszeiten.</p>`,
+<p>Die Erde dreht sich in <b>24 Stunden</b> einmal um sich selbst (Tag und Nacht) und braucht ein <b>Jahr</b> für eine Runde um die Sonne. Weil die Erdachse <b>schräg</b> steht, gibt es Jahreszeiten.</p>
+<div class="fig" data-g="jahreszeiten">Die Erde kreist in einem Jahr um die Sonne. Weil die Achse schräg steht, bekommt mal die Nord-, mal die Südhalbkugel mehr Sonne.</div>`,
 
 "geografie.karten": `
 <h4>Karten lesen</h4>
 <ul><li><b>Legende</b>: erklärt Zeichen und Farben.</li>
 <li><b>Maßstab</b>: 1 : 100 000 → 1 cm = 1 km.</li>
 <li><b>Nordpfeil</b>: Norden ist meist oben.</li></ul>
+<div class="fig" data-g="massstab">Mit der Maßstabsleiste kann man Entfernungen auf der Karte messen.</div>
+<div class="fig" data-g="kompass">Die Himmelsrichtungen.</div>
 <h4>Kartenarten</h4>
 <p><b>Physische Karte</b>: Landschaft – Grün = Tiefland, Gelb/Braun = Bergland, Weiß = Gletscher, Blau = Wasser. <b>Politische Karte</b>: Staaten, Grenzen, Hauptstädte. <b>Thematische Karte</b>: ein Thema, z. B. Klima oder Bevölkerung.</p>
 <h4>Digital orientieren</h4>
@@ -214,6 +222,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <tr><td>Gemäßigte Zone</td><td>vier Jahreszeiten</td><td>Laub- und Mischwald – hier liegt Österreich</td></tr>
 <tr><td>Kalte Zone</td><td>lange, kalte Winter</td><td>Nadelwald (Taiga), Tundra</td></tr>
 <tr><td>Polarzone</td><td>eisig</td><td>Eiswüste</td></tr></table>
+<div class="fig" data-g="klimazonen">Vom Äquator zu den Polen wird es kälter – so entstehen die Klimazonen.</div>
 <h4>Anpassung</h4>
 <p>Das <b>Kamel</b> speichert Fett im Höcker und kommt lange ohne Wasser aus. Die <b>Inuit</b> lebten traditionell von Jagd und Fischfang. Im <b>Regenwald</b> wachsen Pflanzen in Stockwerken dem Licht entgegen.</p>
 <div class="merk"><b>Wetter</b> = wie es jetzt ist. <b>Klima</b> = der Durchschnitt über mindestens 30 Jahre.</div>`,
@@ -226,7 +235,8 @@ window.LERN = Object.assign(window.LERN || {}, {
 <h4>Bewusst einkaufen</h4>
 <p><b>Regional</b> (aus der Nähe) und <b>saisonal</b> (zur passenden Jahreszeit) spart lange Transportwege. <b>Bio</b>: ohne chemisch-synthetische Spritzmittel. <b>Fairtrade</b>: faire Bezahlung für Bauern in ärmeren Ländern.</p>
 <h4>Wirtschaftssektoren</h4>
-<p>Urproduktion (Landwirtschaft, Bergbau) – Industrie und Gewerbe (Waren herstellen) – Dienstleistungen (Handel, Schule, Spital, Tourismus).</p>`,
+<p>Urproduktion (Landwirtschaft, Bergbau) – Industrie und Gewerbe (Waren herstellen) – Dienstleistungen (Handel, Schule, Spital, Tourismus).</p>
+<div class="fig" data-g="sektoren">Die drei Wirtschaftssektoren – die meisten Menschen arbeiten im Dienstleistungsbereich.</div>`,
 
 "biologie.wirbeltiere": `
 <h4>Die fünf Wirbeltierklassen</h4>
@@ -237,36 +247,45 @@ window.LERN = Object.assign(window.LERN || {}, {
 <tr><td>Amphibien</td><td>feucht, nackt</td><td>Kiemen → Lunge + Haut</td><td>Laich im Wasser</td><td>wechselwarm</td></tr>
 <tr><td>Fische</td><td>Schuppen</td><td>Kiemen</td><td>Laich</td><td>wechselwarm</td></tr></table>
 <div class="merk">Wal, Delfin und Fledermaus sind <b>Säugetiere</b>! Der Pinguin ist ein <b>Vogel</b>.</div>
+<div class="fig" data-g="wirbeltiere">Woran man die fünf Wirbeltierklassen unterscheidet.</div>
 <h4>Haus- und Nutztiere</h4>
 <p>Der Hund stammt vom <b>Wolf</b> ab. Nutztiere liefern Nahrung und Rohstoffe: Rind (Milch, Fleisch, Leder), Schaf (Wolle), Huhn (Eier).</p>`,
 
 "biologie.pflanzen": `
 <h4>Aufbau einer Blütenpflanze</h4>
 <p><b>Wurzel</b> (Halt, Wasser und Mineralstoffe), <b>Sprossachse/Stängel</b> (Transport), <b>Blätter</b> (Fotosynthese), <b>Blüte</b> (Fortpflanzung).</p>
+<div class="fig" data-g="pflanze">Die Teile einer Blütenpflanze.</div>
 <h4>Die Blüte</h4>
 <p>Kelchblätter, Kronblätter, <b>Staubblätter</b> (männlich, Pollen), <b>Stempel</b> (weiblich: Narbe, Griffel, Fruchtknoten). <b>Bestäubung</b>: Pollen gelangt auf die Narbe (durch Insekten oder Wind). Danach entsteht aus dem Fruchtknoten die <b>Frucht</b> mit Samen.</p>
+<div class="fig" data-g="bluete">Eine Blüte im Längsschnitt.</div>
 <h4>Fotosynthese</h4>
 <pre class="calc">Wasser + Kohlenstoffdioxid  --(Licht, Chlorophyll)-->  Traubenzucker + Sauerstoff</pre>
-<div class="merk">Ohne Pflanzen gäbe es keinen Sauerstoff zum Atmen!</div>`,
+<div class="merk">Ohne Pflanzen gäbe es keinen Sauerstoff zum Atmen!</div>
+<div class="fig" data-g="fotosynthese">Mit Sonnenlicht stellt das Blatt Traubenzucker her und gibt Sauerstoff ab.</div>`,
 
 "biologie.mensch": `
 <h4>Bewegungsapparat</h4>
 <p>Etwa <b>206 Knochen</b>. Gelenke machen beweglich, <b>Muskeln</b> ziehen über <b>Sehnen</b> an den Knochen. Muskeln arbeiten als Gegenspieler (Beuger und Strecker).</p>
 <h4>Verdauung</h4>
 <p>Mund → Speiseröhre → Magen → <b>Dünndarm</b> (Nährstoffe ins Blut) → Dickdarm (Wasser wird entzogen).</p>
+<div class="fig" data-g="verdauung">Der Weg der Nahrung durch den Körper.</div>
 <h4>Nährstoffe</h4>
 <p><b>Kohlenhydrate</b> und <b>Fette</b> liefern Energie, <b>Eiweiß</b> baut Muskeln auf, <b>Vitamine</b> und <b>Mineralstoffe</b> halten gesund. Dazu viel <b>Wasser</b>.</p>
+<div class="fig" data-g="pyramide">Die Ernährungspyramide: unten viel, oben wenig.</div>
 <h4>Herz und Kreislauf</h4>
 <p>Das Herz pumpt Blut mit Sauerstoff und Nährstoffen durch den Körper. Die <b>Nieren</b> reinigen das Blut.</p>
+<div class="fig" data-g="kreislauf">Das Herz pumpt das Blut durch Lungen- und Körperkreislauf.</div>
 <h4>Pubertät</h4>
 <p>Hormone verändern Körper und Gefühle. Das passiert bei jedem zu einer anderen Zeit – völlig normal.</p>`,
 
 "biologie.lebensraum": `
 <h4>Stockwerke des Waldes</h4>
 <p>Von unten nach oben: <b>Moosschicht</b> – <b>Krautschicht</b> – <b>Strauchschicht</b> – <b>Baumschicht</b>. Dazu der Waldboden mit Pilzen, Würmern und Bakterien, die Laub zu Humus zersetzen.</p>
+<div class="fig" data-g="wald">Der Wald ist in Stockwerke gegliedert.</div>
 <h4>Nahrungskette</h4>
 <pre class="calc">Pflanze → Raupe → Meise → Habicht</pre>
 <p><b>Erzeuger</b> (Pflanzen) – <b>Verbraucher</b> (Tiere) – <b>Zersetzer</b> (Pilze, Bakterien).</p>
+<div class="fig" data-g="nahrungskette">Eine Nahrungskette im Wald.</div>
 <h4>Schützen</h4>
 <p>Wege nicht verlassen, keinen Müll liegen lassen, Pflanzen in Schutzgebieten nicht pflücken. Der Wienerwald ist ein <b>Biosphärenpark</b>.</p>`,
 
