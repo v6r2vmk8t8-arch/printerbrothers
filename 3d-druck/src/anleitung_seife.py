@@ -169,8 +169,8 @@ def blender(which):
             loc = (0.0, 0.08)
             F.closed_mold(loc, 20, P); band(loc, 20)
             F.camera((0.11, -0.2, 0.15), (0.0, 0.08, 0.04), lens=55, fstop=5.0, focus=(0.0, 0.06, 0.04))
-        elif n == "3":    # Eingießen
-            loc = (0.0, 0.08)
+        elif n == "3":    # Eingießen (Form weiter rechts, damit das Glas nicht ins Waschbecken ragt)
+            loc = (0.15, 0.08)
             F.closed_mold(loc, 20, P); band(loc, 20)
             top = funnel_top(loc)
             # Glas kippen (um y, Ausguss nach unten), Ausguss 45 mm über dem Trichter
@@ -184,7 +184,7 @@ def blender(which):
             jug(tuple(jloc), tilt_deg=tilt, level=spout.z - 0.004)
             F.tube("Strahl", [tuple(spout + Vector((-0.002, 0, -0.001))), tuple(spout + Vector((0.0, 0, -0.02))),
                               tuple(top + Vector((0.0, 0, 0.001)))], 0.0022, liquid())
-            F.camera((0.04, -0.38, 0.2), (-0.035, 0.08, 0.1), lens=50, fstop=5.6, focus=(-0.01, 0.07, 0.09))
+            F.camera((0.19, -0.38, 0.2), (0.115, 0.08, 0.1), lens=50, fstop=5.6, focus=(0.14, 0.07, 0.09))
         elif n == "4":    # Fest werden lassen: Trichter voll
             loc = (0.0, 0.08)
             F.closed_mold(loc, 20, P); band(loc, 20)
