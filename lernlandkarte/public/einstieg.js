@@ -53,6 +53,8 @@
   }
   function setzeTon(v, merken) {
     an = v; if (merken) ls(TON, v ? 'an' : 'aus');
+    // iPhone: Ohne das bleibt Web Audio stumm, solange der Lautlos-Schalter an ist. Wer hier „Ton an“ wählt, will ihn hören.
+    if (v) { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} }
     if (v && audio()) { ctx.resume(); master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(0.5, ctx.currentTime, 1.2); }
     else if (ctx) master.gain.setTargetAtTime(0, ctx.currentTime, 0.3);
     musik(v);

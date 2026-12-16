@@ -209,3 +209,6 @@ in main gemergt – **ein** Deploy statt vieler.
 - [ ] **Fotosynthese-Formel lesbar** (16.12.): Biologie 5. Stufe, statt Code-Kasten „--(Licht, Chlorophyll)-->“ jetzt Wortgleichung mit echtem
       Pfeil und Beschriftung „Licht, Blattgrün (Chlorophyll)“ (neue Klasse `.wgl` in kit/lernkit.js, am Handy untereinander mit Pfeil nach unten).
       Nahrungskette „Pflanze → Raupe → Meise → Habicht“ ebenfalls umbrechend. Sonst keine ASCII-Pfeile im Lernstoff gefunden.
+
+- [ ] **Ton am iPhone trotz Lautlos-Schalter** (16.12.): einstieg.js setzt beim Einschalten `navigator.audioSession.type = 'playback'`
+      (Safari 16.4+), sonst bleibt Web Audio bei lautlos gestelltem iPhone stumm.
