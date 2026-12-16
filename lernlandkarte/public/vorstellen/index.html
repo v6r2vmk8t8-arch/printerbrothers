@@ -165,6 +165,18 @@ h3{font-weight:600}
 ol.steps li::before{border-radius:2px;font-family:var(--mono);font-weight:500}
 ol.steps.gold li::before{background:var(--gold);color:#0A0A0A}
 .schon,.anfrage input,.anfrage select,.anfrage textarea{border-radius:2px}
+.schon{border-radius:2px}
+.schon[hidden],.konto[hidden]{display:none}
+.konto{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;margin:20px 0 4px;padding:14px 16px;border:1px solid var(--line);border-left:2px solid var(--gold);background:var(--surface);max-width:52ch}
+.konto .av{flex:none;width:52px;height:52px}
+.konto .av svg{width:100%;height:100%;display:block}
+.konto .tx{flex:1 1 180px;min-width:0}
+.konto .tx small{display:block;font:500 .72rem/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.konto .tx b{display:block;font:600 1.15rem/1.25 var(--display);color:var(--ink);overflow-wrap:anywhere}
+.konto .ak{display:flex;gap:8px;flex-wrap:wrap;width:100%}
+.konto .btn{margin:0;padding:10px 16px}
+.konto .btn.ghost{border:1px solid var(--line);color:var(--muted)}
+@media print{.konto{display:none !important}}
 .card.form{box-shadow:none;border-top:1px solid var(--gold)}
 }
 </style>
@@ -180,6 +192,7 @@ ol.steps.gold li::before{background:var(--gold);color:#0A0A0A}
     <ul class="chips" aria-label="Auf einen Blick">
       <li>1. bis 8. Schulstufe</li><li>Nach aktuellem österreichischen Lehrplan</li><li>Handy, Tablet &amp; Computer</li><li>Ohne Werbung</li>
     </ul>
+    <div class="konto" id="konto" hidden></div>
     <div class="btns">
       <a class="btn" href="#anfrage">Lernlandkarte anfragen</a>
     </div>
@@ -320,6 +333,31 @@ ol.steps.gold li::before{background:var(--gold);color:#0A0A0A}
 
 <footer>Lernlandkarte · lernlandkarte-at.netlify.app</footer>
 </div>
+<script src="/avatare.js"></script>
+<script>
+/* Schon angemeldet auf diesem Gerät? Dann „Weiter zur Karte“ und „Abmelden“ zeigen statt automatisch weiterzuleiten. */
+(function () {
+  var tok = '', prof = null;
+  try { tok = localStorage.getItem('lernkarte-schluessel') || ''; prof = JSON.parse(localStorage.getItem('lernkarte-profil') || 'null'); } catch (e) {}
+  if (!tok) return;
+  var box = document.getElementById('konto'), schon = document.querySelector('.schon');
+  var name = (prof && prof.name) ? String(prof.name) : '';
+  var esc = function (t) { return t.replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+  var av = '';
+  try { if (window.LERN_AVATAR && prof && prof.avatar) av = LERN_AVATAR(prof.avatar.figur, prof.avatar.farbe, 52); } catch (e) {}
+  box.innerHTML = (av ? '<span class="av" aria-hidden="true">' + av + '</span>' : '') +
+    '<span class="tx"><small>Auf diesem Gerät angemeldet</small><b>' + (name ? esc(name) : 'Deine Lernlandkarte') + '</b></span>' +
+    '<span class="ak"><a class="btn" href="/?app=1">' + (name ? 'Weiter zu ' + esc(name) + 's Karte' : 'Weiter zu deiner Karte') + '</a>' +
+    '<button type="button" class="btn ghost" id="abmelden">Abmelden</button></span>';
+  box.hidden = false; if (schon) schon.hidden = true;
+  var anf = document.querySelector('.btns .btn'); if (anf) anf.classList.add('ghost');
+  document.getElementById('abmelden').onclick = function () {
+    if (!confirm('Auf diesem Gerät abmelden? Zum Wiederkommen braucht es den persönlichen Link oder QR-Code.')) return;
+    try { ['lernkarte-schluessel', 'lernkarte-profil'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
+    box.hidden = true; if (schon) schon.hidden = false; if (anf) anf.classList.remove('ghost');
+  };
+})();
+</script>
 <script src="/anfrage.js"></script>
 <script>LK_ANFRAGE(document.getElementById('anfrage'));</script>
 <script src="/unterstuetzen.js"></script>

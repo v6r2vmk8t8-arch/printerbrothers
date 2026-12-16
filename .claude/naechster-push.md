@@ -184,3 +184,8 @@ in main gemergt – **ein** Deploy statt vieler.
       DNA (Desoxyribonukleinsäure), HDI, IP, HTTPS, NATO, UNO/UN, SDGs, DSGVO, AMS, AHS/BHS/BMS/HTL/HAK/HLW/BAfEP/ORG, CPU, SSD, USB,
       GPS, KB/MB/GB/TB, CO₂, UV, LED, AED, FI, EDV, CV, PLA, STL, Länderkennzeichen der Nachbarländer, Stellenwert-Kürzel (HT, ZT …).
       Dazu 4 Quizfragen (AMS, BMI, DSGVO, DNS). Nicht bei Fragen, die nach der Bedeutung fragen (z. B. „Wofür steht HTL?“).
+
+- [ ] **Startseite zeigt immer die Vorstellung** (16.12.): `/` leitet ohne persönlichen Link auf `/vorstellen/`, auch wenn ein Schlüssel
+      im Browser gespeichert ist. Dort dann Kasten „Auf diesem Gerät angemeldet“ mit Avatar, „Weiter zu <Name>s Karte“ (→ `/?app=1`)
+      und „Abmelden“ (löscht `lernkarte-schluessel` + `lernkarte-profil`). Direkt zur Karte: `#t=…`, `#q=…`, `?app=1` oder als
+      Home-Bildschirm-App (standalone). Manifest: `start_url: /?app=1`, Farben #07080B.
