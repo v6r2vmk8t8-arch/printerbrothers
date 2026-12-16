@@ -209,3 +209,11 @@ in main gemergt – **ein** Deploy statt vieler.
 - [ ] **Fotosynthese-Formel lesbar** (16.12.): Biologie 5. Stufe, statt Code-Kasten „--(Licht, Chlorophyll)-->“ jetzt Wortgleichung mit echtem
       Pfeil und Beschriftung „Licht, Blattgrün (Chlorophyll)“ (neue Klasse `.wgl` in kit/lernkit.js, am Handy untereinander mit Pfeil nach unten).
       Nahrungskette „Pflanze → Raupe → Meise → Habicht“ ebenfalls umbrechend. Sonst keine ASCII-Pfeile im Lernstoff gefunden.
+
+- [ ] **Ton am iPhone trotz Lautlos-Schalter** (16.12.): einstieg.js setzt beim Einschalten `navigator.audioSession.type = 'playback'`
+      (Safari 16.4+), sonst bleibt Web Audio bei lautlos gestelltem iPhone stumm.
+
+- [ ] **Keine doppelten Quizfragen** (16.12.): app.js `ziehe()` zieht n Fragen ohne Wiederholung (gleich = gleicher Text + gleiche
+      Antworten), Zufallsaufgaben werden neu erzeugt, bis eine neue Frage kommt. `qnFor` gibt nur dann 10 Fragen, wenn es mindestens
+      10 verschiedene gibt (sonst 5). Geprüft: 4 320 Probe-Quizze aller Stufen, keine Wiederholung. Viele Sachfach-Themen haben nur
+      10–12 Fragen → Quizze ähneln sich; mehr Fragen wären gut (offen).

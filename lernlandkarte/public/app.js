@@ -8,8 +8,12 @@ const QN_KURZ = 5, QN_LANG = 10;
 function qnFor(b){
   if(b.qn) return b.qn;
   if(b.sets) return QN_KURZ;
+  if(b._qn) return b._qn;
   const gens = new Set(b.pool.filter(x => typeof x==="function")).size;
-  return (gens>=4 || b.pool.length>=20) ? QN_LANG : QN_KURZ;
+  let n = (gens>=4 || b.pool.length>=20) ? QN_LANG : QN_KURZ;
+  // Nur 10 Fragen, wenn es auch wirklich mindestens 10 verschiedene gibt (sonst würden sich Fragen wiederholen)
+  if(n===QN_LANG){ const k=new Set(); for(let t=0;t<40 && k.size<QN_LANG;t++) b.pool.forEach(x => { try{ k.add(frageKey(mat(x))); }catch(e){} }); if(k.size<QN_LANG) n=QN_KURZ; }
+  return (b._qn = n);
 }
 const passFor = n => Math.ceil(n*0.8);
 const PROFIL = window.LERN_PROFIL, STUFE = window.LERN_STUFE;
@@ -99,13 +103,26 @@ function mat(item){
   if(it.n!==undefined) return {q:it.q, n:it.n, dec:it.dec, e:it.e, u:it.u};
   return {q:it.q, e:it.e, opts:shuf(it.o.map((t,i) => ({t:t, ok:i===0})))};
 }
+/* n Fragen ziehen, ohne dass dieselbe Frage zweimal kommt: Zufallsaufgaben werden so oft neu erzeugt,
+   bis eine neue Frage dabei ist. Nur wenn ein Thema wirklich zu wenige verschiedene Fragen hat, darf sich eine wiederholen. */
+// Gleiche Frage = gleicher Text UND gleiche Antworten (z. B. „Welches Wort ist richtig?“ mit anderen Wörtern zählt als neue Frage)
+function frageKey(q){ return String(q.q).replace(/\s+/g," ").trim()+"|"+(q.opts ? q.opts.map(o => o.t).sort().join("¦") : String(q.n)); }
+function ziehe(pool, n){
+  const gens=pool.filter(x => typeof x==="function"), out=[], seen=new Set();
+  const nimm=q => { const k=frageKey(q); if(seen.has(k)) return false; seen.add(k); out.push(q); return true; };
+  shuf(pool).forEach(x => { if(out.length<n) nimm(mat(x)); });
+  for(let t=0; out.length<n && gens.length && t<n*40; t++) nimm(mat(pick(gens)));
+  while(out.length<n && pool.length) out.push(mat(pick(pool)));
+  return shuf(out);
+}
 function startQuiz(rid,tid){
   const r=byId(rid), b=r.tb.find(x => x.id===tid);
   let txt="", qs;
   const n=qnFor(b);
   if(b.sets){ const s=pick(b.sets); txt=s.txt; qs=shuf(s.qs).slice(0,n); }
-  else { qs=shuf(b.pool); while(qs.length<n) qs=qs.concat(shuf(b.pool.filter(x => typeof x==="function"))); qs=qs.slice(0,n); }
-  state.quiz = { rid:rid, tid:tid, txt:txt, qs:qs.map(mat), i:0, score:0, res:[], phase:"ask", given:null, ok:null };
+  else qs=ziehe(b.pool, n);
+  if(b.sets) qs=qs.map(mat);
+  state.quiz = { rid:rid, tid:tid, txt:txt, qs:qs, i:0, score:0, res:[], phase:"ask", given:null, ok:null };
   state.view = "quiz"; state.region = rid;
   render(); $("#panel").scrollIntoView({block:"start"});
 }
