@@ -56,6 +56,8 @@
 .tonbtn.an .eq i{animation:eq 1s ease-in-out infinite alternate}
 .tonbtn.an .eq i:nth-child(2){animation-delay:-.4s}.tonbtn.an .eq i:nth-child(3){animation-delay:-.7s}.tonbtn.an .eq i:nth-child(4){animation-delay:-.2s}
 .tonbtn b{font-weight:500;color:var(--accent)}
+.tonbtn .lsp{display:none;width:20px;height:20px}
+.tonbtn .lsp .w{display:none}.tonbtn.an .lsp .w{display:inline}.tonbtn.an .lsp .x{display:none}
 @keyframes eq{from{height:3px}to{height:12px}}
 
 /* =========================================================
@@ -192,3 +194,47 @@
 :root[data-look="orbit"] .bwg .zahl{border-radius:2px;font-family:var(--mono)}
 :root[data-look="orbit"] .fqchip{border-radius:2px}
 :root[data-look="orbit"] .fqchip.on{box-shadow:none}
+
+/* =========================================================
+   Klassisch (bunter Zauber-Stil, seit 16.12. wieder Standard: <html> ohne data-look)
+   Überschriften feiner und eleganter; Einstieg und Ton-Schalter passend weich und golden.
+   ========================================================= */
+:root:not([data-look]) h1,:root:not([data-look]) h2,:root:not([data-look]) .panel h2,:root:not([data-look]) .score,
+:root:not([data-look]) .fqbox b,:root:not([data-look]) .fqrang .pl,:root:not([data-look]) .ibox h2,:root:not([data-look]) .bwg h2,
+:root:not([data-look]) .bwg .fertig b{font-weight:500;font-variation-settings:'SOFT' 0;letter-spacing:-.012em}
+:root:not([data-look]) h1{font-weight:540;letter-spacing:-.02em}
+:root:not([data-look]) h3,:root:not([data-look]) h4,:root:not([data-look]) details.tb summary{font-variation-settings:'SOFT' 0;font-weight:600}
+:root:not([data-look]) .qtext{font-variation-settings:'SOFT' 0;font-weight:500}
+:root:not([data-look]) .nm{font-weight:600;font-variation-settings:'SOFT' 0;letter-spacing:.005em}
+:root:not([data-look]) .tonbtn{font:700 .8rem var(--body)!important;letter-spacing:.02em;text-transform:none}
+:root:not([data-look]) .tonbtn b{font-weight:700;color:var(--gold-2)}
+:root:not([data-look]) .ein{background:radial-gradient(1000px 700px at 50% 30%,#1F1E4A,#0B0A22 70%)}
+:root:not([data-look])[data-theme="light"] .ein{background:radial-gradient(1000px 700px at 50% 30%,#FFF9EA,#F6F0E1 70%)}
+:root:not([data-look]) .ein .hint{font:700 .82rem/1.4 var(--body);letter-spacing:.12em;color:var(--gold-2)}
+:root:not([data-look]) .ein .wahl{gap:12px}
+:root:not([data-look]) .ein .wahl button{font:700 1rem var(--body);letter-spacing:.02em;text-transform:none;padding:12px 22px;border-radius:999px;border:1px solid rgba(190,180,255,.28);background:rgba(255,255,255,.05);color:var(--ink)}
+:root:not([data-look]) .ein .wahl button::after{content:none}
+:root:not([data-look]) .ein .wahl button:hover,:root:not([data-look]) .ein .wahl button:focus-visible{border-color:var(--gold);color:var(--gold-2)}
+:root:not([data-look]) .ein .wahl .dot{display:none}
+:root:not([data-look]) .ein .ring .lauf{stroke:var(--gold);stroke-width:2}
+:root:not([data-look]) .ein .ring .spur{stroke:rgba(190,180,255,.18)}
+:root:not([data-look]) .ein .ring .kreis .sat{fill:#FFF6D6}
+:root:not([data-look]) .ein .marke{font:540 1.6rem var(--magic);color:var(--gold-2);letter-spacing:-.01em}
+:root:not([data-look]) .ein .marke svg{color:var(--gold)}
+:root:not([data-look]) .ein .stand span,:root:not([data-look]) .ein .skip{font:700 .78rem var(--body);letter-spacing:.1em;text-transform:uppercase}
+:root:not([data-look]) .ein .stand b{font:600 1.2rem var(--magic)}
+:root:not([data-look]) .tbtns{flex-wrap:wrap}
+/* Handy: Ton-Schalter als runder Knopf wie ? und Hell/Dunkel (Balken bewegen sich, wenn der Ton an ist) */
+@media (max-width:640px){
+  :root:not([data-look]) .tbtns{flex-wrap:nowrap}
+  :root:not([data-look]) .tonbtn{font-size:0!important;gap:0;justify-content:center}
+  :root:not([data-look]) .tonbtn b{display:none}
+  :root:not([data-look]) .tonbtn .eq{display:none}
+  :root:not([data-look]) .tonbtn .lsp{display:block}
+  :root:not([data-look]) .tonbtn.an{color:var(--gold-2)}
+  :root:not([data-look]) #fqTop{flex:1 1 auto;min-width:0}
+}
+@media (max-width:380px){
+  :root:not([data-look]) .tbtns{flex-wrap:wrap}
+  :root:not([data-look]) #fqTop{flex:1 1 100%}
+}

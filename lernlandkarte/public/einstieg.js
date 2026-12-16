@@ -1,12 +1,12 @@
-/* Lernlandkarte – Einstieg im Design „Orbit“ (nur aktiv mit <html data-look>).
+/* Lernlandkarte – Einstieg mit Ton-Wahl und Ladekreis.
    1. Beim ersten Mal: Ton an oder aus wählen (Standard: aus, Wahl bleibt im Gerät).
    2. Ladekreis mit Prozent, bis die Karte bereit ist (einmal pro Sitzung, antippen = überspringen).
-   3. Ton-Schalter oben in der Kopfzeile. Ton = leiser Weltraum-Klangteppich + sanfte Klicks, ohne Audiodateien.
+   3. Ton-Schalter oben in der Kopfzeile. Ton = leise Weltraum-Musik (Klangteppich + zufällige Glockentöne)
+      und Signaltöne (Klick, richtig, falsch, geschafft), alles ohne Audiodateien.
    Vorschau: ?ein=zeigen zeigt den Einstieg erneut (auch die Ton-Frage). */
 (function () {
   'use strict';
   var root = document.documentElement;
-  if (!root.dataset.look) return;
   var TON = 'lernkarte-ton', SES = 'lernkarte-ein';
   var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
@@ -27,12 +27,35 @@
       l.frequency.value = 0.05 + i * 0.03; lg.gain.value = 0.03 / (i + 1); l.connect(lg); lg.connect(g.gain);
       o.connect(g); g.connect(lp); o.start(); l.start();
     });
+    // Hall: zwei Echos für die Glockentöne
+    hall = ctx.createGain(); hall.gain.value = 1; hall.connect(master);
+    var dl = ctx.createDelay(1.5), fb = ctx.createGain(); dl.delayTime.value = 0.48; fb.gain.value = 0.38;
+    hall.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(master);
     return ctx;
+  }
+  /* Musik: langsame, zufällige Glockentöne aus einer Pentatonik (klingt immer harmonisch, wiederholt sich nie gleich) */
+  var hall = null, takt = null, SKALA = [329.6, 370, 440, 493.9, 554.4, 659.3, 740, 880, 987.8];
+  function glocke(f, laut, t) {
+    var o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.value = f; o2.type = 'sine'; o2.frequency.value = f * 2.01;
+    var g2 = ctx.createGain(); g2.gain.value = 0.25; o2.connect(g2); g2.connect(g);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(laut, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 3.2);
+    o.connect(g); g.connect(hall); o.start(t); o2.start(t); o.stop(t + 3.3); o2.stop(t + 3.3);
+  }
+  function musik(v) {
+    clearTimeout(takt); if (!v || !ctx) return;
+    (function weiter() {
+      if (!an) return;
+      var t = ctx.currentTime + 0.05, n = Math.random() < 0.3 ? 2 : 1;
+      for (var k = 0; k < n; k++) glocke(SKALA[Math.floor(Math.random() * SKALA.length)], 0.06 + Math.random() * 0.03, t + k * 0.42);
+      takt = setTimeout(weiter, 1800 + Math.random() * 2600);
+    })();
   }
   function setzeTon(v, merken) {
     an = v; if (merken) ls(TON, v ? 'an' : 'aus');
     if (v && audio()) { ctx.resume(); master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(0.5, ctx.currentTime, 1.2); }
     else if (ctx) master.gain.setTargetAtTime(0, ctx.currentTime, 0.3);
+    musik(v);
     var b = document.getElementById('tonBtn');
     if (b) { b.classList.toggle('an', v); b.querySelector('b').textContent = v ? 'an' : 'aus'; b.setAttribute('aria-pressed', v ? 'true' : 'false'); }
   }
@@ -43,9 +66,24 @@
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.08, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
     o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.3);
   }
-  window.LK_TON = { klick: klick, an: function () { return an; } };
+  /* Signaltöne: richtig (zwei Töne aufwärts), falsch (weich abwärts), geschafft (kleine Fanfare) */
+  function ton(f, t, dauer, laut, typ) {
+    var o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = typ || 'triangle'; o.frequency.setValueAtTime(f, t);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(laut, t + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + dauer);
+    o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + dauer + 0.05);
+  }
+  function signal(art) {
+    if (!an || !ctx) return;
+    var t = ctx.currentTime + 0.02;
+    if (art === 'richtig') { ton(784, t, 0.25, 0.09); ton(1175, t + 0.1, 0.4, 0.09); }
+    else if (art === 'falsch') { ton(330, t, 0.3, 0.07, 'sine'); ton(262, t + 0.14, 0.45, 0.07, 'sine'); }
+    else if (art === 'geschafft') { [523, 659, 784, 1047].forEach(function (f, i) { ton(f, t + i * 0.11, 0.6, 0.08); }); ton(1568, t + 0.48, 0.9, 0.04, 'sine'); }
+    else if (art === 'fertig') { ton(523, t, 0.3, 0.06); ton(659, t + 0.12, 0.45, 0.06); }
+  }
+  window.LK_TON = { klick: klick, signal: signal, an: function () { return an; } };
   document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('button,.node,a'); if (!b || b.id === 'tonBtn') return;
+    var b = e.target.closest && e.target.closest('button,.node,a'); if (!b || b.id === 'tonBtn' || b.classList.contains('opt')) return;
     klick(b.classList && (b.classList.contains('go') || b.classList.contains('node')));
   }, true);
 
@@ -54,7 +92,9 @@
     var box = document.querySelector('.tbtns'); if (!box || document.getElementById('tonBtn')) return;
     var b = document.createElement('button');
     b.className = 'btn rund tonbtn'; b.id = 'tonBtn'; b.type = 'button'; b.title = 'Ton an / aus';
-    b.innerHTML = '<span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Ton <b>aus</b>';
+    b.innerHTML = '<span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>' +
+      '<svg class="lsp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>' +
+      'Ton <b>aus</b>';
     b.addEventListener('click', function () { setzeTon(!an, true); });
     box.insertBefore(b, document.getElementById('themeBtn'));
     b.setAttribute('aria-pressed', 'false');

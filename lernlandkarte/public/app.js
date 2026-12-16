@@ -119,6 +119,7 @@ function answer(val){
   qz.res.push({q:q.q, ok:ok, right:rightText(q), shown:shown, e:q.e});
   drawPanel(false); focusPrimary();
   if(ok) sparkle($("#panel .opt.right") || $("#ans"), 14, false);
+  if(window.LK_TON) LK_TON.signal(ok?"richtig":"falsch");
 }
 function nextQ(){
   const qz=state.quiz; qz.i++; qz.phase="ask"; qz.given=null; qz.ok=null;
@@ -137,6 +138,7 @@ function finishQuiz(){
   qz.newRank = rang().i>before ? rang().r : null;
   qz.islandFull = !wasPassed && rec.passed && (c => c.d===c.t)(cnt(r));
   if(qz.score>=pass) setTimeout(() => sparkle(null, qz.newRank||qz.islandFull?90:46, true), 120);
+  if(window.LK_TON) LK_TON.signal(qz.score>=pass?"geschafft":"fertig");
 }
 function focusPrimary(){
   const el = $("#panel [data-focus]");
