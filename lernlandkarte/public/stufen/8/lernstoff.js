@@ -385,8 +385,8 @@ window.LERN = Object.assign(window.LERN || {}, {
 <h4>Reinigungsmittel</h4>
 <p>Tenside lösen Fett. Niemals Reiniger mischen – es können giftige Gase entstehen.</p>
 <h4>Gefahrenpiktogramme</h4>
-<p>Rot umrandete Rauten: Flamme (entzündbar), Totenkopf (giftig), Ätzwirkung, Ausrufezeichen (reizend), toter Baum und Fisch (umweltgefährlich).</p>
-<div class="fig" data-g="ghs">Die wichtigsten Gefahrenpiktogramme.</div>
+<p>Rot umrandete Rauten auf weißem Grund, weltweit einheitlich (GHS): Flamme (entzündbar), Totenkopf (giftig), Ätzwirkung, Ausrufezeichen (reizend), toter Baum und Fisch (umweltgefährlich) und weitere.</p>
+<div class="fig" data-g="ghs">Alle neun Gefahrenpiktogramme, wie sie auf Verpackungen stehen.</div>
 <h4>Luft</h4>
 <p>78 % Stickstoff, 21 % Sauerstoff, Rest Argon, CO₂ u. a. Die Ozonschicht schützt vor UV-Strahlung (ultraviolette Strahlung).</p>
 <div class="fig" data-g="luft">Woraus Luft besteht.</div>`,
