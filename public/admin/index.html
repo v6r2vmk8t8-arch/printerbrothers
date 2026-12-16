@@ -85,6 +85,13 @@ main{padding:20px 0 calc(140px + var(--badge-space))}
 .item-actions{display:flex;gap:6px;align-items:center}
 .order{display:flex;flex-direction:column;gap:2px}
 .order button{width:34px;height:26px;min-height:26px;padding:0;font-size:.8rem}
+/* Mehrfachauswahl */
+.selbox{width:26px;height:26px;border-radius:7px;border:2px solid var(--line-strong);display:grid;place-items:center;font-size:.9rem;font-weight:800;color:transparent;flex:none}
+.item.sel{border-color:var(--filament-line);background:var(--filament-soft)}
+.item.sel .selbox{border-color:var(--filament);background:var(--filament);color:var(--void)}
+.selbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + var(--badge-space) + env(safe-area-inset-bottom));z-index:20;display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;background:var(--plate);border:1px solid var(--line-strong);border-radius:16px;padding:8px 10px;box-shadow:0 14px 36px -12px rgba(0,0,0,.55);width:max-content;max-width:calc(100% - 20px)}
+.selbar .sel-count{font-weight:700;font-size:.9rem;padding:0 6px}
+#list.selecting{padding-bottom:90px}
 .empty{padding:40px 16px;text-align:center;color:var(--ink-soft);border:1px dashed var(--line-strong);border-radius:var(--r-md)}
 
 .fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + var(--badge-space) + env(safe-area-inset-bottom));z-index:20;box-shadow:0 12px 30px -10px rgba(57,255,20,.55);padding:14px 22px}
@@ -286,6 +293,7 @@ details.fgroup .list{margin-top:8px}
           <h1>Produkte</h1>
           <p id="countInfo">Lädt …</p>
         </div>
+        <button class="btn btn-ghost btn-sm" type="button" id="selBtn">Auswählen</button>
       </div>
       <div class="list" id="list"></div>
     </section>
@@ -379,6 +387,12 @@ details.fgroup .list{margin-top:8px}
   </main>
 
   <button class="btn btn-primary fab" id="addBtn" type="button">+ Neues Produkt</button>
+  <div class="selbar" id="selBar" hidden>
+    <span class="sel-count" id="selCount">0 ausgewählt</span>
+    <button class="btn btn-ghost btn-sm" type="button" id="selAll">Alle</button>
+    <button class="btn btn-primary btn-sm" type="button" id="selMatBtn" disabled>Filamentarten …</button>
+    <button class="btn btn-ghost btn-sm" type="button" id="selDone">Fertig</button>
+  </div>
 </div>
 
 <!-- ============ EDITOR ============ -->
@@ -503,6 +517,26 @@ details.fgroup .list{margin-top:8px}
   </div>
 </form>
 
+<!-- ============ FILAMENTARTEN FÜR MEHRERE PRODUKTE ============ -->
+<form class="sheet" id="matSheet" aria-hidden="true" novalidate>
+  <div class="sheet-head">
+    <h2 id="matSheetTitle">Filamentarten</h2>
+    <button class="btn btn-ghost icon-btn" type="button" id="matSheetClose" aria-label="Schließen">✕</button>
+  </div>
+  <p class="hint" style="margin:0 0 4px">Welche Filamentarten bzw. Lacke sind bei diesen Produkten wählbar? Gilt für alle ausgewählten Produkte.</p>
+  <div class="fpick mats" id="mMats" role="group" aria-label="Erlaubte Filamentarten"></div>
+  <p class="fpick-sum" id="mSum"></p>
+  <p class="hint" id="matSheetNote" style="margin:-8px 0 14px" hidden></p>
+  <p class="error" id="matSheetError" hidden></p>
+  <div class="sheet-foot">
+    <span></span>
+    <div class="right">
+      <button class="btn btn-ghost" type="button" id="matCancelBtn">Abbrechen</button>
+      <button class="btn btn-primary" type="submit" id="matSaveBtn">Für alle übernehmen</button>
+    </div>
+  </div>
+</form>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -559,7 +593,7 @@ details.fgroup .list{margin-top:8px}
   function logout(){
     pw = ''; store('pbpw');
     $('appView').hidden = true; $('loginView').hidden = false;
-    closeSheet(true); closeFilSheet(true);
+    closeSheet(true); closeFilSheet(true); closeMatSheet(true); if(selecting) setSelecting(false);
     $('pw').value = ''; $('pw').focus();
   }
   $('loginForm').addEventListener('submit', function(e){
@@ -596,9 +630,10 @@ details.fgroup .list{margin-top:8px}
       list.innerHTML = '<div class="empty">Noch keine Produkte. Tippe unten auf „+ Neues Produkt“.</div>';
       return;
     }
+    list.classList.toggle('selecting', selecting);
     products.forEach(function(p, i){
       var el = document.createElement('div');
-      el.className = 'item' + (p.visible === false ? ' hidden-item' : '');
+      el.className = 'item' + (p.visible === false ? ' hidden-item' : '') + (selecting && selIds.indexOf(p.id) >= 0 ? ' sel' : '');
       el.innerHTML =
         '<div class="thumb">' + thumbHTML(p) + '</div>' +
         '<div class="meta"><b></b><div class="sub"><span class="mono"></span>' +
@@ -613,28 +648,119 @@ details.fgroup .list{margin-top:8px}
           ((p.options || []).length ? '<span class="tag" style="color:var(--data);border-color:var(--line-strong);background:none">☰ ' + p.options.map(function(o){ return o.name; }).join(', ').replace(/[<>&]/g, '') + '</span>' : '') +
           (!p.image && p.icon ? '<span class="tag" style="color:var(--data);border-color:var(--line-strong);background:none">noch kein Foto</span>' : '') +
         '</div></div>' +
+        (selecting ? '<div class="item-actions"><span class="selbox" aria-hidden="true">✓</span></div>' :
         '<div class="item-actions">' +
           '<div class="order">' +
             '<button class="btn btn-ghost" type="button" data-act="up" aria-label="Nach oben"' + (i === 0 ? ' disabled' : '') + '>▲</button>' +
             '<button class="btn btn-ghost" type="button" data-act="down" aria-label="Nach unten"' + (i === products.length - 1 ? ' disabled' : '') + '>▼</button>' +
           '</div>' +
           '<span class="chev" aria-hidden="true">›</span>' +
-        '</div>';
+        '</div>');
       el.querySelector('.meta b').textContent = p.name;
       el.querySelector('.meta .mono').textContent = euro(p.price);
       el.querySelectorAll('button[data-act]').forEach(function(b){ b.dataset.i = i; });
       el.dataset.i = i;
-      el.setAttribute('role','button'); el.tabIndex = 0;
-      el.setAttribute('aria-label', p.name + ' bearbeiten');
+      el.setAttribute('role', selecting ? 'checkbox' : 'button'); el.tabIndex = 0;
+      if(selecting) el.setAttribute('aria-checked', String(selIds.indexOf(p.id) >= 0));
+      el.setAttribute('aria-label', selecting ? p.name + ' auswählen' : p.name + ' bearbeiten');
       list.appendChild(el);
     });
+    updateSelBar();
   }
 
+  /* ---------- Mehrere Produkte auswählen (z. B. Filamentarten für alle festlegen) ---------- */
+  var selecting = false, selIds = [];
+  function setSelecting(on){
+    selecting = on; selIds = [];
+    $('selBtn').textContent = on ? 'Abbrechen' : 'Auswählen';
+    renderList();
+  }
+  function updateSelBar(){
+    selIds = selIds.filter(function(id){ return products.some(function(p){ return p.id === id; }); });
+    $('selBar').hidden = !selecting || tab !== 'products';
+    $('addBtn').hidden = (selecting && tab === 'products') || ['files','orders','settings','reviews','lernen'].indexOf(tab) >= 0;
+    $('selCount').textContent = selIds.length + ' ausgewählt';
+    $('selAll').textContent = selIds.length === products.length && products.length ? 'Keine' : 'Alle';
+    $('selMatBtn').disabled = !selIds.length;
+  }
+  function toggleSel(i){
+    var id = products[i].id, k = selIds.indexOf(id);
+    if(k >= 0) selIds.splice(k, 1); else selIds.push(id);
+    renderList();
+  }
+  $('selBtn').addEventListener('click', function(){ if(!busy) setSelecting(!selecting); });
+  $('selDone').addEventListener('click', function(){ setSelecting(false); });
+  $('selAll').addEventListener('click', function(){
+    selIds = selIds.length === products.length ? [] : products.map(function(p){ return p.id; });
+    renderList();
+  });
+
+  var bulkMats = [];
+  function selectedProducts(){ return products.filter(function(p){ return selIds.indexOf(p.id) >= 0; }); }
+  function renderBulkMats(){
+    var mats = allMats();
+    bulkMats.forEach(function(m){ if(mats.indexOf(m) < 0) mats.push(m); });
+    $('mMats').innerHTML = mats.length ? mats.map(function(m){
+      return '<button type="button" data-mat="' + escH(m) + '" aria-pressed="' + (bulkMats.indexOf(m) >= 0) + '">' + escH(m) + '</button>';
+    }).join('') : '<span class="hint">Noch keine Filamente angelegt (Reiter „Filamente“).</span>';
+    var ok = filaments.filter(function(f){ return f.available !== false && (!bulkMats.length || bulkMats.indexOf(matOf(f)) >= 0); });
+    $('mSum').innerHTML = !bulkMats.length
+      ? 'Nichts angetippt → <b>alle Filamentarten</b> sind wählbar (wie bei einem neuen Produkt).'
+      : (ok.length ? 'Vorrätig in diesen Arten: <b>' + ok.length + (ok.length === 1 ? ' Filament' : ' Filamente') + '</b> – ' + ok.map(function(f){ return escH(f.name + ' · ' + matOf(f)); }).join(', ')
+                   : '<span style="color:var(--danger)">Achtung: Von diesen Arten ist gerade nichts vorrätig – im Shop gibt es dann keine Farbauswahl.</span>');
+  }
+  function openMatSheet(){
+    var sel = selectedProducts(); if(!sel.length) return;
+    // gleiche Einstellung bei allen → vorbelegen, sonst leer beginnen
+    var key = function(p){ return (p.materials || []).slice().sort().join('|'); };
+    var same = sel.every(function(p){ return key(p) === key(sel[0]); });
+    bulkMats = same ? (sel[0].materials || []).slice() : [];
+    $('matSheetTitle').textContent = 'Filamentarten für ' + sel.length + (sel.length === 1 ? ' Produkt' : ' Produkte');
+    $('matSheetNote').textContent = 'Die ausgewählten Produkte haben bisher unterschiedliche Filamentarten – nach dem Speichern gilt bei allen die neue Auswahl.';
+    $('matSheetNote').hidden = same;
+    $('matSheetError').hidden = true;
+    renderBulkMats();
+    $('sheetBg').classList.add('open');
+    $('matSheet').classList.add('open');
+    $('matSheet').setAttribute('aria-hidden','false');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeMatSheet(force){
+    if(busy && !force) return;
+    if(!$('matSheet').classList.contains('open')) return;
+    $('sheetBg').classList.remove('open');
+    $('matSheet').classList.remove('open');
+    $('matSheet').setAttribute('aria-hidden','true');
+    document.body.style.overflow = '';
+  }
+  $('selMatBtn').addEventListener('click', openMatSheet);
+  $('matSheetClose').addEventListener('click', function(){ closeMatSheet(); });
+  $('matCancelBtn').addEventListener('click', function(){ closeMatSheet(); });
+  $('mMats').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-mat]'); if(!b) return;
+    var m = b.dataset.mat, i = bulkMats.indexOf(m);
+    if(i >= 0) bulkMats.splice(i, 1); else bulkMats.push(m);
+    renderBulkMats();
+  });
+  $('matSheet').addEventListener('submit', function(e){
+    e.preventDefault();
+    if(busy) return;
+    var n = selIds.length, mats = bulkMats.slice();
+    var next = products.map(function(p){ return selIds.indexOf(p.id) >= 0 ? Object.assign({}, p, { materials: mats.slice() }) : p; });
+    $('matSaveBtn').disabled = true;
+    save(next, 'Filamentarten für ' + n + (n === 1 ? ' Produkt' : ' Produkte') + ' gespeichert ✓')
+      .then(function(){ closeMatSheet(true); setSelecting(false); }, function(ex){
+        $('matSheetError').textContent = ex.message; $('matSheetError').hidden = false;
+      })
+      .then(function(){ $('matSaveBtn').disabled = false; });
+  });
+
   $('list').addEventListener('keydown', function(e){
-    if((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('item')){ e.preventDefault(); openSheet(Number(e.target.dataset.i)); }
+    if((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('item')){ e.preventDefault(); selecting ? toggleSel(Number(e.target.dataset.i)) : openSheet(Number(e.target.dataset.i)); }
   });
   $('list').addEventListener('click', function(e){
     if(busy) return;
+    if(selecting){ var r = e.target.closest('.item'); if(r) toggleSel(Number(r.dataset.i)); return; }
     var b = e.target.closest('button[data-act]');
     if(!b){ var row = e.target.closest('.item'); if(row) openSheet(Number(row.dataset.i)); return; }
     var i = Number(b.dataset.i), act = b.dataset.act;
@@ -745,8 +871,8 @@ details.fgroup .list{margin-top:8px}
   });
   $('sheetClose').addEventListener('click', function(){ closeSheet(); });
   $('cancelBtn').addEventListener('click', function(){ closeSheet(); });
-  $('sheetBg').addEventListener('click', function(){ closeSheet(); closeFilSheet(); });
-  document.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ closeSheet(); closeFilSheet(); } });
+  $('sheetBg').addEventListener('click', function(){ closeSheet(); closeFilSheet(); closeMatSheet(); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ closeSheet(); closeFilSheet(); closeMatSheet(); } });
 
   /* ---------- Farbteile (1–4 Farben pro Produkt) ---------- */
   function readParts(){
@@ -1006,6 +1132,7 @@ details.fgroup .list{margin-top:8px}
     $('filesPane').hidden = t !== 'files';
     $('addBtn').textContent = t === 'filaments' ? '+ Neues Filament' : '+ Neues Produkt';
     $('addBtn').hidden = t === 'files' || t === 'orders' || t === 'settings' || t === 'reviews' || t === 'lernen';  // dort stört der schwebende Knopf
+    updateSelBar();
     if(t === 'files' && !filesLoaded) refreshFiles();
     window.scrollTo(0, 0);
   }
