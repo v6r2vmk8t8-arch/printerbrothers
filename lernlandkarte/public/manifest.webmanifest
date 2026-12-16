@@ -3,7 +3,6 @@
   "short_name": "Lernkarte",
   "description": "Fächer als Galaxien entdecken, Lernstoff lesen und Quizze lösen.",
   "lang": "de",
-  "start_url": "/?app=1",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",

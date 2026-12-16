@@ -197,3 +197,7 @@ in main gemergt – **ein** Deploy statt vieler.
       (`LK_TON.signal`), Ton standardmäßig aus. Überschriften Fraunces feiner (Gewicht 500, ohne „SOFT“).
       Avatare: alte Tiere detaillierter (Iris, Glanz, Fell/Federn) + **Löwe** und **Pinguin** (auch in netlify/functions/lernen.mjs FIGUREN).
       Am Handy Ton-Schalter als runder Lautsprecher-Knopf. Admin + Vorstellseite wieder im alten Stil, 8 Screenshots neu.
+
+- [ ] **Fix Home-Bildschirm-App (iPhone)** (16.12.): `start_url` aus dem Manifest entfernt. Mit `start_url: /?app=1` öffnete die
+      App am iPhone ohne den persönlichen Link (#t=…), und weil die App einen eigenen Speicher hat, landete man auf der Vorstellseite.
+      Jetzt merkt sich die App wieder die Adresse mit dem Link. Schon installierte Apps einmal neu zum Home-Bildschirm hinzufügen.
