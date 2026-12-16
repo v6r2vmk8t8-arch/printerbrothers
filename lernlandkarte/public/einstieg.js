@@ -1,4 +1,4 @@
-/* Lernlandkarte – Einstieg für die Design-Entwürfe „Orbit“ und „Nebel“ (nur aktiv mit <html data-look>).
+/* Lernlandkarte – Einstieg im Design „Orbit“ (nur aktiv mit <html data-look>).
    1. Beim ersten Mal: Ton an oder aus wählen (Standard: aus, Wahl bleibt im Gerät).
    2. Ladekreis mit Prozent, bis die Karte bereit ist (einmal pro Sitzung, antippen = überspringen).
    3. Ton-Schalter oben in der Kopfzeile. Ton = leiser Weltraum-Klangteppich + sanfte Klicks, ohne Audiodateien.

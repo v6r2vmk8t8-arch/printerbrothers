@@ -1,6 +1,5 @@
-/* Lernlandkarte – Design-Entwürfe (Vorschau). Aktiv nur mit <html data-look="orbit|nebel">.
-   Umschalten: Adresse mit ?look=orbit, ?look=nebel oder ?look=aus öffnen (bleibt im Gerät gespeichert).
-   Ohne data-look bleibt alles wie bisher. */
+/* Lernlandkarte – Design „Orbit“ (seit 16.12.2026 Standard, gesetzt über <html data-look="orbit"> in index.html).
+   Überschreibt den älteren Zauber-Stil aus index.html. Ohne data-look erscheint wieder der alte Stil. */
 
 /* =========================================================
    Gemeinsam für beide Entwürfe: ruhiger, erwachsener
@@ -95,44 +94,6 @@
 :root[data-look="orbit"] .pb-sync{border-radius:2px!important}
 
 /* =========================================================
-   Entwurf B „Nebel“: filmisch, Glas, Farbverlauf Violett → Türkis
-   ========================================================= */
-:root[data-look="nebel"]{
-  --bg:#05060E; --surface:#0D0F1F; --surface-2:#14172B; --ink:#F2F3FA; --muted:#9A9FBF; --line:rgba(255,255,255,.09);
-  --accent:#9D8CFF; --accent-2:#4FD6EA; --gold:#9D8CFF; --gold-2:#C3B8FF; --on-c:#07081A; --ok:#5EE6B0;
-  --deep:5 6 14; --hi:255 255 255;
-  --display:'Sora','Helvetica Neue',Arial,sans-serif;
-  --magic:'Sora','Helvetica Neue',Arial,sans-serif;
-  --body:'Manrope','Helvetica Neue',Arial,sans-serif;
-}
-:root[data-look="nebel"][data-theme="light"]{
-  --bg:#EDEFF6; --surface:#FFFFFF; --surface-2:#F4F5FA; --ink:#0D1024; --muted:#565B7A; --line:rgba(13,16,36,.10);
-  --accent:#5B48F0; --accent-2:#0A98B5; --gold:#5B48F0; --gold-2:#4434C8; --on-c:#FFFFFF; --deep:255 255 255; --hi:30 30 70;
-}
-:root[data-look="nebel"] .sky{background:radial-gradient(1000px 640px at 85% -10%,rgba(123,97,255,.30),transparent 62%),radial-gradient(900px 620px at -10% 45%,rgba(40,200,230,.14),transparent 60%),radial-gradient(700px 500px at 50% 115%,rgba(123,97,255,.12),transparent 60%),#05060E}
-:root[data-look="nebel"] .sky i{opacity:.4;box-shadow:0 0 4px rgba(255,255,255,.5)}
-:root[data-look="nebel"][data-theme="light"] .sky{background:radial-gradient(1000px 640px at 85% -10%,rgba(123,97,255,.16),transparent 62%),radial-gradient(900px 620px at -10% 45%,rgba(40,200,230,.10),transparent 60%),#EDEFF6}
-:root[data-look="nebel"][data-theme="light"] .sky i{background:#5B48F0;opacity:.14;box-shadow:none}
-:root[data-look="nebel"] h1{background:linear-gradient(100deg,#FFFFFF 30%,#C9C0FF 70%,#8FE7F3);-webkit-background-clip:text;background-clip:text;color:transparent}
-:root[data-look="nebel"][data-theme="light"] h1{background:linear-gradient(100deg,#0D1024 35%,#5B48F0 75%,#0A98B5);-webkit-background-clip:text;background-clip:text}
-:root[data-look="nebel"] .mapwrap{border-radius:20px;background:rgba(255,255,255,.02);border:1px solid var(--line);box-shadow:none}
-:root[data-look="nebel"][data-theme="light"] .mapwrap{background:rgba(255,255,255,.55);border-color:var(--line)}
-:root[data-look="nebel"] .panel{border-radius:20px;background:rgba(18,20,40,.62);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.35)}
-:root[data-look="nebel"][data-theme="light"] .panel{background:rgba(255,255,255,.78);border-color:var(--line);box-shadow:0 20px 50px rgba(40,40,90,.10)}
-:root[data-look="nebel"] .go{border-radius:999px;background:linear-gradient(110deg,var(--accent),var(--accent-2));color:var(--on-c)}
-:root[data-look="nebel"][data-theme="light"] .go{color:#fff}
-:root[data-look="nebel"] .go.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
-:root[data-look="nebel"] .bar i{background:linear-gradient(90deg,var(--accent),var(--accent-2))}
-:root[data-look="nebel"] .bar{border-radius:9px}
-:root[data-look="nebel"] .bar i{border-radius:9px}
-:root[data-look="nebel"] .avwrap::before{background:conic-gradient(from 0deg,var(--accent),var(--accent-2) 30%,transparent 32%)}
-:root[data-look="nebel"] .tbcard,:root[data-look="nebel"] details.tb,:root[data-look="nebel"] .res{border-radius:14px;background:rgba(255,255,255,.025)}
-:root[data-look="nebel"][data-theme="light"] .tbcard,:root[data-look="nebel"][data-theme="light"] details.tb,:root[data-look="nebel"][data-theme="light"] .res{background:rgba(255,255,255,.6)}
-:root[data-look="nebel"] .ibox{border-radius:22px;border-color:var(--line);background:rgba(18,20,40,.85);backdrop-filter:blur(18px)}
-:root[data-look="nebel"][data-theme="light"] .ibox{background:rgba(255,255,255,.92)}
-:root[data-look="nebel"] .fqbox{border-width:1px;border-radius:16px}
-
-/* =========================================================
    Einstieg: Ton-Wahl und Ladeanimation (einstieg.js)
    ========================================================= */
 .ein{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:var(--bg);color:var(--ink);font-family:var(--body);transition:opacity .7s ease,visibility .7s;padding:24px;padding-top:calc(24px + env(safe-area-inset-top,0px));padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
@@ -163,7 +124,6 @@
 .ein .stand b{font:500 1.1rem var(--mono,monospace);font-variant-numeric:tabular-nums}
 .ein .skip{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;font:500 .74rem var(--mono,monospace);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);background:none;border:0;padding:12px;cursor:pointer}
 .ein .skip:hover{color:var(--ink)}
-:root[data-look="nebel"] .ein .ring .lauf{stroke:url(#einVerlauf)}
 @media (prefers-reduced-motion:reduce){.ein .wahl button::after{animation:none}}
 
 /* Feinschliff: Vorschlag „Als Nächstes“, Bewegungspausen-Knopf */
@@ -171,22 +131,6 @@
 :root[data-look] .weiter:hover{transform:none;box-shadow:none;border-color:var(--c)}
 :root[data-look="orbit"] .weiter{border-radius:2px;background:transparent}
 :root[data-look="orbit"] .bwgchip{border-radius:2px;background:transparent;font-weight:600}
-:root[data-look="nebel"] .bwgchip{background:transparent;font-weight:600}
-
-/* Entwurf B: weichere Beschriftungen statt Schreibmaschinen-Schrift */
-:root[data-look="nebel"] .eyebrow{font:700 .74rem/1.3 var(--body);letter-spacing:.2em;color:var(--accent-2)}
-:root[data-look="nebel"] .rank{font:700 .9rem/1.3 var(--body);letter-spacing:0;text-transform:none}
-:root[data-look="nebel"] .rank svg{color:var(--accent)}
-:root[data-look="nebel"] .progress span{font:500 .85rem var(--body);letter-spacing:0}
-:root[data-look="nebel"] .ct{font:600 11px var(--body);letter-spacing:.04em}
-:root[data-look="nebel"] .badge,:root[data-look="nebel"] .chip{font:600 .78rem var(--body);letter-spacing:0;text-transform:none}
-:root[data-look="nebel"] .back{font:600 .9rem var(--body);letter-spacing:0;text-transform:none}
-:root[data-look="nebel"] .weiter small{font:700 .7rem var(--body);letter-spacing:.16em}
-:root[data-look="nebel"] .ein .hint,:root[data-look="nebel"] .ein .wahl button,:root[data-look="nebel"] .ein .stand span,:root[data-look="nebel"] .ein .skip{font-family:var(--body);font-weight:600}
-:root[data-look="nebel"] .ein .wahl button::after{content:none}
-:root[data-look="nebel"] .ein .wahl button{border:1px solid var(--line);border-radius:999px;padding:12px 20px}
-:root[data-look="nebel"] .ein .wahl button[data-t="an"]{background:linear-gradient(110deg,var(--accent),var(--accent-2));color:var(--on-c);border:0}
-:root[data-look="nebel"][data-theme="light"] .ein .wahl button[data-t="an"]{color:#fff}
 
 /* Handy: Knöpfe oben umbrechen statt über den Rand zu laufen */
 :root[data-look] .tbtns{flex-wrap:wrap}
@@ -228,3 +172,5 @@
 :root[data-theme="light"] .ogal .os{fill:var(--c)}
 :root[data-theme="light"] .node .okern{fill:var(--c)}
 :root[data-theme="light"] .node .oglow{opacity:calc(.05 + .1*var(--f,0))}
+:root[data-look="orbit"] .panel input,:root[data-look="orbit"] .panel select,:root[data-look="orbit"] .panel textarea{border-radius:2px}
+@media (max-width:400px){.ein .wahl{flex-direction:column;gap:4px}.ein .wahl .dot{display:none}}
