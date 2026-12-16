@@ -47,13 +47,36 @@ def blender(which):
         return m
 
     def liquid():
-        m, nt, b = F.nodes_mat("Seife flüssig")
-        b.inputs["Base Color"].default_value = F.hexlin("#C9A9EC")
-        b.inputs["Roughness"].default_value = 0.05
-        b.inputs["Transmission Weight"].default_value = 0.55
-        b.inputs["Subsurface Weight"].default_value = 0.3
-        b.inputs["IOR"].default_value = 1.4
-        return m
+        return F.soap(name="Seife flüssig")
+
+    def steel():
+        return F.plain("Edelstahl", "#D5D7DA", 0.22, metal=1.0)
+
+    def bowl(loc, level=0.03):
+        """Edelstahlschüssel ⌀ 150 mm mit geschmolzener Seife (Wasserbad)."""
+        prof = [(0.0, 0.0), (0.035, 0.0), (0.058, 0.02), (0.072, 0.05), (0.075, 0.053)]
+        me = bpy.data.meshes.new("Schüssel")
+        me.from_pydata([(r, 0, z) for r, z in prof], [(k, k + 1) for k in range(len(prof) - 1)], [])
+        b = F.link(bpy.data.objects.new("Schüssel", me)); b.location = (loc[0], loc[1], 0)
+        sc_ = b.modifiers.new("drehen", "SCREW"); sc_.steps = sc_.render_steps = 128; sc_.use_merge_vertices = True
+        sc_.use_smooth_shade = True
+        so = b.modifiers.new("Wand", "SOLIDIFY"); so.thickness = 0.0012; so.offset = 1
+        b.data.materials.append(steel())
+        r_top = 0.035 + (0.058 - 0.035) * (level / 0.02) if level <= 0.02 else 0.058 + (0.072 - 0.058) * ((level - 0.02) / 0.03)
+        bpy.ops.mesh.primitive_cone_add(radius1=0.034, radius2=r_top - 0.0015, depth=level - 0.0015, vertices=128,
+                                        location=(loc[0], loc[1], 0.0015 + (level - 0.0015) / 2))
+        lq = bpy.context.object; lq.data.materials.append(liquid()); lq.data.shade_smooth()
+        return b
+
+    def color_bottles(spots):
+        """Fläschchen Seifenfarbe (klar, mit farbigem Inhalt, weißer Tropfverschluss)."""
+        cap = F.plain("Verschluss", "#F4F4F2", 0.35)
+        for x, y, col in spots:
+            bpy.ops.mesh.primitive_cylinder_add(radius=0.011, depth=0.042, vertices=64, location=(x, y, 0.021))
+            o = bpy.context.object; o.data.materials.append(F.soap(col, 140.0, "Farbe " + col)); o.data.shade_smooth()
+            bv = o.modifiers.new("Fase", "BEVEL"); bv.width = 0.003; bv.segments = 4
+            bpy.ops.mesh.primitive_cone_add(radius1=0.008, radius2=0.002, depth=0.022, vertices=48, location=(x, y, 0.053))
+            c = bpy.context.object; c.data.materials.append(cap); c.data.shade_smooth()
 
     def rubber():
         return F.plain("Gummi", "#B8452E", 0.55)
@@ -136,11 +159,12 @@ def blender(which):
     for n in which:
         F.reset(); F.bathroom(); F.lights()
         P, S = F.petg(), F.soap()
-        if n == "1":      # Seife schmelzen
-            jug((-0.01, 0.07, 0), level=0.062)
-            soap_cubes([(0.07, 0.03, 15), (0.095, 0.06, -20), (0.06, -0.005, 40), (0.1, 0.015, 5)], S)
-            dropper((-0.075, 0.11))
-            F.camera((0.06, -0.26, 0.16), (0.02, 0.06, 0.045), lens=55, fstop=4.5, focus=(0.0, 0.05, 0.05))
+        if n == "1":      # Seife schmelzen (Metallschüssel, Wasserbad), Seifenfarbe
+            bowl((-0.02, 0.08))
+            clear = F.soap("#EBD9A8", 14.0, "Glycerinseife klar")
+            soap_cubes([(0.085, 0.02, 15), (0.11, 0.05, -20), (0.075, -0.012, 40)], clear)
+            color_bottles([(0.075, 0.12, "#D3141E"), (0.1, 0.1, "#1E5BD6"), (0.122, 0.13, "#F2B705")])
+            F.camera((0.06, -0.24, 0.2), (0.03, 0.07, 0.025), lens=50, fstop=5.0, focus=(0.0, 0.06, 0.03))
         elif n == "2":    # Form schließen + Gummiring
             loc = (0.0, 0.08)
             F.closed_mold(loc, 20, P); band(loc, 20)
@@ -188,26 +212,26 @@ def blender(which):
 
 # =============================================================== Stufe 1 (Seite setzen)
 SCHRITTE = [
-    ("Seife schmelzen", "Gießseife würfeln und im Wasserbad oder in der Mikrowelle (in 20-Sekunden-Schritten) "
-                        "schmelzen. Nicht kochen! Nach Wunsch ein paar Tropfen Duft und etwas Seifenfarbe einrühren."),
+    ("Seife schmelzen", "Glycerinseife würfeln und in einer Metallschüssel über einem Topf mit heißem Wasser "
+                        "schmelzen. Nicht kochen! Ein paar Tropfen Seifenfarbe einrühren, nach Wunsch auch Duft."),
     ("Form schließen", "Beide Hälften zusammenstecken (Stift in Loch). Gummiring in die Rille legen. "
                        "Form mit dem Trichter nach oben hinstellen."),
-    ("Eingießen", "Seife langsam durch den Trichter gießen, bis auch der Trichter voll ist – "
-                  "beim Abkühlen sackt sie etwas ein."),
-    ("Fest werden lassen", "Ca. 2 Stunden bei Zimmertemperatur stehen lassen (oder 45 Minuten in den Kühlschrank). "
+    ("Eingießen", "Flüssige Seife in den Messbecher füllen und langsam durch den Trichter gießen, bis auch "
+                  "der Trichter voll ist – beim Abkühlen sackt sie etwas ein."),
+    ("Fest werden lassen", "Ca. 1 Stunde in den Kühlschrank stellen (oder 2–3 Stunden bei Zimmertemperatur). "
                            "Dabei nicht bewegen."),
     ("Öffnen", "Gummiring ab, Münze in den Schlitz an der Kante stecken und leicht drehen. "
                "Kugel herausnehmen, Zapfen vom Trichter mit dem Messer abschneiden."),
-    ("Fertig!", "Kugel auf den Ständer legen – das Wasser läuft unten ab, so trocknet die Seife schnell. "
-                "Die Form mit warmem Wasser ausspülen."),
+    ("Fertig!", "Kugel auf den Ständer am Waschbecken legen: Zum Händewaschen einfach die nassen Hände an der "
+                "Kugel reiben. Das Wasser läuft unten ab."),
 ]
 BRAUCHST = [
-    ("ca. 130 g Gießseife", "(„Melt & Pour“, z. B. Glycerinseife)"),
-    ("hitzefestes Messglas", "mit Ausguss"),
-    ("Topf für Wasserbad", "oder Mikrowelle"),
-    ("1 Gummiring", ""),
-    ("Messer und Münze", ""),
-    ("nach Wunsch", "Seifenfarbe, Duftöl"),
+    ("ca. 130 g Glycerinseife", "transparent, „Melt & Pour“"),
+    ("Seifenfarbe", "flüssig, ein paar Tropfen"),
+    ("Metallschüssel + Topf", "für das Wasserbad"),
+    ("Messbecher", "hitzefest, mit Ausguss"),
+    ("1 Gummiring", "hält die Form zusammen"),
+    ("Messer und Münze", "nach Wunsch: Duftöl"),
 ]
 LILA, LILA_HELL, MINT = "#7E5BB5", "#F1EAFA", "#2E8F6A"
 INK, MUTED = "#222222", "#555555"

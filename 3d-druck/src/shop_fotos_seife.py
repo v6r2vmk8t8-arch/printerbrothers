@@ -58,7 +58,9 @@ def reset():
     sc.cycles.samples = 96
     sc.cycles.adaptive_threshold = 0.015
     sc.cycles.use_denoising = True
-    sc.cycles.max_bounces = 10
+    sc.cycles.max_bounces = 16
+    sc.cycles.transmission_bounces = 16
+    sc.cycles.volume_bounces = 4
     sc.render.resolution_x = sc.render.resolution_y = 1200
     sc.render.image_settings.file_format = "JPEG"
     sc.render.image_settings.quality = 92
@@ -100,17 +102,21 @@ def petg():
     return m
 
 
-def soap():
-    m, nt, b = nodes_mat("Seife")
-    b.inputs["Base Color"].default_value = hexlin("#C9A9EC")
-    b.inputs["Roughness"].default_value = 0.38
-    b.inputs["Subsurface Weight"].default_value = 0.6
-    b.inputs["Subsurface Radius"].default_value = (0.006, 0.004, 0.006)
-    b.inputs["Coat Weight"].default_value = 0.25
-    b.inputs["Coat Roughness"].default_value = 0.2
+def soap(color="#D3141E", density=40.0, name="Seife"):
+    """Transparente Glycerinseife („Melt & Pour“), gefärbt: glänzende Oberfläche, Farbe wird mit der Dicke kräftiger."""
+    m, nt, b = nodes_mat(name)
+    c = hexlin(color)
+    b.inputs["Base Color"].default_value = tuple(0.3 + 0.7 * x for x in c[:3]) + (1.0,)
+    b.inputs["Roughness"].default_value = 0.06
+    b.inputs["Transmission Weight"].default_value = 1.0
+    b.inputs["IOR"].default_value = 1.46
+    vol = nt.nodes.new("ShaderNodeVolumeAbsorption")
+    vol.inputs["Color"].default_value = c
+    vol.inputs["Density"].default_value = density
+    nt.links.new(vol.outputs["Volume"], nt.nodes["Material Output"].inputs["Volume"])
     tc = nt.nodes.new("ShaderNodeTexCoord")
-    nz = nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 60; nz.inputs["Detail"].default_value = 6
-    bump = nt.nodes.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.08
+    nz = nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 25; nz.inputs["Detail"].default_value = 4
+    bump = nt.nodes.new("ShaderNodeBump"); bump.inputs["Strength"].default_value = 0.03
     nt.links.new(tc.outputs["Object"], nz.inputs["Vector"])
     nt.links.new(nz.outputs["Fac"], bump.inputs["Height"])
     nt.links.new(bump.outputs["Normal"], b.inputs["Normal"])
