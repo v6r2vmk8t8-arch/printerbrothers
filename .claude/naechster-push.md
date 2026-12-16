@@ -189,3 +189,11 @@ in main gemergt – **ein** Deploy statt vieler.
       im Browser gespeichert ist. Dort dann Kasten „Auf diesem Gerät angemeldet“ mit Avatar, „Weiter zu <Name>s Karte“ (→ `/?app=1`)
       und „Abmelden“ (löscht `lernkarte-schluessel` + `lernkarte-profil`). Direkt zur Karte: `#t=…`, `#q=…`, `?app=1` oder als
       Home-Bildschirm-App (standalone). Manifest: `start_url: /?app=1`, Farben #07080B.
+
+- [ ] **Zurück zum bunten Zauber-Design** (16.12., Wunsch Matthias): `<html>` ohne `data-look` → alter Stil; Orbit-Regeln in look.css bleiben
+      inaktiv. Behalten: Ton-Wahl + Ladekreis (einstieg.js, jetzt immer aktiv, im Zauber-Stil), Startseite mit Weiter/Abmelden,
+      echte GHS-Piktogramme, Vorturner-Figur, ausgeschriebene Abkürzungen.
+      Neu: leise Hintergrundmusik (Klangteppich + zufällige Glockentöne, Pentatonik) und Signaltöne bei richtig/falsch/Quiz geschafft
+      (`LK_TON.signal`), Ton standardmäßig aus. Überschriften Fraunces feiner (Gewicht 500, ohne „SOFT“).
+      Avatare: alte Tiere detaillierter (Iris, Glanz, Fell/Federn) + **Löwe** und **Pinguin** (auch in netlify/functions/lernen.mjs FIGUREN).
+      Am Handy Ton-Schalter als runder Lautsprecher-Knopf. Admin + Vorstellseite wieder im alten Stil, 8 Screenshots neu.
