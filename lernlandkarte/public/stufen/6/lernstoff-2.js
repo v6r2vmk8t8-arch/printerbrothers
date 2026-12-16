@@ -107,7 +107,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <div class="merk">Meine Rechte enden dort, wo die Rechte anderer beginnen.</div>
 
 <h4>Kinderrechte</h4>
-<p>Die <b>UN-Kinderrechtskonvention</b> (1989) gilt für alle unter 18 Jahren. Österreich hat wichtige Kinderrechte sogar in die Verfassung geschrieben. Einige davon:</p>
+<p>Die <b>UN-Kinderrechtskonvention</b> (UN = Vereinte Nationen; 1989) gilt für alle unter 18 Jahren. Österreich hat wichtige Kinderrechte sogar in die Verfassung geschrieben. Einige davon:</p>
 <ul><li>Recht auf <b>Bildung</b> und auf <b>Gesundheit</b></li><li>Recht auf <b>Schutz vor Gewalt</b></li><li>Recht, die eigene <b>Meinung</b> zu sagen und gehört zu werden</li><li>Recht auf <b>Spiel und Freizeit</b></li><li>Recht auf <b>Gleichbehandlung</b> – egal, woher man kommt</li></ul>
 <div class="tipp">Hilfe für Kinder und Jugendliche: <b>Rat auf Draht – Telefon 147</b> (kostenlos, anonym, rund um die Uhr).</div>
 
@@ -134,7 +134,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <p>Die <b>Legende</b> erklärt die Zeichen und Farben der Karte.</p>
 <p>Der <b>Maßstab</b> sagt, wie stark verkleinert wurde. 1 : 100 000 heißt: 1 cm auf der Karte = 100 000 cm = <b>1 km</b> in Wirklichkeit.</p>
 <div class="bsp">Maßstab 1 : 50 000 → 1 cm = 500 m. Zwei Orte sind auf der Karte 4 cm entfernt → 4 · 500 m = <b>2 km</b>.</div>
-<p><b>Himmelsrichtungen:</b> Norden ist auf Karten fast immer oben. Merksatz im Uhrzeigersinn: <b>N</b>ie <b>O</b>hne <b>S</b>eife <b>W</b>aschen. Dazwischen: NO, SO, SW, NW.</p>
+<p><b>Himmelsrichtungen:</b> Norden ist auf Karten fast immer oben. Merksatz im Uhrzeigersinn: <b>N</b>ie <b>O</b>hne <b>S</b>eife <b>W</b>aschen. Dazwischen: NO (Nordosten), SO (Südosten), SW (Südwesten), NW (Nordwesten).</p>
 
 <div class="fig" data-g="massstab">Mit der Maßstabsleiste kann man Entfernungen auf der Karte messen.</div>
 <h4>Mit dem Atlas arbeiten</h4>
@@ -175,7 +175,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <p><b>Seen:</b> <b>Neusiedler See</b> (größter, flacher Steppensee, teils in Ungarn) · <b>Bodensee</b> (an Deutschland und die Schweiz grenzend) · <b>Attersee</b> (größter See ganz in Österreich) · Wörthersee · Traunsee · Mondsee</p>
 
 <h4>Wien</h4>
-<p>Wien ist <b>Bundeshauptstadt</b> und zugleich ein eigenes <b>Bundesland</b>. Es ist das flächenmäßig kleinste, aber bevölkerungsreichste Bundesland (rund 2 Millionen Menschen) und hat <b>23 Bezirke</b>. Hier sitzen Parlament, Regierung und internationale Organisationen (UNO-City).</p>`,
+<p>Wien ist <b>Bundeshauptstadt</b> und zugleich ein eigenes <b>Bundesland</b>. Es ist das flächenmäßig kleinste, aber bevölkerungsreichste Bundesland (rund 2 Millionen Menschen) und hat <b>23 Bezirke</b>. Hier sitzen Parlament, Regierung und internationale Organisationen (UNO-City; UNO = Vereinte Nationen).</p>`,
 
 "geografie.europa": `
 <h4>Lage und Grenzen Europas</h4>
@@ -185,7 +185,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 
 <h4>Die 8 Nachbarländer Österreichs</h4>
 <p>Deutschland, Tschechien, Slowakei, Ungarn, Slowenien, Italien, Schweiz, Liechtenstein</p>
-<div class="tipp">Im Uhrzeigersinn ab Norden: D – CZ – SK – H – SLO – I – CH – FL.</div>
+<div class="tipp">Im Uhrzeigersinn ab Norden: D – CZ – SK – H – SLO – I – CH – FL.<br><small>Das sind die Länderkennzeichen von den Autos: D = Deutschland, CZ = Tschechien, SK = Slowakei, H = Ungarn, SLO = Slowenien, I = Italien, CH = Schweiz, FL = Liechtenstein.</small></div>
 
 <h4>Hauptstädte</h4>
 <table>
@@ -474,12 +474,12 @@ window.LERN = Object.assign(window.LERN || {}, {
 /* ======================= DIGITALE GRUNDBILDUNG ======================= */
 
 "digital.geraete": `
-<h4>Wie ein Computer arbeitet: EVA</h4>
+<h4>Wie ein Computer arbeitet: EVA (Eingabe – Verarbeitung – Ausgabe)</h4>
 <table>
 <tr><th>Eingabe</th><th>Verarbeitung</th><th>Ausgabe</th></tr>
-<tr><td>Tastatur, Maus, Touchscreen, Mikrofon, Kamera</td><td>Prozessor (CPU) mit Arbeitsspeicher</td><td>Bildschirm, Lautsprecher, Drucker</td></tr>
+<tr><td>Tastatur, Maus, Touchscreen, Mikrofon, Kamera</td><td>Prozessor (CPU = Central Processing Unit, die zentrale Recheneinheit) mit Arbeitsspeicher</td><td>Bildschirm, Lautsprecher, Drucker</td></tr>
 </table>
-<p>Dazu kommt der <b>Speicher</b> (SSD, Festplatte, USB-Stick, Cloud). <b>Hardware</b> = Geräteteile zum Angreifen, <b>Software</b> = Programme und Apps.</p>
+<p>Dazu kommt der <b>Speicher</b> (SSD = Solid State Drive, ein schneller Speicher ohne bewegliche Teile; Festplatte; USB-Stick, USB = Universal Serial Bus, ein Anschluss; Cloud). <b>Hardware</b> = Geräteteile zum Angreifen, <b>Software</b> = Programme und Apps.</p>
 
 <h4>Dateien und Ordner</h4>
 <p>Eine Datei hat einen <b>Namen</b> und eine <b>Endung</b>, die den Dateityp verrät: .docx (Text), .pdf, .jpg/.png (Bild), .mp3 (Musik), .mp4 (Video), .stl (3D-Modell).</p>
@@ -648,7 +648,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <tr><td><b>Holz</b></td><td>leicht zu bearbeiten, warm, kann splittern; Faserrichtung beachten</td></tr>
 <tr><td><b>Papier/Karton</b></td><td>billig, leicht zu schneiden und falten, nicht wasserfest</td></tr>
 <tr><td><b>Metall</b></td><td>fest, leitet Strom und Wärme, schwerer zu bearbeiten</td></tr>
-<tr><td><b>Kunststoff</b></td><td>leicht, wasserfest, formbar (z. B. PLA beim 3D-Druck)</td></tr>
+<tr><td><b>Kunststoff</b></td><td>leicht, wasserfest, formbar (z. B. PLA beim 3D-Druck; PLA = Polylactid, ein Kunststoff aus Maisstärke)</td></tr>
 <tr><td><b>Textil</b></td><td>weich, biegsam, nähen statt kleben</td></tr>
 </table>
 
@@ -660,7 +660,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <li><b>Skizze</b> mit Maßen, Material- und Werkzeugliste.</li>
 <li><b>Bauen</b> – Schritt für Schritt, zwischendurch messen.</li>
 <li><b>Prüfen und verbessern</b>: Funktioniert es? Was würde ich beim nächsten Mal anders machen?</li></ol>
-<div class="tipp">Beim 3D-Druck ist es genauso: Idee → Modell am Computer (z. B. Tinkercad) → STL-Datei → Slicer → Drucker → testen und verbessern.</div>`,
+<div class="tipp">Beim 3D-Druck ist es genauso: Idee → Modell am Computer (z. B. Tinkercad) → STL-Datei (STL von Stereolithografie, das übliche Dateiformat für 3D-Modelle) → Slicer → Drucker → testen und verbessern.</div>`,
 
 "kreativ.haushalt": `
 <h4>Die Ernährungspyramide</h4>

@@ -173,7 +173,7 @@
 
   /* ---------- Digitale Grundbildung ---------- */
   add('digital.geraete', `
-<li class="plus">Ein Foto braucht 3 MB. Wie viele Fotos passen ungefähr auf einen 64-GB-Stick? (1 GB ≈ 1000 MB) || 64 GB ≈ 64 000 MB. 64 000 : 3 ≈ <b>21 000 Fotos</b></li>
+<li class="plus">Ein Foto braucht 3 MB. Wie viele Fotos passen ungefähr auf einen 64-GB-Stick? (MB = Megabyte, GB = Gigabyte; 1 GB ≈ 1000 MB) || 64 GB ≈ 64 000 MB. 64 000 : 3 ≈ <b>21 000 Fotos</b></li>
 <li class="plus">Ordne zu Eingabe, Verarbeitung, Ausgabe: Tastatur, Prozessor, Bildschirm, Mikrofon, Drucker. || <b>Eingabe</b>: Tastatur, Mikrofon<br><b>Verarbeitung</b>: Prozessor<br><b>Ausgabe</b>: Bildschirm, Drucker</li>
 `);
   add('digital.sicherheit', `

@@ -172,6 +172,44 @@ function galaxie(x,y,R,i,f){
   for(let j=0;j<14;j++){ const a=r()*6.28, t=r(), rr=R*(0.3+t*1.3); s+='<circle class="gd'+(t<=f?" an":"")+'" cx="'+(x+Math.cos(a)*rr).toFixed(1)+'" cy="'+(y+Math.sin(a)*rr).toFixed(1)+'" r="'+(0.4+r()*0.6).toFixed(1)+'" style="--o:'+(0.25+r()*0.35).toFixed(2)+'"/>'; }
   return s+'</g>';
 }
+/* Design „Orbit“ (look.css): feine Galaxie aus vielen Sternen, Fortschritt als Umlaufbahn mit Satellit,
+   Beschriftung darunter: Nummer · Name · Stand – klar lesbar, ohne dunklen Schriftrand. */
+function orbitKnoten(r,i,x,y,R,c,f,full){
+  const rnd2=rnd(i+7), arms=2, turn=Math.PI*1.55, a0=rnd2()*6.28, dur=(110+i*17%50), dir=i%2?"reverse":"normal";
+  let g='<g class="gal ogal" style="transform-origin:'+x+'px '+y+'px;animation-duration:'+dur+'s;animation-direction:'+dir+'">';
+  for(let k=0;k<arms;k++){
+    const a=a0+k*Math.PI;
+    g+='<path class="oarm" d="'+arm(x,y,R*0.8,a,turn,1)+'"/>';
+    if(f>0) g+='<path class="oarm an" d="'+arm(x,y,R*0.8,a,turn,f)+'"/>';
+    for(let j=0;j<70;j++){
+      const t=Math.pow(rnd2(),0.7), aa=a+t*turn+(rnd2()-0.5)*0.5, rr=R*0.8*(0.22+t*1.38)+(rnd2()-0.5)*R*0.18*(0.5+t);
+      const big=rnd2()<0.08, an=t<=f+0.02;
+      g+='<circle class="'+(big?"os":"od")+(rnd2()<0.5?" c":"")+(an?" an":"")+'" cx="'+(x+Math.cos(aa)*rr).toFixed(1)+'" cy="'+(y+Math.sin(aa)*rr).toFixed(1)+'" r="'+(big?1+rnd2()*0.6:0.35+rnd2()*0.55).toFixed(2)+'" style="--o:'+(0.35+(1-t)*0.6).toFixed(2)+'"/>';
+    }
+  }
+  g+='</g>';
+  // Umlaufbahn: geneigte Ellipse, Fortschritt als Bogen, Satellit am Ende
+  const rx=R*1.32, ry=R*0.5, rot=-18, n=48; let bahn="", bog="";
+  const pt=t => { const a=-Math.PI/2+t*2*Math.PI, ex=Math.cos(a)*rx, ey=Math.sin(a)*ry, cr=Math.cos(rot*Math.PI/180), sr=Math.sin(rot*Math.PI/180); return [x+ex*cr-ey*sr, y+ex*sr+ey*cr]; };
+  for(let k=0;k<=n;k++){ const q=pt(k/n); bahn+=(k?"L":"M")+q[0].toFixed(1)+","+q[1].toFixed(1); }
+  if(f>0){ const m=Math.max(2,Math.round(n*f)); for(let k=0;k<=m;k++){ const q=pt(k/m*f); bog+=(k?"L":"M")+q[0].toFixed(1)+","+q[1].toFixed(1); } }
+  const sat=pt(f);
+  let s='<radialGradient id="ok'+i+'"><stop offset="0" style="stop-color:#fff;stop-opacity:.9"/><stop offset=".18" style="stop-color:var(--c);stop-opacity:.7"/><stop offset=".55" style="stop-color:var(--c);stop-opacity:.14"/><stop offset="1" style="stop-color:var(--c);stop-opacity:0"/></radialGradient>';
+  s+='<circle class="oglow" cx="'+x+'" cy="'+y+'" r="'+(R*1.1)+'"/>';
+  s+='<circle class="ohalo" cx="'+x+'" cy="'+y+'" r="'+(R*0.75)+'" fill="url(#ok'+i+')"/>';
+  s+='<path class="obahn" d="'+bahn+'"/>'+(bog?'<path class="obog" d="'+bog+'"/>':'');
+  s+=g;
+  s+='<circle class="okern" cx="'+x+'" cy="'+y+'" r="'+(R*0.26)+'"/>';
+  s+='<circle class="osat" cx="'+sat[0].toFixed(1)+'" cy="'+sat[1].toFixed(1)+'" r="3"/>';
+  s+='<circle class="hit" cx="'+x+'" cy="'+y+'" r="'+(R*1.3)+'"/>';
+  const isz=16; s+='<use class="onic" href="#i-'+r.id+'" x="'+(x-isz/2)+'" y="'+(y-isz/2)+'" width="'+isz+'" height="'+isz+'"/>';
+  const ly=y+R*0.95+18, nr=String(i+1).padStart(2,"0");
+  s+='<text class="onr" x="'+x+'" y="'+(ly-16)+'">'+nr+'</text>';
+  const zl=r.short||[r.name];
+  zl.forEach((ln,k) => { s+='<text class="onm" x="'+x+'" y="'+(ly+k*17)+'">'+esc(ln)+'</text>'; });
+  s+='<text class="oct" x="'+x+'" y="'+(ly+16+(zl.length-1)*17)+'">'+(full?"FERTIG · ":"")+c.d+'/'+c.t+'</text>';
+  return s;
+}
 function star(x,y,r){
   let p=""; for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, rr=i%2?r*0.45:r; p+=(i?"L":"M")+(x+Math.cos(a)*rr).toFixed(1)+","+(y+Math.sin(a)*rr).toFixed(1); }
   return p+"Z";
@@ -186,6 +224,7 @@ function drawMap(){
     if(wide){ const row=Math.floor(i/cols), col=i%cols; return [120+col*240+jx(i), 140+row*200+(col===1?50:0)+jy(i)]; }
     return [(i%2?290:110)+jx(i), 120+i*105+jy(i)];
   });
+  const ORBIT=document.documentElement.dataset.look==="orbit";
   let s='<svg id="map" viewBox="0 0 '+W+' '+H+'" role="group" aria-label="Karte mit allen Fächern">';
   s+='<defs><filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>'+
      '<radialGradient id="landgrad" cx="45%" cy="35%" r="75%"><stop offset="0" style="stop-color:var(--land1)"/><stop offset="1" style="stop-color:var(--land2)"/></radialGradient>'+
@@ -196,6 +235,7 @@ function drawMap(){
     const sel=(state.region===r.id && state.view!=="home" && state.view!=="search");
     s+='<g class="node'+(sel?" sel":"")+(full?" full":"")+'" tabindex="0" role="button" data-id="'+r.id+'" aria-label="'+esc(r.name)+', '+c.d+' von '+c.t+' geschafft" style="--c:var(--c-'+r.id+');--f:'+f.toFixed(2)+'">';
     s+='<g class="fl" style="--dl:-'+(i*0.9).toFixed(1)+'s">';
+    if(ORBIT){ s+=orbitKnoten(r,i,x,y,R,c,f,full)+'</g></g>'; return; }
     s+='<radialGradient id="kern'+i+'"><stop offset="0" style="stop-color:#fff;stop-opacity:.95"/><stop offset=".16" style="stop-color:var(--c);stop-opacity:.85"/><stop offset=".5" style="stop-color:var(--c);stop-opacity:.22"/><stop offset="1" style="stop-color:var(--c);stop-opacity:0"/></radialGradient>';
     if(full) s+='<radialGradient id="aura'+i+'"><stop offset="0" style="stop-color:#fff;stop-opacity:.5"/><stop offset=".3" style="stop-color:var(--c);stop-opacity:.4"/><stop offset=".65" style="stop-color:var(--c);stop-opacity:.12"/><stop offset="1" style="stop-color:var(--c);stop-opacity:0"/></radialGradient><circle class="aura" cx="'+x+'" cy="'+y+'" r="'+(R*2)+'" fill="url(#aura'+i+')"/>';
     s+='<circle class="glow" cx="'+x+'" cy="'+y+'" r="'+(R*1.25)+'"/>';
