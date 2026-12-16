@@ -205,3 +205,7 @@ in main gemergt – **ein** Deploy statt vieler.
 - [ ] **Fix Bruch-Grafiken** (16.12.): Die automatische Bruch-Darstellung (bruchAuto in kit/lernkit.js) hat auch Text in Grafiken (<svg>)
       umgebaut. Dadurch zerbrachen 3 Grafiken in Mathe 6. Stufe „Brüche“ (Balken fehlten, „1012“ statt Bruch). Jetzt bleiben SVGs unberührt;
       alle Grafiken der Stufen 1–8 geprüft, keine weiteren betroffen.
+
+- [ ] **Fotosynthese-Formel lesbar** (16.12.): Biologie 5. Stufe, statt Code-Kasten „--(Licht, Chlorophyll)-->“ jetzt Wortgleichung mit echtem
+      Pfeil und Beschriftung „Licht, Blattgrün (Chlorophyll)“ (neue Klasse `.wgl` in kit/lernkit.js, am Handy untereinander mit Pfeil nach unten).
+      Nahrungskette „Pflanze → Raupe → Meise → Habicht“ ebenfalls umbrechend. Sonst keine ASCII-Pfeile im Lernstoff gefunden.

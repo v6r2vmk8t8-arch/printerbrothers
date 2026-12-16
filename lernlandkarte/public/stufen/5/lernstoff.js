@@ -260,7 +260,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <p>Kelchblätter, Kronblätter, <b>Staubblätter</b> (männlich, Pollen), <b>Stempel</b> (weiblich: Narbe, Griffel, Fruchtknoten). <b>Bestäubung</b>: Pollen gelangt auf die Narbe (durch Insekten oder Wind). Danach entsteht aus dem Fruchtknoten die <b>Frucht</b> mit Samen.</p>
 <div class="fig" data-g="bluete">Eine Blüte im Längsschnitt.</div>
 <h4>Fotosynthese</h4>
-<pre class="calc">Wasser + Kohlenstoffdioxid  --(Licht, Chlorophyll)-->  Traubenzucker + Sauerstoff</pre>
+<div class="wgl"><span>Wasser + Kohlenstoffdioxid</span><span class="pf"><small>Licht, Blattgrün (Chlorophyll)</small><i>⟶</i></span><span>Traubenzucker + Sauerstoff</span></div>
 <div class="merk">Ohne Pflanzen gäbe es keinen Sauerstoff zum Atmen!</div>
 <div class="fig" data-g="fotosynthese">Mit Sonnenlicht stellt das Blatt Traubenzucker her und gibt Sauerstoff ab.</div>`,
 
@@ -284,7 +284,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <p>Von unten nach oben: <b>Moosschicht</b> – <b>Krautschicht</b> – <b>Strauchschicht</b> – <b>Baumschicht</b>. Dazu der Waldboden mit Pilzen, Würmern und Bakterien, die Laub zu Humus zersetzen.</p>
 <div class="fig" data-g="wald">Der Wald ist in Stockwerke gegliedert.</div>
 <h4>Nahrungskette</h4>
-<pre class="calc">Pflanze → Raupe → Meise → Habicht</pre>
+<div class="wgl kette"><span>Pflanze</span><i>→</i><span>Raupe</span><i>→</i><span>Meise</span><i>→</i><span>Habicht</span></div>
 <p><b>Erzeuger</b> (Pflanzen) – <b>Verbraucher</b> (Tiere) – <b>Zersetzer</b> (Pilze, Bakterien).</p>
 <div class="fig" data-g="nahrungskette">Eine Nahrungskette im Wald.</div>
 <h4>Schützen</h4>

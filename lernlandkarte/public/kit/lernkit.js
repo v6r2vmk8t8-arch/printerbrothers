@@ -138,6 +138,13 @@ function ic(name, cls) {
     '.lern tr:last-child>*{border-bottom:0}',
     '.lern td+td,.lern th+th,.lern th+td,.lern td+th{border-left:1px solid var(--line)}',
     '.lern th{background:color-mix(in oklab,var(--c) 10%,var(--surface));font-weight:700}',
+    /* Wortgleichung (z. B. Fotosynthese) und Ketten: bricht am Handy um, echter Pfeil mit Beschriftung */
+    '.lern .wgl{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px;margin:10px 0;padding:12px 16px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);font-weight:700;text-align:center;line-height:1.3}',
+    '.lern .wgl .pf{display:inline-flex;flex-direction:column;align-items:center;color:var(--c,var(--accent));line-height:1}',
+    '.lern .wgl .pf small{font-size:.74rem;font-weight:600;color:var(--muted);max-width:14em;line-height:1.2}',
+    '.lern .wgl .pf i{font-style:normal;font-size:1.9rem;line-height:.9}',
+    '@media (max-width:520px){.lern .wgl:not(.kette){flex-direction:column}.lern .wgl:not(.kette) .pf{gap:2px;margin:2px 0}.lern .wgl:not(.kette) .pf i{transform:rotate(90deg);margin-top:6px}}',
+    '.lern .wgl.kette i{font-style:normal;color:var(--c,var(--accent));font-size:1.2rem}',
     '.lern pre.calc{font:600 1.02rem/1.45 var(--mono);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 16px;display:inline-block;max-width:100%;overflow-x:auto;margin:8px 0;white-space:pre}',
     '.lern mark{background:color-mix(in oklab,var(--c) 22%,transparent);color:inherit;border-radius:4px;padding:0 3px}',
     '.lern .ic{color:var(--c)}.lern .ic.ok{color:var(--ok)}.lern .ic.no{color:var(--bad)}',
