@@ -162,7 +162,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 
 "englisch.wortschatz": `
 <h4>Work and jobs</h4>
-<p>application, CV, job interview, experience, skill, salary, employer, employee</p>
+<p>application, CV (curriculum vitae = Lebenslauf), job interview, experience, skill, salary, employer, employee</p>
 <h4>Society and politics</h4>
 <p>government, election, society, equality, prejudice, refugee, freedom, justice</p>
 <h4>Environment and science</h4>
@@ -190,6 +190,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 
 "geschichte.ns": `
 <h4>NS-Diktatur</h4>
+<p class="small">NS = Nationalsozialismus</p>
 <p>1933 kam Hitler in Deutschland an die Macht. Im <b>März 1938</b> wurde Österreich an das Deutsche Reich „angeschlossen“. Gegner wurden verfolgt, die Medien gleichgeschaltet.</p>
 <h4>Verfolgung und Holocaust</h4>
 <p>Jüdinnen und Juden wurden entrechtet, beraubt und vertrieben; beim Novemberpogrom 1938 brannten Synagogen. Im Holocaust (Shoah) wurden rund 6 Millionen europäische Jüdinnen und Juden ermordet, darunter rund 65 000 aus Österreich. Auch Roma und Sinti, Menschen mit Behinderung, Homosexuelle und politische Gegner wurden verfolgt. In Mauthausen (Oberösterreich) war ein großes Konzentrationslager.</p>
@@ -200,13 +201,13 @@ window.LERN = Object.assign(window.LERN || {}, {
 
 "geschichte.republik": `
 <h4>1945</h4>
-<p>Am 27. April 1945 wurde die Zweite Republik ausgerufen (Karl Renner). Österreich wurde von vier Mächten besetzt: USA, Sowjetunion, Großbritannien, Frankreich.</p>
+<p>Am 27. April 1945 wurde die Zweite Republik ausgerufen (Karl Renner). Österreich wurde von vier Mächten besetzt: USA (Vereinigte Staaten von Amerika), Sowjetunion, Großbritannien, Frankreich.</p>
 <h4>1955</h4>
 <p>Am <b>15. Mai 1955</b> wurde im Belvedere der Staatsvertrag unterzeichnet. Am <b>26. Oktober 1955</b> beschloss der Nationalrat die immerwährende Neutralität – heute Nationalfeiertag.</p>
 <h4>Kalter Krieg</h4>
-<p>Westen (USA, NATO) und Osten (Sowjetunion, Warschauer Pakt) standen sich gegenüber, getrennt durch den Eisernen Vorhang. Österreich nahm 1956 Flüchtlinge aus Ungarn auf. 1989 fiel die Berliner Mauer.</p>
+<p>Westen (USA, NATO = Nordatlantikpakt, ein Verteidigungsbündnis) und Osten (Sowjetunion, Warschauer Pakt) standen sich gegenüber, getrennt durch den Eisernen Vorhang. Österreich nahm 1956 Flüchtlinge aus Ungarn auf. 1989 fiel die Berliner Mauer.</p>
 <h4>Österreich in Europa</h4>
-<p>1995 Beitritt zur EU, 2002 Euro-Bargeld. Wien ist Sitz von UNO-Organisationen.</p>`,
+<p>1995 Beitritt zur EU (Europäische Union), 2002 Euro-Bargeld. Wien ist Sitz von UNO-Organisationen (UNO = Vereinte Nationen).</p>`,
 
 "geschichte.polbild": `
 <h4>Die Republik Österreich</h4>
@@ -222,11 +223,11 @@ window.LERN = Object.assign(window.LERN || {}, {
 <h4>Globalisierung</h4>
 <p>Waren, Geld, Informationen und Menschen bewegen sich weltweit. Containerschiffe und das Internet haben das stark beschleunigt. Ein T-Shirt kann in Indien aus Baumwolle hergestellt, in Bangladesch genäht und in Wien verkauft werden.</p>
 <h4>Arm und Reich</h4>
-<p>Das <b>BIP</b> misst die Wirtschaftsleistung. Der <b>HDI</b> berücksichtigt zusätzlich Lebenserwartung und Bildung. Viele Länder des globalen Südens sind wirtschaftlich benachteiligt.</p>
+<p>Das <b>BIP</b> (Bruttoinlandsprodukt) misst die Wirtschaftsleistung. Der <b>HDI</b> (Human Development Index, Index der menschlichen Entwicklung) berücksichtigt zusätzlich Lebenserwartung und Bildung. Viele Länder des globalen Südens sind wirtschaftlich benachteiligt.</p>
 <h4>Bevölkerung</h4>
 <p>Rund 8 Milliarden Menschen leben auf der Erde; Indien hat seit 2023 die meisten Einwohner. Megastädte haben über 10 Millionen Einwohner.</p>
 <h4>Gerechter wirtschaften</h4>
-<p>Fairer Handel, Lieferkettengesetze und die 17 Nachhaltigkeitsziele der UNO (SDGs) sollen Ausbeutung und Armut verringern.</p>`,
+<p>Fairer Handel, Lieferkettengesetze und die 17 Nachhaltigkeitsziele der UNO (SDGs = Sustainable Development Goals) sollen Ausbeutung und Armut verringern.</p>`,
 
 "geografie.europa": `
 <h4>Die Europäische Union</h4>
@@ -241,7 +242,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 
 "geografie.klima": `
 <h4>Treibhauseffekt</h4>
-<p>Gase wie CO₂ und Methan halten Wärme in der Atmosphäre. Der natürliche Treibhauseffekt macht Leben möglich; durch Verbrennung von Kohle, Öl und Gas verstärkt der Mensch ihn.</p>
+<p>Gase wie CO₂ (Kohlenstoffdioxid) und Methan halten Wärme in der Atmosphäre. Der natürliche Treibhauseffekt macht Leben möglich; durch Verbrennung von Kohle, Öl und Gas verstärkt der Mensch ihn.</p>
 <div class="fig" data-g="treibhaus">Der Treibhauseffekt: Gase in der Luft halten Wärme zurück.</div>
 <h4>Folgen</h4>
 <p>In Österreich: schmelzende Gletscher, tauender Permafrost, Hitzetage, Trockenheit, Starkregen. Weltweit: steigender Meeresspiegel, Dürren, Flucht.</p>
@@ -251,7 +252,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 
 "biologie.genetik": `
 <h4>DNA und Chromosomen</h4>
-<p>Die Erbinformation liegt als <b>DNA</b> (Doppelhelix) im Zellkern. Sie ist auf Chromosomen verpackt: Der Mensch hat 46 Chromosomen (23 Paare). Ein <b>Gen</b> ist ein DNA-Abschnitt für ein Merkmal.</p>
+<p>Die Erbinformation liegt als <b>DNA</b> (Desoxyribonukleinsäure, auf Deutsch auch DNS abgekürzt; eine Doppelhelix) im Zellkern. Sie ist auf Chromosomen verpackt: Der Mensch hat 46 Chromosomen (23 Paare). Ein <b>Gen</b> ist ein DNA-Abschnitt für ein Merkmal.</p>
 <div class="fig" data-g="dna">Von der Zelle bis zur DNA.</div>
 <h4>Vererbung nach Mendel</h4>
 <p>Gregor Mendel kreuzte Erbsen. Jedes Merkmal hat zwei Anlagen (eine von jedem Elternteil). <b>Dominante</b> Anlagen setzen sich gegenüber <b>rezessiven</b> durch.</p>
@@ -290,7 +291,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <p>Reihenschaltung: R = R₁ + R₂, überall gleicher Strom. Parallelschaltung: überall gleiche Spannung; so sind Geräte im Haushalt angeschlossen.</p>
 <div class="fig" data-g="stromkreis">Reihen- und Parallelschaltung.</div>
 <h4>Sicherheit</h4>
-<p>230 V aus der Steckdose sind lebensgefährlich. Sicherungen und FI-Schalter schützen.</p>`,
+<p>230 V aus der Steckdose sind lebensgefährlich. Sicherungen und FI-Schalter (Fehlerstrom-Schutzschalter) schützen.</p>`,
 
 "physik.magnetismus": `
 <h4>Magnete</h4>
@@ -369,7 +370,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 
 "chemie.saeuren": `
 <h4>pH-Wert</h4>
-<p>0–6 sauer, 7 neutral, 8–14 basisch (alkalisch). Indikatoren wie Universalindikator oder Rotkrautsaft zeigen ihn durch Farbe an.</p>
+<p>pH kommt vom lateinischen <i>potentia Hydrogenii</i> („Stärke des Wasserstoffs“). 0–6 sauer, 7 neutral, 8–14 basisch (alkalisch). Indikatoren wie Universalindikator oder Rotkrautsaft zeigen ihn durch Farbe an.</p>
 <div class="fig" data-g="ph">Die pH-Skala mit Beispielen aus dem Alltag.</div>
 <h4>Im Alltag</h4>
 <p>Sauer: Zitronensaft, Essig, Magensaft (Salzsäure), Cola. Basisch: Seife, Backpulver, Abflussreiniger (Natronlauge).</p>
@@ -387,7 +388,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <p>Rot umrandete Rauten: Flamme (entzündbar), Totenkopf (giftig), Ätzwirkung, Ausrufezeichen (reizend), toter Baum und Fisch (umweltgefährlich).</p>
 <div class="fig" data-g="ghs">Die wichtigsten Gefahrenpiktogramme.</div>
 <h4>Luft</h4>
-<p>78 % Stickstoff, 21 % Sauerstoff, Rest Argon, CO₂ u. a. Die Ozonschicht schützt vor UV-Strahlung.</p>
+<p>78 % Stickstoff, 21 % Sauerstoff, Rest Argon, CO₂ u. a. Die Ozonschicht schützt vor UV-Strahlung (ultraviolette Strahlung).</p>
 <div class="fig" data-g="luft">Woraus Luft besteht.</div>`,
 
 "digital.ki": `
@@ -396,13 +397,13 @@ window.LERN = Object.assign(window.LERN || {}, {
 <h4>Risiken</h4>
 <ul><li>Halluzinationen: überzeugend klingende Fehler</li><li>Bias: Vorurteile aus den Daten</li><li>Deepfakes: gefälschte Bilder, Videos, Stimmen</li><li>Datenschutz: keine persönlichen Daten eingeben</li></ul>
 <h4>Gut nutzen</h4>
-<p>KI als Hilfe zum Erklären oder Üben verwenden, Antworten prüfen, Quellen angeben. Der AI Act der EU regelt KI nach Risiko.</p>`,
+<p>KI als Hilfe zum Erklären oder Üben verwenden, Antworten prüfen, Quellen angeben. Der AI Act der EU (AI = artificial intelligence, englisch für KI) regelt KI nach Risiko.</p>`,
 
 "digital.netze": `
 <h4>Das Internet</h4>
-<p>Geräte haben <b>IP-Adressen</b>. Router leiten Datenpakete weiter. Das DNS übersetzt Namen wie orf.at in IP-Adressen. Server stellen Dienste bereit, Clients nutzen sie.</p>
+<p>Geräte haben <b>IP-Adressen</b> (IP = Internet Protocol). Router leiten Datenpakete weiter. Das DNS (Domain Name System) übersetzt Namen wie orf.at in IP-Adressen. Server stellen Dienste bereit, Clients nutzen sie.</p>
 <h4>Sicherheit</h4>
-<ul><li>HTTPS: verschlüsselte Verbindung (Schloss-Symbol)</li><li>Lange, unterschiedliche Passwörter, Passwortmanager</li><li>Zwei-Faktor-Authentifizierung</li><li>Phishing erkennen: Absender, Links, Druck („sofort!“)</li></ul>
+<ul><li>HTTPS (Hypertext Transfer Protocol Secure): verschlüsselte Verbindung (Schloss-Symbol)</li><li>Lange, unterschiedliche Passwörter, Passwortmanager</li><li>Zwei-Faktor-Authentifizierung</li><li>Phishing erkennen: Absender, Links, Druck („sofort!“)</li></ul>
 <h4>Binärzahlen</h4>
 <p>Computer rechnen mit 0 und 1. Stellenwerte: 16, 8, 4, 2, 1. 10110 = 16 + 4 + 2 = 22. 8 Bit = 1 Byte.</p>`,
 
@@ -435,7 +436,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 
 "kreativ.sport": `
 <h4>Erste Hilfe</h4>
-<ol><li>Situation sichern, ansprechen, Atmung prüfen</li><li>Notruf 144</li><li>Keine normale Atmung: 30 Herzdruckmassagen (100–120/min, Brustmitte, 5–6 cm tief) und 2 Beatmungen; Defi (AED) holen lassen</li><li>Bewusstlos, atmet normal: stabile Seitenlage</li></ol>
+<ol><li>Situation sichern, ansprechen, Atmung prüfen</li><li>Notruf 144</li><li>Keine normale Atmung: 30 Herzdruckmassagen (100–120/min, Brustmitte, 5–6 cm tief) und 2 Beatmungen; Defi (AED = automatisierter externer Defibrillator) holen lassen</li><li>Bewusstlos, atmet normal: stabile Seitenlage</li></ol>
 <h4>Training</h4>
 <p>Belastung und Erholung wechseln (Superkompensation), langsam steigern, regelmäßig trainieren, aufwärmen.</p>
 <h4>Verletzungen</h4>
@@ -447,9 +448,9 @@ window.LERN = Object.assign(window.LERN || {}, {
 <h4>Wege nach der 8. Schulstufe</h4>
 <table><tr><th>Weg</th><th>Dauer</th><th>Abschluss</th></tr>
 <tr><td>Polytechnische Schule + Lehre</td><td>1 Jahr + 2–4 Jahre</td><td>Lehrabschlussprüfung</td></tr>
-<tr><td>BMS (Fachschule)</td><td>3–4 Jahre</td><td>Abschlussprüfung</td></tr>
-<tr><td>BHS (HTL, HAK, HLW …)</td><td>5 Jahre</td><td>Reife- und Diplomprüfung</td></tr>
-<tr><td>AHS-Oberstufe / ORG</td><td>4 Jahre</td><td>Matura</td></tr></table>
+<tr><td>BMS (berufsbildende mittlere Schule, Fachschule)</td><td>3–4 Jahre</td><td>Abschlussprüfung</td></tr>
+<tr><td>BHS (berufsbildende höhere Schule: HTL = Höhere Technische Lehranstalt, HAK = Handelsakademie, HLW = Höhere Lehranstalt für wirtschaftliche Berufe …)</td><td>5 Jahre</td><td>Reife- und Diplomprüfung</td></tr>
+<tr><td>AHS-Oberstufe / ORG (allgemeinbildende höhere Schule / Oberstufenrealgymnasium)</td><td>4 Jahre</td><td>Matura</td></tr></table>
 <p>Die Schulpflicht dauert 9 Jahre, danach gilt die Ausbildungspflicht bis 18.</p>
 <h4>Bewerben</h4>
 <p>Bewerbungsschreiben, Lebenslauf, Zeugnisse. Beim Gespräch: pünktlich, vorbereitet, höflich, eigene Fragen stellen.</p>`
@@ -461,7 +462,7 @@ window.LERN_UEB = Object.assign(window.LERN_UEB || {}, {
 <li>Löse: 2(x + 3) = 5x − 9 || 2x + 6 = 5x − 9 → 15 = 3x → x = 5</li>
 <li>Forme um: v = {s/t} nach s ;; A = a · b nach a || s = v · t ;; a = {A/b}</li>
 <li>Eine Zahl ist um 6 größer als eine andere. Zusammen ergeben sie 40. Wie heißen die Zahlen? || x + (x + 6) = 40 → x = 17; die Zahlen sind 17 und 23</li>
-<li class="plus">Ein Handyvertrag kostet 15 € Grundgebühr und 2 € pro GB. Die Rechnung beträgt 31 €. Wie viele GB wurden verbraucht? || 15 + 2x = 31 → x = 8 GB</li>`,
+<li class="plus">Ein Handyvertrag kostet 15 € Grundgebühr und 2 € pro GB (Gigabyte). Die Rechnung beträgt 31 €. Wie viele GB wurden verbraucht? || 15 + 2x = 31 → x = 8 GB</li>`,
 "mathe.funktionen": `
 <li>f(x) = 2x − 3. Berechne f(0) ;; f(4) ;; f(−1) || −3 ;; 5 ;; −5</li>
 <li>Gib Steigung und y-Abschnitt von y = −3x + 5 an. Ist die Gerade steigend? || k = −3, d = 5; fallend</li>
@@ -669,5 +670,5 @@ window.LERN_UEB = Object.assign(window.LERN_UEB || {}, {
 <li>Wie lange dauern BHS ;; AHS-Oberstufe? || 5 Jahre ;; 4 Jahre</li>
 <li>Was bedeutet „duale Ausbildung“? || Lehre im Betrieb plus Berufsschule</li>
 <li>Bis zu welchem Alter gilt die Ausbildungspflicht? || bis 18</li>
-<li class="plus">Schreibe einen kurzen tabellarischen Lebenslauf. || persönliche Daten, Schulbildung, Kenntnisse (Sprachen, EDV), Interessen</li>`
+<li class="plus">Schreibe einen kurzen tabellarischen Lebenslauf. || persönliche Daten, Schulbildung, Kenntnisse (Sprachen, EDV = elektronische Datenverarbeitung), Interessen</li>`
 });

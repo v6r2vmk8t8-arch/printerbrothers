@@ -165,8 +165,13 @@ in main gemergt – **ein** Deploy statt vieler.
 - ANLEITUNG.md: Lerntricks, Bewegungspausen, Freundschaftsquiz im Admin
 
 ## Nächster Sammel-Push
-- (Entwurf, wartet auf Matthias' Wahl) **Design-Entwürfe „Orbit“ und „Nebel“** (Branch `claude/project-thread-t3swrs`):
-  `public/look.css` + `public/einstieg.js`, nur aktiv mit `?look=orbit` / `?look=nebel` (`?look=aus` = zurück), Standard unverändert.
-  Neue Schriften (Space Grotesk + Inter bzw. Sora + Manrope), ruhigere Knöpfe/Etiketten, Einstieg mit Ton-Wahl
-  (Standard aus, Klang per Web Audio, keine Dateien), Ladekreis mit Prozent, Ton-Schalter oben. Vorschau: `?ein=zeigen`.
-  Nach der Wahl: gewählten Entwurf als Standard setzen, den anderen entfernen.
+- [x] **Neues Design „Orbit“ als Standard** (16.12., Wahl von Matthias): `public/look.css` + `public/einstieg.js`, `<html data-look="orbit">`.
+  Schriften Space Grotesk / Inter / JetBrains Mono, schwarz-weiß mit Signal-Orange, eckige Knöpfe, ruhigere Etiketten.
+  Galaxien neu (app.js `orbitKnoten`): feine Sternenarme, Umlaufbahn als Fortschritt mit Satellit, Beschriftung darunter (Nr. · Name · Stand).
+  Einstieg: Ton-Wahl beim ersten Öffnen (Standard aus, Klang per Web Audio, keine Dateien), Ladekreis mit Prozent (1× pro Sitzung),
+  Ton-Schalter oben. Vorschau des Einstiegs: `?ein=zeigen`. Entwurf „Nebel“ verworfen. Vorstellseite und Admin noch im alten Stil.
+
+- [x] Abkürzungen im Lernstoff ausgeschrieben (Stufen 4–8), z. B. BIP (Bruttoinlandsprodukt), DNS (Domain Name System),
+      DNA (Desoxyribonukleinsäure), HDI, IP, HTTPS, NATO, UNO/UN, SDGs, DSGVO, AMS, AHS/BHS/BMS/HTL/HAK/HLW/BAfEP/ORG, CPU, SSD, USB,
+      GPS, KB/MB/GB/TB, CO₂, UV, LED, AED, FI, EDV, CV, PLA, STL, Länderkennzeichen der Nachbarländer, Stellenwert-Kürzel (HT, ZT …).
+      Dazu 4 Quizfragen (AMS, BMI, DSGVO, DNS). Nicht bei Fragen, die nach der Bedeutung fragen (z. B. „Wofür steht HTL?“).
