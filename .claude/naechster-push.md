@@ -201,3 +201,7 @@ in main gemergt – **ein** Deploy statt vieler.
 - [ ] **Fix Home-Bildschirm-App (iPhone)** (16.12.): `start_url` aus dem Manifest entfernt. Mit `start_url: /?app=1` öffnete die
       App am iPhone ohne den persönlichen Link (#t=…), und weil die App einen eigenen Speicher hat, landete man auf der Vorstellseite.
       Jetzt merkt sich die App wieder die Adresse mit dem Link. Schon installierte Apps einmal neu zum Home-Bildschirm hinzufügen.
+
+- [ ] **Fix Bruch-Grafiken** (16.12.): Die automatische Bruch-Darstellung (bruchAuto in kit/lernkit.js) hat auch Text in Grafiken (<svg>)
+      umgebaut. Dadurch zerbrachen 3 Grafiken in Mathe 6. Stufe „Brüche“ (Balken fehlten, „1012“ statt Bruch). Jetzt bleiben SVGs unberührt;
+      alle Grafiken der Stufen 1–8 geprüft, keine weiteren betroffen.

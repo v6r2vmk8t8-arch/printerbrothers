@@ -243,7 +243,7 @@ function lernBtn(r, b) {
 /* Bausteine und Platzhalter im Lernstoff-HTML aufbereiten */
 /* Teilaufgaben: „Rechne: 7 · 8 ;; 6 · 9“ → a) 7 · 8   b) 6 · 9  (in Aufgabe und Lösung gleich) */
 /* Brüche automatisch stapeln: „3/4“ → gestapelter Bruch, „2 1/3“ → gemischte Zahl.
-   Nur im Text (nie in HTML-Tags/Attributen), nicht in <pre>-Rechenblöcken.
+   Nur im Text (nie in HTML-Tags/Attributen), nicht in <pre>-Rechenblöcken und nicht in Grafiken (<svg>).
    Ausnahmen: Taktangaben (4/4-Takt), Jahreszahlen (1900/1920), Einheiten (km/h),
    Dezimalzahlen (0,5/2) und Ketten wie 1/2/3. Formeln mit Buchstaben gezielt mit {s/t} schreiben (geht auch in Quizfragen). */
 var BR_EINZEL = /(^|[^\w\/.,\u00b7-]|·)(\d{1,3})\/(\d{1,3})(?![\w\/,.]\d|[\w\/]|-Takt| ?Takt)/g;
@@ -252,7 +252,7 @@ var BR_FORMEL = /\{([^{}\/<>"=\n]{1,50})\/([^{}\/<>"=\n]{1,50})\}/g;
 var BR_BUCHST = /[A-Za-zÄÖÜäöüΔπρ+−·]/;
 function bruchSpan(z, n) { return '<span class="frac" role="math" aria-label="' + z + ' durch ' + n + '"><span>' + z + '</span><span>' + n + '</span></span>'; }
 function bruchAuto(html) {
-  var teile = String(html).split(/(<pre[\s\S]*?<\/pre>|<[^>]*>)/i);
+  var teile = String(html).split(/(<pre[\s\S]*?<\/pre>|<svg[\s\S]*?<\/svg>|<[^>]*>)/i);   // Grafiken (SVG) nie anfassen
   for (var i = 0; i < teile.length; i += 2) {
     if (!teile[i] || teile[i].indexOf('/') < 0) continue;
     teile[i] = teile[i]
