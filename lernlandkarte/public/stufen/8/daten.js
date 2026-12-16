@@ -450,7 +450,7 @@ const DG8_NETZ = [
  ["Was ist Zwei-Faktor-Authentifizierung?","Anmeldung mit Passwort plus einem zweiten Nachweis (z. B. Code am Handy)",["zwei Passwörter auf einem Zettel","zwei Computer gleichzeitig","zwei Browser"]],
  ["Was ist ein sicheres Passwort?","lang, mit Buchstaben, Zahlen und Sonderzeichen, für jeden Dienst anders",["der eigene Vorname","123456","das Geburtsdatum"]],
  ["Was ist die Cloud?","Speicher und Dienste auf Servern im Internet",["eine Wolke am Himmel","ein USB-Stick","der Arbeitsspeicher"]],
- ["Was macht das DNS?","Es übersetzt Domainnamen in IP-Adressen.",["Es druckt Webseiten.","Es löscht Viren.","Es lädt den Akku."]],
+ ["Was macht das DNS (Domain Name System)?","Es übersetzt Domainnamen in IP-Adressen.",["Es druckt Webseiten.","Es löscht Viren.","Es lädt den Akku."]],
  ["Was ist ein Server?","ein Computer, der Dienste oder Daten für andere bereitstellt",["eine Tastatur","ein Kellner","eine App"]],
  ["Was ist Malware?","Schadsoftware wie Viren oder Trojaner",["ein Malprogramm","ein Drucker","eine Firewall"]],
  ["Wie viele Bit hat ein Byte?","8",["2","10","1 024"]]];

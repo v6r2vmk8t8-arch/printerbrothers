@@ -166,3 +166,8 @@ in main gemergt – **ein** Deploy statt vieler.
 
 ## Nächster Sammel-Push
 - (hier ergänzen)
+
+- [ ] (noch nicht live) Abkürzungen im Lernstoff ausgeschrieben (Stufen 4–8), z. B. BIP (Bruttoinlandsprodukt), DNS (Domain Name System),
+      DNA (Desoxyribonukleinsäure), HDI, IP, HTTPS, NATO, UNO/UN, SDGs, DSGVO, AMS, AHS/BHS/BMS/HTL/HAK/HLW/BAfEP/ORG, CPU, SSD, USB,
+      GPS, KB/MB/GB/TB, CO₂, UV, LED, AED, FI, EDV, CV, PLA, STL, Länderkennzeichen der Nachbarländer, Stellenwert-Kürzel (HT, ZT …).
+      Dazu 4 Quizfragen (AMS, BMI, DSGVO, DNS). Nicht bei Fragen, die nach der Bedeutung fragen (z. B. „Wofür steht HTL?“).

@@ -185,7 +185,7 @@ Probe: 5 · 5 − 7 = 18 ✔</pre>`,
 <h4>Aufgeklärter Absolutismus in Österreich</h4>
 <p><b>Maria Theresia</b> (1740–1780): Unterrichtspflicht 1774, Verwaltungsreformen. <b>Joseph II.</b>: Toleranzpatent 1781, Aufhebung der Leibeigenschaft.</p>
 <h4>Aufklärung und Revolutionen</h4>
-<p>Vernunft statt Gehorsam, Menschenrechte, Gewaltenteilung (Montesquieu). 1776 Unabhängigkeit der USA. <b>1789 Französische Revolution</b>: „Freiheit, Gleichheit, Brüderlichkeit“, Erklärung der Menschen- und Bürgerrechte.</p>
+<p>Vernunft statt Gehorsam, Menschenrechte, Gewaltenteilung (Montesquieu). 1776 Unabhängigkeit der USA (Vereinigte Staaten von Amerika). <b>1789 Französische Revolution</b>: „Freiheit, Gleichheit, Brüderlichkeit“, Erklärung der Menschen- und Bürgerrechte.</p>
 <h4>Napoleon und danach</h4>
 <p>Napoleon erobert große Teile Europas. <b>Wiener Kongress</b> 1814/15 ordnet Europa neu (Metternich). <b>1848</b>: Revolution in Wien – Forderung nach Verfassung und Freiheiten; Ende der Grundherrschaft. Kaiser Franz Joseph I. regiert bis 1916.</p>`,
 
@@ -204,7 +204,7 @@ Probe: 5 · 5 − 7 = 18 ✔</pre>`,
 <li><b>Gerichtsbarkeit</b>: unabhängige Gerichte, Verfassungsgerichtshof</li></ul>
 <p>Staatsoberhaupt ist der <b>Bundespräsident</b>. Wählen darf man ab <b>16 Jahren</b>.</p>
 <h4>Menschen- und Kinderrechte</h4>
-<p>Gleiche Würde für alle. UN-Kinderrechtskonvention: Recht auf Bildung, Schutz vor Gewalt, Mitbestimmung.</p>
+<p>Gleiche Würde für alle. UN-Kinderrechtskonvention (UN = Vereinte Nationen): Recht auf Bildung, Schutz vor Gewalt, Mitbestimmung.</p>
 <h4>Medien</h4>
 <p>Pressefreiheit ist ein Grundpfeiler der Demokratie. Propaganda und Fake News gefährden sie.</p>`,
 
@@ -301,7 +301,7 @@ Probe: 5 · 5 − 7 = 18 ✔</pre>`,
 <h4>Wärmetransport</h4>
 <p><b>Leitung</b> (Metalllöffel), <b>Strömung</b> (Heizkörper, Wind), <b>Strahlung</b> (Sonne). Dämmstoffe wie Styropor und Wolle leiten schlecht – sie halten warm.</p>
 <h4>Erneuerbare Energie</h4>
-<p>Wasser, Wind, Sonne, Biomasse, Erdwärme – sie erschöpfen sich nicht und verursachen kaum CO₂.</p>`,
+<p>Wasser, Wind, Sonne, Biomasse, Erdwärme – sie erschöpfen sich nicht und verursachen kaum CO₂ (Kohlenstoffdioxid).</p>`,
 
 "digital.daten": `
 <h4>Tabellenkalkulation</h4>
@@ -318,7 +318,7 @@ Probe: 5 · 5 − 7 = 18 ✔</pre>`,
 <h4>Informationen prüfen</h4>
 <p>Wer steckt dahinter? Gibt es Quellen? Berichten seriöse Medien auch? Ist das Bild echt (Rückwärtssuche)? Vorsicht bei <b>Deepfakes</b>, Clickbait und Filterblasen.</p>
 <h4>Datenschutz</h4>
-<p>Die <b>DSGVO</b> schützt persönliche Daten in der EU. Weniger teilen ist mehr – Privatsphäre-Einstellungen prüfen.</p>`,
+<p>Die <b>DSGVO</b> (Datenschutz-Grundverordnung) schützt persönliche Daten in der EU (Europäischen Union). Weniger teilen ist mehr – Privatsphäre-Einstellungen prüfen.</p>`,
 
 "digital.programmieren": `
 <h4>Grundbausteine</h4>
@@ -363,13 +363,13 @@ else:
 
 "kreativ.beruf": `
 <h4>Wege nach der 8. Schulstufe</h4>
-<ul><li><b>AHS-Oberstufe</b> (4 Jahre, Matura)</li>
-<li><b>BHS</b> (5 Jahre, Matura + Berufsausbildung): HTL, HAK, HLW, BAfEP …</li>
-<li><b>BMS</b> (Fachschule, 1–4 Jahre)</li>
+<ul><li><b>AHS-Oberstufe</b> (allgemeinbildende höhere Schule; 4 Jahre, Matura)</li>
+<li><b>BHS</b> (berufsbildende höhere Schule; 5 Jahre, Matura + Berufsausbildung): HTL (Höhere Technische Lehranstalt), HAK (Handelsakademie), HLW (Höhere Lehranstalt für wirtschaftliche Berufe), BAfEP (Bildungsanstalt für Elementarpädagogik) …</li>
+<li><b>BMS</b> (berufsbildende mittlere Schule, Fachschule; 1–4 Jahre)</li>
 <li><b>Polytechnische Schule</b> (1 Jahr) → <b>Lehre</b> (2–4 Jahre, Betrieb + Berufsschule)</li></ul>
 <div class="merk">In Österreich gilt die <b>Ausbildungspflicht bis 18</b>.</div>
 <h4>Sich orientieren</h4>
-<p>Stärken und Interessen erkennen, Interessenstests (bic.at), Berufsinformationszentren des AMS, Schnuppertage, Berufsmessen (BeSt in Wien).</p>`
+<p>Stärken und Interessen erkennen, Interessenstests (bic.at), Berufsinformationszentren des AMS (Arbeitsmarktservice), Schnuppertage, Berufsmessen (BeSt in Wien).</p>`
 });
 
 window.LERN_UEB = Object.assign(window.LERN_UEB || {}, {
@@ -533,7 +533,7 @@ window.LERN_UEB = Object.assign(window.LERN_UEB || {}, {
 <li>Energieumwandlung beim Fahrraddynamo? || Bewegungsenergie → elektrische Energie</li>
 <li>Nenne die drei Arten des Wärmetransports. || Leitung, Strömung, Strahlung</li>
 <li>Nenne drei erneuerbare Energiequellen. || Wasser, Wind, Sonne (auch Biomasse, Erdwärme)</li>
-<li class="plus">Warum wird eine Glühbirne heiß, eine LED kaum? || Die Glühbirne wandelt den Großteil der Energie in Wärme um, die LED in Licht – sie ist effizienter.</li>`,
+<li class="plus">Warum wird eine Glühbirne heiß, eine LED (Leuchtdiode) kaum? || Die Glühbirne wandelt den Großteil der Energie in Wärme um, die LED in Licht – sie ist effizienter.</li>`,
 "digital.daten": `
 <li>Formel für die Summe von B2 bis B9 || =SUMME(B2:B9)</li>
 <li>Welches Diagramm für Anteile ;; für eine Entwicklung? || Kreisdiagramm ;; Liniendiagramm</li>

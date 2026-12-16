@@ -63,6 +63,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <h4>Zahlen bis 1 Million</h4>
 <table><tr><th>HT</th><th>ZT</th><th>T</th><th>H</th><th>Z</th><th>E</th></tr>
 <tr><td>4</td><td>7</td><td>3</td><td>0</td><td>5</td><td>2</td></tr></table>
+<p class="small">HT = Hunderttausender, ZT = Zehntausender, T = Tausender, H = Hunderter, Z = Zehner, E = Einer</p>
 <p>473 052 = vierhundertdreiundsiebzigtausendzweiundfünfzig. Zur besseren Lesbarkeit macht man nach drei Ziffern (von rechts) einen kleinen Abstand.</p>
 <div class="merk">1 000 000 = eine Million = 1 000 Tausender.</div>
 <h4>Runden</h4>
@@ -298,7 +299,7 @@ window.LERN_UEB = Object.assign(window.LERN_UEB || {}, {
 "sachunterricht.geschichte": `
 <li>Wie hieß Wien zur Römerzeit? || Vindobona</li>
 <li>Was führte Maria Theresia 1774 ein? || die allgemeine Schulpflicht</li>
-<li>Seit wann ist Österreich eine Republik ;; in der EU? || 1918 ;; 1995</li>
+<li>Seit wann ist Österreich eine Republik ;; in der EU (Europäischen Union)? || 1918 ;; 1995</li>
 <li>Wer ist heute das Staatsoberhaupt? || der Bundespräsident</li>
 <li class="plus">Ordne nach der Zeit: Habsburger, Steinzeit, EU-Beitritt, Römer || Steinzeit, Römer, Habsburger, EU-Beitritt</li>`,
 "sachunterricht.natur": `

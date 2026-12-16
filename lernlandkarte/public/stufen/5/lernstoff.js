@@ -6,6 +6,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <h4>Das Stellenwertsystem</h4>
 <table><tr><th>M</th><th>HT</th><th>ZT</th><th>T</th><th>H</th><th>Z</th><th>E</th></tr>
 <tr><td>3</td><td>4</td><td>0</td><td>7</td><td>2</td><td>0</td><td>5</td></tr></table>
+<p class="small">M = Millionen, HT = Hunderttausender, ZT = Zehntausender, T = Tausender, H = Hunderter, Z = Zehner, E = Einer</p>
 <p>3 407 205 = drei Millionen vierhundertsiebentausendzweihundertfünf. Große Zahlen schreibt man in <b>Dreiergruppen</b> von rechts.</p>
 <div class="merk">1 Million = 1 000 000 (6 Nullen) · 1 Milliarde = 1 000 000 000 (9 Nullen)</div>
 <h4>Runden</h4>
@@ -212,7 +213,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <h4>Kartenarten</h4>
 <p><b>Physische Karte</b>: Landschaft – Grün = Tiefland, Gelb/Braun = Bergland, Weiß = Gletscher, Blau = Wasser. <b>Politische Karte</b>: Staaten, Grenzen, Hauptstädte. <b>Thematische Karte</b>: ein Thema, z. B. Klima oder Bevölkerung.</p>
 <h4>Digital orientieren</h4>
-<p>GPS bestimmt mit Satelliten deinen Standort. Digitale Karten zeigen Wege, aber: Akku leer? Dann helfen Karte und Kompass.</p>`,
+<p>GPS (Global Positioning System, ein weltweites Ortungssystem) bestimmt mit Satelliten deinen Standort. Digitale Karten zeigen Wege, aber: Akku leer? Dann helfen Karte und Kompass.</p>`,
 
 "geografie.zonen": `
 <h4>Klimazonen</h4>
@@ -294,7 +295,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <p><b>Hardware</b> kann man anfassen: Bildschirm, Tastatur, Prozessor, Speicher. <b>Software</b> sind Programme: Betriebssystem (Windows, macOS, iOS, Android) und Apps.</p>
 <p><b>Eingabe</b>: Tastatur, Maus, Mikrofon, Kamera. <b>Ausgabe</b>: Bildschirm, Drucker, Lautsprecher.</p>
 <h4>Dateien und Ordner</h4>
-<p>Dateiendungen: .docx (Text), .jpg/.png (Bild), .mp3 (Musik), .pdf (Dokument). Speichergrößen: 1 KB < 1 MB < 1 GB < 1 TB.</p>
+<p>Dateiendungen: .docx (Text), .jpg/.png (Bild), .mp3 (Musik), .pdf (Dokument). Speichergrößen: 1 KB (Kilobyte) < 1 MB (Megabyte) < 1 GB (Gigabyte) < 1 TB (Terabyte).</p>
 <h4>Tastenkürzel</h4>
 <p>Strg + C kopieren · Strg + X ausschneiden · Strg + V einfügen · Strg + Z rückgängig · Strg + S speichern.</p>`,
 
@@ -322,7 +323,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 → ein Quadrat</pre>
 <h4>Binär</h4>
 <p>Computer rechnen mit <b>0 und 1</b> (Bit). 8 Bit = 1 Byte.</p>
-<h4>Künstliche Intelligenz</h4>
+<h4>Künstliche Intelligenz (KI)</h4>
 <p>KI lernt aus vielen Daten. Sie kann helfen, macht aber Fehler – Antworten immer <b>überprüfen</b>.</p>`,
 
 "kreativ.musik": `
@@ -467,7 +468,7 @@ window.LERN_UEB = Object.assign(window.LERN_UEB || {}, {
 <li>Wie ist das Klima in den Tropen? || heiß und feucht</li>
 <li>Nenne zwei Anpassungen des Kamels. || Fettspeicher im Höcker, breite Füße, verschließbare Nasenlöcher</li>
 <li>Was ist der Unterschied zwischen Wetter und Klima? || Wetter = jetzt; Klima = Durchschnitt über viele Jahre</li>
-<li class="plus">Warum ist die Abholzung des Regenwalds ein Problem für die ganze Erde? || Er speichert CO₂, ist Heimat vieler Arten und beeinflusst das Klima.</li>`,
+<li class="plus">Warum ist die Abholzung des Regenwalds ein Problem für die ganze Erde? || Er speichert CO₂ (Kohlenstoffdioxid), ist Heimat vieler Arten und beeinflusst das Klima.</li>`,
 "geografie.versorgung": `
 <li>Grundbedürfnis oder Wunsch? Wasser ;; Spielkonsole ;; Wohnung || Grundbedürfnis ;; Wunsch ;; Grundbedürfnis</li>
 <li>Was bedeutet regional ;; saisonal? || aus der Nähe ;; zur passenden Jahreszeit</li>
