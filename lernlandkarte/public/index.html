@@ -11,6 +11,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Lernkarte">
+<script>/* Design-Entwürfe (Vorschau): ?look=orbit | ?look=nebel | ?look=aus – siehe look.css */
+try{var lq=(location.search.match(/[?&]look=(\w+)/)||[])[1];if(lq==='aus')localStorage.removeItem('lernkarte-look');else if(lq==='orbit'||lq==='nebel')localStorage.setItem('lernkarte-look',lq);var lk=localStorage.getItem('lernkarte-look');
+if(lk==='orbit'||lk==='nebel'){document.documentElement.dataset.look=lk;document.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family='+(lk==='orbit'?'Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700':'Sora:wght@500;600;700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@500')+'&display=swap">');}}catch(e){}</script>
+<link rel="stylesheet" href="/look.css">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">
@@ -54,6 +58,7 @@ h1,h2,h3,h4,.score,.nm{font-variation-settings:'SOFT' 100}
 </head>
 <body>
 <div class="sky" id="sky" aria-hidden="true"></div>
+<script src="/einstieg.js"></script>
 <style>
 h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.15}
 .eyebrow{margin:0 0 6px;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-2);font-weight:700;opacity:.85}

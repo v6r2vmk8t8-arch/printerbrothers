@@ -165,4 +165,8 @@ in main gemergt – **ein** Deploy statt vieler.
 - ANLEITUNG.md: Lerntricks, Bewegungspausen, Freundschaftsquiz im Admin
 
 ## Nächster Sammel-Push
-- (hier ergänzen)
+- (Entwurf, wartet auf Matthias' Wahl) **Design-Entwürfe „Orbit“ und „Nebel“** (Branch `claude/project-thread-t3swrs`):
+  `public/look.css` + `public/einstieg.js`, nur aktiv mit `?look=orbit` / `?look=nebel` (`?look=aus` = zurück), Standard unverändert.
+  Neue Schriften (Space Grotesk + Inter bzw. Sora + Manrope), ruhigere Knöpfe/Etiketten, Einstieg mit Ton-Wahl
+  (Standard aus, Klang per Web Audio, keine Dateien), Ladekreis mit Prozent, Ton-Schalter oben. Vorschau: `?ein=zeigen`.
+  Nach der Wahl: gewählten Entwurf als Standard setzen, den anderen entfernen.
