@@ -165,10 +165,14 @@ in main gemergt – **ein** Deploy statt vieler.
 - ANLEITUNG.md: Lerntricks, Bewegungspausen, Freundschaftsquiz im Admin
 
 ## Nächster Sammel-Push
-- [ ] (noch nicht live) **Galaxien:** Fortschritt als leuchtender Kreisbogen um die Galaxie (statt schräger Ellipse, die bei Chemie
+- [x] (live mit PR #22, 16.12.) **Galaxien:** Fortschritt als leuchtender Kreisbogen um die Galaxie (statt schräger Ellipse, die bei Chemie
       quer heraus wirkte), Satellit mit Leuchten, Fach-Symbole wieder als Linien (Safari zeigte sie schwarz gefüllt), Beschriftung etwas tiefer.
-- [ ] (noch nicht live) **Fachfarbe im Fach:** Knöpfe, Rahmen, Links und Markierungen im Fach/Quiz in der Fachfarbe statt Orange.
-- [ ] (noch nicht live) **Echte GHS-Piktogramme** (alle 9, kit/ghs/ghs01–09.svg aus npm @ghs-hazard-pictograms/assets, MIT,
+- [x] (live mit PR #22, 16.12.) **Fachfarbe im Fach:** Knöpfe, Rahmen, Links und Markierungen im Fach/Quiz in der Fachfarbe statt Orange.
+- [x] (live mit PR #22, 16.12.) **Avatare neu im Orbit-Stil:** flache, kantige Figuren (gleiche 8 Figuren/Farben, Daten bleiben), deutlicher verschieden.
+- [x] (live mit PR #22, 16.12.) **Bewegungspausen:** Vorturner-Figur macht jede Übung als Animation vor (bewegung.js, `mensch()`, CSS-Animationen
+      je Übung; aus bei „weniger Bewegung“), eigener Avatar klein daneben.
+- [x] (live mit PR #22, 16.12.) **Admin-Bereich und Vorstellseite im Orbit-Stil**, alle 8 Vorstell-Screenshots neu (vorstellen/img/*.webp).
+- [x] (live mit PR #22, 16.12.) **Echte GHS-Piktogramme** (alle 9, kit/ghs/ghs01–09.svg aus npm @ghs-hazard-pictograms/assets, MIT,
       Vorlagen der UNECE gemeinfrei) statt selbst gezeichneter Symbole; Text Chemie 8. Stufe angepasst.
 - [x] **Neues Design „Orbit“ als Standard** (16.12., Wahl von Matthias): `public/look.css` + `public/einstieg.js`, `<html data-look="orbit">`.
   Schriften Space Grotesk / Inter / JetBrains Mono, schwarz-weiß mit Signal-Orange, eckige Knöpfe, ruhigere Etiketten.

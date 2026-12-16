@@ -186,3 +186,9 @@
 :root[data-look] .panel :focus-visible{outline-color:var(--c)}
 :root[data-look] .panel input:focus,:root[data-look] .panel textarea:focus{border-color:var(--c)}
 :root[data-look] .items input{accent-color:var(--c)}
+:root[data-look="orbit"] .bwg .karte{border-radius:4px}
+:root[data-look] .bwg .kick{font:500 .74rem var(--mono);letter-spacing:.16em}
+:root[data-look] .bwg h2{font-family:var(--display);font-weight:600;font-variation-settings:normal;letter-spacing:-.02em}
+:root[data-look="orbit"] .bwg .zahl{border-radius:2px;font-family:var(--mono)}
+:root[data-look="orbit"] .fqchip{border-radius:2px}
+:root[data-look="orbit"] .fqchip.on{box-shadow:none}

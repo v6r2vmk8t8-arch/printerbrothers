@@ -77,7 +77,7 @@
     '.bwg .buehne svg.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}' +
     '.bwg .ring circle{fill:none;stroke-width:8}.bwg .ring .bg{stroke:rgb(var(--hi) / .1)}.bwg .ring .fg{stroke:var(--c-lerntricks);stroke-linecap:round;transition:stroke-dashoffset 1s linear}' +
     '.bwg .bwgfig{position:absolute;inset:16px;border-radius:50%;overflow:hidden}.bwg .bwgfig svg{display:block;width:100%;height:100%}' +
-    '.bwg.laeuft .bwgfig{animation:bwgHuepf .7s ease-in-out infinite}' +
+    '.bwg .bwgfig{border-radius:50%;background:rgb(var(--hi) / .04)}.bwg .bwgav{position:absolute;left:-4px;top:-4px;width:44px;height:44px}.bwg .bwgav svg{width:100%;height:100%}' +
     '@keyframes bwgHuepf{0%,100%{transform:translateY(0) scale(1)}40%{transform:translateY(-14px) scale(1.04,.97)}60%{transform:translateY(-14px)}}' +
     '@media (prefers-reduced-motion:reduce){.bwg.laeuft .bwgfig{animation:none}.bwg .ring .fg{transition:none}}' +
     '.bwg .zahl{position:absolute;right:-6px;bottom:-4px;min-width:52px;padding:4px 10px;border-radius:99px;font:800 1.25rem var(--body);font-variant-numeric:tabular-nums;background:var(--c-lerntricks);color:var(--on-c)}' +
@@ -89,6 +89,81 @@
     '.bwgchip svg{width:18px;height:18px;color:var(--c-lerntricks)}' +
     '.bwgset{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 0}.bwgset select{font:inherit;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:6px 10px;min-height:40px}';
   document.head.appendChild(css);
+
+  /* ---------- Vorturner: eine Figur macht die Übung als Animation vor ---------- */
+  var ART = { 'Hampelmänner': 'jack', 'Hampelmann-ABC': 'jack', 'Storch': 'storch', 'Kniebeugen': 'beuge', 'Überkreuz-Knie': 'kreuz',
+    'Laufen am Platz': 'laufen', 'Baum im Wind': 'baum', 'Arme kreisen': 'kreisen', 'Namen in die Luft': 'namen', 'Froschsprünge': 'frosch',
+    'Bärengang': 'beuge', 'Schattenboxen': 'boxen', 'Wand-Liegestütz': 'stuetz', 'Augen und Wasser': 'atmen', 'Ballonatmung': 'atmen' };
+  function glied(cls, x, y, l, innen) {
+    return '<g class="' + cls + '" style="transform-origin:' + x + 'px ' + y + 'px"><line x1="' + x + '" y1="' + y + '" x2="' + x + '" y2="' + (y + l) + '"/>' + (innen || '') + '</g>';
+  }
+  function mensch(u) {
+    var k = ART[u.t] || 'jack';
+    return '<svg class="mensch mk-' + k + '" viewBox="0 0 100 100" aria-hidden="true">' +
+      '<ellipse class="schatten" cx="50" cy="93" rx="18" ry="2.5"/>' +
+      '<g class="kp"><g class="ob" style="transform-origin:50px 60px">' +
+        '<circle class="kopf" cx="50" cy="25" r="7.5"/><line class="rumpf" x1="50" y1="37" x2="50" y2="58"/>' +
+        glied('aL', 46, 38, 13, glied('uL', 46, 51, 12)) + glied('aR', 54, 38, 13, glied('uR', 54, 51, 12)) +
+      '</g>' + glied('bL', 45.5, 60, 16, glied('sL', 45.5, 76, 15.5)) + glied('bR', 54.5, 60, 16, glied('sR', 54.5, 76, 15.5)) + '</g></svg>';
+  }
+  var MCSS =
+    '.mensch{display:block;width:100%;height:100%}' +
+    '.mensch line{stroke:var(--c-lerntricks);stroke-width:6;stroke-linecap:round}' +
+    '.mensch .kopf{fill:var(--c-lerntricks)}' +
+    '.mensch .rumpf{stroke-width:11}.mensch .schatten{fill:rgb(var(--hi) / .12)}.mensch .aL line,.mensch .bL line{stroke:color-mix(in oklab,var(--c-lerntricks) 70%,var(--bg))}' +
+    '.mensch g{transform-box:view-box}' +
+    '.mensch *{animation-duration:var(--t,1s);animation-iteration-count:infinite;animation-timing-function:ease-in-out}' +
+    /* Hampelmann */
+    '.mk-jack{--t:1s}.mk-jack .aL{animation-name:jAL}.mk-jack .aR{animation-name:jAR}.mk-jack .bL{animation-name:jBL}.mk-jack .bR{animation-name:jBR}.mk-jack .kp{animation-name:hops}' +
+    '@keyframes jAL{0%,100%{transform:rotate(12deg)}50%{transform:rotate(168deg)}}@keyframes jAR{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(-168deg)}}' +
+    '@keyframes jBL{0%,100%{transform:rotate(3deg)}50%{transform:rotate(22deg)}}@keyframes jBR{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(-22deg)}}' +
+    '@keyframes hops{0%,100%{transform:translateY(0)}25%,75%{transform:translateY(-4px)}50%{transform:translateY(0)}}' +
+    /* Storch */
+    '.mk-storch{--t:3s}.mk-storch .aL{transform:rotate(88deg)}.mk-storch .aR{transform:rotate(-88deg)}.mk-storch .bR{transform:rotate(-70deg)}.mk-storch .sR{transform:rotate(80deg)}.mk-storch .ob{animation-name:wack}.mk-storch .bL{transform:rotate(2deg)}' +
+    '@keyframes wack{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}' +
+    /* Kniebeuge */
+    '.mk-beuge{--t:2.2s}.mk-beuge .kp{animation-name:tief}.mk-beuge .bL{animation-name:kBL}.mk-beuge .sL{animation-name:kSL}.mk-beuge .bR{animation-name:kBR}.mk-beuge .sR{animation-name:kSR}.mk-beuge .aL{animation-name:kAL}.mk-beuge .aR{animation-name:kAR}' +
+    '@keyframes tief{0%,100%{transform:translateY(0)}50%{transform:translateY(11px)}}' +
+    '@keyframes kBL{0%,100%{transform:rotate(3deg)}50%{transform:rotate(48deg)}}@keyframes kSL{0%,100%{transform:rotate(0)}50%{transform:rotate(-92deg)}}' +
+    '@keyframes kBR{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(-48deg)}}@keyframes kSR{0%,100%{transform:rotate(0)}50%{transform:rotate(92deg)}}' +
+    '@keyframes kAL{0%,100%{transform:rotate(10deg)}50%{transform:rotate(80deg)}}@keyframes kAR{0%,100%{transform:rotate(-10deg)}50%{transform:rotate(-80deg)}}' +
+    /* Überkreuz-Knie */
+    '.mk-kreuz{--t:1.8s}.mk-kreuz .bR{animation-name:xBR}.mk-kreuz .sR{animation-name:xSR}.mk-kreuz .bL{animation-name:xBL}.mk-kreuz .sL{animation-name:xSL}.mk-kreuz .aL{animation-name:xAL}.mk-kreuz .uL{animation-name:xUL}.mk-kreuz .aR{animation-name:xAR}.mk-kreuz .uR{animation-name:xUR}' +
+    '@keyframes xBR{0%,50%,100%{transform:rotate(0)}25%{transform:rotate(40deg)}}@keyframes xSR{0%,50%,100%{transform:rotate(0)}25%{transform:rotate(-95deg)}}' +
+    '@keyframes xBL{0%,50%,100%{transform:rotate(0)}75%{transform:rotate(-40deg)}}@keyframes xSL{0%,50%,100%{transform:rotate(0)}75%{transform:rotate(95deg)}}' +
+    '@keyframes xAL{0%,50%,100%{transform:rotate(150deg)}25%{transform:rotate(-25deg)}}@keyframes xUL{0%,50%,100%{transform:rotate(20deg)}25%{transform:rotate(-120deg)}}' +
+    '@keyframes xAR{0%,50%,100%{transform:rotate(-150deg)}75%{transform:rotate(25deg)}}@keyframes xUR{0%,50%,100%{transform:rotate(-20deg)}75%{transform:rotate(120deg)}}' +
+    /* Laufen am Platz */
+    '.mk-laufen{--t:.7s}.mk-laufen .kp{animation-name:hops}.mk-laufen .bL{animation-name:lBL}.mk-laufen .sL{animation-name:lSL}.mk-laufen .bR{animation-name:lBR}.mk-laufen .sR{animation-name:lSR}.mk-laufen .aL{animation-name:lAL}.mk-laufen .aR{animation-name:lAR}.mk-laufen .uL{transform:rotate(-70deg)}.mk-laufen .uR{transform:rotate(70deg)}' +
+    '@keyframes lBL{0%,100%{transform:rotate(0)}50%{transform:rotate(55deg)}}@keyframes lSL{0%,100%{transform:rotate(0)}50%{transform:rotate(-75deg)}}' +
+    '@keyframes lBR{0%,100%{transform:rotate(-55deg)}50%{transform:rotate(0)}}@keyframes lSR{0%,100%{transform:rotate(75deg)}50%{transform:rotate(0)}}' +
+    '@keyframes lAL{0%,100%{transform:rotate(40deg)}50%{transform:rotate(5deg)}}@keyframes lAR{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(-40deg)}}' +
+    /* Baum im Wind */
+    '.mk-baum{--t:4s}.mk-baum .aL{transform:rotate(165deg)}.mk-baum .aR{transform:rotate(-165deg)}.mk-baum .ob{animation-name:wind}' +
+    '@keyframes wind{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}' +
+    /* Arme kreisen */
+    '.mk-kreisen{--t:1.6s}.mk-kreisen .aL{animation-name:rund;animation-timing-function:linear}.mk-kreisen .aR{animation-name:rundR;animation-timing-function:linear}' +
+    '@keyframes rund{to{transform:rotate(360deg)}}@keyframes rundR{to{transform:rotate(-360deg)}}' +
+    /* Namen in die Luft */
+    '.mk-namen{--t:2.4s}.mk-namen .aR{animation-name:nAR}.mk-namen .uR{animation-name:nUR}.mk-namen .aL{transform:rotate(10deg)}' +
+    '@keyframes nAR{0%,100%{transform:rotate(-120deg)}25%{transform:rotate(-160deg)}50%{transform:rotate(-135deg)}75%{transform:rotate(-170deg)}}' +
+    '@keyframes nUR{0%,100%{transform:rotate(0)}25%{transform:rotate(30deg)}50%{transform:rotate(-25deg)}75%{transform:rotate(20deg)}}' +
+    /* Froschsprung */
+    '.mk-frosch{--t:1.4s}.mk-frosch .kp{animation-name:fKP}.mk-frosch .bL{animation-name:kBL}.mk-frosch .sL{animation-name:kSL}.mk-frosch .bR{animation-name:kBR}.mk-frosch .sR{animation-name:kSR}.mk-frosch .aL{animation-name:fAL}.mk-frosch .aR{animation-name:fAR}' +
+    '@keyframes fKP{0%,100%{transform:translateY(-12px)}50%{transform:translateY(11px)}}' +
+    '@keyframes fAL{0%,100%{transform:rotate(160deg)}50%{transform:rotate(30deg)}}@keyframes fAR{0%,100%{transform:rotate(-160deg)}50%{transform:rotate(-30deg)}}' +
+    /* Schattenboxen */
+    '.mk-boxen{--t:.9s}.mk-boxen .kp{animation-name:hops}.mk-boxen .aL{animation-name:bAL}.mk-boxen .uL{animation-name:bUL}.mk-boxen .aR{animation-name:bAR}.mk-boxen .uR{animation-name:bUR}' +
+    '@keyframes bAL{0%,50%,100%{transform:rotate(40deg)}25%{transform:rotate(88deg)}}@keyframes bUL{0%,50%,100%{transform:rotate(-130deg)}25%{transform:rotate(0)}}' +
+    '@keyframes bAR{0%,50%,100%{transform:rotate(-40deg)}75%{transform:rotate(-88deg)}}@keyframes bUR{0%,50%,100%{transform:rotate(130deg)}75%{transform:rotate(0)}}' +
+    /* Wand-Liegestütz */
+    '.mk-stuetz{--t:1.8s}.mk-stuetz .ob{animation-name:stOB}.mk-stuetz .aL{transform:rotate(95deg)}.mk-stuetz .aR{transform:rotate(-95deg)}.mk-stuetz .uL{animation-name:stUL}.mk-stuetz .uR{animation-name:stUR}' +
+    '@keyframes stOB{0%,100%{transform:scale(1)}50%{transform:scale(.94)}}@keyframes stUL{0%,100%{transform:rotate(0)}50%{transform:rotate(-100deg)}}@keyframes stUR{0%,100%{transform:rotate(0)}50%{transform:rotate(100deg)}}' +
+    /* Atmen */
+    '.mk-atmen{--t:6s}.mk-atmen .ob{animation-name:atOB}.mk-atmen .aL{animation-name:atAL}.mk-atmen .aR{animation-name:atAR}' +
+    '@keyframes atOB{0%,100%{transform:scale(1)}40%{transform:scale(1.05)}}@keyframes atAL{0%,100%{transform:rotate(12deg)}40%{transform:rotate(70deg)}}@keyframes atAR{0%,100%{transform:rotate(-12deg)}40%{transform:rotate(-70deg)}}' +
+    '@media (prefers-reduced-motion:reduce){.mensch *{animation:none!important}}';
+  css.textContent += MCSS;
 
   var box = null, timer = null, vorher = null;
   function figur() { return window.LERN_AVATAR ? LERN_AVATAR(PROFIL.avatar && PROFIL.avatar.figur, PROFIL.avatar && PROFIL.avatar.farbe) : ''; }
@@ -102,7 +177,7 @@
       '<p class="kick">' + (automatisch ? 'Zeit für eine Bewegungspause' : 'Bewegungspause') + '</p>' +
       '<h2 id="bwgT">' + esc(u.t) + '</h2>' +
       '<div class="buehne"><svg class="ring" viewBox="0 0 150 150" aria-hidden="true"><circle class="bg" cx="75" cy="75" r="' + R + '"/><circle class="fg" cx="75" cy="75" r="' + R + '" stroke-dasharray="' + U.toFixed(1) + '" stroke-dashoffset="0"/></svg>' +
-      '<div class="bwgfig">' + figur() + '</div><span class="zahl" aria-hidden="true">' + u.s + '</span></div>' +
+      '<div class="bwgfig">' + mensch(u) + '</div><span class="bwgav" aria-hidden="true">' + figur() + '</span><span class="zahl" aria-hidden="true">' + u.s + '</span></div>' +
       '<p class="txt">' + esc(u.d) + '</p>' + (u.plus ? '<p class="plus"><b>Lern-Bonus:</b> ' + esc(u.plus) + '</p>' : '') +
       '<p class="sr" role="status" id="bwgStatus"></p>' +
       '<div class="knoepfe"><button class="go haupt" type="button" data-b="los">' + ic('play') + 'Los geht’s</button>' +
