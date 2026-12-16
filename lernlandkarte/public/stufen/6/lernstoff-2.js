@@ -136,6 +136,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <div class="bsp">Maßstab 1 : 50 000 → 1 cm = 500 m. Zwei Orte sind auf der Karte 4 cm entfernt → 4 · 500 m = <b>2 km</b>.</div>
 <p><b>Himmelsrichtungen:</b> Norden ist auf Karten fast immer oben. Merksatz im Uhrzeigersinn: <b>N</b>ie <b>O</b>hne <b>S</b>eife <b>W</b>aschen. Dazwischen: NO, SO, SW, NW.</p>
 
+<div class="fig" data-g="massstab">Mit der Maßstabsleiste kann man Entfernungen auf der Karte messen.</div>
 <h4>Mit dem Atlas arbeiten</h4>
 <ol><li>Im <b>Register</b> (hinten, alphabetisch) den Ort suchen, z. B. „Graz 42 C4“.</li>
 <li>Seite 42 aufschlagen.</li>
@@ -144,7 +145,8 @@ window.LERN = Object.assign(window.LERN || {}, {
 <h4>Das Gradnetz</h4>
 <ul><li><b>Breitenkreise</b> verlaufen parallel zum <b>Äquator</b> (0°). Bis zu den Polen zählt man 90° Nord bzw. 90° Süd.</li>
 <li><b>Längenkreise (Meridiane)</b> laufen von Pol zu Pol. Der <b>Nullmeridian</b> geht durch Greenwich bei London. Gezählt wird 180° Ost und 180° West.</li></ul>
-<div class="bsp">Wien liegt ungefähr bei 48° nördlicher Breite und 16° östlicher Länge.</div>`,
+<div class="bsp">Wien liegt ungefähr bei 48° nördlicher Breite und 16° östlicher Länge.</div>
+<div class="fig" data-g="gradnetz">Breiten- und Längenkreise bilden das Gradnetz der Erde.</div>`,
 
 "geografie.oesterreich": `
 <h4>Die 9 Bundesländer und ihre Hauptstädte</h4>
@@ -207,6 +209,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <div class="merk"><b>Wetter</b> = wie es gerade an einem Ort ist (heute, morgen).<br><b>Klima</b> = das durchschnittliche Wetter an einem Ort über viele Jahre (mindestens 30).</div>
 <p><b>Wetterelemente:</b> Temperatur, Niederschlag, Wind, Luftdruck, Bewölkung, Luftfeuchtigkeit.</p>
 
+<div class="fig" data-g="klimadiagramm">Ein Klimadiagramm zeigt das Klima eines Ortes: Durchschnittstemperatur und Niederschlag für jeden Monat.</div>
 <h4>Klimazonen</h4>
 <table>
 <tr><th>Zone</th><th>Merkmale</th></tr>
@@ -217,6 +220,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 </table>
 <p>Je näher am Äquator, desto steiler fallen die Sonnenstrahlen ein – desto wärmer ist es.</p>
 
+<div class="fig" data-g="klimazonen">Vom Äquator zu den Polen wird es kälter – so entstehen die Klimazonen.</div>
 <h4>Die Wetterkarte lesen</h4>
 <ul><li><b>H = Hochdruckgebiet</b>: meist schönes, trockenes Wetter.</li>
 <li><b>T = Tiefdruckgebiet</b>: Wolken, Regen, Wind.</li>
@@ -247,7 +251,8 @@ window.LERN = Object.assign(window.LERN || {}, {
 <tr><td>Sekundärer Sektor</td><td>Waren herstellen</td><td>Industrie, Handwerk, Bau</td></tr>
 <tr><td>Tertiärer Sektor</td><td>Dienstleistungen</td><td>Handel, Schule, Spital, Tourismus, Bank</td></tr>
 </table>
-<p>In Österreich arbeiten die meisten Menschen im <b>Dienstleistungsbereich</b>.</p>`,
+<p>In Österreich arbeiten die meisten Menschen im <b>Dienstleistungsbereich</b>.</p>
+<div class="fig" data-g="sektoren">Die drei Wirtschaftssektoren in Österreich.</div>`,
 
 /* ======================= BIOLOGIE ======================= */
 
@@ -264,6 +269,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 </table>
 <div class="merk"><b>Wechselwarm:</b> Körpertemperatur passt sich der Umgebung an (im Winter Kältestarre).<br><b>Gleichwarm:</b> immer etwa gleiche Körpertemperatur (Mensch ca. 37 °C).</div>
 
+<div class="fig" data-g="wirbeltiere">Woran man die fünf Wirbeltierklassen unterscheidet.</div>
 <h4>Säugetiere</h4>
 <p><b>Haustiere</b> stammen von Wildtieren ab und wurden vom Menschen gezüchtet (Hund ← Wolf, Hausschwein ← Wildschwein). Am <b>Gebiss</b> erkennt man die Ernährung: Pflanzenfresser haben breite Mahlzähne (Rind), Fleischfresser spitze Eck- und Reißzähne (Katze), Allesfresser beides (Schwein, Mensch).</p>
 
@@ -276,6 +282,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <ol><li>Laich (Eier) im Wasser</li><li>Kaulquappe mit Kiemen und Ruderschwanz</li><li>Hinterbeine wachsen, dann Vorderbeine</li><li>Lunge entsteht, Schwanz bildet sich zurück</li><li>Junger Frosch geht an Land</li></ol>
 <p>Diese Verwandlung heißt <b>Metamorphose</b>. Amphibien sind an Wasser gebunden, weil ihre Haut nicht austrocknen darf.</p>
 
+<div class="fig" data-g="frosch">Vom Laich zum Frosch: die Metamorphose.</div>
 <h4>Fische und Reptilien im Vergleich</h4>
 <p>Fische leben nur im Wasser, atmen mit Kiemen und haben Flossen. Reptilien (Eidechse, Schlange, Schildkröte, Krokodil) sind an Land angepasst: Ihre trockene Haut schützt vor Austrocknung, ihre Eier haben eine Schale. Beide sind wechselwarm – Reptilien sonnen sich, um warm zu werden.</p>`,
 
@@ -290,16 +297,19 @@ window.LERN = Object.assign(window.LERN || {}, {
 </table>
 <p><b>Teile der Blüte:</b> Kelchblätter (außen, grün) · Kronblätter (bunt, locken Insekten an) · <b>Staubblätter</b> (männlich, bilden Pollen) · <b>Stempel</b> (weiblich: Narbe, Griffel, Fruchtknoten mit Samenanlagen).</p>
 
+<div class="fig" data-g="pflanze">Die Teile einer Blütenpflanze.</div>
 <h4>Fotosynthese</h4>
 <div class="merk">Wasser + Kohlenstoffdioxid <b>—Licht, Blattgrün→</b> Traubenzucker + Sauerstoff</div>
 <p>Pflanzen stellen ihre Nahrung (Zucker) mit Hilfe des Sonnenlichts selbst her. Das grüne <b>Blattgrün (Chlorophyll)</b> fängt das Licht ein. Den Sauerstoff, den sie dabei abgeben, atmen Menschen und Tiere.</p>
 
+<div class="fig" data-g="fotosynthese">Mit Sonnenlicht stellt das Blatt Traubenzucker her und gibt Sauerstoff ab.</div>
 <h4>Von der Blüte zur Frucht</h4>
 <ol><li><b>Bestäubung:</b> Pollen kommt auf die Narbe (durch Insekten oder Wind).</li>
 <li><b>Befruchtung:</b> Ein Pollenschlauch wächst zur Samenanlage.</li>
 <li>Aus der Samenanlage wird der <b>Samen</b>, aus dem Fruchtknoten die <b>Frucht</b>.</li>
 <li><b>Verbreitung:</b> durch Wind (Löwenzahn, Ahorn), Tiere (Kirschen werden gefressen, Kletten haften im Fell) oder die Pflanze selbst.</li></ol>
 
+<div class="fig" data-g="bluete">Aus dem Fruchtknoten wird nach der Bestäubung die Frucht.</div>
 <h4>Heimische Bäume erkennen</h4>
 <table>
 <tr><th>Baum</th><th>Erkennungsmerkmal</th></tr>
@@ -328,6 +338,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <li><b>Zersetzer (Destruenten):</b> Pilze, Bakterien, Regenwürmer zerlegen tote Lebewesen zu Humus.</li></ul>
 <p>Die meisten Tiere fressen mehrere Arten und werden von mehreren gefressen – so entsteht ein <b>Nahrungsnetz</b>. Fällt eine Art weg, betrifft das viele andere.</p>
 
+<div class="fig" data-g="nahrungskette">Eine Nahrungskette im Wald.</div>
 <h4>Überwintern</h4>
 <table>
 <tr><th>Strategie</th><th>Was passiert?</th><th>Beispiele</th></tr>
@@ -355,7 +366,8 @@ window.LERN = Object.assign(window.LERN || {}, {
 
 <h4>Klimawandel – die Grundidee</h4>
 <p>Gase wie <b>Kohlenstoffdioxid (CO₂)</b> wirken in der Lufthülle wie das Glas eines Glashauses: Sie halten Wärme zurück (<b>Treibhauseffekt</b>). Wenn wir Kohle, Erdöl und Erdgas verbrennen (Autos, Heizungen, Fabriken), kommt immer mehr CO₂ in die Luft – die Erde wird wärmer.</p>
-<p>Folgen in Österreich: Gletscher schmelzen, mehr Hitzetage, Trockenheit und Unwetter. Was hilft: Rad und Öffis statt Auto, Energie sparen, weniger Fleisch, Dinge länger verwenden.</p>`,
+<p>Folgen in Österreich: Gletscher schmelzen, mehr Hitzetage, Trockenheit und Unwetter. Was hilft: Rad und Öffis statt Auto, Energie sparen, weniger Fleisch, Dinge länger verwenden.</p>
+<div class="fig" data-g="treibhaus">Der Treibhauseffekt: Gase in der Luft halten Wärme zurück.</div>`,
 
 /* ======================= PHYSIK ======================= */
 
@@ -386,7 +398,8 @@ window.LERN = Object.assign(window.LERN || {}, {
 <p>Einheiten gehören in die Kopfzeile. Aus der Tabelle kann man ein Diagramm zeichnen.</p>
 <h4>Vom Messwert zum Diagramm</h4>
 <p>Aus der Tabelle oben kann man ein <b>Liniendiagramm</b> zeichnen: Die Zeit kommt nach rechts (x-Achse), die Temperatur nach oben (y-Achse). Jeder Messwert wird ein Punkt, dann verbindet man die Punkte.</p>
-<div class="tipp">Beschrifte beide Achsen mit <b>Größe und Einheit</b> – z. B. „Zeit in min“ – und wähle gleich große Abstände für gleich große Schritte.</div>`,
+<div class="tipp">Beschrifte beide Achsen mit <b>Größe und Einheit</b> – z. B. „Zeit in min“ – und wähle gleich große Abstände für gleich große Schritte.</div>
+<div class="fig" data-g="linie">Wasser wird erhitzt: Aus der Messtabelle wird ein Liniendiagramm.</div>`,
 
 "physik.waerme": `
 <h4>Temperatur und Wärme</h4>

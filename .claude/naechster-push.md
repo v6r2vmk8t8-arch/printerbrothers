@@ -70,7 +70,20 @@ in main gemergt – **ein** Deploy statt vieler.
 
 ## Weitere Wünsche
 
-- [ ] (noch nicht live) „Gefällt euch die Lernlandkarte?“ sichtbar auf der Startseite der App (nicht mehr unter „Für Eltern“ eingeklappt)
+- [x] (live mit PR #20, 16.12.) Chemie 8. Schulstufe „Atombau und Periodensystem“ ausgebaut: neues kit/chemie.js
+      (in start.js geladen) mit interaktivem Periodensystem (118 Elemente, Familienfarben, Antippen → Steckbrief mit
+      kreisendem Schalenmodell, Protonen/Neutronen/Elektronen, Fakten) und Grafik „atom“ (beschriftet oder mehrere nebeneinander).
+      Lernstoff chemie.pse neu (Atombau, Isotope, Schalen, Familien, Ionen) + 3 neue Übungen.
+
+- [x] (live mit PR #20, 16.12.) ~40 neue Lerngrafiken in kit/bilder.js (in start.js geladen), 62× eingebaut im Lernstoff
+      der Stufen 5–8: Biologie (Pflanze, Blüte, Fotosynthese, Nahrungskette, Wald, Wirbeltiere, Frosch, Kreislauf, Verdauung,
+      Nervenzelle, Bedürfnispyramide, DNA, Mendel, Erdzeitalter, Ökopyramide), Geometrie (Vierecke, Koordinaten,
+      Flächenformeln, Winkelsumme, Pythagoras, Kreis), Physik (Hebel, Energiekette, Stromkreis, Halbwertszeit, Diagramme),
+      Geografie (Gradnetz, Jahreszeiten, Klimazonen, Maßstab, Wirtschaftssektoren, Klimadiagramm Wien, Treibhaus),
+      Chemie (Stofftrennung, Molekülmodelle, Verbrennungsdreieck, pH-Skala, GHS-Zeichen, Luft-Zusammensetzung).
+- [x] (live mit PR #20, 16.12.) Screenshots auf /vorstellen/ erneuert (Spiralgalaxien, aktuelle Texte).
+
+- [x] (live mit PR #19, 15.12.) „Gefällt euch die Lernlandkarte?“ sichtbar auf der Startseite der App (nicht mehr unter „Für Eltern“ eingeklappt)
       und unten in „Prüfung & Organisation“; darunter neue Zeile für Ideen/Verbesserungsvorschläge (+ freiwillige E-Mail),
       verschickt über Netlify Forms, Formular „ideen“ (mit Absender Name + Schulstufe). Nach dem Deploy in Netlify prüfen,
       dass die E-Mail-Benachrichtigung auch für „ideen“ gilt (Forms → Form notifications).

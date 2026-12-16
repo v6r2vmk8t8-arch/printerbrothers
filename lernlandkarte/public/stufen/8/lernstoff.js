@@ -59,6 +59,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 "mathe.kreis": `
 <h4>Begriffe</h4>
 <p>Radius r (Mittelpunkt bis Rand), Durchmesser d = 2r. Die Kreiszahl <b>π ≈ 3,14</b> ist das Verhältnis von Umfang zu Durchmesser.</p>
+<div class="fig" data-g="kreis">Radius, Durchmesser und Kreisring.</div>
 <h4>Formeln</h4>
 <div class="merk">Umfang: u = 2 · r · π = d · π<br>Fläche: A = r² · π</div>
 <div class="bsp">r = 5 cm: u = 2 · 5 · 3,14 = 31,4 cm; A = 25 · 3,14 = 78,5 cm²</div>
@@ -70,6 +71,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 "mathe.koerper": `
 <h4>Prismen und Zylinder</h4>
 <p>Volumen = Grundfläche · Höhe. Zylinder: <b>V = r² · π · h</b>. Mantel: M = 2 · r · π · h.</p>
+<div class="fig" data-g="koerper">Geometrische Körper im Überblick.</div>
 <h4>Spitze Körper</h4>
 <p>Pyramide und Kegel haben ein Drittel des Volumens des passenden Prismas bzw. Zylinders.</p>
 <div class="merk">Pyramide: V = {G · h/3} &nbsp; Kegel: V = {r² · π · h/3}</div>
@@ -240,6 +242,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 "geografie.klima": `
 <h4>Treibhauseffekt</h4>
 <p>Gase wie CO₂ und Methan halten Wärme in der Atmosphäre. Der natürliche Treibhauseffekt macht Leben möglich; durch Verbrennung von Kohle, Öl und Gas verstärkt der Mensch ihn.</p>
+<div class="fig" data-g="treibhaus">Der Treibhauseffekt: Gase in der Luft halten Wärme zurück.</div>
 <h4>Folgen</h4>
 <p>In Österreich: schmelzende Gletscher, tauender Permafrost, Hitzetage, Trockenheit, Starkregen. Weltweit: steigender Meeresspiegel, Dürren, Flucht.</p>
 <h4>Klimaschutz</h4>
@@ -249,8 +252,10 @@ window.LERN = Object.assign(window.LERN || {}, {
 "biologie.genetik": `
 <h4>DNA und Chromosomen</h4>
 <p>Die Erbinformation liegt als <b>DNA</b> (Doppelhelix) im Zellkern. Sie ist auf Chromosomen verpackt: Der Mensch hat 46 Chromosomen (23 Paare). Ein <b>Gen</b> ist ein DNA-Abschnitt für ein Merkmal.</p>
+<div class="fig" data-g="dna">Von der Zelle bis zur DNA.</div>
 <h4>Vererbung nach Mendel</h4>
 <p>Gregor Mendel kreuzte Erbsen. Jedes Merkmal hat zwei Anlagen (eine von jedem Elternteil). <b>Dominante</b> Anlagen setzen sich gegenüber <b>rezessiven</b> durch.</p>
+<div class="fig" data-g="mendel">Kreuzungsschema: Zwei mischerbige rote Blumen (Rr) bekommen Nachkommen.</div>
 <h4>Geschlecht</h4>
 <p>Frauen XX, Männer XY. Die Eizelle trägt immer ein X, die Samenzelle X oder Y.</p>
 <h4>Zellteilung und Mutation</h4>
@@ -259,6 +264,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 "biologie.evolution": `
 <h4>Evolution</h4>
 <p>Lebewesen verändern sich über viele Generationen. <b>Charles Darwin</b> erklärte das mit der natürlichen Auslese: Die besser Angepassten überleben und haben mehr Nachkommen.</p>
+<div class="fig" data-g="erdzeit">Die Geschichte des Lebens auf der Erde.</div>
 <h4>Belege</h4>
 <p>Fossilien, Übergangsformen (Archaeopteryx), homologe Organe (Arm, Flügel, Flosse), Ähnlichkeit der DNA.</p>
 <h4>Der Mensch</h4>
@@ -270,6 +276,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <h4>Rollen</h4>
 <ul><li><b>Produzenten</b>: grüne Pflanzen (Photosynthese)</li><li><b>Konsumenten</b>: Pflanzen- und Fleischfresser</li><li><b>Destruenten</b>: Pilze und Bakterien zersetzen Totes</li></ul>
 <div class="merk">Photosynthese: Kohlenstoffdioxid + Wasser + Licht → Traubenzucker + Sauerstoff</div>
+<div class="fig" data-g="oekopyramide">Die ökologische Pyramide.</div>
 <h4>Biodiversität</h4>
 <p>Vielfalt an Arten, Genen und Lebensräumen. Bedroht durch Versiegelung, Monokulturen, Pestizide, Klimawandel und eingeschleppte Arten (Neobiota).</p>`,
 
@@ -281,12 +288,14 @@ window.LERN = Object.assign(window.LERN || {}, {
 <div class="merk">Ohmsches Gesetz: U = R · I &nbsp; Leistung: P = U · I &nbsp; Energie: E = P · t</div>
 <h4>Schaltungen</h4>
 <p>Reihenschaltung: R = R₁ + R₂, überall gleicher Strom. Parallelschaltung: überall gleiche Spannung; so sind Geräte im Haushalt angeschlossen.</p>
+<div class="fig" data-g="stromkreis">Reihen- und Parallelschaltung.</div>
 <h4>Sicherheit</h4>
 <p>230 V aus der Steckdose sind lebensgefährlich. Sicherungen und FI-Schalter schützen.</p>`,
 
 "physik.magnetismus": `
 <h4>Magnete</h4>
 <p>Nord- und Südpol. Gleiche Pole stoßen sich ab, ungleiche ziehen sich an. Eisen, Nickel und Kobalt werden angezogen. Die Erde ist selbst ein großer Magnet (Kompass).</p>
+<div class="fig" data-g="magnet">Gleiche Pole stoßen sich ab, ungleiche ziehen sich an.</div>
 <h4>Elektromagnetismus</h4>
 <p>Strom durch eine Spule erzeugt ein Magnetfeld – ein Eisenkern verstärkt es (Elektromagnet). Der Elektromotor wandelt so elektrische Energie in Bewegung um.</p>
 <h4>Induktion</h4>
@@ -295,9 +304,11 @@ window.LERN = Object.assign(window.LERN || {}, {
 "physik.atom": `
 <h4>Atombau</h4>
 <p>Kern aus Protonen (+) und Neutronen (neutral), Hülle aus Elektronen (−).</p>
+<div class="fig" data-g="atom" data-a='{"z":6,"info":1}'>Schalenmodell eines Kohlenstoff-Atoms.</div>
 <h4>Radioaktivität</h4>
 <p>Instabile Kerne zerfallen und senden Alpha-, Beta- oder Gammastrahlung aus. Die <b>Halbwertszeit</b> ist die Zeit, nach der die Hälfte der Kerne zerfallen ist.</p>
 <div class="bsp">Halbwertszeit 8 Tage, 800 Kerne: nach 8 Tagen 400, nach 16 Tagen 200, nach 24 Tagen 100.</div>
+<div class="fig" data-g="halbwert">Nach jeder Halbwertszeit ist nur noch die Hälfte der radioaktiven Kerne übrig.</div>
 <h4>Kernenergie</h4>
 <p>Kernspaltung (Atomkraftwerk) und Kernfusion (Sonne). Österreich nutzt keine Atomkraft (Volksabstimmung Zwentendorf 1978).</p>
 <h4>Schutz</h4>
@@ -308,19 +319,42 @@ window.LERN = Object.assign(window.LERN || {}, {
 <p>Reinstoffe bestehen aus einer Stoffart (destilliertes Wasser, Gold). Gemische bestehen aus mehreren: Lösung (Salzwasser), Suspension (Sand in Wasser), Emulsion (Milch), Legierung (Bronze).</p>
 <h4>Trennverfahren</h4>
 <ul><li>Filtrieren: fest aus flüssig</li><li>Eindampfen: gelösten Stoff zurückgewinnen</li><li>Destillieren: nach Siedetemperatur trennen</li><li>Magnetscheiden, Sieben, Dekantieren</li></ul>
+<div class="fig" data-g="trennen">Filtrieren und Destillieren.</div>
 <h4>Aggregatzustände</h4>
 <p>fest ⇄ flüssig (Schmelzen/Erstarren), flüssig ⇄ gasförmig (Verdampfen/Kondensieren).</p>
+<div class="fig" data-g="aggregat">Die Aggregatzustände und ihre Übergänge.</div>
 <h4>Element und Verbindung</h4>
 <p>Elemente lassen sich chemisch nicht zerlegen. Verbindungen bestehen aus mehreren Elementen in festem Verhältnis, z. B. Wasser H₂O.</p>`,
 
 "chemie.pse": `
-<h4>Atombau</h4>
-<p>Protonen (+) und Neutronen im Kern, Elektronen (−) in Schalen in der Hülle. Im neutralen Atom gilt: Protonen = Elektronen = <b>Ordnungszahl</b>.</p>
-<h4>Periodensystem</h4>
-<p>Nach Ordnungszahl geordnet (Mendelejew, Meyer, 1869). Zeilen = Perioden (Zahl der Schalen), Spalten = Gruppen (Zahl der Außenelektronen).</p>
-<ul><li>1. Hauptgruppe: Alkalimetalle (Li, Na, K) – sehr reaktiv</li><li>7. Hauptgruppe: Halogene (F, Cl)</li><li>8. Hauptgruppe: Edelgase (He, Ne, Ar) – reaktionsträge</li></ul>
+<h4>Woraus ein Atom besteht</h4>
+<p>Alles um uns besteht aus winzigen <b>Atomen</b>. Jedes Atom hat einen <b>Atomkern</b> in der Mitte und eine <b>Atomhülle</b> rundherum.</p>
+<ul><li><b>Protonen</b> (positiv geladen) und <b>Neutronen</b> (ungeladen) sitzen im Kern.</li>
+<li><b>Elektronen</b> (negativ geladen) bewegen sich in der Hülle auf <b>Schalen</b> um den Kern.</li></ul>
+<div class="fig" data-g="atom" data-a='{"z":3,"info":1}'>Schalenmodell eines Lithium-Atoms: 3 Protonen und 4 Neutronen im Kern, 3 Elektronen auf zwei Schalen (2 · 1).</div>
+<div class="merk">Fast die ganze Masse steckt im Kern, aber fast der ganze Platz gehört der Hülle: Wäre ein Atom so groß wie ein Fußballstadion, wäre der Kern nur so groß wie eine Erbse in der Mitte.</div>
+<h4>Ordnungszahl und Massenzahl</h4>
+<p>Die <b>Ordnungszahl</b> sagt, wie viele Protonen im Kern sind – sie bestimmt, welches Element es ist. Im neutralen Atom gibt es genauso viele Elektronen wie Protonen.</p>
+<p>Die <b>Massenzahl</b> ist Protonen + Neutronen. Kohlenstoff hat 6 Protonen; mit 6 Neutronen ist das C-12, mit 8 Neutronen C-14. Solche Atome desselben Elements mit verschiedener Neutronenzahl heißen <b>Isotope</b>. Mit C-14 kann man das Alter von Funden bestimmen.</p>
+<h4>Schalen und Außenelektronen</h4>
+<p>Die Elektronen verteilen sich von innen nach außen auf die Schalen K, L, M, N … Für die ersten 20 Elemente gilt: Auf die 1. Schale passen 2, auf die 2. Schale 8 Elektronen, auf der 3. Schale kommen zuerst 8.</p>
+<div class="fig" data-g="atom" data-a='{"z":[6,11,17]}'>Kohlenstoff (2 · 4), Natrium (2 · 8 · 1) und Chlor (2 · 8 · 7). Die Elektronen der äußersten Schale heißen Außen- oder Valenzelektronen.</div>
+<p>Die <b>Außenelektronen</b> bestimmen, wie ein Element reagiert. Edelgase haben eine volle Außenschale (8, bei Helium 2) – deshalb reagieren sie kaum.</p>
+<h4>Das Periodensystem</h4>
+<p>Im Periodensystem stehen alle 118 Elemente nach der Ordnungszahl geordnet (Mendelejew und Meyer, 1869).</p>
+<ul><li><b>Perioden</b> (Zeilen): Die Nummer sagt, wie viele Schalen das Atom hat.</li>
+<li><b>Hauptgruppen</b> (Spalten I bis VIII): Die Nummer sagt, wie viele Außenelektronen das Atom hat.</li></ul>
+<div class="fig" data-g="pse"></div>
+<h4>Elementfamilien</h4>
+<ul><li><b>I. Hauptgruppe – Alkalimetalle</b> (Li, Na, K): weiche Metalle, 1 Außenelektron, reagieren heftig mit Wasser.</li>
+<li><b>II. Hauptgruppe – Erdalkalimetalle</b> (Mg, Ca): 2 Außenelektronen, Calcium steckt in Knochen und Kalk.</li>
+<li><b>VII. Hauptgruppe – Halogene</b> (F, Cl, Br, I): 7 Außenelektronen, bilden mit Metallen Salze („Salzbildner“).</li>
+<li><b>VIII. Hauptgruppe – Edelgase</b> (He, Ne, Ar): volle Außenschale, reagieren kaum.</li></ul>
+<h4>Ionen: Elektronen abgeben oder aufnehmen</h4>
+<p>Atome „wollen“ eine volle Außenschale wie die Edelgase. Natrium gibt sein 1 Außenelektron ab und wird zum <b>Na⁺-Ion</b>. Chlor nimmt 1 Elektron auf und wird zum <b>Cl⁻-Ion</b>. Plus und Minus ziehen sich an – so entsteht Kochsalz (NaCl).</p>
+<div class="merk">Metalle geben Elektronen ab (positive Ionen), Nichtmetalle nehmen Elektronen auf (negative Ionen).</div>
 <h4>Wichtige Symbole</h4>
-<p>H Wasserstoff, C Kohlenstoff, N Stickstoff, O Sauerstoff, Na Natrium, Cl Chlor, Ca Calcium, Fe Eisen, Cu Kupfer, Ag Silber, Au Gold, Pb Blei.</p>`,
+<p>H Wasserstoff, C Kohlenstoff, N Stickstoff, O Sauerstoff, Na Natrium, Cl Chlor, Ca Calcium, Fe Eisen, Cu Kupfer, Ag Silber, Au Gold, Pb Blei. Tipp: Viele Symbole kommen vom lateinischen Namen – Au von „aurum“ (Gold), Ag von „argentum“ (Silber), Fe von „ferrum“ (Eisen).</p>`,
 
 "chemie.reaktionen": `
 <h4>Chemische Reaktion</h4>
@@ -328,12 +362,15 @@ window.LERN = Object.assign(window.LERN || {}, {
 <div class="merk">Gesetz von der Erhaltung der Masse: Die Gesamtmasse bleibt gleich.</div>
 <h4>Verbrennung</h4>
 <p>Ein Stoff reagiert mit Sauerstoff (Oxidation). Feuer braucht Brennstoff, Sauerstoff und Zündtemperatur – fehlt eines, erlischt es.</p>
+<div class="fig" data-g="feuer">Das Verbrennungsdreieck.</div>
 <h4>Formeln lesen</h4>
-<p>H₂O: 2 Wasserstoff-Atome und 1 Sauerstoff-Atom. CO₂: 1 C und 2 O. Reaktion: C + O₂ → CO₂.</p>`,
+<p>H₂O: 2 Wasserstoff-Atome und 1 Sauerstoff-Atom. CO₂: 1 C und 2 O. Reaktion: C + O₂ → CO₂.</p>
+<div class="fig" data-g="molekuele">Molekülmodelle: Die Atome werden neu verbunden, keines geht verloren.</div>`,
 
 "chemie.saeuren": `
 <h4>pH-Wert</h4>
 <p>0–6 sauer, 7 neutral, 8–14 basisch (alkalisch). Indikatoren wie Universalindikator oder Rotkrautsaft zeigen ihn durch Farbe an.</p>
+<div class="fig" data-g="ph">Die pH-Skala mit Beispielen aus dem Alltag.</div>
 <h4>Im Alltag</h4>
 <p>Sauer: Zitronensaft, Essig, Magensaft (Salzsäure), Cola. Basisch: Seife, Backpulver, Abflussreiniger (Natronlauge).</p>
 <h4>Neutralisation</h4>
@@ -348,8 +385,10 @@ window.LERN = Object.assign(window.LERN || {}, {
 <p>Tenside lösen Fett. Niemals Reiniger mischen – es können giftige Gase entstehen.</p>
 <h4>Gefahrenpiktogramme</h4>
 <p>Rot umrandete Rauten: Flamme (entzündbar), Totenkopf (giftig), Ätzwirkung, Ausrufezeichen (reizend), toter Baum und Fisch (umweltgefährlich).</p>
+<div class="fig" data-g="ghs">Die wichtigsten Gefahrenpiktogramme.</div>
 <h4>Luft</h4>
-<p>78 % Stickstoff, 21 % Sauerstoff, Rest Argon, CO₂ u. a. Die Ozonschicht schützt vor UV-Strahlung.</p>`,
+<p>78 % Stickstoff, 21 % Sauerstoff, Rest Argon, CO₂ u. a. Die Ozonschicht schützt vor UV-Strahlung.</p>
+<div class="fig" data-g="luft">Woraus Luft besteht.</div>`,
 
 "digital.ki": `
 <h4>Wie KI lernt</h4>
@@ -577,7 +616,10 @@ window.LERN_UEB = Object.assign(window.LERN_UEB || {}, {
 <li>Symbole: Natrium ;; Eisen ;; Gold || Na ;; Fe ;; Au</li>
 <li>Sauerstoff hat die Ordnungszahl 8. Wie viele Protonen ;; Elektronen hat das Atom? || 8 ;; 8</li>
 <li>Wie heißen die Gruppen der Elemente Li, Na, K ;; He, Ne, Ar? || Alkalimetalle ;; Edelgase</li>
-<li class="plus">Warum reagieren Edelgase kaum? || Ihre äußerste Elektronenschale ist voll besetzt.</li>`,
+<li>Wie verteilen sich die Elektronen von Magnesium (Ordnungszahl 12) auf die Schalen? || 2 · 8 · 2 – also 3 Schalen (3. Periode) und 2 Außenelektronen (II. Hauptgruppe)</li>
+<li>Ein Atom hat 17 Protonen und 18 Neutronen. Welches Element ;; welche Massenzahl? || Chlor (Cl) ;; 35</li>
+<li class="plus">Warum reagieren Edelgase kaum? || Ihre äußerste Elektronenschale ist voll besetzt.</li>
+<li class="plus">Warum wird Kalium zum K⁺-Ion und nicht zum K⁻-Ion? || Kalium hat 1 Außenelektron (2 · 8 · 8 · 1). Es ist leichter, dieses eine abzugeben, als 7 aufzunehmen – danach hat es eine volle Außenschale wie Argon.</li>`,
 "chemie.reaktionen": `
 <li>Chemisch oder physikalisch? Eis schmilzt ;; Holz verbrennt || physikalisch ;; chemisch</li>
 <li>Wie viele Atome hat H₂O ;; CO₂ ;; CH₄? || 3 ;; 3 ;; 5</li>
