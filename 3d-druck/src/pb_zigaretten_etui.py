@@ -6,6 +6,7 @@ ovales Feuerzeugfach), aber statt Schraubdeckel mit Scharnier-Klappdeckel:
   - Deckel kopfüber gedruckt (Oberseite auf der Textured Plate)
   - Scharnier: 3 Knöchel, Achse = Stück 1,75-mm-Filament (Bohrung 1,9 mm)
   - Rastnase am Kragen + Nut im Deckel → hörbarer Klick, Daumenlasche vorne
+  - Name „Gertraud“ vorne in den Korpus geprägt (Lobster, 12 mm hoch, 0,8 mm tief)
   - keine Stützen nötig (Knöchel mit 45°-Anlauf)
 
 Aufruf: python3 3d-druck/src/pb_zigaretten_etui.py
@@ -48,6 +49,13 @@ PIN_D = 1.9         # Bohrung für 1,75-mm-Filament
 KN_GAP = 0.3        # axialer Spalt zwischen Knöcheln
 KN_IN, KN_OUT = 4.0, 12.0   # Deckel-Knöchel |x|<KN_IN, Korpus-Knöchel KN_IN+GAP..KN_OUT
 CUT_R = RK + 0.4    # Freischnitt um die Knöchel des Gegenstücks
+
+# Name, vorne in den Korpus geprägt (Schreibschrift Lobster)
+NAME = "Gertraud"
+NAME_H = 12.0       # Schrifthöhe (Oberkante G bis Unterlänge g)
+NAME_Z = 27.0       # Mitte der Schrift über dem Boden
+NAME_DEPTH = 0.8    # Prägetiefe
+FONT = ROOT / "3d-druck/src/fonts/lobster-latin.ttf"
 
 # Rastung vorne (-Y)
 SNAP_Z = ZS + 2.5
@@ -102,6 +110,31 @@ def arc_ring(r0, r1, z0, h, ang, center_deg=-90.0, tri=False):
     return m.rotate((0, 0, center_deg - ang / 2))
 
 
+def name_engraving(text, height, z_mid, depth):
+    """Schrift als Schneidkörper, auf den Zylindermantel (Radius R) vorne (-Y) gewickelt."""
+    from matplotlib.font_manager import FontProperties
+    from matplotlib.textpath import TextPath
+    from manifold3d import FillRule
+    tp = TextPath((0, 0), text, size=10, prop=FontProperties(fname=str(FONT)))
+    polys = [np.asarray(p) for p in tp.to_polygons() if len(p) > 2]
+    allp = np.vstack(polys)
+    lo, hi = allp.min(0), allp.max(0)
+    k = height / (hi[1] - lo[1])
+    polys = [((p - [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2]) * k).tolist() for p in polys]
+    cs = CrossSection(polys, FillRule.EvenOdd)
+    m = Manifold.extrude(cs, 2 * depth).refine_to_length(0.8)
+
+    def wrap(v):                      # x: Bogen, y: Höhe, z: radial
+        th = -np.pi / 2 + v[:, 0] / R
+        r = R - depth + v[:, 2]   # z nach außen (Orientierung bleibt erhalten)
+        return np.column_stack([r * np.cos(th), r * np.sin(th), z_mid + v[:, 1]])
+    w = m.warp_batch(wrap)
+    if w.volume() < 0 or w.is_empty():
+        raise RuntimeError("Schrift-Wickelung fehlgeschlagen")
+    print(f"Schrift '{text}': {(hi[0]-lo[0])*k:.1f} x {height:.1f} mm, Tiefe {depth} mm")
+    return w
+
+
 def to_tm(m):
     mesh = m.to_mesh()
     return trimesh.Trimesh(np.asarray(mesh.vert_properties)[:, :3], np.asarray(mesh.tri_verts),
@@ -124,6 +157,8 @@ body = body - Manifold.extrude(ell, top_coll).translate((LIGHTER_C[0], LIGHTER_C
 body = body - Manifold.extrude(CrossSection.circle(1.0).scale((LIGHTER_D / 2 + 1, LIGHTER_W / 2 + 1)), 1.0,
                                scale_top=(LIGHTER_D / (LIGHTER_D + 2), LIGHTER_W / (LIGHTER_W + 2))
                                ).rotate((180, 0, 0)).translate((LIGHTER_C[0], LIGHTER_C[1], top_coll + EPS))
+# Name einprägen
+body = body - name_engraving(NAME, NAME_H, NAME_Z, NAME_DEPTH)
 # Rastnase vorne
 body = body + arc_ring(R_COLLAR - 0.3, R_COLLAR + SNAP_H, SNAP_Z - 0.8, 1.6, SNAP_ANG, tri=True)
 
