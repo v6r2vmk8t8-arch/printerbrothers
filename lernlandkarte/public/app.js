@@ -188,22 +188,22 @@ function orbitKnoten(r,i,x,y,R,c,f,full){
     }
   }
   g+='</g>';
-  // Umlaufbahn: geneigte Ellipse, Fortschritt als Bogen, Satellit am Ende
-  const rx=R*1.32, ry=R*0.5, rot=-18, n=48; let bahn="", bog="";
-  const pt=t => { const a=-Math.PI/2+t*2*Math.PI, ex=Math.cos(a)*rx, ey=Math.sin(a)*ry, cr=Math.cos(rot*Math.PI/180), sr=Math.sin(rot*Math.PI/180); return [x+ex*cr-ey*sr, y+ex*sr+ey*cr]; };
-  for(let k=0;k<=n;k++){ const q=pt(k/n); bahn+=(k?"L":"M")+q[0].toFixed(1)+","+q[1].toFixed(1); }
-  if(f>0){ const m=Math.max(2,Math.round(n*f)); for(let k=0;k<=m;k++){ const q=pt(k/m*f); bog+=(k?"L":"M")+q[0].toFixed(1)+","+q[1].toFixed(1); } }
-  const sat=pt(f);
+  // Umlaufbahn: Kreis um die Galaxie, Fortschritt als leuchtender Bogen (im Uhrzeigersinn ab oben), Satellit am Ende
+  const rb=R*1.1, pt=t => { const a=-Math.PI/2+t*2*Math.PI; return [x+Math.cos(a)*rb, y+Math.sin(a)*rb]; };
+  const sat=pt(f), e=pt(Math.min(f,0.9999)), gross=f>0.5?1:0;
+  const bog=f>0 ? (f>=1 ? 'M'+(x)+','+(y-rb)+'A'+rb+','+rb+' 0 1 1 '+(x-0.01)+','+(y-rb) : 'M'+x+','+(y-rb)+'A'+rb+','+rb+' 0 '+gross+' 1 '+e[0].toFixed(1)+','+e[1].toFixed(1)) : '';
   let s='<radialGradient id="ok'+i+'"><stop offset="0" style="stop-color:#fff;stop-opacity:.9"/><stop offset=".18" style="stop-color:var(--c);stop-opacity:.7"/><stop offset=".55" style="stop-color:var(--c);stop-opacity:.14"/><stop offset="1" style="stop-color:var(--c);stop-opacity:0"/></radialGradient>';
   s+='<circle class="oglow" cx="'+x+'" cy="'+y+'" r="'+(R*1.1)+'"/>';
   s+='<circle class="ohalo" cx="'+x+'" cy="'+y+'" r="'+(R*0.75)+'" fill="url(#ok'+i+')"/>';
-  s+='<path class="obahn" d="'+bahn+'"/>'+(bog?'<path class="obog" d="'+bog+'"/>':'');
   s+=g;
+  s+='<circle class="obahn" cx="'+x+'" cy="'+y+'" r="'+rb+'"/>';
+  if(bog) s+='<path class="obogw" d="'+bog+'"/><path class="obog" d="'+bog+'"/>';
   s+='<circle class="okern" cx="'+x+'" cy="'+y+'" r="'+(R*0.26)+'"/>';
+  if(f>0) s+='<circle class="osatw" cx="'+sat[0].toFixed(1)+'" cy="'+sat[1].toFixed(1)+'" r="7"/>';
   s+='<circle class="osat" cx="'+sat[0].toFixed(1)+'" cy="'+sat[1].toFixed(1)+'" r="3"/>';
   s+='<circle class="hit" cx="'+x+'" cy="'+y+'" r="'+(R*1.3)+'"/>';
   const isz=16; s+='<use class="onic" href="#i-'+r.id+'" x="'+(x-isz/2)+'" y="'+(y-isz/2)+'" width="'+isz+'" height="'+isz+'"/>';
-  const ly=y+R*0.95+18, nr=String(i+1).padStart(2,"0");
+  const ly=y+R*1.1+36, nr=String(i+1).padStart(2,"0");
   s+='<text class="onr" x="'+x+'" y="'+(ly-16)+'">'+nr+'</text>';
   const zl=r.short||[r.name];
   zl.forEach((ln,k) => { s+='<text class="onm" x="'+x+'" y="'+(ly+k*17)+'">'+esc(ln)+'</text>'; });
@@ -217,7 +217,7 @@ function star(x,y,r){
 function drawMap(){
   const host=$("#mapwrap"); const w=host.clientWidth; if(!w) return;
   const n=DATA.length, wide=w>=560, cols=3, rows=Math.ceil(n/cols);
-  const W=wide?720:400, H=wide?140+(rows-1)*200+50+140:120+(n-1)*105+120, R=wide?60:50;
+  const W=wide?720:400, H=wide?140+(rows-1)*200+50+160:120+(n-1)*105+140, R=wide?60:50;
   // frei verteilt (leicht versetzt, damit es nicht wie ein Raster oder Weg aussieht)
   const jx=i => Math.sin(i*2.7+1)*(wide?22:14), jy=i => Math.cos(i*1.9+2)*(wide?16:10);
   const pos=DATA.map((_,i) => {
@@ -226,7 +226,7 @@ function drawMap(){
   });
   const ORBIT=document.documentElement.dataset.look==="orbit";
   let s='<svg id="map" viewBox="0 0 '+W+' '+H+'" role="group" aria-label="Karte mit allen Fächern">';
-  s+='<defs><filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>'+
+  s+='<defs><filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter><filter id="oglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>'+
      '<radialGradient id="landgrad" cx="45%" cy="35%" r="75%"><stop offset="0" style="stop-color:var(--land1)"/><stop offset="1" style="stop-color:var(--land2)"/></radialGradient>'+
      '<linearGradient id="fullgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF3C4"/><stop offset=".5" stop-color="#F6C744"/><stop offset="1" stop-color="#FFB547"/></linearGradient>'+''+'</defs>';
   DATA.forEach((r,i) => {

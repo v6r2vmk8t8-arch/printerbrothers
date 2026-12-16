@@ -606,20 +606,18 @@
     return svg(560, 210, s, 'pH-Skala').replace('viewBox="0 0 560 210"', 'viewBox="0 -16 560 226"');
   };
 
-  /* Gefahrenpiktogramme (vereinfachte Zeichnungen) */
+  /* Gefahrenpiktogramme: die 9 offiziellen GHS-Piktogramme (UNECE/CLP, Dateien in kit/ghs/,
+     aus dem npm-Paket @ghs-hazard-pictograms/assets, MIT; Vorlagen gemeinfrei) */
   LG.ghs = function () {
-    var raute = function (x, y, inner) { return '<g transform="translate(' + x + ',' + y + ')">' + P('M0 -46 L46 0 L0 46 L-46 0Z', 'g-l', 'fill:#fff;stroke:#E03131;stroke-width:6;stroke-linejoin:round') + inner + '</g>'; };
-    var sw = 'fill:#111;stroke:none', s = '';
-    var icons = [
-      ['entzündbar', P('M0 18 C-16 18 -18 2 -8 -10 C-6 -2 -2 0 0 -4 C-2 -14 4 -22 6 -26 C8 -14 18 -6 14 6 C12 14 8 18 0 18Z', 'g-l', sw) + R(-18, 20, 36, 4, 'g-l', 0, sw)],
-      ['giftig', C(0, -8, 14, 'g-l', sw) + C(-5, -10, 4, 'g-l', 'fill:#fff') + C(5, -10, 4, 'g-l', 'fill:#fff') + R(-7, 2, 14, 8, 'g-l', 2, sw) + P('M-20 14 L20 26 M-20 26 L20 14', 'g-l', 'stroke:#111;stroke-width:5;stroke-linecap:round')],
-      ['ätzend', P('M-22 -18 l8 0 l-2 10 z M6 -18 l8 0 l-2 10z', 'g-l', sw) + C(-16, 0, 2.5, 'g-l', sw) + C(10, 0, 2.5, 'g-l', sw) + R(-24, 14, 20, 6, 'g-l', 1, sw) + P('M4 14 q6 -6 10 0 q4 6 10 0 v6 h-20z', 'g-l', sw)],
-      ['Achtung, reizend', R(-4, -24, 8, 30, 'g-l', 3, sw) + C(0, 16, 5, 'g-l', sw)],
-      ['umweltgefährlich', P('M-20 20 V-6 M-20 -6 l-8 -10 M-20 -6 l8 -12 M-20 2 l10 -4', 'g-l', 'stroke:#111;stroke-width:3;fill:none') + P('M0 14 q12 -12 24 0 q-12 12 -24 0z M24 14 l6 -6 v12z', 'g-l', sw) + L(-30, 22, 30, 22, 'g-l', 'stroke:#111;stroke-width:2')]
-    ];
-    icons.forEach(function (ic, i) { var x = 58 + i * 111; s += raute(x, 60, ic[1]) + T(x, 132, ic[0], 'g-x g-b g-s12'); });
-    s += T(280, 160, 'Rot umrandete Rauten warnen vor Gefahren – auf Putzmitteln, Farben, Batterien.', 'g-x g-m g-s12');
-    return svg(560, 170, s, 'Gefahrenpiktogramme');
+    var d = [['01', 'explosiv'], ['02', 'entzündbar'], ['03', 'brandfördernd'], ['04', 'Gas unter Druck'], ['05', 'ätzend'],
+             ['06', 'giftig'], ['07', 'Achtung, reizend'], ['08', 'Gesundheits-|gefahr'], ['09', 'umwelt-|gefährlich']], s = '';
+    d.forEach(function (e, i) {
+      var reihe = i < 5 ? 0 : 1, n = reihe ? 4 : 5, k = reihe ? i - 5 : i, w = 112, x = 280 - (n * w) / 2 + k * w + w / 2, y = reihe ? 168 : 8;
+      s += '<image href="/kit/ghs/ghs' + e[0] + '.svg" x="' + (x - 40) + '" y="' + y + '" width="80" height="80"/>';
+      e[1].split('|').forEach(function (z, j) { s += T(x, y + 100 + j * 15, z, 'g-x g-b g-s12'); });
+      s += T(x, y + 100 + (e[1].indexOf('|') > 0 ? 30 : 15), 'GHS' + e[0], 'g-x g-m g-s12');
+    });
+    return svg(560, 318, s, 'Die neun GHS-Gefahrenpiktogramme');
   };
 
   /* Zusammensetzung der Luft */
