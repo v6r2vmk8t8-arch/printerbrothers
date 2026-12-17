@@ -256,3 +256,5 @@ in main gemergt – **ein** Deploy statt vieler.
 ## Nächster Sammel-Push (nach PR #30, live 17.12.)
 - [ ] **Vorstellseite: Bild vom Thema „Professionell“** (17.12., Matthias): Eltern sollen sehen, dass es beide Themen gibt
       (Bunt und Professionell). Screenshot(s) in /vorstellen/ ergänzen, hell und dunkel prüfen.
+- [ ] **Admin: Knöpfe für Thema und Hell/Dunkel** (17.12., Matthias): Im Admin-Bereich einen Wechselknopf für das Thema (Bunt/Professionell)
+      und für Hell/Dunkel, gleich wie in der App (localStorage lernkarte-look / lernkarte-thema). Admin folgt bisher nur dem Thema der App.
