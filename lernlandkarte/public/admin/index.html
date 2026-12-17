@@ -44,6 +44,25 @@ input,select{font:inherit;padding:9px 11px;border-radius:10px;border:1px solid v
 .antwort summary{cursor:pointer;font-weight:700;color:var(--gold)}
 .antwort textarea{font:inherit;font-size:.92rem;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%;min-height:290px;resize:vertical}
 </style>
+<script>/* Thema aus der Lern-App übernehmen (gleiches Gerät, siehe /themen.js) */
+try{if(localStorage.getItem('lernkarte-look')==='profi'){document.documentElement.dataset.look='orbit';var k=document.createElement('link');k.rel='stylesheet';k.href='https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap';document.head.appendChild(k);}}catch(e){}</script>
+<style>
+/* Thema „Professionell“ (Orbit): schwarz-weiß, Signal-Orange, klare Schrift, eckige Formen */
+:root[data-look="orbit"]{--bg:#07080B;--surface:#0E1015;--surface-2:#14171E;--ink:#EEF0F4;--muted:#8B91A0;--line:#22262F;--gold:#FF5B37;--ok:#5BE39B;--bad:#FF6B6B;
+  --body:'Inter','Helvetica Neue',Arial,sans-serif;--display:'Space Grotesk','Helvetica Neue',Arial,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+:root[data-look="orbit"] body{background:radial-gradient(900px 600px at 80% -10%,rgba(255,91,55,.08),transparent 60%),var(--bg);-webkit-font-smoothing:antialiased}
+:root[data-look="orbit"] h1{font:600 1.7rem/1.2 var(--display);font-variation-settings:normal;letter-spacing:-.025em}
+:root[data-look="orbit"] h2{font:500 .76rem/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+:root[data-look="orbit"] h2::before{content:"[ "}:root[data-look="orbit"] h2::after{content:" ]"}
+:root[data-look="orbit"] .card{border-radius:4px}
+:root[data-look="orbit"] .btn{border-radius:2px;font-weight:600}
+:root[data-look="orbit"] .btn.pri{background:var(--gold);color:#0A0A0A;border-color:var(--gold)}
+:root[data-look="orbit"] input,:root[data-look="orbit"] select,:root[data-look="orbit"] .antwort textarea,:root[data-look="orbit"] .link{border-radius:2px}
+:root[data-look="orbit"] .tag{border-radius:2px;font:500 .72rem var(--mono);letter-spacing:.05em;text-transform:uppercase}
+:root[data-look="orbit"] .pick button{border-radius:4px;border-width:1px}
+:root[data-look="orbit"] .qr img,:root[data-look="orbit"] .toast{border-radius:2px}
+:root[data-look="orbit"] .antwort summary{color:var(--ink)}
+</style>
 </head>
 <body>
 <main>

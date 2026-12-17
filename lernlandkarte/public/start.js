@@ -21,7 +21,8 @@
     var btn = document.getElementById('themeBtn'), meta = document.querySelector('meta[name=theme-color]');
     function setze(t) {
       document.documentElement.dataset.theme = t;
-      if (meta) meta.content = t === 'light' ? '#F6F0E1' : '#0B0A22';
+      var pro = document.documentElement.dataset.look === 'orbit';
+      if (meta) meta.content = t === 'light' ? (pro ? '#F3F3F0' : '#F6F0E1') : (pro ? '#07080B' : '#0B0A22');
       btn.setAttribute('aria-label', t === 'light' ? 'Dunkles Nacht-Schema einschalten' : 'Helles Tag-Schema einschalten');
     }
     setze(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');

@@ -167,3 +167,5 @@ Abstand (10–45 Minuten) einstellen oder abschalten – gespeichert im Gerät (
 Liste `UEBUNGEN` am Anfang der Datei.
 
 **Hell/Dunkel:** Der Knopf mit Sonne/Mond oben rechts schaltet zwischen Nacht- und Tag-Schema um (wird im Gerät gemerkt).
+
+**Thema:** Der Knopf mit der Farbpalette (neben Ton und Hell/Dunkel) öffnet ein Fenster mit allen Themen: „Bunt“ (Zauber-Stil) und „Professionell“ (schlicht, schwarz-weiß mit Orange). Die Wahl wird im Gerät gemerkt und gilt auch im Admin. Die Figuren haben in jedem Thema einen eigenen Zeichenstil, die gewählte Figur und Farbe bleiben gleich. Neues Thema: Eintrag in `public/themen.js` (THEMEN) und Regeln in `public/look.css`.

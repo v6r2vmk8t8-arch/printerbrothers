@@ -226,15 +226,16 @@
 :root:not([data-look]) .tbtns{flex-wrap:wrap}
 /* Handy: Ton-Schalter als runder Knopf wie ? und Hell/Dunkel (Balken bewegen sich, wenn der Ton an ist) */
 @media (max-width:640px){
-  :root:not([data-look]) .tbtns{flex-wrap:nowrap}
+  :root:not([data-look]) .tbtns{flex-wrap:wrap}
   :root:not([data-look]) .tonbtn{font-size:0!important;gap:0;justify-content:center}
   :root:not([data-look]) .tonbtn b{display:none}
   :root:not([data-look]) .tonbtn .eq{display:none}
   :root:not([data-look]) .tonbtn .lsp{display:block}
   :root:not([data-look]) .tonbtn.an{color:var(--gold-2)}
-  :root:not([data-look]) #fqTop{flex:1 1 auto;min-width:0}
-}
-@media (max-width:380px){
-  :root:not([data-look]) .tbtns{flex-wrap:wrap}
+  /* seit dem Themen-Knopf passen Freundschaftsquiz + 4 runde Knöpfe nicht mehr in eine Reihe */
   :root:not([data-look]) #fqTop{flex:1 1 100%}
 }
+
+/* Themen-Knopf (themen.js): am Computer bleiben alle Knöpfe oben in einer Reihe */
+@media (min-width:641px){:root[data-look] .tbtns{flex-wrap:nowrap}}
+:root[data-look] .fqkid .fqrg svg{fill:var(--accent)}

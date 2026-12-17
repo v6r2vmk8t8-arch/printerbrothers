@@ -45,6 +45,7 @@
     var h = { 'content-type': 'application/json' };
     for (var k in Z.headers) h[k] = Z.headers[k];
     h['x-lern-stufe'] = String(window.LERN_STUFE.nr);
+    if (method === 'PUT') { try { h['x-lern-rang'] = rang().r.id; } catch (e) {} }   // Rang für die Einladeliste der anderen Kinder
     return fetch(Z.url, { method: method, keepalive: !!keepalive, headers: h, body: body }).then(function (r) {
       if (r.status === 401 || r.status === 403) { blocked = true; throw { auth: r.status }; }
       if (r.status === 409) { blocked = true; throw { stufe: true }; }
@@ -91,6 +92,9 @@
     done = res.data;
     try { localStorage.setItem(LS, JSON.stringify(done)); } catch (e) {}
     if (state.view === 'quiz') { drawMap(); updateTop(); } else render();
+    // Rang noch nicht oder veraltet gespeichert (z. B. nach neuen Quizzen in der Stufe): einmal nachtragen
+    var r = null; try { r = rang().r.id; } catch (e) {}
+    if (r && res.rang !== r && !Z.admin) return pushNow();
     status('ok', 'Gespeichert');
   }).catch(fail);
 })();

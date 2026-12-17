@@ -182,6 +182,11 @@
     return h;
   }
 
+  /* Rang des Kindes (kommt vom Server, null = noch nicht bekannt) */
+  function rangZeile(id) {
+    var r = null; try { RAENGE.forEach(function (x) { if (x.id === id) r = x; }); } catch (e) {}
+    return r ? '<small class="fqrg">' + rangIc(r.id) + 'Rang: ' + esc(r.n) + '</small>' : '';
+  }
   function waehlenHtml() {
     var q = fs.quiz, h = kopf('Kinder einladen', 'quiz');
     if (!q) return h;
@@ -196,7 +201,7 @@
       var status = mit.indexOf(k.id) >= 0 ? 'hat mitgespielt' : ein.indexOf(k.id) >= 0 ? 'eingeladen' : '';
       var on = !!fs.wahl[k.id];
       return '<button type="button" class="fqkid' + (on ? ' on' : '') + '" data-fqkid="' + esc(k.id) + '" aria-pressed="' + on + '"' + (status ? ' disabled' : '') + '>' + av(k.avatar, 40) +
-        '<span><b>' + esc(k.name) + '</b><small>' + esc(status || stufeName(k.stufe)) + '</small></span>' + (on || status ? ic('check', 'fqhak') : '') + '</button>';
+        '<span><b>' + esc(k.name) + '</b><small>' + esc(status || stufeName(k.stufe)) + '</small>' + rangZeile(k.rang) + '</span>' + (on || status ? ic('check', 'fqhak') : '') + '</button>';
     }).join('') + '</div>';
     if (!liste.length) h += '<p class="muted">Kein Kind mit diesem Namen.</p>';
     var n = Object.keys(fs.wahl).filter(function (id) { return fs.wahl[id]; }).length;
