@@ -254,7 +254,8 @@ in main gemergt – **ein** Deploy statt vieler.
       Zahl-Fragen hatten schon den Knopf „Prüfen“.
 
 ## Nächster Sammel-Push (nach PR #30, live 17.12.)
-- [ ] **Vorstellseite: Bild vom Thema „Professionell“** (17.12., Matthias): Eltern sollen sehen, dass es beide Themen gibt
+- [x] **Vorstellseite: Bild vom Thema „Professionell“** (17.12., Matthias): Eltern sollen sehen, dass es beide Themen gibt
       (Bunt und Professionell). Screenshot(s) in /vorstellen/ ergänzen, hell und dunkel prüfen.
-- [ ] **Admin: Knöpfe für Thema und Hell/Dunkel** (17.12., Matthias): Im Admin-Bereich einen Wechselknopf für das Thema (Bunt/Professionell)
+- [x] **Admin: Knöpfe für Thema und Hell/Dunkel** (17.12., Matthias): Im Admin-Bereich einen Wechselknopf für das Thema (Bunt/Professionell)
       und für Hell/Dunkel, gleich wie in der App (localStorage lernkarte-look / lernkarte-thema). Admin folgt bisher nur dem Thema der App.
+      Erledigt: Admin oben rechts „Thema: Bunt/Professionell“ + Hell/Dunkel (Admin jetzt auch hell); Vorstellseite Abschnitt „Bunt oder professionell“ mit img/profi.webp.

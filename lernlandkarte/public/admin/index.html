@@ -45,7 +45,8 @@ input,select{font:inherit;padding:9px 11px;border-radius:10px;border:1px solid v
 .antwort textarea{font:inherit;font-size:.92rem;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%;min-height:290px;resize:vertical}
 </style>
 <script>/* Thema aus der Lern-App übernehmen (gleiches Gerät, siehe /themen.js) */
-try{if(localStorage.getItem('lernkarte-look')==='profi'){document.documentElement.dataset.look='orbit';var k=document.createElement('link');k.rel='stylesheet';k.href='https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap';document.head.appendChild(k);}}catch(e){}</script>
+try{var t0=localStorage.getItem('lernkarte-thema');document.documentElement.dataset.theme=t0==='light'?'light':'dark';}catch(e){}
+try{if(localStorage.getItem('lernkarte-look')==='profi'){document.documentElement.dataset.look='orbit';var k=document.createElement('link');k.rel='stylesheet';k.id='schriftProfi';k.href='https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap';document.head.appendChild(k);}}catch(e){}</script>
 <style>
 /* Thema „Professionell“ (Orbit): schwarz-weiß, Signal-Orange, klare Schrift, eckige Formen */
 :root[data-look="orbit"]{--bg:#07080B;--surface:#0E1015;--surface-2:#14171E;--ink:#EEF0F4;--muted:#8B91A0;--line:#22262F;--gold:#FF5B37;--ok:#5BE39B;--bad:#FF6B6B;
@@ -62,10 +63,24 @@ try{if(localStorage.getItem('lernkarte-look')==='profi'){document.documentElemen
 :root[data-look="orbit"] .pick button{border-radius:4px;border-width:1px}
 :root[data-look="orbit"] .qr img,:root[data-look="orbit"] .toast{border-radius:2px}
 :root[data-look="orbit"] .antwort summary{color:var(--ink)}
+/* Hell (gleiche Farben wie die Lern-App) */
+:root[data-theme="light"]{--bg:#F6F0E1;--surface:#FFFCF4;--surface-2:#F3EBD8;--ink:#241F3D;--muted:#5E5880;--line:#DDD1B4;--gold:#C98A0C;--ok:#2B8A3E;--bad:#C92A2A;color-scheme:light}
+:root[data-theme="light"] body{background:radial-gradient(1200px 600px at 85% -10%,rgba(255,196,90,.35),transparent 60%),linear-gradient(180deg,#FBF6EA,#F3EAD6);background-attachment:fixed}
+:root[data-theme="light"] .btn.pri{color:#FFFFFF}
+:root[data-look="orbit"][data-theme="light"]{--bg:#F3F3F0;--surface:#FFFFFF;--surface-2:#F7F7F4;--ink:#0B0C0F;--muted:#5A5F6B;--line:#DEDED8;--gold:#E8431E;--ok:#2B8A3E;--bad:#C92A2A}
+:root[data-look="orbit"][data-theme="light"] body{background:radial-gradient(900px 600px at 80% -10%,rgba(232,67,30,.07),transparent 60%),var(--bg)}
+:root[data-look="orbit"][data-theme="light"] .btn.pri{color:#FFFFFF}
+/* Umschalter oben rechts: Thema + Hell/Dunkel */
+.umsch{display:flex;justify-content:flex-end;gap:8px;margin:0 0 10px}
+.umsch .btn{padding:6px 12px;font-size:.9rem;white-space:nowrap}
+.umsch .vor{font-style:normal}
+@media (max-width:420px){.umsch .vor{display:none}}
+.umsch svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
 <main>
+  <div class="umsch"><button class="btn" id="lookUm" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.6-.8 1.6-1.6 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4.1-4-7.4-9-7.4z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7.5" r="1.2"/><circle cx="15" cy="7.8" r="1.2"/></svg><span></span></button><button class="btn" id="hellUm" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"></svg><span></span></button></div>
   <section id="login" hidden>
     <h1>Lernlandkarte · Admin</h1>
     <p class="muted">Kinder anlegen, Links und QR-Codes verwalten.</p>
@@ -94,6 +109,37 @@ try{if(localStorage.getItem('lernkarte-look')==='profi'){document.documentElemen
     <p class="small muted" style="margin-top:28px"><a href="#" id="zeigUmzug" style="color:var(--muted)">Daten erneut von Printer Brothers übernehmen …</a> · <a href="/vorstellen/" style="color:var(--muted)">Seite zum Vorstellen für Freunde</a></p>
   </section>
 </main>
+<script>
+/* Umschalter: Thema (Bunt/Professionell) und Hell/Dunkel – gleiche Speicher-Schlüssel wie die Lern-App */
+(function(){
+  var d = document.documentElement, lb = document.getElementById('lookUm'), hb = document.getElementById('hellUm');
+  var SONNE = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+  var MOND = '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>';
+  function profi(){ return d.dataset.look === 'orbit'; }
+  function hell(){ return d.dataset.theme === 'light'; }
+  function beschrifte(){
+    lb.querySelector('span').innerHTML = '<i class="vor">Thema: </i>' + (profi() ? 'Professionell' : 'Bunt');
+    lb.title = 'Thema wechseln'; lb.setAttribute('aria-label', 'Thema wechseln, jetzt ' + (profi() ? 'Professionell' : 'Bunt'));
+    hb.querySelector('svg').innerHTML = hell() ? MOND : SONNE;
+    hb.querySelector('span').textContent = hell() ? 'Dunkel' : 'Hell';
+    hb.setAttribute('aria-label', hell() ? 'Zu dunkel wechseln' : 'Zu hell wechseln');
+  }
+  lb.addEventListener('click', function(){
+    var p = !profi();
+    if(p){ d.dataset.look = 'orbit'; if(!document.getElementById('schriftProfi')){ var k = document.createElement('link'); k.rel = 'stylesheet'; k.id = 'schriftProfi'; k.href = 'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap'; document.head.appendChild(k); } }
+    else delete d.dataset.look;
+    try{ localStorage.setItem('lernkarte-look', p ? 'profi' : 'bunt'); }catch(e){}
+    if(window.LERN_AVATARE_NEU) LERN_AVATARE_NEU();
+    beschrifte();
+  });
+  hb.addEventListener('click', function(){
+    d.dataset.theme = hell() ? 'dark' : 'light';
+    try{ localStorage.setItem('lernkarte-thema', d.dataset.theme); }catch(e){}
+    beschrifte();
+  });
+  beschrifte();
+})();
+</script>
 <script src="/avatare.js"></script>
 <script src="/stufen/stufen.js"></script>
 <script>
