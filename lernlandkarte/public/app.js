@@ -207,27 +207,25 @@ function orbitKnoten(r,i,x,y,R,c,f,full){
     }
   }
   g+='</g>';
-  // Umlaufbahn: Kreis um die Galaxie, Fortschritt als leuchtender Bogen (im Uhrzeigersinn ab oben), Satellit am Ende
-  const rb=R*1.1, pt=t => { const a=-Math.PI/2+t*2*Math.PI; return [x+Math.cos(a)*rb, y+Math.sin(a)*rb]; };
-  const sat=pt(f), e=pt(Math.min(f,0.9999)), gross=f>0.5?1:0;
-  const bog=f>0 ? (f>=1 ? 'M'+(x)+','+(y-rb)+'A'+rb+','+rb+' 0 1 1 '+(x-0.01)+','+(y-rb) : 'M'+x+','+(y-rb)+'A'+rb+','+rb+' 0 '+gross+' 1 '+e[0].toFixed(1)+','+e[1].toFixed(1)) : '';
+  // Umlaufbahn wie im ersten Orbit-Entwurf: geneigte Ellipse (gestrichelt), Fortschritt als leuchtender Bogen darauf, Satellit am Ende
+  const rx=R*1.32, ry=R*0.5, rot=-18, n=64, cr=Math.cos(rot*Math.PI/180), sr=Math.sin(rot*Math.PI/180);
+  const pt=t => { const a=-Math.PI/2+t*2*Math.PI, ex=Math.cos(a)*rx, ey=Math.sin(a)*ry; return [x+ex*cr-ey*sr, y+ex*sr+ey*cr]; };
+  let bahn="", bog="";
+  for(let k=0;k<=n;k++){ const q=pt(k/n); bahn+=(k?"L":"M")+q[0].toFixed(1)+","+q[1].toFixed(1); }
+  if(f>0){ const m=Math.max(2,Math.round(n*f)); for(let k=0;k<=m;k++){ const q=pt(k/m*f); bog+=(k?"L":"M")+q[0].toFixed(1)+","+q[1].toFixed(1); } }
+  const sat=pt(f);
   let s='<radialGradient id="ok'+i+'"><stop offset="0" style="stop-color:#fff;stop-opacity:.9"/><stop offset=".18" style="stop-color:var(--c);stop-opacity:.7"/><stop offset=".55" style="stop-color:var(--c);stop-opacity:.14"/><stop offset="1" style="stop-color:var(--c);stop-opacity:0"/></radialGradient>';
   s+='<circle class="oglow" cx="'+x+'" cy="'+y+'" r="'+(R*1.1)+'"/>';
   s+='<circle class="ohalo" cx="'+x+'" cy="'+y+'" r="'+(R*0.75)+'" fill="url(#ok'+i+')"/>';
+  s+='<path class="obahn" d="'+bahn+'"/>';
   s+=g;
-  s+='<circle class="obahn" cx="'+x+'" cy="'+y+'" r="'+rb+'"/>';
-  // Zweite, schräge Umlaufbahn mit kreisendem Mond (nur Schmuck, Fortschritt zeigt der Satellit oben)
-  const ro=rb*1.32, ry=ro*0.36, tilt=-24+(i%3)*14, md=18+i%5*4, rev=i%2?0:1;
-  const ell='M'+(-ro).toFixed(1)+',0A'+ro.toFixed(1)+','+ry.toFixed(1)+' 0 1 '+rev+' '+ro.toFixed(1)+',0A'+ro.toFixed(1)+','+ry.toFixed(1)+' 0 1 '+rev+' '+(-ro).toFixed(1)+',0Z';
-  s+='<g class="oorbit" transform="translate('+x+' '+y+') rotate('+tilt+')"><path class="obahn2" d="'+ell+'"/>'+
-     '<circle class="omond" r="2.6"'+(reduceMotion()?' cx="'+ro.toFixed(1)+'"':'')+'>'+(reduceMotion()?'':'<animateMotion dur="'+md+'s" repeatCount="indefinite" path="'+ell+'"/>')+'</circle></g>';
   if(bog) s+='<path class="obogw" d="'+bog+'"/><path class="obog" d="'+bog+'"/>';
   s+='<circle class="okern" cx="'+x+'" cy="'+y+'" r="'+(R*0.26)+'"/>';
   if(f>0) s+='<circle class="osatw" cx="'+sat[0].toFixed(1)+'" cy="'+sat[1].toFixed(1)+'" r="7"/>';
   s+='<circle class="osat" cx="'+sat[0].toFixed(1)+'" cy="'+sat[1].toFixed(1)+'" r="3"/>';
   s+='<circle class="hit" cx="'+x+'" cy="'+y+'" r="'+(R*1.3)+'"/>';
   const isz=16; s+='<use class="onic" href="#i-'+r.id+'" x="'+(x-isz/2)+'" y="'+(y-isz/2)+'" width="'+isz+'" height="'+isz+'"/>';
-  const ly=y+R*1.1+36, nr=String(i+1).padStart(2,"0");
+  const ly=y+R*0.95+24, nr=String(i+1).padStart(2,"0");
   s+='<text class="onr" x="'+x+'" y="'+(ly-16)+'">'+nr+'</text>';
   const zl=r.short||[r.name];
   zl.forEach((ln,k) => { s+='<text class="onm" x="'+x+'" y="'+(ly+k*17)+'">'+esc(ln)+'</text>'; });

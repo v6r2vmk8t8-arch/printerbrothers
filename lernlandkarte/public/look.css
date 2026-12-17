@@ -240,8 +240,6 @@
 @media (min-width:641px){:root[data-look] .tbtns{flex-wrap:nowrap}}
 :root[data-look] .fqkid .fqrg svg{fill:var(--accent)}
 
-/* Profi: schräge zweite Umlaufbahn mit kreisendem Mond (app.js orbitKnoten) */
-.node .oorbit{pointer-events:none}
-.node .obahn2{fill:none;stroke:var(--c);stroke-width:1;opacity:.32}
-.node .omond{fill:var(--ink)}
-:root[data-theme="light"] .node .omond{fill:var(--c)}
+/* Profi: Umlaufbahn als geneigte, gestrichelte Ellipse (wie im ersten Orbit-Entwurf) */
+:root[data-look="orbit"] .node .obahn{stroke-dasharray:2 4;opacity:.5}
+:root[data-look="orbit"] .node:hover .obahn,:root[data-look="orbit"] .node.sel .obahn{stroke-dasharray:none;opacity:.6}

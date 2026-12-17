@@ -236,6 +236,5 @@ in main gemergt – **ein** Deploy statt vieler.
 ## Nächster Sammel-Push (nach PR #29, live 17.12.)
 - [ ] **Avatar-Farbe Schwarz** (Wunsch Matthias 17.12.): 9. Farbe „Schwarz“ (dunkles Anthrazit #33313F, damit die Figur
       sich vom Hintergrund abhebt) in avatare.js und FARBEN in netlify/functions/lernen.mjs; im Profi-Thema Ring/Satellit hell.
-- [ ] **Profi-Thema: zweite, schräge Umlaufbahn** um jede Galaxie mit kreisendem Mond (app.js orbitKnoten, look.css .oorbit),
-      Fortschritt bleibt am Kreis mit Satellit oben. Bei „weniger Bewegung“ steht der Mond still. (Wunsch Matthias 17.12. „Orbits wieder“,
-      genaue Bedeutung per Auswahlkarte nachgefragt.)
+- [ ] **Profi-Thema: schräge Umlaufbahnen wie im 1. Orbit-Entwurf** (Wahl Matthias 17.12.): Fortschritt wieder als geneigte,
+      gestrichelte Ellipse um die Galaxie mit leuchtendem Bogen und Satellit (statt Kreis), app.js orbitKnoten, look.css.
