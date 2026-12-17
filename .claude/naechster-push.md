@@ -242,3 +242,5 @@ in main gemergt – **ein** Deploy statt vieler.
       PR #29 noch nicht geöffnet haben, hatten keinen Rang. Jetzt schätzt der Server ihn aus dem gespeicherten Fortschritt
       (geschaffte Quizze / QUIZ_ANZAHL je Stufe in lernen.mjs). „Funke“ bei den anderen war richtig (noch kein Fortschritt gespeichert).
       Bei neuen Quizzen QUIZ_ANZAHL nachziehen (Zahlen = quizTotals() der App je Stufe).
+- [ ] **Bestenliste Freundschaftsquiz: Zeit auch am Handy** (17.12., Matthias): Bei Gleichstand entscheidet die Zeit; die Zeit war am Handy
+      (unter 420 px) ausgeblendet. Jetzt unter dem Namen, dazu Hinweis „Gleich viele richtig? Dann ist vorne, wer schneller war.“

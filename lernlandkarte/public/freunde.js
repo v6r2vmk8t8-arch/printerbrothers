@@ -156,7 +156,7 @@
     var medaille = ['gold', 'silber', 'bronze'];
     return '<ol class="fqrang">' + q.rangliste.map(function (e, k) {
       return '<li class="' + (e.ich ? 'ich ' : '') + (medaille[k] || '') + '"><span class="pl">' + (k + 1) + '</span>' + av(e.avatar, 36) + '<span class="nm">' + esc(e.name) + (e.ich ? ' <small>(du)</small>' : '') + '</span><span class="pt"><b>' + e.richtig + '</b>/' + e.n + '</span><span class="zt">' + ic('clock') + zeit(e.ms) + '</span></li>';
-    }).join('') + '</ol>';
+    }).join('') + '</ol>' + '<p class="muted small fqzeit">' + ic('clock') + 'Gleich viele richtig? Dann ist vorne, wer schneller war.</p>';
   }
   function teilenHtml(q) {
     var n = (q.eingeladen || []).length;
