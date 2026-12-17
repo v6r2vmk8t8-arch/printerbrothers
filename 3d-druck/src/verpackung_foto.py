@@ -38,23 +38,21 @@ def face(path, w, h, loc, rot, name):
     p.name = name
     p.scale = (w, h, 1)
     if path is None:                                         # Deckelrand: schwarzes Papier
-        p.data.materials.append(F.pla(V.DARK).copy() if False else dark_paper())
+        p.data.materials.append(dark_paper())
     else:
         p.data.materials.append(img_mat(path, name))
     return p
 
 
-_DARK = []
 
 
 def dark_paper():
-    if not _DARK or _DARK[0].name not in bpy.data.materials:
-        _DARK.clear()
+    m = bpy.data.materials.get("Papier schwarz")      # nach jedem Szenen-Neustart neu anlegen
+    if m is None:
         m = bpy.data.materials.new("Papier schwarz"); m.use_nodes = True
         b = m.node_tree.nodes["Principled BSDF"]
         b.inputs["Base Color"].default_value = F.hex_rgb(V.DARK); b.inputs["Roughness"].default_value = 0.6
-        _DARK.append(m)
-    return _DARK[0]
+    return m
 
 
 def box(kit, cx, cy, z0, rotz):
@@ -122,8 +120,10 @@ def main():
     arg = sys.argv[1] if len(sys.argv) > 1 else "sternfalke"
     opts = dict(a.split("=", 1) for a in sys.argv[2:])
     size, samples = int(opts.get("größe", 1400)), int(opts.get("proben", 96))
+    skip = set(opts.get("ohne", "").split(","))
     for kit in (V.KITS if arg == "alle" else [arg]):
-        shot_kit(kit, size, samples)
+        if kit not in skip:
+            shot_kit(kit, size, samples)
     if arg == "alle":
         shot_stack(size, samples)
 
