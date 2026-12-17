@@ -220,6 +220,10 @@ details.tb summary .n{font:600 .82rem var(--body);color:var(--muted);font-varian
 .opt{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:rgb(var(--deep) / .4);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px;cursor:pointer;transition:border-color .15s,transform .12s,background .2s}
 .opt:hover:not(:disabled){border-color:var(--c);transform:translateX(3px)}
 .opt:disabled{cursor:default}
+.opt.sel,.opt.sel:hover:not(:disabled){border-color:var(--c,var(--accent));background:color-mix(in oklab,var(--c,var(--accent)) 24%,var(--surface));box-shadow:0 0 0 2px var(--c,var(--accent));font-weight:700;transform:none}
+.panel.fqmode .opt.sel{border-color:var(--fq);background:color-mix(in oklab,var(--fq) 22%,var(--surface));box-shadow:0 0 0 2px var(--fq)}
+.pruefrow{align-items:center}
+.pruefrow .go{flex:0 0 auto}
 .opt.right{border-color:var(--ok);background:color-mix(in oklab,var(--ok) 16%,var(--surface));animation:pop .4s ease}
 .opt.wrong{border-color:var(--bad);background:color-mix(in oklab,var(--bad) 14%,var(--surface));animation:shake .35s ease}
 @keyframes pop{40%{transform:scale(1.03)}}
@@ -350,13 +354,15 @@ details.tb summary .n{font:600 .82rem var(--body);color:var(--muted);font-varian
 .fqrang .nm small{color:var(--muted);font-weight:400}
 .fqrang .pt{font-variant-numeric:tabular-nums;color:var(--muted)}
 .fqrang .pt b{font-size:1.15rem;color:var(--ink)}
+.fqzeit{display:flex;align-items:center;gap:6px;margin:8px 0 0}.fqzeit svg{width:16px;height:16px;flex:none}
 .fqrang .zt{display:inline-flex;gap:4px;align-items:center;font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
 .fqrang li.gold{border-color:rgba(246,199,68,.6);background:rgba(246,199,68,.1);box-shadow:0 0 18px rgba(246,199,68,.15)}
 .fqrang li.gold .pl{color:var(--gold);text-shadow:0 0 10px rgba(246,199,68,.7)}
 .fqrang li.silber .pl{color:#D8DEE9}
 .fqrang li.bronze .pl{color:#E3A46F}
 .fqrang li.ich{outline:2px solid var(--gold-2);outline-offset:1px}
-@media (max-width:420px){.fqrang li{grid-template-columns:24px auto minmax(0,1fr) auto}.fqrang .zt{display:none}}
+/* Handy: Zeit unter dem Namen statt ausgeblendet (bei Gleichstand entscheidet sie) */
+@media (max-width:420px){.fqrang li{grid-template-columns:24px auto minmax(0,1fr) auto;row-gap:0}.fqrang .pl,.fqrang .fqav,.fqrang .pt{grid-row:span 2}.fqrang .nm{grid-column:3;align-self:end}.fqrang .zt{grid-column:3;grid-row:2;align-self:start;font-size:.78rem}}
 .fqbadge{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;padding:0 6px;border-radius:99px;display:grid;place-items:center;font:800 .78rem var(--body);color:#fff;background:#E03170;border:2px solid var(--bg)}
 #fqTop{position:relative}
 .fqeinl{margin:14px 0 4px;border-color:var(--fq);box-shadow:0 0 0 1px var(--fq),0 10px 30px color-mix(in oklab,var(--fq) 30%,transparent)}

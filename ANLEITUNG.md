@@ -80,7 +80,7 @@ kommen aus diesem Repo:
 - Printer Brothers liefert nur noch `GET /api/lernen/export` (mit Shop-Admin-Passwort) für diesen Umzug.
 
 **Für neue Kinder:**
-- Beim ersten Öffnen zeigt die Karte eine **Einführung in 6 Schritten** (Datei `lernlandkarte/public/intro.js`).
+- Beim ersten Öffnen zeigt die Karte eine **Einführung in 7 Schritten** (letzter Schritt: Ton, Thema wählen, Hell/Dunkel) (Datei `lernlandkarte/public/intro.js`).
   Sie wird im Gerät gemerkt; der Knopf **?** oben rechts zeigt sie jederzeit wieder.
 - Die Startseite zeigt **„Als Nächstes“** (angefangenes Fach zuerst, sonst das erste offene Thema), den Knopf **„Bewegungspause“** und „So funktioniert’s“.
 - Das **Freundschaftsquiz** hat ein eigenes Farbschema (Rosa→Orange, Variablen `--fq`, `--fq-2`, `--fq-ink` in `index.html`),
@@ -122,6 +122,7 @@ speichert das Kind nur die eigene Karte. Fortschritt liegt auf dem Server (Netli
 - **Handy-Ansicht:** Die Kopfzeile stapelt sich unter 640 px Breite (Rang, Fortschritt, Knöpfe und Suche linksbündig über die volle Breite, Titel passt sich der Breite an). Die Regeln stehen in `index.html` im Block `@media (max-width:640px)`.
 - **Profi-Aufgaben:** `stufen/<nr>/profi.js` hängt schwierigere Übungen an jedes Thema an und mischt
   schwerere Mathe-Quizfragen in die Quizze.
+- **Quiz-Antworten:** Antippen wählt eine Antwort nur aus (man kann noch wechseln), erst der Knopf „Antwort prüfen“ wertet sie – gegen versehentliches Tippen.
 - **Lernstoff:** Bei jedem Thema gibt es neben „Quiz starten“ den Knopf „Lernstoff“ mit einer
   kompakten Erklärung (Merksätze, Schritt-für-Schritt, Beispiele). Die Suche findet auch Wörter im
   Lernstoff (z. B. „kgV“). Texte bearbeiten: `lernlandkarte/public/stufen/<nr>/lernstoff*.js`.

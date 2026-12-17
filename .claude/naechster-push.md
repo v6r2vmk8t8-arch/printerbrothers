@@ -232,3 +232,23 @@ in main gemergt – **ein** Deploy statt vieler.
       - Themen-Fenster zeigt Vorschaubilder der Startseite mit Galaxien statt Avatar (`public/themen/<thema>-hell|dunkel.webp`).
       - Farbleiste oben an der Karte (v. a. Freundschaftsquiz) steht an den runden Ecken nicht mehr über.
       - Handy (Bunt): Freundschaftsquiz-Knopf eigene Zeile, damit die 4 runden Knöpfe nicht über den Rand laufen.
+
+## Nächster Sammel-Push (nach PR #29, live 17.12.)
+- [ ] **Avatar-Farbe Schwarz** (Wunsch Matthias 17.12.): 9. Farbe „Schwarz“ (dunkles Anthrazit #33313F, damit die Figur
+      sich vom Hintergrund abhebt) in avatare.js und FARBEN in netlify/functions/lernen.mjs; im Profi-Thema Ring/Satellit hell.
+- [ ] **Profi-Thema: schräge Umlaufbahnen wie im 1. Orbit-Entwurf** (Wahl Matthias 17.12.): Fortschritt wieder als geneigte,
+      gestrichelte Ellipse um die Galaxie mit leuchtendem Bogen und Satellit (statt Kreis), app.js orbitKnoten, look.css.
+- [ ] **Rang beim Einladen bei allen Kindern** (17.12., Matthias: „Warum steht nicht bei allen der Rang da?“): Kinder, die die App seit
+      PR #29 noch nicht geöffnet haben, hatten keinen Rang. Jetzt schätzt der Server ihn aus dem gespeicherten Fortschritt
+      (geschaffte Quizze / QUIZ_ANZAHL je Stufe in lernen.mjs). „Funke“ bei den anderen war richtig (noch kein Fortschritt gespeichert).
+      Bei neuen Quizzen QUIZ_ANZAHL nachziehen (Zahlen = quizTotals() der App je Stufe).
+- [ ] **Bestenliste Freundschaftsquiz: Zeit auch am Handy** (17.12., Matthias): Bei Gleichstand entscheidet die Zeit; die Zeit war am Handy
+      (unter 420 px) ausgeblendet. Jetzt unter dem Namen, dazu Hinweis „Gleich viele richtig? Dann ist vorne, wer schneller war.“
+- [ ] **Gleicher Platz bei Gleichstand** (17.12., Matthias): gleich viele richtig UND gleiche Zeit (ganze Sekunden, wie angezeigt) = gleicher Platz
+      (z. B. zweimal 1., danach 3.). Server fqPlatz() für „Du bist auf Platz …“, App rangHtml() für die Bestenliste.
+- [ ] **Anleitung: Thema wechseln** (17.12., Matthias): Einführung (intro.js) mit neuem Schritt 6 „Dein Thema, Ton und Licht“
+      (Lautsprecher, Farbpalette = Thema, Sonne/Mond), „So funktioniert’s“ mit Punkt „Thema wählen“, ANLEITUNG.md angepasst.
+      Neue Icons palette/lautsprecher/helldunkel in kit/lernkit.js. Am kleinen Handy Punkte der Einführung in eigener Zeile.
+- [ ] **Antwort erst bestätigen** (17.12., Matthias): In allen Quizzen (Lern- und Freundschaftsquiz) wählt ein Tipp auf eine Antwort
+      sie nur aus (umrandet, wechselbar), erst „Antwort prüfen“ wertet. app.js waehle(), qz.sel, data-pruef; Stil .opt.sel in index.html.
+      Zahl-Fragen hatten schon den Knopf „Prüfen“.

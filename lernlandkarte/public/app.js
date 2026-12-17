@@ -122,7 +122,7 @@ function startQuiz(rid,tid){
   if(b.sets){ const s=pick(b.sets); txt=s.txt; qs=shuf(s.qs).slice(0,n); }
   else qs=ziehe(b.pool, n);
   if(b.sets) qs=qs.map(mat);
-  state.quiz = { rid:rid, tid:tid, txt:txt, qs:qs, i:0, score:0, res:[], phase:"ask", given:null, ok:null };
+  state.quiz = { rid:rid, tid:tid, txt:txt, qs:qs, i:0, score:0, res:[], phase:"ask", given:null, ok:null, sel:null };
   state.view = "quiz"; state.region = rid;
   render(); $("#panel").scrollIntoView({block:"start"});
 }
@@ -138,8 +138,14 @@ function answer(val){
   if(ok) sparkle($("#panel .opt.right") || $("#ans"), 14, false);
   if(window.LK_TON) LK_TON.signal(ok?"richtig":"falsch");
 }
+function waehle(k){
+  const qz=state.quiz; if(!qz || qz.phase!=="ask") return;
+  qz.sel=k;
+  document.querySelectorAll("#panel .opt").forEach(b => { const on=Number(b.dataset.opt)===k; b.classList.toggle("sel",on); b.setAttribute("aria-pressed",on?"true":"false"); });
+  const pb=$("#panel [data-pruef]"); if(pb){ pb.disabled=false; const hn=pb.nextElementSibling; if(hn) hn.textContent="Du kannst noch wechseln."; }
+}
 function nextQ(){
-  const qz=state.quiz; qz.i++; qz.phase="ask"; qz.given=null; qz.ok=null;
+  const qz=state.quiz; qz.i++; qz.phase="ask"; qz.given=null; qz.ok=null; qz.sel=null;
   if(qz.i>=qz.qs.length){ finishQuiz(); }
   drawPanel(qz.i>=qz.qs.length); focusPrimary();
 }
@@ -207,22 +213,25 @@ function orbitKnoten(r,i,x,y,R,c,f,full){
     }
   }
   g+='</g>';
-  // Umlaufbahn: Kreis um die Galaxie, Fortschritt als leuchtender Bogen (im Uhrzeigersinn ab oben), Satellit am Ende
-  const rb=R*1.1, pt=t => { const a=-Math.PI/2+t*2*Math.PI; return [x+Math.cos(a)*rb, y+Math.sin(a)*rb]; };
-  const sat=pt(f), e=pt(Math.min(f,0.9999)), gross=f>0.5?1:0;
-  const bog=f>0 ? (f>=1 ? 'M'+(x)+','+(y-rb)+'A'+rb+','+rb+' 0 1 1 '+(x-0.01)+','+(y-rb) : 'M'+x+','+(y-rb)+'A'+rb+','+rb+' 0 '+gross+' 1 '+e[0].toFixed(1)+','+e[1].toFixed(1)) : '';
+  // Umlaufbahn wie im ersten Orbit-Entwurf: geneigte Ellipse (gestrichelt), Fortschritt als leuchtender Bogen darauf, Satellit am Ende
+  const rx=R*1.32, ry=R*0.5, rot=-18, n=64, cr=Math.cos(rot*Math.PI/180), sr=Math.sin(rot*Math.PI/180);
+  const pt=t => { const a=-Math.PI/2+t*2*Math.PI, ex=Math.cos(a)*rx, ey=Math.sin(a)*ry; return [x+ex*cr-ey*sr, y+ex*sr+ey*cr]; };
+  let bahn="", bog="";
+  for(let k=0;k<=n;k++){ const q=pt(k/n); bahn+=(k?"L":"M")+q[0].toFixed(1)+","+q[1].toFixed(1); }
+  if(f>0){ const m=Math.max(2,Math.round(n*f)); for(let k=0;k<=m;k++){ const q=pt(k/m*f); bog+=(k?"L":"M")+q[0].toFixed(1)+","+q[1].toFixed(1); } }
+  const sat=pt(f);
   let s='<radialGradient id="ok'+i+'"><stop offset="0" style="stop-color:#fff;stop-opacity:.9"/><stop offset=".18" style="stop-color:var(--c);stop-opacity:.7"/><stop offset=".55" style="stop-color:var(--c);stop-opacity:.14"/><stop offset="1" style="stop-color:var(--c);stop-opacity:0"/></radialGradient>';
   s+='<circle class="oglow" cx="'+x+'" cy="'+y+'" r="'+(R*1.1)+'"/>';
   s+='<circle class="ohalo" cx="'+x+'" cy="'+y+'" r="'+(R*0.75)+'" fill="url(#ok'+i+')"/>';
+  s+='<path class="obahn" d="'+bahn+'"/>';
   s+=g;
-  s+='<circle class="obahn" cx="'+x+'" cy="'+y+'" r="'+rb+'"/>';
   if(bog) s+='<path class="obogw" d="'+bog+'"/><path class="obog" d="'+bog+'"/>';
   s+='<circle class="okern" cx="'+x+'" cy="'+y+'" r="'+(R*0.26)+'"/>';
   if(f>0) s+='<circle class="osatw" cx="'+sat[0].toFixed(1)+'" cy="'+sat[1].toFixed(1)+'" r="7"/>';
   s+='<circle class="osat" cx="'+sat[0].toFixed(1)+'" cy="'+sat[1].toFixed(1)+'" r="3"/>';
   s+='<circle class="hit" cx="'+x+'" cy="'+y+'" r="'+(R*1.3)+'"/>';
   const isz=16; s+='<use class="onic" href="#i-'+r.id+'" x="'+(x-isz/2)+'" y="'+(y-isz/2)+'" width="'+isz+'" height="'+isz+'"/>';
-  const ly=y+R*1.1+36, nr=String(i+1).padStart(2,"0");
+  const ly=y+R*0.95+24, nr=String(i+1).padStart(2,"0");
   s+='<text class="onr" x="'+x+'" y="'+(ly-16)+'">'+nr+'</text>';
   const zl=r.short||[r.name];
   zl.forEach((ln,k) => { s+='<text class="onm" x="'+x+'" y="'+(ly+k*17)+'">'+esc(ln)+'</text>'; });
@@ -304,7 +313,8 @@ function homeHtml(){
      '<li>'+ic('target')+'<span><b>Galaxie wählen</b>Jedes Fach ist eine Galaxie – die Reihenfolge bestimmst du.</span></li>'+
      '<li>'+ic('book')+'<span><b>Lernen und üben</b>Lernstoff lesen, Übungen mit Lösungen machen.</span></li>'+
      '<li>'+ic('star')+'<span><b>Quiz schaffen</b>Ab 80 % richtig ist ein Thema geschafft – deine Galaxie leuchtet ein Stück weiter auf.</span></li>'+
-     (DATA.some(r=>r.id==='lerntricks')?'<li>'+ic('lerntricks')+'<span><b>Lerntricks und Bewegung</b>In der Galaxie Lerntricks lernst du, wie Lernen leichter geht. Zwischendurch kommt eine kurze Bewegungspause.</span></li>':'')+'</ol>'+
+     (DATA.some(r=>r.id==='lerntricks')?'<li>'+ic('lerntricks')+'<span><b>Lerntricks und Bewegung</b>In der Galaxie Lerntricks lernst du, wie Lernen leichter geht. Zwischendurch kommt eine kurze Bewegungspause.</span></li>':'')+
+     '<li>'+ic('palette')+'<span><b>Thema wählen</b>Mit der Farbpalette oben wechselst du zwischen Bunt und Professionell. Dein Fortschritt bleibt gleich.</span></li></ol>'+
      '<button class="linkbtn" type="button" data-intro>'+ic('play')+'Einführung noch einmal ansehen</button>';
   h+=(window.FQ ? FQ.homeBox() : '')+
   '<h3>Deine Ränge</h3>'+
@@ -368,10 +378,11 @@ function quizHtml(){
   if(q.opts){
     h+='<div class="opts">';
     q.opts.forEach((o,k) => {
-      let cl="opt"; if(fb){ if(o.ok) cl+=" right"; else if(k===qz.given) cl+=" wrong"; }
-      h+='<button type="button" class="'+cl+'" data-opt="'+k+'"'+(fb?" disabled":"")+'>'+nb(esc(o.t))+'</button>';
+      let cl="opt"; if(fb){ if(o.ok) cl+=" right"; else if(k===qz.given) cl+=" wrong"; } else if(k===qz.sel) cl+=" sel";
+      h+='<button type="button" class="'+cl+'" data-opt="'+k+'"'+(fb?" disabled":' aria-pressed="'+(k===qz.sel)+'"')+'>'+nb(esc(o.t))+'</button>';
     });
     h+='</div>';
+    if(!fb) h+='<div class="nextrow pruefrow"><button type="button" class="go" data-pruef'+(qz.sel==null?" disabled":"")+'>'+ic('check-circle')+'Antwort prüfen</button><span class="muted small">'+(qz.sel==null?"Tippe auf eine Antwort.":"Du kannst noch wechseln.")+'</span></div>';
   } else {
     const cl = fb ? (qz.ok?"right":"wrong") : "";
     const im = q.dec || String(q.n).indexOf("-")===0 ? "text" : (STUFE.zahlTastatur||"text");
@@ -474,7 +485,8 @@ $("#panel").addEventListener("click", e => {
   const ln=t.closest("[data-lern]"); if(ln){ if(ln.dataset.r) state.region=ln.dataset.r; state.view="lern"; state.lernTb=ln.dataset.lern; state.quiz=null; setRoute(state.region); render(); $("#panel").scrollIntoView({block:"start"}); return; }
   const st=t.closest("[data-start]"); if(st){ startQuiz(state.region,st.dataset.start); return; }
   if(t.closest("[data-again]")){ startQuiz(state.quiz.rid,state.quiz.tid); return; }
-  const op=t.closest("[data-opt]"); if(op){ answer(Number(op.dataset.opt)); return; }
+  const op=t.closest("[data-opt]"); if(op){ waehle(Number(op.dataset.opt)); return; }
+  const pr=t.closest("[data-pruef]"); if(pr){ if(state.quiz && state.quiz.sel!=null) answer(state.quiz.sel); return; }
   if(t.closest("[data-check]")){ answer($("#ans").value); return; }
   if(t.closest("[data-next]")){ nextQ(); return; }
   const g=t.closest("[data-go]"); if(g) go(g.dataset.go,g.dataset.tb);

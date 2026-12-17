@@ -154,9 +154,13 @@
   function rangHtml(q) {
     if (!q.rangliste.length) return '<p class="muted">Noch hat niemand gespielt.</p>';
     var medaille = ['gold', 'silber', 'bronze'];
+    // Gleich viele richtig und gleiche Zeit (ganze Sekunden) = gleicher Platz, z. B. zweimal Platz 1
+    var sek = function (e) { return Math.round(e.ms / 1000); }, platz = [];
+    q.rangliste.forEach(function (e, k) { var v = q.rangliste[k - 1]; platz.push(k && v.richtig === e.richtig && sek(v) === sek(e) ? platz[k - 1] : k + 1); });
     return '<ol class="fqrang">' + q.rangliste.map(function (e, k) {
-      return '<li class="' + (e.ich ? 'ich ' : '') + (medaille[k] || '') + '"><span class="pl">' + (k + 1) + '</span>' + av(e.avatar, 36) + '<span class="nm">' + esc(e.name) + (e.ich ? ' <small>(du)</small>' : '') + '</span><span class="pt"><b>' + e.richtig + '</b>/' + e.n + '</span><span class="zt">' + ic('clock') + zeit(e.ms) + '</span></li>';
-    }).join('') + '</ol>';
+      var pl = platz[k];
+      return '<li class="' + (e.ich ? 'ich ' : '') + (medaille[pl - 1] || '') + '"><span class="pl">' + pl + '</span>' + av(e.avatar, 36) + '<span class="nm">' + esc(e.name) + (e.ich ? ' <small>(du)</small>' : '') + '</span><span class="pt"><b>' + e.richtig + '</b>/' + e.n + '</span><span class="zt">' + ic('clock') + zeit(e.ms) + '</span></li>';
+    }).join('') + '</ol>' + '<p class="muted small fqzeit">' + ic('clock') + 'Gleich viele richtig? Dann ist vorne, wer schneller war.</p>';
   }
   function teilenHtml(q) {
     var n = (q.eingeladen || []).length;
@@ -263,7 +267,7 @@
   }
   function spielen() {
     var q = fs.quiz;
-    state.quiz = { fq: q, rid: q.fach, tid: null, txt: '', qs: JSON.parse(JSON.stringify(q.fragen)), i: 0, score: 0, res: [], phase: 'ask', given: null, ok: null, t0: Date.now(), uebung: !!q.gespielt };
+    state.quiz = { fq: q, rid: q.fach, tid: null, txt: '', qs: JSON.parse(JSON.stringify(q.fragen)), i: 0, score: 0, res: [], phase: 'ask', given: null, ok: null, sel: null, t0: Date.now(), uebung: !!q.gespielt };
     state.view = 'quiz'; render(); $('#panel').scrollIntoView({ block: 'start' });
   }
   function senden(qz) {

@@ -239,3 +239,7 @@
 /* Themen-Knopf (themen.js): am Computer bleiben alle Knöpfe oben in einer Reihe */
 @media (min-width:641px){:root[data-look] .tbtns{flex-wrap:nowrap}}
 :root[data-look] .fqkid .fqrg svg{fill:var(--accent)}
+
+/* Profi: Umlaufbahn als geneigte, gestrichelte Ellipse (wie im ersten Orbit-Entwurf) */
+:root[data-look="orbit"] .node .obahn{stroke-dasharray:2 4;opacity:.5}
+:root[data-look="orbit"] .node:hover .obahn,:root[data-look="orbit"] .node.sel .obahn{stroke-dasharray:none;opacity:.6}
