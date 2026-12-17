@@ -1,6 +1,6 @@
 """Fotorealistische Shop-Bilder (Blender Cycles) für die Modellbausätze.
 
-  python3 3d-druck/src/shop_fotos.py sternfalke|doppeldecker [nur=1,2,3,4] [proben=128] [größe=1400]
+  python3 3d-druck/src/shop_fotos.py sternfalke|doppeldecker [nur=1,2,3,4] [proben=128] [größe=1400] [datei=foto]
 
 Braucht das Python-Modul bpy (pip install bpy). Szene: Holztisch, Fensterlicht, Tiefenschärfe,
 PLA-Material mit feinen Druckschichten. Bilder -> <bausatz-ordner>/<name>_foto-<n>.jpg
@@ -278,8 +278,11 @@ def shots(kit, only, size, samples):
     return out
 
 
+DATEI = "foto"          # Dateiname-Teil, z. B. "schachtel" für die Verpackungs-Bilder
+
+
 def render(sc, D, n):
-    path = D.OUT / f"{D.NAME}_foto-{n}.jpg"
+    path = D.OUT / f"{D.NAME}_{DATEI}-{n}.jpg"
     sc.render.filepath = str(path)
     bpy.ops.render.render(write_still=True)
     print("  ->", path.name, flush=True)
@@ -289,6 +292,8 @@ def main():
     kit = sys.argv[1] if len(sys.argv) > 1 else "sternfalke"
     opts = dict(a.split("=", 1) for a in sys.argv[2:])
     only = {int(x) for x in opts.get("nur", "1,2,3,4").split(",")}
+    global DATEI
+    DATEI = opts.get("datei", DATEI)
     shots(kit, only, int(opts.get("größe", 1400)), int(opts.get("proben", 128)))
 
 
