@@ -216,6 +216,11 @@ function orbitKnoten(r,i,x,y,R,c,f,full){
   s+='<circle class="ohalo" cx="'+x+'" cy="'+y+'" r="'+(R*0.75)+'" fill="url(#ok'+i+')"/>';
   s+=g;
   s+='<circle class="obahn" cx="'+x+'" cy="'+y+'" r="'+rb+'"/>';
+  // Zweite, schräge Umlaufbahn mit kreisendem Mond (nur Schmuck, Fortschritt zeigt der Satellit oben)
+  const ro=rb*1.32, ry=ro*0.36, tilt=-24+(i%3)*14, md=18+i%5*4, rev=i%2?0:1;
+  const ell='M'+(-ro).toFixed(1)+',0A'+ro.toFixed(1)+','+ry.toFixed(1)+' 0 1 '+rev+' '+ro.toFixed(1)+',0A'+ro.toFixed(1)+','+ry.toFixed(1)+' 0 1 '+rev+' '+(-ro).toFixed(1)+',0Z';
+  s+='<g class="oorbit" transform="translate('+x+' '+y+') rotate('+tilt+')"><path class="obahn2" d="'+ell+'"/>'+
+     '<circle class="omond" r="2.6"'+(reduceMotion()?' cx="'+ro.toFixed(1)+'"':'')+'>'+(reduceMotion()?'':'<animateMotion dur="'+md+'s" repeatCount="indefinite" path="'+ell+'"/>')+'</circle></g>';
   if(bog) s+='<path class="obogw" d="'+bog+'"/><path class="obog" d="'+bog+'"/>';
   s+='<circle class="okern" cx="'+x+'" cy="'+y+'" r="'+(R*0.26)+'"/>';
   if(f>0) s+='<circle class="osatw" cx="'+sat[0].toFixed(1)+'" cy="'+sat[1].toFixed(1)+'" r="7"/>';

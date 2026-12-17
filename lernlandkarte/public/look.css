@@ -239,3 +239,9 @@
 /* Themen-Knopf (themen.js): am Computer bleiben alle Knöpfe oben in einer Reihe */
 @media (min-width:641px){:root[data-look] .tbtns{flex-wrap:nowrap}}
 :root[data-look] .fqkid .fqrg svg{fill:var(--accent)}
+
+/* Profi: schräge zweite Umlaufbahn mit kreisendem Mond (app.js orbitKnoten) */
+.node .oorbit{pointer-events:none}
+.node .obahn2{fill:none;stroke:var(--c);stroke-width:1;opacity:.32}
+.node .omond{fill:var(--ink)}
+:root[data-theme="light"] .node .omond{fill:var(--c)}
