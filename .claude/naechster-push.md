@@ -244,3 +244,5 @@ in main gemergt – **ein** Deploy statt vieler.
       Bei neuen Quizzen QUIZ_ANZAHL nachziehen (Zahlen = quizTotals() der App je Stufe).
 - [ ] **Bestenliste Freundschaftsquiz: Zeit auch am Handy** (17.12., Matthias): Bei Gleichstand entscheidet die Zeit; die Zeit war am Handy
       (unter 420 px) ausgeblendet. Jetzt unter dem Namen, dazu Hinweis „Gleich viele richtig? Dann ist vorne, wer schneller war.“
+- [ ] **Gleicher Platz bei Gleichstand** (17.12., Matthias): gleich viele richtig UND gleiche Zeit (ganze Sekunden, wie angezeigt) = gleicher Platz
+      (z. B. zweimal 1., danach 3.). Server fqPlatz() für „Du bist auf Platz …“, App rangHtml() für die Bestenliste.

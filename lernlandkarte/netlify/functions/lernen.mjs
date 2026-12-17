@@ -243,13 +243,16 @@ async function fqMerk(id, code) {
   await store().setJSON(fqListKey(id), rec);
 }
 function fqAbgelaufen(q) { return Date.now() - Date.parse(q.createdAt) > FQ_TAGE * 864e5; }
+/* Reihenfolge: mehr richtig, dann schneller (auf ganze Sekunden, wie angezeigt). Gleich viele richtig und gleiche Zeit = gleicher Platz. */
+const fqSek = (e) => Math.round(e.ms / 1000);
 function fqRangliste(q) {
-  return [...q.erg].sort((a, b) => b.richtig - a.richtig || a.ms - b.ms || a.at.localeCompare(b.at));
+  return [...q.erg].sort((a, b) => b.richtig - a.richtig || fqSek(a) - fqSek(b) || a.at.localeCompare(b.at));
 }
+function fqPlatz(q, e) { return 1 + q.erg.filter((x) => x.richtig > e.richtig || (x.richtig === e.richtig && fqSek(x) < fqSek(e))).length; }
 function fqKurz(q, p) {
   const r = fqRangliste(q), mein = q.erg.find((e) => e.id === p.id);
   return { code: q.code, titel: q.titel, stufe: q.stufe, fach: q.fach, n: q.fragen.length, von: q.von, createdAt: q.createdAt,
-    mitspieler: q.erg.length, gespielt: !!mein, platz: mein ? r.indexOf(mein) + 1 : null, fuehrend: r[0] ? { name: r[0].name, richtig: r[0].richtig } : null,
+    mitspieler: q.erg.length, gespielt: !!mein, platz: mein ? fqPlatz(q, mein) : null, fuehrend: r[0] ? { name: r[0].name, richtig: r[0].richtig } : null,
     eingeladenVon: (!mein && (q.eingeladen || []).find((e) => e.id === p.id)?.von) || null };
 }
 
