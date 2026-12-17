@@ -54,7 +54,7 @@ const ID = /^[a-z0-9-]{2,40}$/;
 const STUFEN = [1, 2, 3, 4, 5, 6, 7, 8];                      // Schulstufen mit fertigen Inhalten (siehe public/lernen/stufen/stufen.js)
 const RAENGE = ["funke", "flamme", "stern", "komet", "sonne", "galaxie"];
 const FIGUREN = ["eule", "drache", "fuchs", "katze", "einhorn", "hase", "stern", "feuervogel", "loewe", "pinguin"];
-const FARBEN = ["violett", "blau", "tuerkis", "gruen", "gold", "orange", "rot", "rosa"];
+const FARBEN = ["violett", "blau", "tuerkis", "gruen", "gold", "orange", "rot", "rosa", "schwarz"];
 const PROFILE_KEY = "profile.json";
 const ALTE_SEITE = "https://printerbrothers.netlify.app";      // bisherige Adresse (Umzug der Daten)
 

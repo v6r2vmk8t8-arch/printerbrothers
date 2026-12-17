@@ -9,9 +9,10 @@
   'use strict';
   var FARBEN = {
     violett: '#8B5CF6', blau: '#3B82F6', tuerkis: '#14B8A6', gruen: '#22C55E',
-    gold: '#EAB308', orange: '#F97316', rot: '#EF4444', rosa: '#EC4899'
+    gold: '#EAB308', orange: '#F97316', rot: '#EF4444', rosa: '#EC4899',
+    schwarz: '#33313F'   /* dunkles Anthrazit statt reinem Schwarz, damit Figur und Hintergrund getrennt bleiben */
   };
-  var FARB_NAMEN = { violett: 'Violett', blau: 'Blau', tuerkis: 'Türkis', gruen: 'Grün', gold: 'Gold', orange: 'Orange', rot: 'Rot', rosa: 'Rosa' };
+  var FARB_NAMEN = { violett: 'Violett', blau: 'Blau', tuerkis: 'Türkis', gruen: 'Grün', gold: 'Gold', orange: 'Orange', rot: 'Rot', rosa: 'Rosa', schwarz: 'Schwarz' };
 
   function hex(c) { c = c.replace('#', ''); return [0, 2, 4].map(function (i) { return parseInt(c.substr(i, 2), 16); }); }
   function mix(a, b, t) {
@@ -376,6 +377,7 @@
   function profi(figur, farbe, size) {
     var f = PROFI[figur] || PROFI.eule, c = FARBEN[farbe] || FARBEN.violett;
     var l = mix(c, '#ffffff', 0.5), d = mix(c, '#000000', 0.35), id = 'av' + (++uid);
+    var ring = farbe === 'schwarz' ? l : c;   // bei Schwarz wäre der Ring auf dem dunklen Grund unsichtbar
     return '<svg' + attr(figur, farbe, 'profi', f.name, size) + '>' +
       '<defs><radialGradient id="' + id + 'b" cx="50%" cy="35%" r="75%"><stop offset="0" stop-color="' + mix(c, '#0B0C0F', 0.72) + '"/><stop offset="1" stop-color="#0B0C0F"/></radialGradient>' +
       '<clipPath id="' + id + 'c"><circle cx="50" cy="50" r="50"/></clipPath></defs>' +
@@ -384,8 +386,8 @@
       '<path d="M0 50 H100 M50 0 V100" stroke="#fff" stroke-opacity=".05" stroke-width=".6"/>' +
       f.svg(c, l, d) + '</g>' +
       /* Umlaufbahn mit Satellit (wie die Galaxien im Thema) */
-      '<circle cx="50" cy="50" r="48.5" fill="none" stroke="' + c + '" stroke-opacity=".35" stroke-width="1.5"/>' +
-      '<circle cx="84.3" cy="15.7" r="3" fill="' + c + '"/><circle cx="84.3" cy="15.7" r="1.2" fill="#fff"/></svg>';
+      '<circle cx="50" cy="50" r="48.5" fill="none" stroke="' + ring + '" stroke-opacity=".35" stroke-width="1.5"/>' +
+      '<circle cx="84.3" cy="15.7" r="3" fill="' + ring + '"/><circle cx="84.3" cy="15.7" r="1.2" fill="#fff"/></svg>';
   }
   function avatar(figur, farbe, size, stil) {
     figur = FIG[figur] ? figur : 'eule'; farbe = FARBEN[farbe] ? farbe : 'violett';

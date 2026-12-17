@@ -232,3 +232,7 @@ in main gemergt – **ein** Deploy statt vieler.
       - Themen-Fenster zeigt Vorschaubilder der Startseite mit Galaxien statt Avatar (`public/themen/<thema>-hell|dunkel.webp`).
       - Farbleiste oben an der Karte (v. a. Freundschaftsquiz) steht an den runden Ecken nicht mehr über.
       - Handy (Bunt): Freundschaftsquiz-Knopf eigene Zeile, damit die 4 runden Knöpfe nicht über den Rand laufen.
+
+## Nächster Sammel-Push (nach PR #29, live 17.12.)
+- [ ] **Avatar-Farbe Schwarz** (Wunsch Matthias 17.12.): 9. Farbe „Schwarz“ (dunkles Anthrazit #33313F, damit die Figur
+      sich vom Hintergrund abhebt) in avatare.js und FARBEN in netlify/functions/lernen.mjs; im Profi-Thema Ring/Satellit hell.
