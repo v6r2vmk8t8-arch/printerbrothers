@@ -252,3 +252,7 @@ in main gemergt – **ein** Deploy statt vieler.
 - [ ] **Antwort erst bestätigen** (17.12., Matthias): In allen Quizzen (Lern- und Freundschaftsquiz) wählt ein Tipp auf eine Antwort
       sie nur aus (umrandet, wechselbar), erst „Antwort prüfen“ wertet. app.js waehle(), qz.sel, data-pruef; Stil .opt.sel in index.html.
       Zahl-Fragen hatten schon den Knopf „Prüfen“.
+
+## Nächster Sammel-Push (nach PR #30, live 17.12.)
+- [ ] **Vorstellseite: Bild vom Thema „Professionell“** (17.12., Matthias): Eltern sollen sehen, dass es beide Themen gibt
+      (Bunt und Professionell). Screenshot(s) in /vorstellen/ ergänzen, hell und dunkel prüfen.
