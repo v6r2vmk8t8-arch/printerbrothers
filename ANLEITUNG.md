@@ -122,6 +122,7 @@ speichert das Kind nur die eigene Karte. Fortschritt liegt auf dem Server (Netli
 - **Handy-Ansicht:** Die Kopfzeile stapelt sich unter 640 px Breite (Rang, Fortschritt, Knöpfe und Suche linksbündig über die volle Breite, Titel passt sich der Breite an). Die Regeln stehen in `index.html` im Block `@media (max-width:640px)`.
 - **Profi-Aufgaben:** `stufen/<nr>/profi.js` hängt schwierigere Übungen an jedes Thema an und mischt
   schwerere Mathe-Quizfragen in die Quizze.
+- **Quiz-Antworten:** Antippen wählt eine Antwort nur aus (man kann noch wechseln), erst der Knopf „Antwort prüfen“ wertet sie – gegen versehentliches Tippen.
 - **Lernstoff:** Bei jedem Thema gibt es neben „Quiz starten“ den Knopf „Lernstoff“ mit einer
   kompakten Erklärung (Merksätze, Schritt-für-Schritt, Beispiele). Die Suche findet auch Wörter im
   Lernstoff (z. B. „kgV“). Texte bearbeiten: `lernlandkarte/public/stufen/<nr>/lernstoff*.js`.

@@ -249,3 +249,6 @@ in main gemergt – **ein** Deploy statt vieler.
 - [ ] **Anleitung: Thema wechseln** (17.12., Matthias): Einführung (intro.js) mit neuem Schritt 6 „Dein Thema, Ton und Licht“
       (Lautsprecher, Farbpalette = Thema, Sonne/Mond), „So funktioniert’s“ mit Punkt „Thema wählen“, ANLEITUNG.md angepasst.
       Neue Icons palette/lautsprecher/helldunkel in kit/lernkit.js. Am kleinen Handy Punkte der Einführung in eigener Zeile.
+- [ ] **Antwort erst bestätigen** (17.12., Matthias): In allen Quizzen (Lern- und Freundschaftsquiz) wählt ein Tipp auf eine Antwort
+      sie nur aus (umrandet, wechselbar), erst „Antwort prüfen“ wertet. app.js waehle(), qz.sel, data-pruef; Stil .opt.sel in index.html.
+      Zahl-Fragen hatten schon den Knopf „Prüfen“.

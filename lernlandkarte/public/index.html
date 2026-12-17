@@ -220,6 +220,10 @@ details.tb summary .n{font:600 .82rem var(--body);color:var(--muted);font-varian
 .opt{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:rgb(var(--deep) / .4);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px;cursor:pointer;transition:border-color .15s,transform .12s,background .2s}
 .opt:hover:not(:disabled){border-color:var(--c);transform:translateX(3px)}
 .opt:disabled{cursor:default}
+.opt.sel,.opt.sel:hover:not(:disabled){border-color:var(--c,var(--accent));background:color-mix(in oklab,var(--c,var(--accent)) 24%,var(--surface));box-shadow:0 0 0 2px var(--c,var(--accent));font-weight:700;transform:none}
+.panel.fqmode .opt.sel{border-color:var(--fq);background:color-mix(in oklab,var(--fq) 22%,var(--surface));box-shadow:0 0 0 2px var(--fq)}
+.pruefrow{align-items:center}
+.pruefrow .go{flex:0 0 auto}
 .opt.right{border-color:var(--ok);background:color-mix(in oklab,var(--ok) 16%,var(--surface));animation:pop .4s ease}
 .opt.wrong{border-color:var(--bad);background:color-mix(in oklab,var(--bad) 14%,var(--surface));animation:shake .35s ease}
 @keyframes pop{40%{transform:scale(1.03)}}

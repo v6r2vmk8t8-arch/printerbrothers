@@ -267,7 +267,7 @@
   }
   function spielen() {
     var q = fs.quiz;
-    state.quiz = { fq: q, rid: q.fach, tid: null, txt: '', qs: JSON.parse(JSON.stringify(q.fragen)), i: 0, score: 0, res: [], phase: 'ask', given: null, ok: null, t0: Date.now(), uebung: !!q.gespielt };
+    state.quiz = { fq: q, rid: q.fach, tid: null, txt: '', qs: JSON.parse(JSON.stringify(q.fragen)), i: 0, score: 0, res: [], phase: 'ask', given: null, ok: null, sel: null, t0: Date.now(), uebung: !!q.gespielt };
     state.view = 'quiz'; render(); $('#panel').scrollIntoView({ block: 'start' });
   }
   function senden(qz) {

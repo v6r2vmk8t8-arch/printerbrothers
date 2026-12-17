@@ -122,7 +122,7 @@ function startQuiz(rid,tid){
   if(b.sets){ const s=pick(b.sets); txt=s.txt; qs=shuf(s.qs).slice(0,n); }
   else qs=ziehe(b.pool, n);
   if(b.sets) qs=qs.map(mat);
-  state.quiz = { rid:rid, tid:tid, txt:txt, qs:qs, i:0, score:0, res:[], phase:"ask", given:null, ok:null };
+  state.quiz = { rid:rid, tid:tid, txt:txt, qs:qs, i:0, score:0, res:[], phase:"ask", given:null, ok:null, sel:null };
   state.view = "quiz"; state.region = rid;
   render(); $("#panel").scrollIntoView({block:"start"});
 }
@@ -138,8 +138,14 @@ function answer(val){
   if(ok) sparkle($("#panel .opt.right") || $("#ans"), 14, false);
   if(window.LK_TON) LK_TON.signal(ok?"richtig":"falsch");
 }
+function waehle(k){
+  const qz=state.quiz; if(!qz || qz.phase!=="ask") return;
+  qz.sel=k;
+  document.querySelectorAll("#panel .opt").forEach(b => { const on=Number(b.dataset.opt)===k; b.classList.toggle("sel",on); b.setAttribute("aria-pressed",on?"true":"false"); });
+  const pb=$("#panel [data-pruef]"); if(pb){ pb.disabled=false; const hn=pb.nextElementSibling; if(hn) hn.textContent="Du kannst noch wechseln."; }
+}
 function nextQ(){
-  const qz=state.quiz; qz.i++; qz.phase="ask"; qz.given=null; qz.ok=null;
+  const qz=state.quiz; qz.i++; qz.phase="ask"; qz.given=null; qz.ok=null; qz.sel=null;
   if(qz.i>=qz.qs.length){ finishQuiz(); }
   drawPanel(qz.i>=qz.qs.length); focusPrimary();
 }
@@ -372,10 +378,11 @@ function quizHtml(){
   if(q.opts){
     h+='<div class="opts">';
     q.opts.forEach((o,k) => {
-      let cl="opt"; if(fb){ if(o.ok) cl+=" right"; else if(k===qz.given) cl+=" wrong"; }
-      h+='<button type="button" class="'+cl+'" data-opt="'+k+'"'+(fb?" disabled":"")+'>'+nb(esc(o.t))+'</button>';
+      let cl="opt"; if(fb){ if(o.ok) cl+=" right"; else if(k===qz.given) cl+=" wrong"; } else if(k===qz.sel) cl+=" sel";
+      h+='<button type="button" class="'+cl+'" data-opt="'+k+'"'+(fb?" disabled":' aria-pressed="'+(k===qz.sel)+'"')+'>'+nb(esc(o.t))+'</button>';
     });
     h+='</div>';
+    if(!fb) h+='<div class="nextrow pruefrow"><button type="button" class="go" data-pruef'+(qz.sel==null?" disabled":"")+'>'+ic('check-circle')+'Antwort prüfen</button><span class="muted small">'+(qz.sel==null?"Tippe auf eine Antwort.":"Du kannst noch wechseln.")+'</span></div>';
   } else {
     const cl = fb ? (qz.ok?"right":"wrong") : "";
     const im = q.dec || String(q.n).indexOf("-")===0 ? "text" : (STUFE.zahlTastatur||"text");
@@ -478,7 +485,8 @@ $("#panel").addEventListener("click", e => {
   const ln=t.closest("[data-lern]"); if(ln){ if(ln.dataset.r) state.region=ln.dataset.r; state.view="lern"; state.lernTb=ln.dataset.lern; state.quiz=null; setRoute(state.region); render(); $("#panel").scrollIntoView({block:"start"}); return; }
   const st=t.closest("[data-start]"); if(st){ startQuiz(state.region,st.dataset.start); return; }
   if(t.closest("[data-again]")){ startQuiz(state.quiz.rid,state.quiz.tid); return; }
-  const op=t.closest("[data-opt]"); if(op){ answer(Number(op.dataset.opt)); return; }
+  const op=t.closest("[data-opt]"); if(op){ waehle(Number(op.dataset.opt)); return; }
+  const pr=t.closest("[data-pruef]"); if(pr){ if(state.quiz && state.quiz.sel!=null) answer(state.quiz.sel); return; }
   if(t.closest("[data-check]")){ answer($("#ans").value); return; }
   if(t.closest("[data-next]")){ nextQ(); return; }
   const g=t.closest("[data-go]"); if(g) go(g.dataset.go,g.dataset.tb);
