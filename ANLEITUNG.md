@@ -80,7 +80,7 @@ kommen aus diesem Repo:
 - Printer Brothers liefert nur noch `GET /api/lernen/export` (mit Shop-Admin-Passwort) für diesen Umzug.
 
 **Für neue Kinder:**
-- Beim ersten Öffnen zeigt die Karte eine **Einführung in 6 Schritten** (Datei `lernlandkarte/public/intro.js`).
+- Beim ersten Öffnen zeigt die Karte eine **Einführung in 7 Schritten** (letzter Schritt: Ton, Thema wählen, Hell/Dunkel) (Datei `lernlandkarte/public/intro.js`).
   Sie wird im Gerät gemerkt; der Knopf **?** oben rechts zeigt sie jederzeit wieder.
 - Die Startseite zeigt **„Als Nächstes“** (angefangenes Fach zuerst, sonst das erste offene Thema), den Knopf **„Bewegungspause“** und „So funktioniert’s“.
 - Das **Freundschaftsquiz** hat ein eigenes Farbschema (Rosa→Orange, Variablen `--fq`, `--fq-2`, `--fq-ink` in `index.html`),

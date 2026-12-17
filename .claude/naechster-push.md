@@ -246,3 +246,6 @@ in main gemergt – **ein** Deploy statt vieler.
       (unter 420 px) ausgeblendet. Jetzt unter dem Namen, dazu Hinweis „Gleich viele richtig? Dann ist vorne, wer schneller war.“
 - [ ] **Gleicher Platz bei Gleichstand** (17.12., Matthias): gleich viele richtig UND gleiche Zeit (ganze Sekunden, wie angezeigt) = gleicher Platz
       (z. B. zweimal 1., danach 3.). Server fqPlatz() für „Du bist auf Platz …“, App rangHtml() für die Bestenliste.
+- [ ] **Anleitung: Thema wechseln** (17.12., Matthias): Einführung (intro.js) mit neuem Schritt 6 „Dein Thema, Ton und Licht“
+      (Lautsprecher, Farbpalette = Thema, Sonne/Mond), „So funktioniert’s“ mit Punkt „Thema wählen“, ANLEITUNG.md angepasst.
+      Neue Icons palette/lautsprecher/helldunkel in kit/lernkit.js. Am kleinen Handy Punkte der Einführung in eigener Zeile.
