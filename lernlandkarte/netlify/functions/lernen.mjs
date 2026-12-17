@@ -53,6 +53,18 @@ const KEY = /^[a-z]\.[A-Za-z0-9._-]{1,80}$/;
 const ID = /^[a-z0-9-]{2,40}$/;
 const STUFEN = [1, 2, 3, 4, 5, 6, 7, 8];                      // Schulstufen mit fertigen Inhalten (siehe public/lernen/stufen/stufen.js)
 const RAENGE = ["funke", "flamme", "stern", "komet", "sonne", "galaxie"];
+const RANG_AB = [0, 0.15, 0.35, 0.6, 0.85, 1];   // wie RAENGE in public/app.js
+/* Anzahl der Quizze je Schulstufe (wie quizTotals() in der App, Stand 17.12.2026).
+   Nur für Kinder, deren App den Rang noch nicht mitgeschickt hat. Bei neuen Themen/Quizzen hier nachziehen. */
+const QUIZ_ANZAHL = { 1: 18, 2: 19, 3: 21, 4: 19, 5: 29, 6: 42, 7: 36, 8: 40 };
+function rangAusDaten(data, stufe) {
+  const t = QUIZ_ANZAHL[stufe]; if (!t) return null;
+  let d = 0;
+  for (const [k, v] of Object.entries(data || {})) if (k.startsWith("q.") && v?.passed) d++;
+  d = Math.min(d, t);
+  let i = 0; RANG_AB.forEach((min, k) => { if (d / t >= min && (min < 1 || d === t)) i = k; });
+  return RAENGE[i];
+}
 const FIGUREN = ["eule", "drache", "fuchs", "katze", "einhorn", "hase", "stern", "feuervogel", "loewe", "pinguin"];
 const FARBEN = ["violett", "blau", "tuerkis", "gruen", "gold", "orange", "rot", "rosa", "schwarz"];
 const PROFILE_KEY = "profile.json";
@@ -157,7 +169,9 @@ async function wechsleStufe(p, neu) {
 /* Alle anderen aktiven Kinder zum Einladen, mit ihrem aktuellen Rang (null = noch unbekannt) */
 async function andereKinder(list, p) {
   const andere = list.filter((x) => x.aktiv && x.id !== p.id).sort((a, b) => a.name.localeCompare(b.name, "de"));
-  const raenge = await Promise.all(andere.map((x) => store().get("p/" + x.id + ".json", { type: "json" }).then((r) => r ? (r.rang || null) : "funke", () => null)));
+  // Rang: wie ihn die App zuletzt geschickt hat; sonst aus dem gespeicherten Fortschritt geschätzt; ohne Fortschritt „Funke“
+  const raenge = await Promise.all(andere.map((x) => store().get("p/" + x.id + ".json", { type: "json" })
+    .then((r) => r ? (r.rang || rangAusDaten(r.data, x.stufe)) : "funke", () => null)));
   return andere.map((x, i) => ({ ...pub(x), rang: raenge[i] }));
 }
 

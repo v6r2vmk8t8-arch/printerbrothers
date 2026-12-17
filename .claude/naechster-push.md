@@ -238,3 +238,7 @@ in main gemergt – **ein** Deploy statt vieler.
       sich vom Hintergrund abhebt) in avatare.js und FARBEN in netlify/functions/lernen.mjs; im Profi-Thema Ring/Satellit hell.
 - [ ] **Profi-Thema: schräge Umlaufbahnen wie im 1. Orbit-Entwurf** (Wahl Matthias 17.12.): Fortschritt wieder als geneigte,
       gestrichelte Ellipse um die Galaxie mit leuchtendem Bogen und Satellit (statt Kreis), app.js orbitKnoten, look.css.
+- [ ] **Rang beim Einladen bei allen Kindern** (17.12., Matthias: „Warum steht nicht bei allen der Rang da?“): Kinder, die die App seit
+      PR #29 noch nicht geöffnet haben, hatten keinen Rang. Jetzt schätzt der Server ihn aus dem gespeicherten Fortschritt
+      (geschaffte Quizze / QUIZ_ANZAHL je Stufe in lernen.mjs). „Funke“ bei den anderen war richtig (noch kein Fortschritt gespeichert).
+      Bei neuen Quizzen QUIZ_ANZAHL nachziehen (Zahlen = quizTotals() der App je Stufe).
