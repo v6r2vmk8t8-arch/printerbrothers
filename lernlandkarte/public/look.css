@@ -238,3 +238,6 @@
   :root:not([data-look]) .tbtns{flex-wrap:wrap}
   :root:not([data-look]) #fqTop{flex:1 1 100%}
 }
+
+/* Themen-Knopf (themen.js): am Computer bleiben alle Knöpfe oben in einer Reihe */
+@media (min-width:641px){:root[data-look] .tbtns{flex-wrap:nowrap}}

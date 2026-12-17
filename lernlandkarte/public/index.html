@@ -7,7 +7,8 @@
 <meta name="referrer" content="no-referrer">
 <title>Lernlandkarte</title>
 <meta name="theme-color" content="#0B0A22">
-<script>try{var t=localStorage.getItem('lernkarte-thema');if(t==='light'||t==='dark'){document.documentElement.dataset.theme=t;if(t==='light')document.querySelector('meta[name=theme-color]').content='#F6F0E1';}}catch(e){}</script>
+<script>/* Hell/Dunkel und Thema (Bunt / Professionell) vor dem ersten Bild setzen, siehe themen.js */
+try{var d=document.documentElement,m=document.querySelector('meta[name=theme-color]'),t=localStorage.getItem('lernkarte-thema'),l=localStorage.getItem('lernkarte-look');if(t==='light'||t==='dark')d.dataset.theme=t;var p=l==='profi';if(p){d.dataset.look='orbit';var k=document.createElement('link');k.rel='stylesheet';k.id='schriftProfi';k.href='https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap';document.head.appendChild(k);}m.content=d.dataset.theme==='light'?(p?'#F3F3F0':'#F6F0E1'):(p?'#07080B':'#0B0A22');}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Lernkarte">
@@ -287,7 +288,7 @@ details.tb summary .n{font:600 .82rem var(--body);color:var(--muted);font-varian
 .rund svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #fqTop{color:var(--fq-ink);font-weight:700;border:0;background:linear-gradient(120deg,var(--fq),var(--fq-2));box-shadow:0 6px 22px color-mix(in oklab,var(--fq) 40%,transparent)}
 #fqTop:hover{filter:brightness(1.07)}
-#themeBtn{padding:8px}
+#themeBtn,#lookBtn{padding:8px}
 #themeBtn .mond{display:none}
 :root[data-theme="light"] #themeBtn .mond{display:block}
 :root[data-theme="light"] #themeBtn .sonne{display:none}
@@ -472,6 +473,7 @@ details.tb summary .n{font:600 .82rem var(--body);color:var(--muted);font-varian
   <input type="hidden" name="form-name" value="ideen"><input name="idee"><input name="kontakt"><input name="von"><input name="bot-feld">
 </form>
 <script src="avatare.js"></script>
+<script src="themen.js"></script>
 <script src="stufen/stufen.js"></script>
 <script src="anfrage.js"></script>
 <script src="start.js"></script>

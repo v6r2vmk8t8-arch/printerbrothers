@@ -1,5 +1,9 @@
-/* Lernlandkarte – gezeichnete Avatare (keine Fotos). 10 Tiere, seit 16.12. etwas detaillierter (Iris, Glanz, Fell/Federn).
-   LERN_AVATAR(figur, farbe, größe) → SVG-Text. Figuren und Farben siehe LERN_FIGUREN / LERN_FARBEN.
+/* Lernlandkarte – gezeichnete Avatare (keine Fotos). 10 Figuren × 8 Farben, je Thema ein eigener Zeichenstil:
+     „Bunt“ (Zauber-Stil): weiche, freundliche Tiere mit großen Augen, Glanz und dunklem Sticker-Rand.
+     „Professionell“ (Orbit, <html data-look="orbit">): flache, kantige Figuren aus wenigen Flächen.
+   Die gespeicherte Figur (z. B. „loewe“) bleibt gleich, nur die Zeichnung wechselt mit dem Thema.
+   LERN_AVATAR(figur, farbe, größe, stil) → SVG-Text (stil: 'bunt' | 'profi', sonst das aktuelle Thema).
+   LERN_AVATARE_NEU() zeichnet alle Avatare auf der Seite im aktuellen Thema neu.
    Wird von der Lern-App und vom Admin-Bereich verwendet. */
 (function () {
   'use strict';
@@ -55,21 +59,24 @@
         '<path d="M42 90 l2 -4 l2 4 M54 90 l2 -4 l2 4" fill="none" stroke="' + GOLD_D + '" stroke-width="2" stroke-linecap="round"/>';
     } },
     drache: { name: 'Drache', svg: function (c, l, d) {
-      return '<path d="M24 70 Q8 56 14 40 Q22 52 32 56 Z M76 70 Q92 56 86 40 Q78 52 68 56 Z" fill="' + d + '"/>' +
-        '<path d="M37 26 L33 12 L44 24 Z M63 26 L67 12 L56 24 Z" fill="' + GOLD + '"/>' +
-        '<ellipse cx="50" cy="84" rx="22" ry="14" fill="' + c + '"/>' +
-        '<ellipse cx="50" cy="88" rx="12" ry="9" fill="' + l + '"/>' +
-        '<path d="M50 16 l4 8 l-8 0 Z" fill="' + d + '"/>' +
-        '<ellipse cx="50" cy="48" rx="24" ry="23" fill="' + c + '"/>' +
-        '<ellipse cx="50" cy="62" rx="16" ry="11" fill="' + l + '"/>' +
-        '<circle cx="45" cy="60" r="1.6" fill="' + d + '"/><circle cx="55" cy="60" r="1.6" fill="' + d + '"/>' +
-        '<path d="M42 82 h16 M43 87 h14 M45 92 h10" stroke="' + c + '" stroke-width="1.3" stroke-linecap="round" opacity=".6"/>' +
-        '<path d="M30 36 q3 -3 6 0 M64 36 q3 -3 6 0 M28 46 q3 -3 6 0 M66 46 q3 -3 6 0" fill="none" stroke="' + d + '" stroke-width="1.4" stroke-linecap="round"/>' +
-        '<path d="M20 44 l4 -3 l1 5 M80 44 l-4 -3 l-1 5" fill="none" stroke="' + l + '" stroke-width="1.2" stroke-linecap="round" opacity=".7"/>' +
-        glanz(50, 48, 24, 23) + schatten(50, 48, 24, 23) +
+      return '<path d="M27 66 Q5 60 7 32 Q15 43 22 41 Q17 52 31 57 Z M73 66 Q95 60 93 32 Q85 43 78 41 Q83 52 69 57 Z" fill="' + d + '"/>' +
+        '<path d="M10 38 Q16 52 28 60 M14 36 Q20 46 24 50 M90 38 Q84 52 72 60 M86 36 Q80 46 76 50" fill="none" stroke="' + l + '" stroke-width="1.2" stroke-linecap="round" opacity=".6"/>' +
+        '<ellipse cx="50" cy="94" rx="26" ry="18" fill="' + c + '"/>' +
+        '<ellipse cx="50" cy="97" rx="13" ry="14" fill="' + l + '"/>' +
+        '<path d="M42 88 h16 M41 93 h18 M41 98 h18" stroke="' + c + '" stroke-width="1.4" stroke-linecap="round" opacity=".55"/>' +
+        '<path d="M37 31 Q27 22 29 7 Q36 18 43 27 Z M63 31 Q73 22 71 7 Q64 18 57 27 Z" fill="' + GOLD + '"/>' +
+        '<path d="M31 14 l4 1 M32 19 l5 0 M69 14 l-4 1 M68 19 l-5 0" stroke="' + GOLD_D + '" stroke-width="1.2" stroke-linecap="round"/>' +
+        '<path d="M43 28 L46.5 17 L50 26 L53.5 17 L57 28 Z" fill="' + d + '"/>' +
+        '<path d="M27 44 L15 37 L19 47 L12 52 L27 53 Z M73 44 L85 37 L81 47 L88 52 L73 53 Z" fill="' + l + '"/>' +
+        '<ellipse cx="50" cy="48" rx="25" ry="22" fill="' + c + '"/>' +
+        '<path d="M44 33 q2 -2 4 0 M52 33 q2 -2 4 0 M48 37 q2 -2 4 0" fill="none" stroke="' + d + '" stroke-width="1.3" stroke-linecap="round"/>' +
+        glanz(50, 48, 25, 22) + schatten(50, 48, 25, 22) +
+        '<ellipse cx="50" cy="63" rx="16" ry="10.5" fill="' + l + '"/>' +
+        '<ellipse cx="44.5" cy="60" rx="1.8" ry="1.3" fill="' + d + '"/><ellipse cx="55.5" cy="60" rx="1.8" ry="1.3" fill="' + d + '"/>' +
         eye(40, 45, 7.5, 0.6) + eye(60, 45, 7.5, -0.6) +
-        '<path d="M43 66 Q50 71 57 66" fill="none" stroke="' + INK + '" stroke-width="2" stroke-linecap="round"/>' +
-        cheeks(31, 69, 55, '#FF8FA3');
+        '<path d="M42 66 Q50 72 58 66" fill="none" stroke="' + INK + '" stroke-width="2" stroke-linecap="round"/>' +
+        '<path d="M53 68.4 l1.6 3.2 l1.6 -3.8 Z" fill="#fff"/>' +
+        cheeks(30, 70, 55, '#FF8FA3');
     } },
     fuchs: { name: 'Fuchs', svg: function (c, l, d) {
       return '<path d="M24 50 L22 16 L44 34 Z M76 50 L78 16 L56 34 Z" fill="' + c + '"/>' +
@@ -103,23 +110,26 @@
         '<path d="M50 84 l2 5 l5 .4 l-4 3 l1.5 5 l-4.5 -3 l-4.5 3 l1.5 -5 l-4 -3 l5 -.4 Z" fill="' + GOLD + '"/>';
     } },
     einhorn: { name: 'Einhorn', svg: function (c, l, d) {
-      var w = mix(c, '#ffffff', 0.82);
-      return '<path d="M30 30 Q18 46 24 66 Q16 74 22 86 Q30 72 34 60 Z" fill="' + c + '"/>' +
-        '<path d="M28 40 Q20 54 28 70 Q32 58 34 48 Z" fill="' + d + '"/>' +
-        '<path d="M50 6 L55.5 30 L44.5 30 Z" fill="' + GOLD + '"/>' +
-        '<path d="M46 26 L54 23 M47 19 L53 16.5 M48.5 12.5 L52 11" stroke="' + GOLD_D + '" stroke-width="1.6" stroke-linecap="round"/>' +
-        '<path d="M33 34 L30 18 L42 28 Z M67 34 L70 18 L58 28 Z" fill="' + w + '"/>' +
-        '<path d="M50 90 C36 90 31 78 32 64 C33 48 34 30 50 28 C66 30 67 48 68 64 C69 78 64 90 50 90 Z" fill="' + w + '"/>' +
-        '<ellipse cx="50" cy="78" rx="15" ry="11" fill="' + mix(c, '#ffffff', 0.62) + '"/>' +
-        '<ellipse cx="45" cy="78" rx="1.8" ry="2.4" fill="' + d + '"/><ellipse cx="55" cy="78" rx="1.8" ry="2.4" fill="' + d + '"/>' +
-        '<path d="M44 34 Q52 26 62 32 Q58 40 66 44 Q56 46 50 40 Z" fill="' + c + '"/>' +
-        '<path d="M48 34 Q56 30 60 34 M52 38 Q58 36 63 40" fill="none" stroke="' + l + '" stroke-width="1.3" stroke-linecap="round"/>' +
-        '<path d="M28 50 Q24 60 27 68 M31 46 Q27 56 30 64" fill="none" stroke="' + l + '" stroke-width="1.2" stroke-linecap="round" opacity=".8"/>' +
-        '<path d="M36 46 q4 -3 8 0 M56 46 q4 -3 8 0" fill="none" stroke="' + d + '" stroke-width="1.2" stroke-linecap="round" opacity=".5"/>' +
-        '<path d="M78 22 l1.2 3 l3 1.2 l-3 1.2 l-1.2 3 l-1.2 -3 l-3 -1.2 l3 -1.2 Z" fill="' + GOLD + '"/>' +
-        eye(41, 54, 6.5, 0.5) + eye(59, 54, 6.5, -0.5) +
-        '<path d="M45 84 Q50 87 55 84" fill="none" stroke="' + INK + '" stroke-width="1.8" stroke-linecap="round"/>' +
-        cheeks(36, 64, 64, '#FF8FA3');
+      var w = mix(c, '#ffffff', 0.86), m = mix(c, '#ffffff', 0.62);
+      return '<path d="M33 30 Q12 46 18 76 Q22 92 34 100 L40 100 Q30 80 34 58 Z" fill="' + c + '"/>' +
+        '<path d="M30 40 Q18 56 24 80 Q28 70 33 56 Z" fill="' + l + '" opacity=".85"/>' +
+        '<path d="M67 30 Q84 44 80 70 Q78 84 70 94 Q72 76 66 58 Z" fill="' + d + '"/>' +
+        '<path d="M34 82 Q50 76 66 82 L72 100 L28 100 Z" fill="' + w + '"/>' +
+        '<path d="M35 34 L31 15 L45 28 Z M65 34 L69 15 L55 28 Z" fill="' + w + '"/>' +
+        '<path d="M36 30 L34 21 L41 28 Z M64 30 L66 21 L59 28 Z" fill="#FFB3C4"/>' +
+        '<path d="M50 25 C64 25 68 38 67 54 C66 68 61 84 50 85 C39 84 34 68 33 54 C32 38 36 25 50 25 Z" fill="' + w + '"/>' +
+        glanz(50, 55, 17, 30) +
+        '<ellipse cx="50" cy="75" rx="13.5" ry="10" fill="' + m + '"/>' +
+        '<ellipse cx="45" cy="75" rx="1.8" ry="2.6" fill="' + d + '"/><ellipse cx="55" cy="75" rx="1.8" ry="2.6" fill="' + d + '"/>' +
+        '<path d="M50 3 L55.5 28 L44.5 28 Z" fill="' + GOLD + '"/>' +
+        '<path d="M46 24 L54.5 21 M47 17.5 L53.5 15 M48.5 11 L52.5 9.5" stroke="' + GOLD_D + '" stroke-width="1.6" stroke-linecap="round"/>' +
+        '<path d="M41 27 Q51 20 61 27 Q57 33 64 40 Q53 41 49 33 Q46 39 38 40 Q43 33 41 27 Z" fill="' + c + '"/>' +
+        '<path d="M45 29 Q52 25 58 29 M51 33 Q56 33 60 37" fill="none" stroke="' + l + '" stroke-width="1.3" stroke-linecap="round"/>' +
+        eye(41, 53, 6.5, 0.5) + eye(59, 53, 6.5, -0.5) +
+        '<path d="M34.5 50 l-3 -2 M35 53 l-3.5 0 M65.5 50 l3 -2 M65 53 l3.5 0" stroke="' + INK + '" stroke-width="1.3" stroke-linecap="round"/>' +
+        '<path d="M45.5 81 Q50 84 54.5 81" fill="none" stroke="' + INK + '" stroke-width="1.7" stroke-linecap="round"/>' +
+        cheeks(37, 63, 63, '#FF8FA3') +
+        '<path d="M80 20 l1.2 3 l3 1.2 l-3 1.2 l-1.2 3 l-1.2 -3 l-3 -1.2 l3 -1.2 Z" fill="' + GOLD + '"/>';
     } },
     hase: { name: 'Hase', svg: function (c, l, d) {
       return '<path d="M38 44 C28 30 30 6 38 6 C46 6 46 30 44 44 Z M62 44 C72 30 70 6 62 6 C54 6 54 30 56 44 Z" fill="' + c + '"/>' +
@@ -164,58 +174,237 @@
         cheeks(32, 68, 62, '#FF8FA3');
     } },
     loewe: { name: 'Löwe', svg: function (c, l, d) {
-      var p = '', fell = '#F7D9A1', m = '';
-      for (var i = 0; i < 14; i++) { var a = i / 14 * Math.PI * 2, x = 50 + Math.cos(a) * 30, y = 54 + Math.sin(a) * 29;
-        m += '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="10" ry="12" transform="rotate(' + (a * 180 / Math.PI + 90).toFixed(0) + ' ' + x.toFixed(1) + ' ' + y.toFixed(1) + ')" fill="' + (i % 2 ? c : d) + '"/>'; }
-      return m +
-        '<circle cx="31" cy="36" r="6" fill="' + fell + '"/><circle cx="69" cy="36" r="6" fill="' + fell + '"/>' +
-        '<circle cx="31" cy="36" r="3" fill="' + d + '"/><circle cx="69" cy="36" r="3" fill="' + d + '"/>' +
-        '<ellipse cx="50" cy="56" rx="21" ry="22" fill="' + fell + '"/>' +
-        '<path d="M44 34 q6 -4 12 0" fill="none" stroke="' + d + '" stroke-width="1.6" stroke-linecap="round" opacity=".6"/>' +
-        eye(41, 52, 6.5, 0.5) + eye(59, 52, 6.5, -0.5) +
-        '<path d="M34 46 q6 -4 11 -1 M55 45 q5 -3 11 1" fill="none" stroke="' + d + '" stroke-width="2" stroke-linecap="round"/>' +
-        '<ellipse cx="50" cy="69" rx="11" ry="8" fill="' + WHITE + '"/>' +
-        '<path d="M45.5 62 L54.5 62 L50 67 Z" fill="' + INK + '"/>' +
-        '<path d="M50 67 v3 M50 70 q-4 3.5 -7 0.5 M50 70 q4 3.5 7 0.5" fill="none" stroke="' + INK + '" stroke-width="1.6" stroke-linecap="round"/>' +
-        '<circle cx="44" cy="69" r=".9" fill="' + INK + '" opacity=".5"/><circle cx="41" cy="67" r=".9" fill="' + INK + '" opacity=".5"/><circle cx="56" cy="69" r=".9" fill="' + INK + '" opacity=".5"/><circle cx="59" cy="67" r=".9" fill="' + INK + '" opacity=".5"/>' +
-        cheeks(33, 67, 62, '#FF8FA3') + glanz(50, 54, 27, 27);
+      var fell = '#F7D9A1', fell2 = '#EBC27E';
+      function maehne(r1, r2, n, off, f) {
+        var s = '';
+        for (var i = 0; i < n; i++) {
+          var a0 = (i + off) / n * Math.PI * 2, a1 = (i + off + 0.5) / n * Math.PI * 2, a2 = (i + off + 1) / n * Math.PI * 2;
+          var p = function (a, r) { return (50 + Math.cos(a) * r).toFixed(1) + ' ' + (55 + Math.sin(a) * r * 0.96).toFixed(1); };
+          s += (i ? ' Q' : 'M' + p(a0, r2) + ' Q') + p((a0 + a1) / 2, r1 * 0.98) + ' ' + p(a1, r1) + ' Q' + p((a1 + a2) / 2, r1 * 0.98) + ' ' + p(a2, r2);
+        }
+        return '<path d="' + s + ' Z" fill="' + f + '"/>';
+      }
+      return maehne(42, 32, 14, 0, d) + maehne(36, 27, 14, 0.5, c) +
+        '<path d="M50 20 Q44 28 46 34 M50 20 Q56 28 54 34" fill="none" stroke="' + l + '" stroke-width="1.4" stroke-linecap="round" opacity=".6"/>' +
+        '<circle cx="32" cy="37" r="6.5" fill="' + fell + '"/><circle cx="68" cy="37" r="6.5" fill="' + fell + '"/>' +
+        '<circle cx="32" cy="37" r="3.2" fill="' + fell2 + '"/><circle cx="68" cy="37" r="3.2" fill="' + fell2 + '"/>' +
+        '<ellipse cx="50" cy="57" rx="21" ry="22" fill="' + fell + '"/>' +
+        schatten(50, 57, 21, 22) +
+        '<path d="M44 37 q6 -3 12 0 M46 41 q4 -2 8 0" fill="none" stroke="' + fell2 + '" stroke-width="1.6" stroke-linecap="round"/>' +
+        eye(41, 53, 6.5, 0.5) + eye(59, 53, 6.5, -0.5) +
+        '<path d="M34 46 q6 -4 11 -1 M55 45 q5 -3 11 1" fill="none" stroke="' + d + '" stroke-width="2.2" stroke-linecap="round"/>' +
+        '<ellipse cx="45" cy="69" rx="6.5" ry="5" fill="' + WHITE + '"/><ellipse cx="55" cy="69" rx="6.5" ry="5" fill="' + WHITE + '"/>' +
+        '<path d="M45 62.5 Q50 60.5 55 62.5 L50 67.5 Z" fill="#C2566E"/>' +
+        '<path d="M50 67.5 v2.5 M50 70 q-3.5 3.5 -6.5 1 M50 70 q3.5 3.5 6.5 1" fill="none" stroke="' + INK + '" stroke-width="1.6" stroke-linecap="round"/>' +
+        '<circle cx="43" cy="68" r=".9" fill="' + INK + '" opacity=".5"/><circle cx="41" cy="70.5" r=".9" fill="' + INK + '" opacity=".5"/><circle cx="57" cy="68" r=".9" fill="' + INK + '" opacity=".5"/><circle cx="59" cy="70.5" r=".9" fill="' + INK + '" opacity=".5"/>' +
+        '<path d="M46 78 Q50 81 54 78 L50 84 Z" fill="' + c + '"/>' +
+        cheeks(33, 67, 62, '#FF8FA3') + glanz(50, 57, 21, 22);
     } },
     pinguin: { name: 'Pinguin', svg: function (c, l, d) {
-      var k = mix(c, '#2A2550', 0.45), k2 = mix(c, '#2A2550', 0.25);
-      return '<path d="M25 60 Q12 72 18 88 Q26 82 30 70 Z M75 60 Q88 72 82 88 Q74 82 70 70 Z" fill="' + k2 + '"/>' +
-        '<ellipse cx="50" cy="60" rx="27" ry="34" fill="' + k + '"/>' +
-        '<ellipse cx="50" cy="76" rx="17" ry="18" fill="' + WHITE + '"/>' +
-        '<path d="M50 60 C46 50 32 50 32 58 C32 66 42 70 50 70 C58 70 68 66 68 58 C68 50 54 50 50 60 Z" fill="' + WHITE + '"/>' +
-        '<path d="M40 82 q4 2 8 0 M52 82 q4 2 8 0" fill="none" stroke="' + l + '" stroke-width="1" opacity=".6"/>' +
-        eye(42, 58, 6, 0.5) + eye(58, 58, 6, -0.5) +
-        '<path d="M45 64 Q50 61 55 64 L50 70 Z" fill="' + GOLD + '" stroke="' + GOLD_D + '" stroke-width="1" stroke-linejoin="round"/>' +
-        '<path d="M28 72 Q50 82 72 72 L72 78 Q50 88 28 78 Z" fill="' + c + '"/>' +
-        '<path d="M35 75 l2 6 M43 77 l1 6 M57 77 l-1 6 M65 75 l-2 6" stroke="' + l + '" stroke-width="2" stroke-linecap="round"/>' +
-        '<path d="M62 78 l5 13 l6 -3 l-5 -11 Z" fill="' + c + '"/>' +
-        '<path d="M40 93 q-5 3 -9 1 l6 -4 Z M60 93 q5 3 9 1 l-6 -4 Z" fill="' + GOLD + '"/>' +
-        cheeks(36, 64, 66, '#FF8FA3') + glanz(50, 60, 27, 34);
+      var k = mix(c, '#1E1B3A', 0.62), k2 = mix(c, '#100E26', 0.72);
+      return '<path d="M24 60 Q8 72 13 90 Q22 82 29 70 Z M76 60 Q92 72 87 90 Q78 82 71 70 Z" fill="' + k2 + '"/>' +
+        '<path d="M50 20 C70 20 78 40 78 62 C78 86 68 102 50 102 C32 102 22 86 22 62 C22 40 30 20 50 20 Z" fill="' + k + '"/>' +
+        '<ellipse cx="50" cy="86" rx="18" ry="20" fill="' + WHITE + '"/>' +
+        '<path d="M50 44 C44 33 29 35 30 48 C31 61 42 65 50 65 C58 65 69 61 70 48 C71 35 56 33 50 44 Z" fill="' + WHITE + '"/>' +
+        glanz(50, 60, 28, 40) +
+        '<path d="M31 32 Q50 2 69 32 Z" fill="' + c + '"/>' +
+        '<path d="M42 14 Q46 22 44 31 M55 12 Q56 22 56 31" fill="none" stroke="' + l + '" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>' +
+        '<path d="M28 33 Q50 24 72 33 L72 39 Q50 30 28 39 Z" fill="' + l + '"/>' +
+        '<circle cx="50" cy="9" r="5.5" fill="' + WHITE + '"/>' +
+        eye(42, 50, 5.8, 0.5) + eye(58, 50, 5.8, -0.5) +
+        '<path d="M44 58 Q50 54 56 58 Q50 65 44 58 Z" fill="#FFB547" stroke="#E08A1E" stroke-width=".9" stroke-linejoin="round"/>' +
+        cheeks(36, 64, 59, '#FF8FA3') +
+        '<path d="M26 69 Q50 80 74 69 L75 77 Q50 88 25 77 Z" fill="' + c + '"/>' +
+        '<path d="M34 73 l1.5 6 M42 76 l1 6 M58 76 l-1 6 M66 73 l-1.5 6" stroke="' + l + '" stroke-width="2" stroke-linecap="round"/>' +
+        '<path d="M60 79 L65 96 L72 93 L67 77 Z" fill="' + d + '"/>' +
+        '<path d="M65 96 l1 3 M68.5 94.5 l1 3" stroke="' + d + '" stroke-width="1.4" stroke-linecap="round"/>';
+    } }
+  };
+
+  /* ---------- Thema „Professionell“ (Orbit): flache, kantige Figuren aus wenigen Flächen ----------
+     Licht kommt von links: linke Hälfte Grundfarbe, rechte Hälfte dunkler. Kleine Augen, keine Wangen. */
+  var PINK = '#0B0C0F', PW = '#F4F4F1', PW2 = '#D9DAD4', ORANGE = '#FFB347';
+  function P(d, f, x) { return '<path d="' + d + '" fill="' + f + '"' + (x || '') + '/>'; }
+  function rechts(d, f) { return P(d, f, ' opacity=".42"'); }
+  function auge(x, y, r) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + PINK + '"/><circle cx="' + (x - r * 0.35) + '" cy="' + (y - r * 0.35) + '" r="' + (r * 0.3) + '" fill="#fff"/>'; }
+  var PROFI = {
+    eule: { name: 'Eule', svg: function (c, l, d) {
+      return P('M30 31 L25 14 L41 26 Z M70 31 L75 14 L59 26 Z', d) +
+        P('M30 30 L50 22 L70 30 L72 68 L50 88 L28 68 Z', c) +
+        rechts('M50 22 L70 30 L72 68 L50 88 Z', d) +
+        P('M36 62 L50 56 L64 62 L60 76 L50 84 L40 76 Z', l, ' opacity=".55"') +
+        '<circle cx="40" cy="44" r="10" fill="' + PW + '"/><circle cx="60" cy="44" r="10" fill="' + PW2 + '"/>' +
+        auge(41, 45, 4.6) + auge(59, 45, 4.6) +
+        P('M46.5 54 L53.5 54 L50 61 Z', ORANGE) +
+        '<path d="M42 68 L50 73 L58 68 M44 75 L50 79 L56 75" fill="none" stroke="' + c + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>';
+    } },
+    drache: { name: 'Drache', svg: function (c, l, d) {
+      return P('M29 52 L8 34 L14 56 L26 62 Z M71 52 L92 34 L86 56 L74 62 Z', d) +
+        P('M35 36 L23 11 L43 29 Z M65 36 L77 11 L57 29 Z', l) +
+        P('M45 27 L50 14 L55 27 Z', d) +
+        P('M50 25 L71 38 L71 62 L50 86 L29 62 L29 38 Z', c) +
+        rechts('M50 25 L71 38 L71 62 L50 86 Z', d) +
+        P('M35 46 L46 50 L37 54 Z M65 46 L54 50 L63 54 Z', '#FFE066') +
+        '<path d="M45 53 L46.5 50.5 M55 53 L53.5 50.5" stroke="' + PINK + '" stroke-width="1.6" stroke-linecap="round"/>' +
+        P('M39 62 L61 62 L57 78 L43 78 Z', l) +
+        '<circle cx="45.5" cy="67" r="1.8" fill="' + d + '"/><circle cx="54.5" cy="67" r="1.8" fill="' + d + '"/>' +
+        P('M44 34 L50 38 L56 34 L50 31 Z', l, ' opacity=".6"');
+    } },
+    fuchs: { name: 'Fuchs', svg: function (c, l, d) {
+      return P('M24 18 L41 35 L28 47 Z M76 18 L59 35 L72 47 Z', c) +
+        P('M27 25 L36 35 L29 41 Z M73 25 L64 35 L71 41 Z', PINK, ' opacity=".7"') +
+        P('M28 47 L41 35 L50 39 L50 62 Z', c) + P('M72 47 L59 35 L50 39 L50 62 Z', d) +
+        P('M41 35 L59 35 L50 39 Z', l) +
+        P('M28 47 L50 62 L50 82 L36 67 Z', PW) + P('M72 47 L50 62 L50 82 L64 67 Z', PW2) +
+        P('M46 76 L54 76 L50 82 Z', PINK) +
+        auge(40, 52, 3.4) + auge(60, 52, 3.4);
+    } },
+    katze: { name: 'Katze', svg: function (c, l, d) {
+      return P('M26 46 L28 15 L45 32 Z M74 46 L72 15 L55 32 Z', c) +
+        P('M30 38 L31 24 L40 32 Z M70 38 L69 24 L60 32 Z', l) +
+        P('M26 44 L44 31 L56 31 L74 44 L71 68 L50 82 L29 68 Z', c) +
+        rechts('M50 31 L56 31 L74 44 L71 68 L50 82 Z', d) +
+        P('M40 64 L50 60 L60 64 L56 73 L44 73 Z', l, ' opacity=".5"') +
+        '<ellipse cx="41" cy="51" rx="5.2" ry="5.8" fill="' + l + '"/><ellipse cx="59" cy="51" rx="5.2" ry="5.8" fill="' + l + '"/>' +
+        '<rect x="40" y="46.5" width="2" height="9" rx="1" fill="' + PINK + '"/><rect x="58" y="46.5" width="2" height="9" rx="1" fill="' + PINK + '"/>' +
+        P('M47 60 L53 60 L50 63.5 Z', PINK) +
+        '<path d="M20 58 L36 61 M21 66 L36 64 M80 58 L64 61 M79 66 L64 64" stroke="' + PW + '" stroke-width="1.3" stroke-linecap="round" opacity=".75"/>';
+    } },
+    einhorn: { name: 'Einhorn', svg: function (c, l, d) {
+      return P('M44 34 L28 40 L35 48 L25 54 L33 60 L25 68 L35 72 L33 88 L40 88 Z', l) +
+        P('M38 90 L38 58 L45 35 L61 30 L77 50 L81 62 L73 68 L59 62 L54 90 Z', c) +
+        rechts('M61 30 L77 50 L81 62 L73 68 L59 62 Z', d) +
+        P('M48 34 L50 20 L57 32 Z', d) +
+        P('M55 31 L67 4 L61 33 Z', PW) + P('M61 17.5 L67 4 L61 33 Z', PW2) +
+        '<path d="M57.5 25 L62.5 23.5 M59.5 18 L64 16.5" stroke="' + l + '" stroke-width="1.4" stroke-linecap="round"/>' +
+        auge(63, 45, 2.8) + '<circle cx="75" cy="59" r="1.6" fill="' + PINK + '"/>';
+    } },
+    hase: { name: 'Hase', svg: function (c, l, d) {
+      return P('M37 46 L29 8 L40 6 L45 44 Z', c) + P('M63 46 L71 8 L60 6 L55 44 Z', d) +
+        P('M36 38 L32 13 L38.5 12 L41.5 38 Z M64 38 L68 13 L61.5 12 L58.5 38 Z', l) +
+        P('M29 54 L40 42 L60 42 L71 54 L69 71 L50 82 L31 71 Z', c) +
+        rechts('M50 42 L60 42 L71 54 L69 71 L50 82 Z', d) +
+        P('M40 66 L50 62 L60 66 L56 75 L44 75 Z', l, ' opacity=".45"') +
+        auge(41.5, 57, 3.2) + auge(58.5, 57, 3.2) +
+        P('M47 65 L53 65 L50 68.5 Z', PINK) +
+        '<rect x="47.2" y="69.5" width="5.6" height="5" fill="' + PW + '"/><path d="M50 69.5 v5" stroke="' + PW2 + '" stroke-width=".8"/>';
+    } },
+    stern: { name: 'Stern', svg: function (c, l, d) {
+      var s = '<ellipse cx="50" cy="52" rx="40" ry="12" fill="none" stroke="' + l + '" stroke-width="1.4" opacity=".55" transform="rotate(-22 50 52)"/>';
+      for (var i = 0; i < 5; i++) {
+        var a = -Math.PI / 2 + i * 2 * Math.PI / 5, b1 = a - Math.PI / 5, b2 = a + Math.PI / 5;
+        var t = (50 + Math.cos(a) * 38).toFixed(1) + ' ' + (53 + Math.sin(a) * 38).toFixed(1);
+        var v1 = (50 + Math.cos(b1) * 16).toFixed(1) + ' ' + (53 + Math.sin(b1) * 16).toFixed(1);
+        var v2 = (50 + Math.cos(b2) * 16).toFixed(1) + ' ' + (53 + Math.sin(b2) * 16).toFixed(1);
+        s += P('M50 53 L' + v1 + ' L' + t + ' Z', i === 4 || i === 0 ? l : c) + P('M50 53 L' + t + ' L' + v2 + ' Z', d);
+      }
+      return s + auge(45, 52, 2.6) + auge(55, 52, 2.6) +
+        '<circle cx="86" cy="38.5" r="3" fill="' + PW + '"/>';
+    } },
+    feuervogel: { name: 'Feuervogel', svg: function (c, l, d) {
+      return P('M50 50 L8 28 L19 47 L6 60 L28 63 L50 67 Z', c) +
+        P('M50 50 L92 28 L81 47 L94 60 L72 63 L50 67 Z', d) +
+        P('M28 63 L19 47 L36 55 Z', l, ' opacity=".55"') +
+        P('M50 74 L37 97 L50 89 L63 97 Z', ORANGE) +
+        P('M50 38 L63 56 L50 84 L37 56 Z', c) + rechts('M50 38 L63 56 L50 84 Z', d) +
+        P('M50 52 L56 60 L50 72 L44 60 Z', l, ' opacity=".7"') +
+        P('M45 24 L38 6 L48 17 L50 2 L53 17 L62 6 L55 24 Z', ORANGE) +
+        P('M50 21 L59 26 L59 37 L50 43 L41 37 L41 26 Z', c) + rechts('M50 21 L59 26 L59 37 L50 43 Z', d) +
+        auge(45.5, 30, 2.4) + auge(54.5, 30, 2.4) +
+        P('M47 36 L53 36 L50 41.5 Z', '#FFE066');
+    } },
+    loewe: { name: 'Löwe', svg: function (c, l, d) {
+      var s = '', n = 12;
+      for (var i = 0; i < n; i++) {
+        var a = i / n * Math.PI * 2 - Math.PI / 2, w = Math.PI / n;
+        var t = (50 + Math.cos(a) * 41).toFixed(1) + ' ' + (55 + Math.sin(a) * 41).toFixed(1);
+        var p1 = (50 + Math.cos(a - w) * 22).toFixed(1) + ' ' + (55 + Math.sin(a - w) * 22).toFixed(1);
+        var p2 = (50 + Math.cos(a + w) * 22).toFixed(1) + ' ' + (55 + Math.sin(a + w) * 22).toFixed(1);
+        var m = (50 + Math.cos(a) * 22).toFixed(1) + ' ' + (55 + Math.sin(a) * 22).toFixed(1);
+        s += P('M' + p1 + ' L' + t + ' L' + m + ' Z', c) + P('M' + m + ' L' + t + ' L' + p2 + ' Z', d);
+      }
+      return s +
+        P('M31 38 L36 30 L41 37 Z M69 38 L64 30 L59 37 Z', l) +
+        P('M38 35 L62 35 L71 46 L71 63 L61 76 L39 76 L29 63 L29 46 Z', '#E9C98F') +
+        rechts('M50 35 L62 35 L71 46 L71 63 L61 76 L50 76 Z', '#8A6A35') +
+        auge(41, 50, 3.3) + auge(59, 50, 3.3) +
+        P('M41 62 L50 58 L59 62 L56 71 L44 71 Z', PW) + rechts('M50 58 L59 62 L56 71 L50 71 Z', PW2) +
+        P('M46 58.5 L54 58.5 L50 63 Z', PINK) +
+        '<path d="M50 63 v4 M46 69 L50 67 L54 69" fill="none" stroke="' + PINK + '" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>';
+    } },
+    pinguin: { name: 'Pinguin', svg: function (c, l, d) {
+      var k = mix(c, '#0B0C0F', 0.7);
+      return P('M27 50 L12 76 L28 70 Z M73 50 L88 76 L72 70 Z', mix(c, '#0B0C0F', 0.82)) +
+        P('M50 14 L71 27 L78 60 L69 100 L31 100 L22 60 L29 27 Z', k) +
+        P('M50 14 L71 27 L78 60 L69 100 L50 100 Z', '#000', ' opacity=".25"') +
+        P('M50 36 L65 38 L67 54 L50 63 L33 54 L35 38 Z', PW) + P('M50 36 L65 38 L67 54 L50 63 Z', PW2) +
+        auge(42.5, 47, 3.3) + auge(57.5, 47, 3.3) +
+        P('M45 54 L55 54 L50 61 Z', ORANGE) +
+        P('M37 74 L50 70 L63 74 L65 100 L35 100 Z', PW) + P('M50 70 L63 74 L65 100 L50 100 Z', PW2) +
+        P('M24 63 L50 66 L76 63 L76 70 L50 73 L24 70 Z', c) + rechts('M50 66 L76 63 L76 70 L50 73 Z', d) +
+        P('M60 71 L64 90 L71 88 L67 70 Z', d) +
+        P('M44 22 L50 14 L56 22 L50 26 Z', c);
     } }
   };
 
   var STARS = [[14, 30, 1.2], [84, 20, 1.4], [22, 78, 1], [88, 66, 1.1], [70, 10, .9], [10, 56, .9]];
   var uid = 0;
-  function avatar(figur, farbe, size) {
+  function stilJetzt() { return document.documentElement.dataset.look === 'orbit' ? 'profi' : 'bunt'; }
+  function attr(figur, farbe, stil, name, size) {
+    return ' class="lern-av" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"' + (size ? ' width="' + size + '" height="' + size + '"' : '') +
+      ' role="img" aria-label="' + name + '" data-fig="' + figur + '" data-farbe="' + farbe + '" data-stil="' + stil + '"';
+  }
+  function bunt(figur, farbe, size) {
     var f = FIG[figur] || FIG.eule, c = FARBEN[farbe] || FARBEN.violett;
     var l = mix(c, '#ffffff', 0.55), d = mix(c, '#000000', 0.28), id = 'av' + (++uid);
-    var s = '<svg class="lern-av" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"' + (size ? ' width="' + size + '" height="' + size + '"' : '') + ' role="img" aria-label="' + f.name + '">' +
-      '<defs><radialGradient id="' + id + 'b" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="' + mix(c, '#1a1640', 0.55) + '"/><stop offset="1" stop-color="#0d0b24"/></radialGradient>' +
-      '<clipPath id="' + id + 'c"><circle cx="50" cy="50" r="50"/></clipPath></defs>' +
+    return '<svg' + attr(figur, farbe, 'bunt', f.name, size) + '>' +
+      '<defs><radialGradient id="' + id + 'b" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="' + mix(c, '#1a1640', 0.5) + '"/><stop offset="1" stop-color="#0d0b24"/></radialGradient>' +
+      '<clipPath id="' + id + 'c"><circle cx="50" cy="50" r="50"/></clipPath>' +
+      /* Sticker-Rand: dunkle Kontur rund um die Figur, darunter ein weicher Schatten */
+      '<filter id="' + id + 'r" x="-10%" y="-10%" width="120%" height="120%"><feMorphology in="SourceAlpha" operator="dilate" radius="1.3" result="m"/>' +
+      '<feFlood flood-color="#120F2E" flood-opacity=".75"/><feComposite in2="m" operator="in" result="k"/>' +
+      '<feOffset in="m" dy="2.2" result="o"/><feFlood flood-color="#000" flood-opacity=".28"/><feComposite in2="o" operator="in" result="s"/>' +
+      '<feMerge><feMergeNode in="s"/><feMergeNode in="k"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>' +
       '<circle cx="50" cy="50" r="50" fill="url(#' + id + 'b)"/>' +
       '<g clip-path="url(#' + id + 'c)">' +
       STARS.map(function (p) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + p[2] + '" fill="#fff" opacity=".8"/>'; }).join('') +
       '<circle cx="50" cy="58" r="34" fill="' + c + '" opacity=".22"/>' +
-      '<ellipse cx="50" cy="97" rx="30" ry="6" fill="#000" opacity=".25"/>' +
-      f.svg(c, l, d) +
+      '<g filter="url(#' + id + 'r)">' + f.svg(c, l, d) + '</g>' +
       '</g>' +
-      '<circle cx="50" cy="50" r="49" fill="none" stroke="' + l + '" stroke-opacity=".35" stroke-width="1.5"/></svg>';
-    return s;
+      '<circle cx="50" cy="50" r="49" fill="none" stroke="' + l + '" stroke-opacity=".4" stroke-width="1.5"/></svg>';
+  }
+  function profi(figur, farbe, size) {
+    var f = PROFI[figur] || PROFI.eule, c = FARBEN[farbe] || FARBEN.violett;
+    var l = mix(c, '#ffffff', 0.5), d = mix(c, '#000000', 0.35), id = 'av' + (++uid);
+    return '<svg' + attr(figur, farbe, 'profi', f.name, size) + '>' +
+      '<defs><radialGradient id="' + id + 'b" cx="50%" cy="35%" r="75%"><stop offset="0" stop-color="' + mix(c, '#0B0C0F', 0.72) + '"/><stop offset="1" stop-color="#0B0C0F"/></radialGradient>' +
+      '<clipPath id="' + id + 'c"><circle cx="50" cy="50" r="50"/></clipPath></defs>' +
+      '<circle cx="50" cy="50" r="50" fill="url(#' + id + 'b)"/>' +
+      '<g clip-path="url(#' + id + 'c)">' +
+      '<path d="M0 50 H100 M50 0 V100" stroke="#fff" stroke-opacity=".05" stroke-width=".6"/>' +
+      f.svg(c, l, d) + '</g>' +
+      /* Umlaufbahn mit Satellit (wie die Galaxien im Thema) */
+      '<circle cx="50" cy="50" r="48.5" fill="none" stroke="' + c + '" stroke-opacity=".35" stroke-width="1.5"/>' +
+      '<circle cx="84.3" cy="15.7" r="3" fill="' + c + '"/><circle cx="84.3" cy="15.7" r="1.2" fill="#fff"/></svg>';
+  }
+  function avatar(figur, farbe, size, stil) {
+    figur = FIG[figur] ? figur : 'eule'; farbe = FARBEN[farbe] ? farbe : 'violett';
+    return (stil || stilJetzt()) === 'profi' ? profi(figur, farbe, size) : bunt(figur, farbe, size);
+  }
+  /* Nach einem Themenwechsel: alle Avatare auf der Seite neu zeichnen (Größe und Klassen bleiben) */
+  function neu() {
+    var stil = stilJetzt();
+    Array.prototype.forEach.call(document.querySelectorAll('svg.lern-av[data-fig]'), function (alt) {
+      if (alt.getAttribute('data-stil') === stil || alt.closest('[data-stil-fest]')) return;
+      var t = document.createElement('div');
+      t.innerHTML = avatar(alt.getAttribute('data-fig'), alt.getAttribute('data-farbe'), alt.getAttribute('width'));
+      var n = t.firstChild;
+      alt.getAttribute('class').split(/\s+/).forEach(function (k) { if (k) n.classList.add(k); });
+      alt.parentNode.replaceChild(n, alt);
+    });
   }
   window.LERN_FIGUREN = Object.keys(FIG).map(function (k) { return { id: k, name: FIG[k].name }; });
   window.LERN_FARBEN = Object.keys(FARBEN).map(function (k) { return { id: k, name: FARB_NAMEN[k], hex: FARBEN[k] }; });
   window.LERN_AVATAR = avatar;
+  window.LERN_AVATARE_NEU = neu;
 })();

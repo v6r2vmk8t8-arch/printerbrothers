@@ -217,3 +217,11 @@ in main gemergt – **ein** Deploy statt vieler.
       Antworten), Zufallsaufgaben werden neu erzeugt, bis eine neue Frage kommt. `qnFor` gibt nur dann 10 Fragen, wenn es mindestens
       10 verschiedene gibt (sonst 5). Geprüft: 4 320 Probe-Quizze aller Stufen, keine Wiederholung. Viele Sachfach-Themen haben nur
       10–12 Fragen → Quizze ähneln sich; mehr Fragen wären gut (offen).
+
+- [ ] **Themen-Wahl** (17.12., Wunsch Matthias): Knopf mit Farbpalette neben Ton und Hell/Dunkel öffnet „Thema wählen“ mit
+      „Bunt“ (Standard) und „Professionell“ (das Orbit-Design von PR #21/#22, war noch komplett in look.css). Neue Datei
+      `public/themen.js` (Liste erweiterbar), Wahl in `lernkarte-look`, gilt live ohne Neuladen und auch im Admin.
+      Schriften fürs Profi-Thema werden nur geladen, wenn es gewählt ist.
+      **Figuren überarbeitet:** jedes Thema eigener Zeichenstil (avatare.js). Bunt: Sticker-Rand, Drache, Einhorn, Löwe und
+      Pinguin (mit Mütze) neu gezeichnet. Profi: alle kantig, Katze/Hase/Stern/Feuervogel neu, Löwe und Pinguin neu dazu,
+      Umlaufbahn mit Satellit am Rand. Vorschau: /mnt/project-files/vorschau/themen/. Vorstellseite bleibt bunt.
