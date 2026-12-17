@@ -1,5 +1,6 @@
 /* Lernlandkarte – Themen (Design) wählen.
    Knopf „Thema“ oben neben Ton und Hell/Dunkel öffnet ein Fenster mit allen Themen.
+   Jedes Thema zeigt ein Vorschaubild der Startseite: /themen/<id>-hell.webp und -dunkel.webp (Handy-Ansicht, 480 px breit).
    Die Wahl bleibt im Gerät (localStorage „lernkarte-look“) und gilt für App und Admin.
    Neues Thema dazu: Eintrag in THEMEN ergänzen (look = Wert für <html data-look>, leer = Grundstil)
    und die Farben/Formen in look.css unter :root[data-look="…"] festlegen. */
@@ -7,9 +8,9 @@
   'use strict';
   var LS = 'lernkarte-look', root = document.documentElement;
   var THEMEN = [
-    { id: 'bunt', look: '', name: 'Bunt', text: 'Zauber-Universum mit leuchtenden Galaxien, warmen Farben und runden Tierfiguren.',
+    { id: 'bunt', look: '', name: 'Bunt', text: 'Zauber-Universum, warme Farben, runde Tierfiguren.',
       bg: '#0B0A22', bgHell: '#F6F0E1', akzent: '#F6C744', schrift: "'Fraunces',Georgia,serif", ecke: '14px' },
-    { id: 'profi', look: 'orbit', name: 'Professionell', text: 'Schlicht und klar: schwarz-weiß, eine Signalfarbe, kantige Figuren.',
+    { id: 'profi', look: 'orbit', name: 'Professionell', text: 'Schlicht und klar, schwarz-weiß, kantige Figuren.',
       bg: '#07080B', bgHell: '#F3F3F0', akzent: '#FF5B37', schrift: "'Space Grotesk','Helvetica Neue',Arial,sans-serif", ecke: '3px' }
   ];
   var SCHRIFT_PROFI = 'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap';
@@ -48,38 +49,32 @@
     '.tdlg .tk:hover{transform:translateY(-2px)}' +
     '.tdlg .tk:focus-visible{outline:3px solid var(--gold);outline-offset:2px}' +
     '.tdlg .tk[aria-checked="true"]{border-color:var(--gold)}' +
-    '.tdlg .tbild{position:relative;height:118px;display:flex;align-items:center;justify-content:center;gap:10px;overflow:hidden}' +
-    '.tdlg .tbild svg.lern-av{width:66px;height:66px;flex:none}' +
-    '.tdlg .tbild .tgal{width:44px;height:44px;flex:none}' +
-    '.tdlg .ttx{padding:10px 12px 12px;display:grid;gap:4px}' +
-    '.tdlg .ttx b{font-size:1.05rem;display:flex;align-items:center;gap:6px}' +
+    '.tdlg .tbild{display:block;aspect-ratio:4/5;overflow:hidden;border-bottom:1px solid var(--line)}' +
+    '.tdlg .tbild img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}' +
+    '.tdlg .tk{min-width:0}.tdlg .ttx{padding:10px 12px 12px;display:grid;gap:4px;min-width:0;overflow-wrap:break-word}' +
+    '.tdlg .ttx b{font-size:1.05rem;display:flex;align-items:center;gap:6px;hyphens:none;overflow-wrap:normal}' +
     '.tdlg .ttx small{color:var(--muted);font-size:.8rem;line-height:1.35}' +
-    '.tdlg .thak{display:none;width:18px;height:18px;color:var(--gold)}' +
-    '.tdlg .tk[aria-checked="true"] .thak{display:inline-block}' +
+    '.tdlg .tk{position:relative}.tdlg .thak{display:none;position:absolute;top:8px;right:8px;width:24px;height:24px;padding:4px;border-radius:50%;background:var(--gold);color:var(--on-c,#1E1B3A);box-shadow:0 2px 8px rgba(0,0,0,.3)}' +
+    '.tdlg .tk[aria-checked="true"] .thak{display:block}' +
     '.tdlg .tmehr{margin:0;font-size:.85rem;color:var(--muted)}' +
     '.tdlg .tknopf{display:flex;justify-content:flex-end}' +
     ':root[data-look="orbit"] .tdlg{border-radius:4px}' +
     ':root[data-look="orbit"] .tdlg .tk{border-radius:4px;border-width:1px}' +
     ':root[data-look="orbit"] .tdlg .tk[aria-checked="true"]{box-shadow:0 0 0 1px var(--gold)}' +
     ':root[data-look="orbit"] .tdlg h2{font-family:var(--display);font-weight:600;letter-spacing:-.02em}' +
-    '@media (max-width:420px){.tdlg .tin{padding:16px;gap:14px}.tdlg .tliste{grid-template-columns:1fr;gap:10px}.tdlg .tk{flex-direction:row}.tdlg .tbild{width:96px;height:auto;min-height:96px;flex:none}.tdlg .tbild .tgal{display:none}.tdlg .tbild svg.lern-av{width:60px;height:60px}.tdlg .ttx{align-content:center}}';
+    '@media (max-width:420px){.tdlg .tin{padding:14px;gap:12px}.tdlg .tliste{gap:8px}.tdlg .ttx{padding:8px 10px 10px}.tdlg .ttx small{font-size:.74rem}.tdlg .ttx b{font-size:.94rem;gap:4px}}' +
+    '@media (max-height:700px){.tdlg .tmehr{display:none}}';
   document.head.appendChild(css);
 
   var HAKEN = '<svg class="thak" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg>';
-  /* kleine Galaxie je Thema als Vorschau */
-  function galaxie(t) {
-    if (t.id === 'profi') return '<svg class="tgal" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="17" fill="none" stroke="' + t.akzent + '" stroke-opacity=".35"/><path d="M22 5 A17 17 0 0 1 38.2 27" fill="none" stroke="' + t.akzent + '" stroke-width="2" stroke-linecap="round"/><circle cx="38.2" cy="27" r="2.6" fill="' + t.akzent + '"/><circle cx="22" cy="22" r="5" fill="none" stroke="#EEF0F4" stroke-width="1.2"/><circle cx="22" cy="22" r="1.8" fill="#EEF0F4"/></svg>';
-    return '<svg class="tgal" viewBox="0 0 44 44" aria-hidden="true"><defs><radialGradient id="tgk"><stop offset="0" stop-color="#FFF6D6"/><stop offset=".35" stop-color="' + t.akzent + '" stop-opacity=".8"/><stop offset="1" stop-color="#8B5CF6" stop-opacity="0"/></radialGradient></defs><circle cx="22" cy="22" r="20" fill="url(#tgk)"/>' +
-      '<path d="M22 22 C30 14 38 20 36 28 M22 22 C14 30 6 24 8 16 M22 22 C20 12 28 6 34 10" fill="none" stroke="#C4B5FD" stroke-width="1.6" stroke-linecap="round" opacity=".85"/><circle cx="22" cy="22" r="3" fill="#FFF6D6"/></svg>';
-  }
   var dlg = null;
   function zeichne() {
-    var a = (window.LERN_PROFIL && LERN_PROFIL.avatar) || {}, jetzt = aktuell().id;
+    var jetzt = aktuell().id, hell = root.dataset.theme === 'light';
     dlg.querySelector('.tliste').innerHTML = THEMEN.map(function (t) {
-      var av = window.LERN_AVATAR ? LERN_AVATAR(a.figur, a.farbe, null, t.id) : '';
+      /* Vorschaubild der Startseite (Karte mit Galaxien) im passenden Hell/Dunkel, Dateien in /themen/ */
       return '<button type="button" class="tk" role="radio" aria-checked="' + (t.id === jetzt) + '" data-th="' + t.id + '" style="border-radius:' + t.ecke + '">' +
-        '<span class="tbild" data-stil-fest style="background:' + (root.dataset.theme === 'light' ? t.bgHell : t.bg) + '">' + av + galaxie(t) + '</span>' +
-        '<span class="ttx"><b style="font-family:' + t.schrift + '">' + t.name + HAKEN + '</b><small>' + t.text + '</small></span></button>';
+        '<span class="tbild" style="background:' + (hell ? t.bgHell : t.bg) + '"><img src="/themen/' + t.id + '-' + (hell ? 'hell' : 'dunkel') + '.webp" alt="Vorschau: Startseite im Thema ' + t.name + '" loading="lazy" width="480" height="600"></span>' +
+        HAKEN + '<span class="ttx"><b style="font-family:' + t.schrift + '">' + t.name + '</b><small>' + t.text + '</small></span></button>';
     }).join('');
   }
   function oeffnen() {

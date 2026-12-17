@@ -134,7 +134,8 @@ h1{font:700 clamp(1.9rem,5vw,2.9rem)/1.1 var(--magic);letter-spacing:-.005em;bac
 .ct{font:700 12px var(--body);fill:var(--gold-2);text-anchor:middle}
 
 .panel{position:relative;background:linear-gradient(180deg,rgba(31,30,74,.92),rgba(22,21,58,.94));border:1px solid rgba(190,180,255,.16);border-radius:22px;padding:24px;min-width:0;--c:var(--accent);box-shadow:0 20px 60px rgba(0,0,0,.35),inset 0 1px 0 rgb(var(--hi) / .06);backdrop-filter:blur(8px)}
-.panel::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;border-radius:22px 22px 0 0;background:linear-gradient(90deg,transparent,var(--c),transparent);opacity:.8}
+/* Farbleiste oben: über die ganze Karte gelegt und von deren runden Ecken beschnitten, damit nichts übersteht */
+.panel::before{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;background:linear-gradient(90deg,transparent,var(--c),transparent) top/100% 3px no-repeat;opacity:.8}
 .panel h2{font:700 1.65rem/1.15 var(--magic);letter-spacing:0;min-width:0;overflow-wrap:break-word;hyphens:auto}
 .head h2{flex:1 1 12rem}
 @media (max-width:640px){.panel h2{font-size:clamp(1.15rem,5.4vw,1.65rem)}}
@@ -324,7 +325,7 @@ details.tb summary .n{font:600 .82rem var(--body);color:var(--muted);font-varian
 .linkbtn:hover{text-decoration:underline}
 /* Freundschaftsquiz: eigene Farbwelt (Korall/Orange statt Gold) */
 .panel.fqmode{border-color:color-mix(in oklab,var(--fq) 55%,transparent);box-shadow:0 20px 60px rgba(0,0,0,.35),0 0 0 1px color-mix(in oklab,var(--fq) 25%,transparent),0 0 50px color-mix(in oklab,var(--fq) 18%,transparent)}
-.panel.fqmode::before{height:5px;opacity:1;background:linear-gradient(90deg,var(--fq),var(--fq-2),var(--fq))}
+.panel.fqmode::before{opacity:1;background:linear-gradient(90deg,var(--fq),var(--fq-2),var(--fq)) top/100% 5px no-repeat}
 .panel.fqmode .back{color:var(--fq)}
 .fqband{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--fq-ink);background:linear-gradient(120deg,var(--fq),var(--fq-2));border-radius:99px;padding:4px 12px 4px 8px;margin-bottom:10px}
 .fqband svg{width:16px;height:16px}
@@ -369,6 +370,7 @@ details.tb summary .n{font:600 .82rem var(--body);color:var(--muted);font-varian
 .fqkid.on{border-color:var(--fq);background:color-mix(in oklab,var(--fq) 20%,var(--surface))}
 .fqkid:disabled{opacity:.6;cursor:default}
 .fqkid .fqhak{width:20px;height:20px;flex:none;color:var(--fq)}
+.fqkid small.fqrg{display:flex;align-items:center;gap:4px;color:var(--ink);font-weight:600}.fqkid .fqrg svg{width:14px;height:14px;flex:none}
 .fqkid:focus-visible{outline:3px solid var(--fq);outline-offset:2px}
 .fqsend{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2}
 #fqsuche{margin-top:12px}

@@ -12,7 +12,7 @@
 //   GET  /api/lernen/me/freunde/<code>          → Quiz mit Fragen und Bestenliste
 //   POST /api/lernen/me/freunde/<code>/ergebnis ← { richtig, ms }  (nur der erste Versuch zählt)
 //   POST /api/lernen/me/freunde/<code>/einladen ← { an:[id,…] }  lädt andere Kinder direkt auf der Plattform ein
-//   GET  /api/lernen/me/kinder                  → [ {id,name,stufe,avatar} ] alle anderen Kinder (zum Einladen)
+//   GET  /api/lernen/me/kinder                  → [ {id,name,stufe,avatar,rang} ] alle anderen Kinder (zum Einladen), rang aus p/<id>.json
 //
 // Admin (/admin/, Header "x-admin-password" = Netlify-Variable LERN_ADMIN_PASSWORT, mind. 8 Zeichen):
 //   GET    /api/lernen/profile                  → [ profil + link + zusammenfassung ]
@@ -52,6 +52,7 @@ const MAX_PROFILE = 200;
 const KEY = /^[a-z]\.[A-Za-z0-9._-]{1,80}$/;
 const ID = /^[a-z0-9-]{2,40}$/;
 const STUFEN = [1, 2, 3, 4, 5, 6, 7, 8];                      // Schulstufen mit fertigen Inhalten (siehe public/lernen/stufen/stufen.js)
+const RAENGE = ["funke", "flamme", "stern", "komet", "sonne", "galaxie"];
 const FIGUREN = ["eule", "drache", "fuchs", "katze", "einhorn", "hase", "stern", "feuervogel", "loewe", "pinguin"];
 const FARBEN = ["violett", "blau", "tuerkis", "gruen", "gold", "orange", "rot", "rosa"];
 const PROFILE_KEY = "profile.json";
@@ -123,7 +124,7 @@ async function progress(req, p) {
   const key = "p/" + p.id + ".json";
   if (req.method === "GET") {
     const rec = await store().get(key, { type: "json" });
-    return json({ data: rec?.data ?? null, updatedAt: rec?.updatedAt ?? null });
+    return json({ data: rec?.data ?? null, updatedAt: rec?.updatedAt ?? null, rang: rec?.rang ?? null });
   }
   if (req.method === "PUT") {
     // Eine noch offene Seite der vorigen Schulstufe darf den Fortschritt der neuen nicht überschreiben
@@ -133,7 +134,9 @@ async function progress(req, p) {
     if (text.length > MAX_BYTES) return json({ error: "Zu viele Daten." }, 413);
     const data = sanitize(JSON.parse(text));
     const updatedAt = new Date().toISOString();
-    await store().setJSON(key, { data, updatedAt });
+    // Rang (rechnet die App aus, weil nur sie die Zahl der Quizze kennt) – für die Einladeliste im Freundschaftsquiz
+    const rang = RAENGE.includes(req.headers.get("x-lern-rang")) ? req.headers.get("x-lern-rang") : undefined;
+    await store().setJSON(key, rang ? { data, updatedAt, rang } : { data, updatedAt });
     return json({ ok: true, updatedAt });
   }
   return json({ error: "Unbekannte Aktion." }, 405);
@@ -149,6 +152,13 @@ async function wechsleStufe(p, neu) {
   const frueher = await s.get("p/" + p.id + ".s" + neu + ".json", { type: "json" });
   if (frueher) await s.setJSON(akt, frueher); else await s.delete(akt);
   p.stufe = neu;
+}
+
+/* Alle anderen aktiven Kinder zum Einladen, mit ihrem aktuellen Rang (null = noch unbekannt) */
+async function andereKinder(list, p) {
+  const andere = list.filter((x) => x.aktiv && x.id !== p.id).sort((a, b) => a.name.localeCompare(b.name, "de"));
+  const raenge = await Promise.all(andere.map((x) => store().get("p/" + x.id + ".json", { type: "json" }).then((r) => r ? (r.rang || null) : "funke", () => null)));
+  return andere.map((x, i) => ({ ...pub(x), rang: raenge[i] }));
 }
 
 async function summary(id) {
@@ -179,8 +189,7 @@ async function kid(req, rest) {
   }
   if (rest === "/fortschritt") return progress(req, p);
   if (rest === "/freunde" || rest.startsWith("/freunde/")) return freunde(req, p, rest.slice(8), list);
-  if (rest === "/kinder" && req.method === "GET")
-    return json(list.filter((x) => x.aktiv && x.id !== p.id).map(pub).sort((a, b) => a.name.localeCompare(b.name, "de")));
+  if (rest === "/kinder" && req.method === "GET") return json(await andereKinder(list, p));
   return json({ error: "Unbekannt." }, 404);
 }
 
@@ -350,8 +359,7 @@ async function admin(req, path) {
 
   if (m[2] === "/fortschritt") return progress(req, p);
   if (m[2] && m[2].startsWith("/freunde")) return freunde(req, p, m[2].slice(8), list);
-  if (m[2] === "/kinder" && req.method === "GET")
-    return json(list.filter((x) => x.aktiv && x.id !== p.id).map(pub).sort((a, b) => a.name.localeCompare(b.name, "de")));
+  if (m[2] === "/kinder" && req.method === "GET") return json(await andereKinder(list, p));
   if (m[2] === "/qr") {
     const svg = await QRCode.toString(linkFor(req, p), { type: "svg", errorCorrectionLevel: "M", margin: 2, color: { dark: "#1E1B3A", light: "#FFFFFF" } });
     return new Response(svg, { headers: { "content-type": "image/svg+xml", "cache-control": "no-store" } });

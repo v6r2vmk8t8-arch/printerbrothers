@@ -225,3 +225,10 @@ in main gemergt – **ein** Deploy statt vieler.
       **Figuren überarbeitet:** jedes Thema eigener Zeichenstil (avatare.js). Bunt: Sticker-Rand, Drache, Einhorn, Löwe und
       Pinguin (mit Mütze) neu gezeichnet. Profi: alle kantig, Katze/Hase/Stern/Feuervogel neu, Löwe und Pinguin neu dazu,
       Umlaufbahn mit Satellit am Rand. Vorschau: /mnt/project-files/vorschau/themen/. Vorstellseite bleibt bunt.
+- [ ] **Ergänzungen 17.12.:**
+      - Freundschaftsquiz „Kinder einladen“: bei jedem Kind der aktuelle Rang (Funke … Universum). Die App schickt den Rang
+        beim Speichern mit (Kopfzeile `x-lern-rang`), der Server merkt ihn in p/<id>.json, `/me/kinder` liefert `rang`.
+        Kinder, die die App seit dem Deploy noch nicht geöffnet haben, zeigen erst danach einen Rang (ohne Fortschritt: Funke).
+      - Themen-Fenster zeigt Vorschaubilder der Startseite mit Galaxien statt Avatar (`public/themen/<thema>-hell|dunkel.webp`).
+      - Farbleiste oben an der Karte (v. a. Freundschaftsquiz) steht an den runden Ecken nicht mehr über.
+      - Handy (Bunt): Freundschaftsquiz-Knopf eigene Zeile, damit die 4 runden Knöpfe nicht über den Rand laufen.
