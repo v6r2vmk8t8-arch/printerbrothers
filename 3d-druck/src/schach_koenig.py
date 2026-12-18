@@ -77,9 +77,11 @@ KRONE_OBEN = PROFIL[-1][1]
 KREUZ_DICKE = 2.0
 SCHEIBE = (3.27, 1.0)   # runde Scheibe unter dem Kreuz: Radius, Höhe
 KREUZ_HALB = [  # rechte Hälfte (x, z über Krone) in mm, von unten nach oben
-    (2.38, 0.6), (2.38, 1.5),                      # Hals über der Scheibe
-    (3.40, 2.77),                                  # Spitze untere Perle
-    (2.00, 4.10), (1.80, 4.45), (1.70, 7.25),      # Hals / Taille (unter der Leiste)
+    # untere Perle = Spiegelbild der oberen (an der Leistenmitte z = 5.84)
+    (1.20, 0.6), (1.20, 1.30), (1.79, 1.48), (2.35, 1.77),   # unten rund
+    (2.84, 2.06), (3.18, 2.36),
+    (3.25, 2.81),                                  # Spitze untere Perle
+    (1.57, 4.10), (1.70, 4.43), (1.70, 7.25),      # Taille (unter der Leiste)
     (1.57, 7.58),
     (3.25, 8.87),                                  # Spitze obere Perle
     (3.18, 9.32), (2.84, 9.62), (2.35, 9.91),     # oben rund
