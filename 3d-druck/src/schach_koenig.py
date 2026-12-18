@@ -11,7 +11,7 @@ from pathlib import Path
 
 import numpy as np
 import trimesh
-from manifold3d import CrossSection, Manifold
+from manifold3d import CrossSection, JoinType, Manifold
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / ".claude/skills/stl-designer/scripts"))
@@ -37,35 +37,33 @@ PROFIL = [
     (3.5, 52.5), (0, 52.6),                            # Deckel leicht gewölbt
 ]
 
-# Kreuz (in der XZ-Ebene, Dicke in Y)
-KREUZ_HALS_R = 2.8
-KREUZ_UNTEN = 52.2
-KREUZ_OBEN = 61.0
-KREUZ_SCHAFT_B = 4.4
-KREUZ_ARM_B = 10.8
-KREUZ_ARM_Z = (54.9, 58.1)
+# Kreuz: flache Platte (XZ-Ebene, Dicke in Y). Ober- und Unterteil fächerförmig,
+# Arme gerade mit runden Ecken – nach Nahaufnahme des Originals.
 KREUZ_DICKE = 3.6
+KREUZ_UNTEN = 51.9          # steckt 0,5 mm im Kronendeckel
+UNTEN_B = (6.3, 3.8)        # Unterteil: Breite unten / am Arm
+ARM_Z = (54.9, 58.2)        # Arme: Unter-/Oberkante
+ARM_B = 10.7                # Armspannweite
+OBEN_B = (4.4, 6.7)         # Oberteil: Breite am Arm / oben
+KREUZ_OBEN = 61.0
+RUNDUNG = 0.7               # Eckenradius außen
 
 
 def koerper():
-    pts = [(r, z) for r, z in PROFIL]
-    return Manifold.revolve(CrossSection([pts]), 128)
+    return Manifold.revolve(CrossSection([PROFIL]), 128)
 
 
 def kreuz():
-    hals = Manifold.cylinder(2.4, KREUZ_HALS_R, KREUZ_HALS_R, 64).translate((0, 0, KREUZ_UNTEN - 0.5))
-    schaft = Manifold.cube((KREUZ_SCHAFT_B, KREUZ_DICKE, KREUZ_OBEN - KREUZ_UNTEN)).translate(
-        (-KREUZ_SCHAFT_B / 2, -KREUZ_DICKE / 2, KREUZ_UNTEN))
-    z0, z1 = KREUZ_ARM_Z
-    # Arme mit 45°-Unterseite (kein Überhang)
-    f = 1.5  # 45°-Fase unter den Armen
-    arm_pts = [(-KREUZ_ARM_B / 2, z0 + 0.4), (-KREUZ_ARM_B / 2 + f, z0 - f + 0.4),
-               (KREUZ_ARM_B / 2 - f, z0 - f + 0.4), (KREUZ_ARM_B / 2, z0 + 0.4),
-               (KREUZ_ARM_B / 2, z1), (-KREUZ_ARM_B / 2, z1)]
-    arm = (CrossSection([arm_pts]).extrude(KREUZ_DICKE)
-           .rotate((90, 0, 0)).translate((0, KREUZ_DICKE / 2, 0)))
-    # Kanten oben leicht abrunden: Kreuzspitze mit kleiner Fase
-    return hals + schaft + arm
+    z0, z1 = ARM_Z
+    unten = CrossSection([[(-UNTEN_B[0] / 2, KREUZ_UNTEN), (UNTEN_B[0] / 2, KREUZ_UNTEN),
+                           (UNTEN_B[1] / 2, z0 + 0.3), (-UNTEN_B[1] / 2, z0 + 0.3)]])
+    arme = CrossSection([[(-ARM_B / 2, z0), (ARM_B / 2, z0), (ARM_B / 2, z1), (-ARM_B / 2, z1)]])
+    oben = CrossSection([[(-OBEN_B[0] / 2, z1 - 0.3), (OBEN_B[0] / 2, z1 - 0.3),
+                          (OBEN_B[1] / 2, KREUZ_OBEN), (-OBEN_B[1] / 2, KREUZ_OBEN)]])
+    rund = lambda c, r: c.offset(-r, JoinType.Round).offset(r, JoinType.Round)
+    form = rund(arme, RUNDUNG) + rund(oben, 1.0) + unten
+    return (form.extrude(KREUZ_DICKE).rotate((90, 0, 0))
+            .translate((0, KREUZ_DICKE / 2, 0)))
 
 
 def main():
