@@ -2,7 +2,7 @@
 
 Maße aus Fotos (Lineal + Seitenansicht) abgeleitet: Gesamthöhe ~61 mm, Fuß-Ø ~22 mm.
 Zum Anpassen nur SKALA ändern (z. B. 1.05 = 5 % größer) oder in Bambu Studio skalieren.
-Druck: stehend, Fuß nach unten, ohne Stützen.
+Druck: stehend, Fuß nach unten; Baumstützen nur unter Kragenscheibe und Kreuzarmen.
 
 Aufruf: python3 3d-druck/src/schach_koenig.py
 """
@@ -28,10 +28,14 @@ PROFIL = [
     (10.8, 5.4), (10.8, 6.6),                         # Fußwulst (glockenförmig)
     (10.2, 8.4), (9.3, 10.2), (8.6, 12.0),
     (8.0, 13.2), (6.8, 14.0), (5.9, 14.6),            # Schulter -> Schaft
-    (5.4, 18.0), (4.7, 23.0), (4.25, 28.0), (4.2, 30.9),  # Schaft (verjüngt)
-    (8.75, 35.4), (8.75, 36.0), (6.8, 36.4),          # Kragenscheibe (45° unten)
-    (6.8, 37.2), (5.3, 37.8), (5.3, 39.6),            # Ring + Band
-    (6.1, 40.2), (6.1, 40.8), (5.4, 41.2),            # oberer Ring
+    (5.4, 18.0), (4.7, 23.0), (4.25, 28.0), (4.1, 33.4),  # Schaft (verjüngt)
+    (7.9, 33.6), (8.4, 33.8), (8.7, 34.2), (8.8, 34.7),   # Kragenscheibe: flache
+    (8.7, 35.2), (8.4, 35.6), (7.9, 35.8),                # Unterseite, runder Rand
+    (6.0, 35.8), (6.4, 36.0), (6.6, 36.4), (6.6, 36.8),   # runder Wulst
+    (6.4, 37.2), (6.0, 37.4),
+    (5.5, 37.4), (5.5, 40.0),                             # Band
+    (5.9, 40.1), (5.9, 40.8), (5.5, 40.9),                # dünner Ring
+    (5.5, 41.2),                                          # Kronenansatz
     (6.3, 45.0), (7.3, 49.6),                          # Krone (aufweitend)
     (7.6, 50.2), (7.6, 51.6), (7.1, 52.0),            # Kronenrand
     (3.5, 52.5), (0, 52.6),                            # Deckel leicht gewölbt
