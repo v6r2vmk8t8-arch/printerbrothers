@@ -259,3 +259,8 @@ in main gemergt – **ein** Deploy statt vieler.
 - [x] **Admin: Knöpfe für Thema und Hell/Dunkel** (17.12., Matthias): Im Admin-Bereich einen Wechselknopf für das Thema (Bunt/Professionell)
       und für Hell/Dunkel, gleich wie in der App (localStorage lernkarte-look / lernkarte-thema). Admin folgt bisher nur dem Thema der App.
       Erledigt: Admin oben rechts „Thema: Bunt/Professionell“ + Hell/Dunkel (Admin jetzt auch hell); Vorstellseite Abschnitt „Bunt oder professionell“ mit img/profi.webp.
+
+## Vorgemerkt 18.12.2026 (Branch `claude/project-thread-q05oh9`): Stufe 1 Eltern-Konten
+- Freundschaftsquiz: Kinder sehen zum Einladen nur noch Kinder, mit denen sie schon gespielt haben (Admin sieht alle).
+- Neue Seite `/datenschutz/` mit Impressum (Matthias Habringer, beimir.at), verlinkt in Vorstellseite, Formularen und „Für Eltern“.
+- ANLEITUNG: Einrichtung Mail-Dienst für spätere Eltern-Anmeldung.

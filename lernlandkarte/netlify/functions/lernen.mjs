@@ -12,7 +12,8 @@
 //   GET  /api/lernen/me/freunde/<code>          → Quiz mit Fragen und Bestenliste
 //   POST /api/lernen/me/freunde/<code>/ergebnis ← { richtig, ms }  (nur der erste Versuch zählt)
 //   POST /api/lernen/me/freunde/<code>/einladen ← { an:[id,…] }  lädt andere Kinder direkt auf der Plattform ein
-//   GET  /api/lernen/me/kinder                  → [ {id,name,stufe,avatar,rang} ] alle anderen Kinder (zum Einladen), rang aus p/<id>.json
+//   GET  /api/lernen/me/kinder                  → [ {id,name,stufe,avatar,rang} ] Kinder, die man aus Freundschaftsquizzen kennt (zum Einladen), rang aus p/<id>.json
+//                                                (fremde Kinder sieht man nicht; neue Freunde per Code oder Link)
 //
 // Admin (/admin/, Header "x-admin-password" = Netlify-Variable LERN_ADMIN_PASSWORT, mind. 8 Zeichen):
 //   GET    /api/lernen/profile                  → [ profil + link + zusammenfassung ]
@@ -166,9 +167,27 @@ async function wechsleStufe(p, neu) {
   p.stufe = neu;
 }
 
-/* Alle anderen aktiven Kinder zum Einladen, mit ihrem aktuellen Rang (null = noch unbekannt) */
-async function andereKinder(list, p) {
-  const andere = list.filter((x) => x.aktiv && x.id !== p.id).sort((a, b) => a.name.localeCompare(b.name, "de"));
+/* Kinder, die p schon kennt: alle, die mit p in einem Freundschaftsquiz waren (erstellt, mitgespielt oder eingeladen).
+   Damit sehen Kinder bei offener Anmeldung keine fremden Kinder; neue Freunde kommen per Code oder Link dazu. */
+async function bekannteIds(p) {
+  const rec = (await store().get(fqListKey(p.id), { type: "json" })) || { codes: [] };
+  const ids = new Set();
+  const quizze = await Promise.all(rec.codes.map((c) => store().get(fqKey(c), { type: "json" }).catch(() => null)));
+  for (const q of quizze) {
+    if (!q) continue;
+    if (q.von?.id) ids.add(q.von.id);
+    for (const e of q.erg || []) ids.add(e.id);
+    for (const e of q.eingeladen || []) ids.add(e.id);
+  }
+  ids.delete(p.id);
+  return ids;
+}
+
+/* Andere aktive Kinder zum Einladen, mit ihrem aktuellen Rang (null = noch unbekannt).
+   Kinder sehen nur bekannte Kinder (nurBekannte), der Admin sieht alle. */
+async function andereKinder(list, p, nurBekannte) {
+  const kennt = nurBekannte ? await bekannteIds(p) : null;
+  const andere = list.filter((x) => x.aktiv && x.id !== p.id && (!kennt || kennt.has(x.id))).sort((a, b) => a.name.localeCompare(b.name, "de"));
   // Rang: wie ihn die App zuletzt geschickt hat; sonst aus dem gespeicherten Fortschritt geschätzt; ohne Fortschritt „Funke“
   const raenge = await Promise.all(andere.map((x) => store().get("p/" + x.id + ".json", { type: "json" })
     .then((r) => r ? (r.rang || rangAusDaten(r.data, x.stufe)) : "funke", () => null)));
@@ -202,8 +221,12 @@ async function kid(req, rest) {
     return json({ profil: pub(p) });
   }
   if (rest === "/fortschritt") return progress(req, p);
-  if (rest === "/freunde" || rest.startsWith("/freunde/")) return freunde(req, p, rest.slice(8), list);
-  if (rest === "/kinder" && req.method === "GET") return json(await andereKinder(list, p));
+  if (rest === "/freunde" || rest.startsWith("/freunde/")) {
+    // Einladen auf der Plattform nur an Kinder, die das Kind schon kennt
+    const kennt = rest.endsWith("/einladen") ? await bekannteIds(p) : null;
+    return freunde(req, p, rest.slice(8), kennt ? list.filter((x) => kennt.has(x.id)) : list);
+  }
+  if (rest === "/kinder" && req.method === "GET") return json(await andereKinder(list, p, true));
   return json({ error: "Unbekannt." }, 404);
 }
 

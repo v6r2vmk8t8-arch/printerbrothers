@@ -403,6 +403,7 @@ details.tb summary .n{font:600 .82rem var(--body);color:var(--muted);font-varian
 .anfrage input:focus-visible,.anfrage select:focus-visible,.anfrage textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .anfrage .ok-box{display:flex;gap:10px;align-items:flex-start;font-weight:400}
 .anfrage .ok-box input{width:20px;height:20px;min-height:0;margin:2px 0 0;flex:none;accent-color:var(--accent)}
+.anfrage .ok-box a{color:inherit;text-decoration:underline}
 .anfrage .send{display:block;width:100%;margin-top:6px;font:700 1rem var(--body);color:var(--on-c);background:var(--accent);border:0;border-radius:12px;padding:12px;min-height:48px;cursor:pointer}
 .anfrage .send:disabled{opacity:.6;cursor:wait}
 .anfrage .msg{margin:12px 0 0;text-align:center;font-size:.95rem}
@@ -434,7 +435,7 @@ details.tb summary .n{font:600 .82rem var(--body);color:var(--muted);font-varian
       <label>Nachricht <small>(freiwillig)</small>
         <textarea name="nachricht" maxlength="500"></textarea></label>
       <label class="ok-box"><input type="checkbox" name="einverstanden" value="ja" required>
-        <span>Ich bin ein Elternteil und einverstanden, dass ihr mich wegen der Lernlandkarte kontaktiert. Die Angaben verwenden wir nur dafür.</span></label>
+        <span>Ich bin ein Elternteil und einverstanden, dass ihr mich wegen der Lernlandkarte kontaktiert. Die Angaben verwenden wir nur dafür (<a href="/datenschutz/" target="_blank">Datenschutz</a>).</span></label>
       <button class="send" type="submit">Anfrage schicken</button>
       <p class="msg" role="status" aria-live="polite"></p>
     </form>
