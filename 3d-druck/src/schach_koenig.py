@@ -71,14 +71,51 @@ PROFIL = [  # nachgezeichnet aus Frontalfoto (r, z) in mm
     (7.51, 49.04), (3.50, 49.34), (0.00, 49.44),
 ]
 
-# Kreuz: runde "Sanduhr" (zwei linsenförmige Perlen, gedreht) auf kleinem Sockel,
-# mit einer flachen Querleiste durch die Taille – gemessen am Nahfoto (Leiste = 10,7 mm).
-KRONE_OBEN = PROFIL[-1][1]   # Oberkante Kronendeckel
-SOCKEL = (3.3, 1.8)          # Radius, Höhe
-HALS_R = 1.6                 # Taille / Hals
-PERLE_UNTEN = (3.25, 1.3, 3.4)   # Radius, halbe Höhe, Mitte über Krone
-PERLE_OBEN = (3.4, 1.75, 9.4)
-LEISTE = (10.7, 3.0, 2.5, 6.15)  # Breite, Tiefe, Höhe, Mitte über Krone
+# Kreuz: runde "Sanduhr" (gedreht) mit flacher Querleiste durch die Taille.
+# Profil aus Nahfoto nachgezeichnet (Maßstab: Kronendeckel), z ab Kronendeckel.
+KRONE_OBEN = PROFIL[-1][1]
+KREUZ_PROFIL = [  # (r, z über Krone) in mm
+    (3.27, 0.00), (3.27, 0.07), (3.27, 0.15), (3.27, 0.22),
+    (3.27, 0.29), (3.27, 0.36), (3.27, 0.44), (3.27, 0.51),
+    (3.27, 0.58), (3.27, 0.65), (3.27, 0.73), (3.27, 0.80),
+    (3.27, 0.87), (3.27, 0.94), (3.27, 1.02), (3.27, 1.09),
+    (3.27, 1.16), (3.27, 1.23), (3.27, 1.31), (3.27, 1.38),
+    (3.27, 1.45), (3.27, 1.52), (3.27, 1.60), (3.24, 1.67),
+    (3.11, 1.74), (2.87, 1.82), (2.62, 1.89), (2.47, 1.96),
+    (2.38, 2.03), (2.34, 2.11), (2.35, 2.18), (2.43, 2.25),
+    (2.52, 2.32), (2.64, 2.40), (2.74, 2.47), (2.83, 2.54),
+    (2.91, 2.61), (3.00, 2.69), (3.09, 2.76), (3.18, 2.83),
+    (3.25, 2.90), (3.29, 2.98), (3.33, 3.05), (3.36, 3.12),
+    (3.37, 3.19), (3.37, 3.27), (3.36, 3.34), (3.36, 3.41),
+    (3.35, 3.49), (3.33, 3.56), (3.32, 3.63), (3.30, 3.70),
+    (3.25, 3.78), (3.19, 3.85), (3.11, 3.92), (3.01, 3.99),
+    (2.89, 4.07), (2.80, 4.14), (2.71, 4.21), (2.58, 4.28),
+    (2.45, 4.36), (2.33, 4.43), (2.17, 4.50), (2.07, 4.57),
+    (2.06, 4.65), (2.06, 4.72), (2.05, 4.79), (2.04, 4.86),
+    (2.03, 4.94), (2.02, 5.01), (2.01, 5.08), (2.00, 5.16),
+    (1.99, 5.23), (1.99, 5.30), (1.98, 5.37), (1.97, 5.45),
+    (1.96, 5.52), (1.95, 5.59), (1.94, 5.66), (1.93, 5.74),
+    (1.93, 5.81), (1.92, 5.88), (1.91, 5.95), (1.90, 6.03),
+    (1.89, 6.10), (1.88, 6.17), (1.87, 6.24), (1.86, 6.32),
+    (1.86, 6.39), (1.85, 6.46), (1.84, 6.53), (1.83, 6.61),
+    (1.82, 6.68), (1.81, 6.75), (1.80, 6.83), (1.80, 6.90),
+    (1.79, 6.97), (1.78, 7.04), (1.77, 7.12), (1.76, 7.19),
+    (1.75, 7.26), (1.74, 7.33), (1.73, 7.41), (1.73, 7.48),
+    (1.72, 7.55), (1.71, 7.62), (1.70, 7.70), (1.69, 7.77),
+    (1.68, 7.84), (1.67, 7.91), (1.67, 7.99), (1.61, 8.06),
+    (1.57, 8.13), (1.61, 8.20), (1.69, 8.28), (1.82, 8.35),
+    (1.95, 8.42), (2.07, 8.50), (2.19, 8.57), (2.31, 8.64),
+    (2.41, 8.71), (2.52, 8.79), (2.64, 8.86), (2.75, 8.93),
+    (2.84, 9.00), (2.93, 9.08), (3.04, 9.15), (3.13, 9.22),
+    (3.19, 9.29), (3.22, 9.37), (3.23, 9.44), (3.23, 9.51),
+    (3.23, 9.58), (3.23, 9.66), (3.23, 9.73), (3.21, 9.80),
+    (3.18, 9.87), (3.12, 9.95), (3.05, 10.02), (2.96, 10.09),
+    (2.84, 10.17), (2.71, 10.24), (2.59, 10.31), (2.47, 10.38),
+    (2.35, 10.46), (2.20, 10.53), (2.05, 10.60), (1.93, 10.67),
+    (1.79, 10.75), (1.64, 10.82), (1.39, 10.89), (0.76, 10.96),
+    (1.20, 10.93), (0.00, 11.01),
+]
+LEISTE = (10.84, 3.0, 2.61, 6.39)  # Breite, Tiefe (geschätzt), Höhe, Mitte über Krone
 
 
 def koerper():
@@ -86,16 +123,13 @@ def koerper():
 
 
 def kreuz():
-    z0 = KRONE_OBEN
-    sockel = Manifold.cylinder(SOCKEL[1] + 0.5, SOCKEL[0], SOCKEL[0], 96).translate((0, 0, z0 - 0.5))
-    # Sockelkante oben leicht runden
-    sockel = sockel ^ Manifold.cylinder(SOCKEL[1] + 1.0, SOCKEL[0] + 2.0, SOCKEL[0] - 0.5, 96).translate(
-        (0, 0, z0 - 0.5))
-    hals = Manifold.cylinder(PERLE_OBEN[2] - 1.0, HALS_R, HALS_R, 64).translate((0, 0, z0))
-    def perle(r, b, zm):
-        return Manifold.sphere(1.0, 96).scale((r, r, b)).translate((0, 0, z0 + zm))
-    leiste = Manifold.cube((LEISTE[0], LEISTE[1], LEISTE[2]), True).translate((0, 0, z0 + LEISTE[3]))
-    return sockel + hals + perle(*PERLE_UNTEN) + perle(*PERLE_OBEN) + leiste
+    z0 = KRONE_OBEN - 0.5           # 0,5 mm in den Kronendeckel eingelassen
+    pts = [(0.0, 0.0)] + [(r, z + 0.5) for r, z in KREUZ_PROFIL]
+    pts = [(r, z + z0) for r, z in pts]
+    sanduhr = Manifold.revolve(CrossSection([pts]), 96)
+    leiste = Manifold.cube((LEISTE[0], LEISTE[1], LEISTE[2]), True).translate(
+        (0, 0, KRONE_OBEN + LEISTE[3]))
+    return sanduhr + leiste
 
 
 def main():
