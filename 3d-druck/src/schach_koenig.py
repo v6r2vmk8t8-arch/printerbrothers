@@ -76,18 +76,18 @@ PROFIL = [  # nachgezeichnet aus Frontalfoto (r, z) in mm
 KRONE_OBEN = PROFIL[-1][1]
 KREUZ_DICKE = 2.0
 SCHEIBE = (3.27, 1.0)   # runde Scheibe unter dem Kreuz: Radius, Höhe
-KREUZ_HALB = [  # rechte Hälfte (x, z über Krone) in mm, von unten nach oben
-    # untere Perle = Spiegelbild der oberen (an der Leistenmitte z = 5.84)
-    (1.20, 0.6), (1.20, 1.30), (1.79, 1.48), (2.35, 1.77),   # unten rund
-    (2.84, 2.06), (3.18, 2.36),
-    (3.25, 2.81),                                  # Spitze untere Perle
-    (1.57, 4.10), (1.70, 4.43), (1.70, 7.25),      # Taille (unter der Leiste)
-    (1.57, 7.58),
-    (3.25, 8.87),                                  # Spitze obere Perle
-    (3.18, 9.32), (2.84, 9.62), (2.35, 9.91),     # oben rund
-    (1.79, 10.20), (1.20, 10.38), (0.0, 10.46),
+KREUZ_HALB = [  # rechte Hälfte (x, z über Krone) in mm; Perle liegt direkt auf der Scheibe, von unten nach oben
+    # untere Perle = Spiegelbild der oberen (an der Leistenmitte z = 5.54)
+    (1.20, 0.60), (1.20, 1.00), (1.79, 1.18), (2.35, 1.47),   # unten rund
+    (2.84, 1.76), (3.18, 2.06),
+    (3.25, 2.51),                                  # Spitze untere Perle
+    (1.57, 3.80), (1.70, 4.13), (1.70, 6.95),      # Taille (unter der Leiste)
+    (1.57, 7.28),
+    (3.25, 8.57),                                  # Spitze obere Perle
+    (3.18, 9.02), (2.84, 9.32), (2.35, 9.61),     # oben rund
+    (1.79, 9.90), (1.20, 10.08), (0.00, 10.16),
 ]
-LEISTE = (10.84, 2.61, 5.84)  # Breite, Höhe, Mitte über Krone
+LEISTE = (10.84, 2.61, 5.54)  # Breite, Höhe, Mitte über Krone
 
 
 def koerper():
