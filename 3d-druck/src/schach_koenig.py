@@ -41,16 +41,24 @@ PROFIL = [
     (3.5, 52.5), (0, 52.6),                            # Deckel leicht gewölbt
 ]
 
-# Kreuz: flache Platte (XZ-Ebene, Dicke in Y). Ober- und Unterteil fächerförmig,
-# Arme gerade mit runden Ecken – nach Nahaufnahme des Originals.
+# Kreuz: flache Platte (XZ-Ebene, Dicke in Y) aus gerader Querleiste mit runden Ecken
+# und zwei ovalen, rundlichen Teilen oben und unten – nach Nahaufnahme des Originals.
 KREUZ_DICKE = 3.6
-KREUZ_UNTEN = 51.9          # steckt 0,5 mm im Kronendeckel
-UNTEN_B = (6.3, 3.8)        # Unterteil: Breite unten / am Arm
-ARM_Z = (54.9, 58.2)        # Arme: Unter-/Oberkante
-ARM_B = 10.7                # Armspannweite
-OBEN_B = (4.4, 6.7)         # Oberteil: Breite am Arm / oben
-KREUZ_OBEN = 61.0
-RUNDUNG = 0.7               # Eckenradius außen
+ARM_Z = (54.9, 58.2)        # Querleiste: Unter-/Oberkante
+ARM_B = 10.7                # Spannweite
+OVAL_OBEN = (6.0, 57.3, 61.0)   # Breite, Unterkante (in der Leiste), Oberkante
+OVAL_UNTEN = (6.6, 51.7, 55.8)  # Breite, Unterkante (in der Krone), Oberkante
+OVAL_N = 2.4                # Superellipse: 2 = Ellipse, größer = eckiger
+
+
+def oval(breite, z_unten, z_oben, n=OVAL_N, k=96):
+    a, b = breite / 2, (z_oben - z_unten) / 2
+    zc = (z_unten + z_oben) / 2
+    t = np.linspace(0, 2 * np.pi, k, endpoint=False)
+    c, s_ = np.cos(t), np.sin(t)
+    pts = [(a * np.sign(ci) * abs(ci) ** (2 / n), zc + b * np.sign(si) * abs(si) ** (2 / n))
+           for ci, si in zip(c, s_)]
+    return CrossSection([pts])
 
 
 def koerper():
@@ -59,13 +67,9 @@ def koerper():
 
 def kreuz():
     z0, z1 = ARM_Z
-    unten = CrossSection([[(-UNTEN_B[0] / 2, KREUZ_UNTEN), (UNTEN_B[0] / 2, KREUZ_UNTEN),
-                           (UNTEN_B[1] / 2, z0 + 0.3), (-UNTEN_B[1] / 2, z0 + 0.3)]])
-    arme = CrossSection([[(-ARM_B / 2, z0), (ARM_B / 2, z0), (ARM_B / 2, z1), (-ARM_B / 2, z1)]])
-    oben = CrossSection([[(-OBEN_B[0] / 2, z1 - 0.3), (OBEN_B[0] / 2, z1 - 0.3),
-                          (OBEN_B[1] / 2, KREUZ_OBEN), (-OBEN_B[1] / 2, KREUZ_OBEN)]])
-    rund = lambda c, r: c.offset(-r, JoinType.Round).offset(r, JoinType.Round)
-    form = rund(arme, RUNDUNG) + rund(oben, 1.0) + unten
+    leiste = CrossSection([[(-ARM_B / 2, z0), (ARM_B / 2, z0), (ARM_B / 2, z1), (-ARM_B / 2, z1)]])
+    leiste = leiste.offset(-0.7, JoinType.Round).offset(0.7, JoinType.Round)
+    form = leiste + oval(*OVAL_OBEN) + oval(*OVAL_UNTEN)
     return (form.extrude(KREUZ_DICKE).rotate((90, 0, 0))
             .translate((0, KREUZ_DICKE / 2, 0)))
 
