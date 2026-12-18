@@ -259,3 +259,11 @@ in main gemergt – **ein** Deploy statt vieler.
 - [x] **Admin: Knöpfe für Thema und Hell/Dunkel** (17.12., Matthias): Im Admin-Bereich einen Wechselknopf für das Thema (Bunt/Professionell)
       und für Hell/Dunkel, gleich wie in der App (localStorage lernkarte-look / lernkarte-thema). Admin folgt bisher nur dem Thema der App.
       Erledigt: Admin oben rechts „Thema: Bunt/Professionell“ + Hell/Dunkel (Admin jetzt auch hell); Vorstellseite Abschnitt „Bunt oder professionell“ mit img/profi.webp.
+
+## Nächster Sammel-Push (Branch claude/project-thread-9oa3de)
+- [x] **Kunst und Gestaltung: schönere Bilder in allen Stufen** (18.12., Matthias): neue Datei `kit/kunst.js` mit 17 eigenen
+      Grafiken (Farbmischen, Hell/Dunkel, Warm/Kalt, Farbkreis, Kontraste, Bildgattungen, Raumtiefe, Fluchtpunkt,
+      Licht und Schatten, Maltechniken, Hochdruck, Kunstrichtungen, Hundertwasser-Haus, Architektur, Typografie,
+      Drittel-Regel, Storyboard), geladen in start.js, eingebaut in den Kunst-Lernstoff der Stufen 1–8.
+      Mehrteilige Bilder rutschen am Handy untereinander (Schrift bleibt lesbar). Beispiele „im Stil von“ sind eigene
+      Zeichnungen, keine echten Kunstwerke. Stufe 7/8: kurze Texte zu Zentralperspektive, Typografie, Drittel-Regel, Storyboard ergänzt.
