@@ -75,16 +75,17 @@ PROFIL = [  # nachgezeichnet aus Frontalfoto (r, z) in mm
 # Umriss aus Nahfoto nachgezeichnet; Perlen seitlich spitz, nur oben rund.
 KRONE_OBEN = PROFIL[-1][1]
 KREUZ_DICKE = 2.0
+SCHEIBE = (3.27, 1.0)   # runde Scheibe unter dem Kreuz: Radius, Höhe
 KREUZ_HALB = [  # rechte Hälfte (x, z über Krone) in mm, von unten nach oben
-    (3.27, -0.5), (3.27, 1.55), (2.38, 2.05),      # Sockel, Hals
-    (3.40, 3.32),                                  # Spitze untere Perle
-    (2.00, 4.65), (1.80, 5.0), (1.70, 7.8),        # Hals / Taille (unter der Leiste)
-    (1.57, 8.13),
-    (3.25, 9.42),                                  # Spitze obere Perle
-    (3.18, 9.87), (2.84, 10.17), (2.35, 10.46),   # oben rund
-    (1.79, 10.75), (1.20, 10.93), (0.0, 11.01),
+    (2.38, 0.6), (2.38, 1.5),                      # Hals über der Scheibe
+    (3.40, 2.77),                                  # Spitze untere Perle
+    (2.00, 4.10), (1.80, 4.45), (1.70, 7.25),      # Hals / Taille (unter der Leiste)
+    (1.57, 7.58),
+    (3.25, 8.87),                                  # Spitze obere Perle
+    (3.18, 9.32), (2.84, 9.62), (2.35, 9.91),     # oben rund
+    (1.79, 10.20), (1.20, 10.38), (0.0, 10.46),
 ]
-LEISTE = (10.84, 2.61, 6.39)  # Breite, Höhe, Mitte über Krone
+LEISTE = (10.84, 2.61, 5.84)  # Breite, Höhe, Mitte über Krone
 
 
 def koerper():
@@ -100,8 +101,11 @@ def kreuz():
     b, h, zm = LEISTE
     z = KRONE_OBEN + zm
     leiste = CrossSection([[(-b / 2, z - h / 2), (b / 2, z - h / 2), (b / 2, z + h / 2), (-b / 2, z + h / 2)]])
-    return ((umriss + leiste).extrude(KREUZ_DICKE).rotate((90, 0, 0))
-            .translate((0, KREUZ_DICKE / 2, 0)))
+    platte = ((umriss + leiste).extrude(KREUZ_DICKE).rotate((90, 0, 0))
+              .translate((0, KREUZ_DICKE / 2, 0)))
+    scheibe = Manifold.cylinder(SCHEIBE[1] + 0.5, SCHEIBE[0], SCHEIBE[0], 96).translate(
+        (0, 0, KRONE_OBEN - 0.5))
+    return platte + scheibe
 
 
 def main():
