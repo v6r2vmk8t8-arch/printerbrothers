@@ -601,18 +601,22 @@ window.LERN = Object.assign(window.LERN || {}, {
 <h4>Farben mischen</h4>
 <p>Die drei <b>Grundfarben</b> sind <b>Gelb</b>, <b>Rot</b> und <b>Blau</b>. Daraus kannst du die anderen mischen:</p>
 <div class="bsp">Gelb + Rot = <b>Orange</b> · Gelb + Blau = <b>Grün</b> · Rot + Blau = <b>Violett (Lila)</b></div>
+<div class="fig" data-g="farbmischen">Die drei Grundfarben und was beim Mischen entsteht.</div>
 <ul><li>Mit <b>Weiß</b> wird eine Farbe <b>heller</b>, mit <b>Schwarz</b> <b>dunkler</b>.</li>
 <li><b>Warme Farben:</b> Rot, Orange, Gelb (wie Feuer und Sonne).</li>
 <li><b>Kalte Farben:</b> Blau, Türkis, Grünblau (wie Wasser und Eis).</li></ul>
+<div class="fig" data-g="warm-kalt">Warme Farben wirken wie Sonne und Feuer, kalte wie Wasser und Eis.</div>
 
 <h4>Techniken ausprobieren</h4>
 <ul><li><b>Wasserfarben:</b> Pinsel nicht zu nass. Nass in nass malen – die Farben verlaufen ineinander.</li>
 <li><b>Wachsmalkreiden:</b> kräftig malen, darüber Wasserfarbe – die Kreide bleibt sichtbar.</li>
 <li><b>Collage:</b> Papier ausschneiden oder reißen und zu einem Bild kleben.</li>
 <li><b>Stempeldruck:</b> mit Kartoffel, Korken oder Schwamm Muster drucken.</li></ul>
+<div class="fig" data-g="techniken">Vier Techniken zum Ausprobieren.</div>
 
 <h4>Ein Bild planen</h4>
 <ol><li>Überlege: Was will ich malen?</li><li>Was ist <b>vorne</b> (groß, unten im Bild), was ist <b>hinten</b> (klein, weiter oben)?</li><li>Mit Bleistift leicht vorzeichnen.</li><li>Erst große Flächen, dann die kleinen Details.</li><li>Das ganze Blatt ausnutzen!</li></ol>
+<div class="fig" data-g="raumtiefe">Die Bäume sind gleich groß – aber die hinteren malt man kleiner und weiter oben.</div>
 
 <h4>Ein Kunstwerk betrachten</h4>
 <p>Was siehst du? Welche Farben und Formen? Wie fühlt sich das Bild an – fröhlich, ruhig, wild? Was gefällt dir daran, was nicht? Was glaubst du, wollte der Künstler oder die Künstlerin zeigen?</p>`
