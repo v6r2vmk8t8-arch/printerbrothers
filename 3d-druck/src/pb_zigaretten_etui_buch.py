@@ -8,8 +8,8 @@ Eigenentwurf:
     Stift gehört zur unteren Hälfte, 0,45 mm Spiel → nach dem Druck einmal durchbewegen
   - „Wippe“: Zigarette am Spitzenende antippen → Filterende hebt sich zum Greifen
   - Rastung an der Öffnungskante, Daumenlasche oben
-  - Feuerzeug (Einweg, BIC-Maxi-Größe) wird außen in eine Schiene geschoben;
-    der Kopf mit Reibrad/Drücker liegt frei → anzünden, ohne es herauszunehmen
+  - Feuerzeug (Einweg, BIC-Maxi-Größe) wird außen in eine formschlüssige Schiene geschoben;
+    zum Anzünden herausnehmen (Flamme nicht am PLA!): unten mit dem Daumen ausdrücken
   - keine Stützen
 
 Aufruf: python3 3d-druck/src/pb_zigaretten_etui_buch.py
@@ -59,7 +59,7 @@ KN_B = [(24.5, 35.5), (54.5, 65.5)]                        # Knöchel Deckel
 # Feuerzeugschiene (Einweg-Feuerzeug, z. B. BIC Maxi 80 x 25,5 x 14,5 mm), liegt längs
 # Querschnitt BIC Maxi: ovales „Stadion“ ca. 25,3 x 14,5 mm → Schiene formschlüssig und leicht
 # enger (klemmt), umgreift die runden Seiten bis über die Oberseite
-LT_W, LT_T = 25.2, 14.1   # Innenbreite (X) / Innendicke (Z) – 0,4 mm Klemmung in der Dicke
+LT_W, LT_T = 25.2, 14.2   # Innenbreite (X) / Innendicke (Z) – 0,3 mm Klemmung in der Dicke
 LT_SLOT = 16.5            # offener Schlitz oben (Halteleisten greifen über die Rundungen)
 LT_WALL = 1.6
 LT_LIP = 1.4              # Stärke der Halteleisten oben
@@ -207,6 +207,10 @@ lead = lighter_cavity(LT_W + 1.6, LT_T + 1.2, LT_SLOT + 2.0, FLOOR - 0.6).transl
 y_lead = L - LT_HEAD
 rail = rail - Manifold.batch_boolean([xz_y(cav.translate((CX, 0)), y_lead - 3.0, y_lead - 2.9),
                                       xz_y(lead, y_lead, y_lead + 0.1)], OpType.Add).hull()
+# Ausdrück-Öffnung am Boden-Ende: Stirnwand und Boden mittig offen → mit dem Daumen gegen den
+# Feuerzeugboden drücken, es rutscht am Kopfende heraus (zum Anzünden immer herausnehmen!)
+rail = rail - box(CX - 6.5, -1, -1, CX + 6.5, END + 0.01, PZ + 1)
+rail = rail - box(CX - 6.5, -1, -1, CX + 6.5, 14.0, FLOOR + 0.01)
 # Kopfbereich frei: Außenwand und Leisten weg, Boden + Innenwand bleiben
 rail = rail - box(PX0 - 1, L - LT_HEAD, FLOOR + 2.5, ix1, L + 1, PZ + 1)
 rail = rail - box(PX0 - 1, L - LT_HEAD + 6, -1, ix1 - 6, L + 1, PZ + 1)   # Daumenzugang unten
