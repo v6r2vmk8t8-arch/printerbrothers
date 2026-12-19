@@ -4,6 +4,8 @@ Eigenentwurf (Funktionsprinzip: Klemme + Ausgießer + Schraubdeckel).
 Optimiert für Bambu Lab A1 mini (180 mm Bett), kurze Druckzeit:
   - Klipp 12 mm hoch, print-in-place Gelenk + Schnappverschluss, keine Stützen
   - Deckel kopfüber gedruckt, Logo als bündiges Inlay nur in den ersten 3 Schichten
+  - v3 Verschluss: Fangnase 2.8 mm mit 15°-Hinterschnitt (Haken), Finger 3.2 mm.
+    Öffnen: Arm B leicht zudrücken und den Knopf am Finger nach außen schieben.
 
 Aufruf:  python3 3d-druck/src/pb_kaffeeklipp.py              (Version 1: lose Hülse)
          python3 3d-druck/src/pb_kaffeeklipp.py --angelenkt (Version 2: angelenkte Hülse)
@@ -37,11 +39,16 @@ Z_A1 = 2.0        # Oberkante untere A-Scheibe (bei R_K)
 Z_B2 = 11.2       # Oberkante B-Scheibe (bei R_K)
 
 # Schnappverschluss (am Ende hinter dem Ausgießer, eingerahmt von massivem Endblock)
-FINGER_T = 2.6    # Federfinger, freie Länge ~21 mm -> Dehnung < 0.9 %
-BARB = 1.7        # Fangnase ragt 1.7 mm über die Spitze von Arm B (v2: +0.5 mm, hält sicherer)
-BARB_RAMP = 2.7   # Höhe der Einlaufschräge (proportional zur Fangnase)
-BULGE = 6.0       # Verstärkungsbalken unter dem Finger (6 x 14 mm)
-END_L = 14.0      # Länge Endblock hinter Arm B
+# v3: Fangnase länger + dicker und mit Hinterschnitt (Haken). Vorher war die Fangfläche
+# waagrecht, die Last griff aber außermittig an -> der Finger bog sich nach außen und gab nach.
+FINGER_T = 3.2    # Federfinger (v2: 2.6), freie Länge ~25 mm
+FINGER_DEEP = 4.0 # Finger-Wurzel so weit in den Verstärkungsbalken versenkt (längerer Hebel)
+BARB = 2.8        # Fangnase greift 2.8 mm über Arm B (v2: 1.7)
+BARB_TIP = 1.4    # Dicke der Fangnase an der Spitze (v2: spitz zulaufend, 0 mm)
+BARB_RAMP = 4.0   # Höhe der Einlaufschräge (~40° zur Schließrichtung)
+HOOK_DEG = 15.0   # Hinterschnitt: Fangfläche fällt zur Spitze hin ab -> Zug zieht die Nase hinein
+BULGE = 9.0       # Verstärkungsbalken unter dem Finger (9 x 14 mm, v2: 6)
+END_L = 15.0      # Länge Endblock hinter Arm B
 
 # Klemmring + Hülse (Folie wird rundum zwischen Hülse und Ring eingespannt)
 R_SL_IN = 15.0    # Hülse innen (Ø 30 mm Öffnung)
@@ -193,23 +200,30 @@ def build_clip():
     # --- Arm A (y<0): Arm + halber Ausgießer-Ring + Verstärkung + Endblock
     y_out = y_a - BULGE
     xf0, xf1 = XB + 0.6, XB + 0.6 + FINGER_T
-    x_blk = xf1 + 2.0   # Ausweichraum für den Federfinger
-    x_end = XB + END_L
+    x_blk = xf1 + BARB + 0.6   # Ausweichraum für den Federfinger
+    x_end = x_blk + END_L - 4.0
     base = rect(0, y_a, x_end, -G / 2)
     base = base + (circle(R_RING, XR) ^ half_a)
     base = base + poly([(XB - 16, y_a), (XB - 4, y_out), (x_end, y_out), (x_end, y_a)])
     base = base + rect(x_blk, y_out, x_end, y_b - 2.0)
     base = base.offset(3.0, JoinType.Round).offset(-3.0, JoinType.Round)   # Hohlkehlen
     base = rounded(base, 1.5) ^ (half_a + rect(x_blk - 1, -100, 400, 100))
-    # Tasche für den Federfinger (Finger hängt nur am 6-mm-Balken)
-    base = base - rect(XB, y_a, x_blk, 100)
-    yc = y_b + 0.15                                # Fangkante
-    y_tip = yc + BARB_RAMP + 3.0
-    finger = rect(xf0, y_a - 0.05, xf1, y_tip)
-    barb = poly([(xf0 + 0.01, yc), (XB - BARB, yc), (xf0 + 0.01, yc + BARB_RAMP)])
+    # Tasche für den Federfinger (Finger hängt am Verstärkungsbalken, Wurzel FINGER_DEEP tief versenkt)
+    y_root = y_a - FINGER_DEEP
+    pocket = rect(XB, y_root, x_blk, 100)
+    pocket = pocket + circle((x_blk - xf1) / 2, (xf1 + x_blk) / 2, y_root)   # runder Taschengrund (Kerbwirkung)
+    pocket = pocket + circle(0.9, xf0 - 0.9, y_root)                          # innen ebenso
+    base = base - pocket
+    tn = np.tan(np.radians(HOOK_DEG))
+    yc = y_b + 0.15                                # Fangkante an der Finger-Wurzel der Nase
+    x_t = XB - BARB                                # Spitze der Fangnase
+    y_t = yc - (xf0 - x_t) * tn                    # Hinterschnitt: Spitze tiefer als die Wurzel
+    y_r = y_t + BARB_TIP + BARB_RAMP
+    y_tip = y_r + 3.0
+    finger = rect(xf0, y_root - 0.05, xf1, y_tip)
+    barb = poly([(xf0 + 0.01, yc), (x_t, y_t), (x_t, y_t + BARB_TIP), (xf0 + 0.01, y_r)])
     knob = rounded(rect(xf0, y_tip - 3.0, xf1 + 1.2, y_tip), 0.5)
-    fillets = poly([(xf0, y_a + 1.6), (xf0, y_a + 0.01), (XB + 0.05, y_a + 0.01)]) + \
-        poly([(xf1, y_a + 1.4), (xf1, y_a + 0.01), (xf1 + 1.4, y_a + 0.01)])
+    fillets = CrossSection()
     a_2d = base + finger + barb + knob + fillets - spout_hole
     a_arm = ext(a_2d - hole, H)
     a_band2d = (rect(0, y_a, R_K + CL + 1, -G / 2) - circle(R_K - 0.05)) ^ circle(R_K + CL + 1)
@@ -222,6 +236,13 @@ def build_clip():
     bb2 = rounded(bb2, 1.5) ^ rect(-50, G / 2, XB, 100)
     # Spitze außen scharfkantig (Fangfläche), nur 0.3 mm Fase
     bb2 = bb2 + (rect(XB - 6, G / 2 + 1.5, XB, y_b) - poly([(XB - 0.3, y_b + 1), (XB + 1, y_b + 1), (XB + 1, y_b - 0.3 - 1.3), (XB, y_b - 0.3)]))
+    # Hakensitz: schräge Kerbe passend zum Hinterschnitt der Fangnase (0.15 mm Luft)
+    tn = np.tan(np.radians(HOOK_DEG))
+    yc = y_b + 0.15
+    x_n = XB - BARB - 0.6
+    seat = poly([(x_n, yc - 0.15 - (XB + 0.6 - x_n) * tn), (XB + 1, yc - 0.15 - (XB + 0.6 - XB - 1) * tn),
+                 (XB + 1, y_b + 1), (x_n - 1.5, y_b + 1), (x_n - 0.3, y_b)])
+    bb2 = bb2 - seat
     b_2d = bb2 - spout_hole
     b_full = ext(b_2d - hole, H)
     b_band2d = (b_2d ^ circle(R_K + CL + 0.5)) - circle(R_K - 0.05)
@@ -384,7 +405,7 @@ def checks(A, B, sleeve, base, g, w):
     for ang in [0, 2, 4, 10, 20, 30]:
         Bt = B.rotate((0, 0, ang))
         # Verschlussbereich separat: dort überdeckt der Schnapper beim Einrasten absichtlich
-        rest = A.trim_by_plane((-1, 0, 0), -(XB - 3))
+        rest = A.trim_by_plane((-1, 0, 0), -(XB - BARB - 2.5))
         inter = (rest ^ Bt).volume() + (sl ^ Bt).volume()
         gap = min(rest.min_gap(Bt, 2.0), sl.min_gap(Bt, 2.0))
         latch = (A ^ Bt).volume() - (rest ^ Bt).volume()
@@ -427,6 +448,56 @@ def checks(A, B, sleeve, base, g, w):
     return ok and best[0] < 1e-3
 
 
+def latch_report(A, B, path):
+    """Verschluss im Schnitt (z = H/2): geschlossen, beim Einrasten und Federfinger-Dehnung."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    tn = np.tan(np.radians(HOOK_DEG))
+    xf0 = XB + 0.6
+    free = (G / 2 + W + 0.15) - (-G / 2 - W - FINGER_DEEP)
+    strain = 1.5 * FINGER_T * BARB / free ** 2 * 100
+    print("\n== Verschluss ==")
+    print(f"  Fangnase: {BARB} mm Überdeckung, Spitze {BARB_TIP} mm dick, Hinterschnitt {HOOK_DEG:.0f}° "
+          f"(Arm B muss zum Öffnen {BARB * tn:.2f} mm nachgeben)")
+    print(f"  Federfinger: {FINGER_T} mm dick, frei ~{free:.1f} mm, Dehnung beim Einrasten ~{strain:.1f} %  "
+          f"{'OK' if strain < 2.5 else '!!'}")
+    # Halten: Arm B von innen aufdrücken -> erst Spalt, dann liegt Arm B auf der Fangfläche
+    first = None
+    for a10 in range(0, 40):
+        ang = a10 / 100
+        if (A ^ B.rotate((0, 0, ang))).volume() > 1e-3:
+            first = ang
+            break
+    gap = (first or 0) * np.pi / 180 * XB
+    pg = A.min_gap(B.rotate((0, 0, OPEN_DEG)), 2.0)
+    print(f"  Druckstellung ({OPEN_DEG:.0f}° offen): Abstand Arm B zur Fangnase {pg:.2f} mm  {'OK' if pg >= 0.3 else '!!'}")
+    print(f"  Geschlossen: Spiel an der Fangfläche ~{gap:.2f} mm (Arm B liegt dann formschlüssig am Haken)")
+    fig, axs = plt.subplots(1, 3, figsize=(15, 5.4), dpi=110)
+    titles = ["geschlossen (Schnitt Mitte)", "beim Zuklappen: Arm B gleitet über die Schräge", "Arm B zieht: Haken zieht Nase hinein"]
+    for ax, ang, t in zip(axs, [0.0, 1.6, None], titles):
+        for m, col in [(A, "#2f7d3a"), (B.rotate((0, 0, ang or 0.0)), "#e0742c")]:
+            for poly_ in m.slice(H / 2).to_polygons():
+                pts = np.vstack([poly_, poly_[:1]])
+                ax.fill(pts[:, 0], pts[:, 1], color=col, alpha=0.85, lw=0)
+                ax.plot(pts[:, 0], pts[:, 1], color="k", lw=0.5)
+        if ang is None:
+            x_t = XB - BARB
+            ax.annotate("", xy=(x_t + 1.2, G / 2 + W + 2.6), xytext=(x_t + 1.2, G / 2 + W - 2.5),
+                        arrowprops=dict(arrowstyle="-|>", color="k", lw=2))
+            ax.annotate("", xy=(xf0 - 0.4, G / 2 + W + 3.2), xytext=(xf0 + 3.5, G / 2 + W + 3.2),
+                        arrowprops=dict(arrowstyle="-|>", color="#c00", lw=2))
+            ax.text(x_t - 11, G / 2 + W - 5.5, "Beutel drückt\nArm B auf", fontsize=9)
+            ax.text(xf0 + 4.6, G / 2 + W + 2.6, "Nase wird\nhineingezogen", fontsize=9, color="#c00")
+        ax.set_xlim(XB - 14, XB + 20)
+        ax.set_ylim(-G / 2 - W - BULGE - 1, G / 2 + W + 12)
+        ax.set_aspect("equal"); ax.set_title(t, fontsize=10); ax.axis("off")
+    fig.suptitle(f"Verschluss v3: Fangnase {BARB} mm, Spitze {BARB_TIP} mm, Hinterschnitt {HOOK_DEG:.0f}°, Finger {FINGER_T} mm",
+                 fontsize=11)
+    fig.savefig(path, bbox_inches="tight", facecolor="white"); plt.close(fig)
+    print(f"Vorschau: {path}")
+
+
 def place_free(clip, r, taken=()):
     """Freie Ecke für ein rundes Teil (Radius r) suchen."""
     probe = Manifold.cylinder(12, r + 0.5, r + 0.5, 96)
@@ -447,6 +518,8 @@ def main():
     sleeve = build_sleeve()
     base, g, w, engraved = build_cap()
     checks(A, B, sleeve, base, g, w)
+    pre = "pb-kaffeeklipp-1kg-angelenkt" if HINGED else "pb-kaffeeklipp-1kg"
+    latch_report(A, B, out / f"{pre}_verschluss.png")
 
     # Druckanordnung (A1 mini, 180 x 180): Klipp diagonal, Deckel + Hülse in die freien Ecken
     if HINGED:
@@ -468,7 +541,7 @@ def main():
     eng = flip_for_print(engraved)
     eng = eng.translate((cx, cy, -eng.bounding_box()[2]))
     pre = "pb-kaffeeklipp-1kg-angelenkt" if HINGED else "pb-kaffeeklipp-1kg"
-    for f in out.glob(pre + "_*"):
+    for f in out.glob(pre + "_*.stl"):
         f.unlink()
     clip_tm = to_tm(clip)
     plate = {"schwarz": clip_tm}
