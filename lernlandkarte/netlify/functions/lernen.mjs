@@ -12,8 +12,13 @@
 //   GET  /api/lernen/me/freunde/<code>          → Quiz mit Fragen und Bestenliste
 //   POST /api/lernen/me/freunde/<code>/ergebnis ← { richtig, ms }  (nur der erste Versuch zählt)
 //   POST /api/lernen/me/freunde/<code>/einladen ← { an:[id,…] }  lädt andere Kinder direkt auf der Plattform ein
-//   GET  /api/lernen/me/kinder                  → [ {id,name,stufe,avatar,rang} ] Kinder, die man aus Freundschaftsquizzen kennt (zum Einladen), rang aus p/<id>.json
-//                                                (fremde Kinder sieht man nicht; neue Freunde per Code oder Link)
+//   GET  /api/lernen/me/kinder                  → [ {id,name,stufe,avatar,rang} ] meine Freunde (nur sie kann man einladen), rang aus p/<id>.json
+//
+// Freunde (wie bei Spielen: Anfrage schicken, das andere Kind nimmt an):
+//   GET  /api/lernen/me/freundesliste           → { freunde:[…], anfragen:[…] (an mich), gesendet:[…], vorschlaege:[…] }
+//                                                vorschlaege = Kinder, mit denen man schon ein Freundschaftsquiz gespielt hat.
+//                                                Es gibt keine Suche: fremde Kinder findet man nicht.
+//   POST /api/lernen/me/freundesliste           ← { aktion: "anfragen"|"annehmen"|"ablehnen"|"zurueckziehen"|"entfernen", id }
 //
 // Admin (/admin/, Header "x-admin-password" = Netlify-Variable LERN_ADMIN_PASSWORT, mind. 8 Zeichen):
 //   GET    /api/lernen/profile                  → [ profil + link + zusammenfassung ]
@@ -184,14 +189,89 @@ async function bekannteIds(p) {
 }
 
 /* Andere aktive Kinder zum Einladen, mit ihrem aktuellen Rang (null = noch unbekannt).
-   Kinder sehen nur bekannte Kinder (nurBekannte), der Admin sieht alle. */
-async function andereKinder(list, p, nurBekannte) {
-  const kennt = nurBekannte ? await bekannteIds(p) : null;
-  const andere = list.filter((x) => x.aktiv && x.id !== p.id && (!kennt || kennt.has(x.id))).sort((a, b) => a.name.localeCompare(b.name, "de"));
-  // Rang: wie ihn die App zuletzt geschickt hat; sonst aus dem gespeicherten Fortschritt geschätzt; ohne Fortschritt „Funke“
-  const raenge = await Promise.all(andere.map((x) => store().get("p/" + x.id + ".json", { type: "json" })
+   Kinder sehen nur ihre Freunde (nurIds), der Admin sieht alle. */
+async function andereKinder(list, p, nurIds) {
+  const andere = list.filter((x) => x.aktiv && x.id !== p.id && (!nurIds || nurIds.has(x.id))).sort((a, b) => a.name.localeCompare(b.name, "de"));
+  return mitRang(andere);
+}
+// Rang: wie ihn die App zuletzt geschickt hat; sonst aus dem gespeicherten Fortschritt geschätzt; ohne Fortschritt „Funke“
+async function mitRang(kinder) {
+  const raenge = await Promise.all(kinder.map((x) => store().get("p/" + x.id + ".json", { type: "json" })
     .then((r) => r ? (r.rang || rangAusDaten(r.data, x.stufe)) : "funke", () => null)));
-  return andere.map((x, i) => ({ ...pub(x), rang: raenge[i] }));
+  return kinder.map((x, i) => ({ ...pub(x), rang: raenge[i] }));
+}
+
+/* ---------- Freunde ----------
+   fr/<id>.json : { freunde:[id], an:[id] (Anfragen, die ich geschickt habe), von:[id] (Anfragen an mich) }
+   Eine Anfrage darf man nur an Kinder schicken, mit denen man schon ein Freundschaftsquiz gespielt hat (oder die einen
+   selbst angefragt haben). Es gibt keine Namenssuche. Der Admin (im Namen eines Kindes) darf jedes Kind anfragen. */
+const FR_MAX = 200, FR_MAX_OFFEN = 50;
+const frKey = (id) => "fr/" + id + ".json";
+async function frLaden(id) {
+  const r = (await store().get(frKey(id), { type: "json" })) || {};
+  return { freunde: r.freunde || [], an: r.an || [], von: r.von || [] };
+}
+const frSpeichern = (id, r) => store().setJSON(frKey(id), r);
+const ohne = (arr, id) => arr.filter((x) => x !== id);
+const mit = (arr, id) => (arr.includes(id) ? arr : [...arr, id]);
+async function freundIds(p) { return new Set((await frLaden(p.id)).freunde); }
+
+async function freundesliste(req, p, list, admin) {
+  const ich = await frLaden(p.id);
+  const aktiv = (id) => list.find((x) => x.id === id && x.aktiv && x.id !== p.id);
+  if (req.method === "GET") {
+    const kennt = admin ? new Set(list.map((x) => x.id)) : await bekannteIds(p);
+    const vergeben = new Set([...ich.freunde, ...ich.an, ...ich.von, p.id]);
+    const nimm = (ids) => ids.map(aktiv).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name, "de"));
+    return json({
+      freunde: await mitRang(nimm(ich.freunde)),
+      anfragen: nimm(ich.von).map(pub),
+      gesendet: nimm(ich.an).map(pub),
+      vorschlaege: (await mitRang(nimm([...kennt].filter((id) => !vergeben.has(id))))).slice(0, 60),
+    });
+  }
+  if (req.method !== "POST") return json({ error: "Unbekannte Aktion." }, 405);
+  const b = await req.json();
+  const id = String(b.id || "");
+  const k = list.find((x) => x.id === id && x.id !== p.id);
+  if (!k) return json({ error: "Dieses Kind gibt es nicht." }, 404);
+  const du = await frLaden(k.id);
+  const freunde = () => {
+    ich.freunde = mit(ich.freunde, k.id); du.freunde = mit(du.freunde, p.id);
+    ich.an = ohne(ich.an, k.id); ich.von = ohne(ich.von, k.id); du.an = ohne(du.an, p.id); du.von = ohne(du.von, p.id);
+  };
+  switch (b.aktion) {
+    case "anfragen": {
+      if (!k.aktiv) return json({ error: "Dieses Kind ist gerade nicht dabei." }, 400);
+      if (ich.freunde.includes(k.id)) break;
+      if (ich.von.includes(k.id)) { freunde(); break; }                 // hat mich schon angefragt → gleich Freunde
+      if (!admin && !(await bekannteIds(p)).has(k.id)) return json({ error: "Anfragen gehen nur an Kinder, mit denen du schon ein Freundschaftsquiz gespielt hast." }, 403);
+      if (ich.freunde.length >= FR_MAX) return json({ error: "Du hast schon sehr viele Freunde." }, 400);
+      if (ich.an.length >= FR_MAX_OFFEN) return json({ error: "Du hast schon viele offene Anfragen. Warte, bis sie angenommen werden." }, 400);
+      ich.an = mit(ich.an, k.id); du.von = mit(du.von, p.id);
+      break;
+    }
+    case "annehmen":
+      if (!ich.von.includes(k.id)) return json({ error: "Diese Anfrage gibt es nicht mehr." }, 400);
+      if (ich.freunde.length >= FR_MAX) return json({ error: "Du hast schon sehr viele Freunde." }, 400);
+      freunde(); break;
+    case "ablehnen": ich.von = ohne(ich.von, k.id); du.an = ohne(du.an, p.id); break;
+    case "zurueckziehen": ich.an = ohne(ich.an, k.id); du.von = ohne(du.von, p.id); break;
+    case "entfernen": ich.freunde = ohne(ich.freunde, k.id); du.freunde = ohne(du.freunde, p.id); break;
+    default: return json({ error: "Unbekannte Aktion." }, 400);
+  }
+  await frSpeichern(p.id, ich); await frSpeichern(k.id, du);
+  return freundesliste(new Request(req.url), p, list, admin);
+}
+/* Beim Löschen eines Profils: aus allen Freundeslisten nehmen */
+async function frAufraeumen(id) {
+  const ich = await frLaden(id);
+  for (const a of new Set([...ich.freunde, ...ich.an, ...ich.von])) {
+    const r = await frLaden(a);
+    r.freunde = ohne(r.freunde, id); r.an = ohne(r.an, id); r.von = ohne(r.von, id);
+    await frSpeichern(a, r);
+  }
+  await store().delete(frKey(id));
 }
 
 async function summary(id) {
@@ -222,11 +302,12 @@ async function kid(req, rest) {
   }
   if (rest === "/fortschritt") return progress(req, p);
   if (rest === "/freunde" || rest.startsWith("/freunde/")) {
-    // Einladen auf der Plattform nur an Kinder, die das Kind schon kennt
-    const kennt = rest.endsWith("/einladen") ? await bekannteIds(p) : null;
-    return freunde(req, p, rest.slice(8), kennt ? list.filter((x) => kennt.has(x.id)) : list);
+    // Einladen auf der Plattform nur an Freunde
+    const fr = rest.endsWith("/einladen") ? await freundIds(p) : null;
+    return freunde(req, p, rest.slice(8), fr ? list.filter((x) => fr.has(x.id)) : list);
   }
-  if (rest === "/kinder" && req.method === "GET") return json(await andereKinder(list, p, true));
+  if (rest === "/freundesliste") return freundesliste(req, p, list, false);
+  if (rest === "/kinder" && req.method === "GET") return json(await andereKinder(list, p, await freundIds(p)));
   return json({ error: "Unbekannt." }, 404);
 }
 
@@ -392,12 +473,13 @@ async function admin(req, path) {
     return json({ error: "Unbekannte Aktion." }, 405);
   }
 
-  const m = path.match(/^profile\/([^/]+)(\/fortschritt|\/qr|\/kinder|\/freunde(?:\/.*)?)?$/);
+  const m = path.match(/^profile\/([^/]+)(\/fortschritt|\/qr|\/kinder|\/freundesliste|\/freunde(?:\/.*)?)?$/);
   if (!m || !ID.test(m[1])) return json({ error: "Unbekannt." }, 404);
   const p = list.find((x) => x.id === m[1]);
   if (!p) return json({ error: "Profil nicht gefunden." }, 404);
 
   if (m[2] === "/fortschritt") return progress(req, p);
+  if (m[2] === "/freundesliste") return freundesliste(req, p, list, true);
   if (m[2] && m[2].startsWith("/freunde")) return freunde(req, p, m[2].slice(8), list);
   if (m[2] === "/kinder" && req.method === "GET") return json(await andereKinder(list, p));
   if (m[2] === "/qr") {
@@ -418,6 +500,7 @@ async function admin(req, path) {
   if (req.method === "DELETE") {
     await saveProfile(list.filter((x) => x !== p));
     await store().delete("p/" + p.id + ".json");
+    await frAufraeumen(p.id);
     for (const n of STUFEN) await store().delete("p/" + p.id + ".s" + n + ".json");
     return json({ ok: true });
   }

@@ -272,3 +272,10 @@ in main gemergt – **ein** Deploy statt vieler.
 - Freundschaftsquiz: Kinder sehen zum Einladen nur noch Kinder, mit denen sie schon gespielt haben (Admin sieht alle).
 - Neue Seite `/datenschutz/` mit Impressum (Matthias Habringer, beimir.at), verlinkt in Vorstellseite, Formularen und „Für Eltern“.
 - ANLEITUNG: Einrichtung Mail-Dienst für spätere Eltern-Anmeldung.
+
+## Vorgemerkt 19.12.2026 (Branch `claude/project-thread-761kgr`, enthält auch `claude/project-thread-q05oh9`): Freundesliste
+- Freundesanfragen wie bei Stumble Guys: Anfrage schicken, das andere Kind nimmt an, dann stehen beide in „Meine Freunde“
+  (im Freundschaftsquiz, auf der Startseite bei neuen Anfragen und unter „Mein Profil“).
+- Ins Freundschaftsquiz einladen (auf der Karte) nur noch Freunde. Code und Link bleiben für Kinder, die noch keine Freunde sind.
+- Anfragen nur an Kinder, mit denen man schon ein Freundschaftsquiz gespielt hat. Keine Namenssuche, kein Freundescode.
+- Nach dem Deploy: Bestehende Kinder (z. B. Marlon und Nathanael) müssen sich einmal gegenseitig anfragen, sie stehen unter „Freunde finden“.

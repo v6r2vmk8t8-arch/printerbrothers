@@ -378,6 +378,20 @@ details.tb summary .n{font:600 .82rem var(--body);color:var(--muted);font-varian
 .fqkid .fqhak{width:20px;height:20px;flex:none;color:var(--fq)}
 .fqkid small.fqrg{display:flex;align-items:center;gap:4px;color:var(--ink);font-weight:600}.fqkid .fqrg svg{width:14px;height:14px;flex:none}
 .fqkid:focus-visible{outline:3px solid var(--fq);outline-offset:2px}
+/* Freundesliste (freunde.js, Ansicht „Freunde“) */
+.frlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin-top:10px}
+.frrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;color:var(--ink);background:rgb(var(--deep) / .4);border:1.5px solid var(--line);border-radius:14px;padding:8px 10px;min-height:56px}
+.frrow.neu{border-color:var(--fq);background:color-mix(in oklab,var(--fq) 12%,var(--surface))}
+.frrow>.frwer{flex:1 1 170px;min-width:0;display:flex;align-items:center;gap:10px}
+.frwer>span:not(.fqav){min-width:0}.frrow b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.frrow small{display:block;color:var(--muted);font-size:.82rem}
+.frrow small.fqrg{display:flex;align-items:center;gap:4px;color:var(--ink);font-weight:600}.frrow .fqrg svg{width:14px;height:14px;flex:none}
+.frknopf{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.frknopf .go{padding:8px 12px;min-height:40px;font-size:.88rem}
+.frleer{margin-top:6px}
+.frok{word-break:normal!important;font-weight:600}
+.frzahl{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;margin-left:6px;border-radius:99px;font:800 .78rem var(--body);color:#fff;background:#E03170;vertical-align:middle}
+:root[data-look] .frrow .fqrg svg{fill:var(--accent)}
+:root[data-look="orbit"] .frrow{border-radius:2px}
 .fqsend{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2}
 #fqsuche{margin-top:12px}
 .fqinvite{margin-top:20px;padding:14px 16px;border-radius:16px;border:1px dashed rgba(246,199,68,.5);background:rgba(246,199,68,.05)}

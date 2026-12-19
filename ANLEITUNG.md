@@ -146,9 +146,14 @@ speichert das Kind nur die eigene Karte. Fortschritt liegt auf dem Server (Netli
   Teilaufgaben trennt man mit ` ;; ` – sie werden als a), b), c) angezeigt, in Aufgabe und Lösung gleich.
 - **Achtung-Box:** `<div class="achtung">…</div>` zeigt einen typischen Fehler rot umrandet an.
 
-**Wen Kinder beim Freundschaftsquiz sehen:** Nur Kinder, mit denen sie schon in einem Freundschaftsquiz waren
-(erstellt, mitgespielt oder eingeladen). Fremde Kinder sieht man nicht; neue Freunde kommen per Code oder Link dazu
-(Funktion `bekannteIds` in `lernen.mjs`). In der Admin-Ansicht sieht man weiterhin alle Kinder.
+**Freunde (wie bei Stumble Guys):** Auf der Karte kann ein Kind nur seine **Freunde** ins Freundschaftsquiz einladen.
+Freund wird man mit einer **Freundesanfrage**, die das andere Kind annimmt („Meine Freunde“ im Freundschaftsquiz,
+auf der Startseite und unter „Mein Profil“). Eine Anfrage darf man nur an Kinder schicken, mit denen man schon in einem
+Freundschaftsquiz war (Funktion `bekannteIds` in `lernen.mjs`). Es gibt **keine Namenssuche**: Den ersten Kontakt
+gibt es über Code oder Link eines Freundschaftsquiz (z. B. in der Schule weitergesagt). Gespeichert in `fr/<id>.json`
+(`freunde`, `an` = geschickte, `von` = erhaltene Anfragen), Schnittstelle `/api/lernen/me/freundesliste`.
+Beim Löschen eines Profils verschwindet es aus allen Freundeslisten. In der Admin-Ansicht sieht man weiterhin alle
+Kinder und kann im Namen des Kindes jedes Kind anfragen.
 
 **Datenschutz und Impressum:** Seite `lernlandkarte/public/datenschutz/index.html` (https://lernlandkarte-at.netlify.app/datenschutz/),
 verlinkt in der Fußzeile der Vorstellseite, bei den Anfrage-Formularen und in der App unter „Für Eltern“.
