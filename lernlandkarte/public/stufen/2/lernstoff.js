@@ -200,8 +200,12 @@ window.LERN = Object.assign(window.LERN || {}, {
 "musik.kunst-t": `
 <h4>Farben</h4>
 <p>Die <b>Grundfarben</b> sind Rot, Gelb und Blau. Daraus mischst du: Blau + Gelb = <b>Grün</b>, Rot + Gelb = <b>Orange</b>, Rot + Blau = <b>Violett</b>.</p>
+<div class="fig" data-g="farbmischen">Wo sich zwei Grundfarben treffen, entsteht eine Mischfarbe.</div>
 <h4>Bilder und Künstler</h4>
-<p>Ein <b>Porträt</b> zeigt einen Menschen, eine <b>Landschaft</b> die Natur, ein <b>Stillleben</b> Dinge wie Obst oder Blumen. Der Wiener Künstler <b>Hundertwasser</b> malte bunte Häuser ohne gerade Linien.</p>
+<p>Ein <b>Porträt</b> zeigt einen Menschen, eine <b>Landschaft</b> die Natur, ein <b>Stillleben</b> Dinge wie Obst oder Blumen.</p>
+<div class="fig" data-g="bildgattungen">Porträt, Landschaft und Stillleben – eigene Beispielbilder.</div>
+<p>Der Wiener Künstler <b>Hundertwasser</b> malte bunte Häuser ohne gerade Linien.</p>
+<div class="fig" data-g="hundertwasser">So könnte ein Haus im Stil von Hundertwasser aussehen.</div>
 <div class="merk">Nach dem Malen: Pinsel auswaschen und den Platz aufräumen.</div>`
 });
 

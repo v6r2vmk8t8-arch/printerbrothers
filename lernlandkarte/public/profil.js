@@ -2,7 +2,8 @@
    Das Kind wählt Figur, Farbe und Schulstufe (PATCH /api/lernen/me). Der Name bleibt (nur im Admin änderbar).
    In der Admin-Ansicht (/?p=<id>) geht dasselbe über PATCH /api/lernen/profile/<id>.
    Fortschritt gehört zur Schulstufe: Beim Wechsel legt der Server den bisherigen beiseite und holt ihn beim
-   Zurückwechseln wieder. Nicht in der Admin-Ansicht (dort ändert man das Profil im Admin-Bereich). */
+   Zurückwechseln wieder. Nicht in der Admin-Ansicht (dort ändert man das Profil im Admin-Bereich).
+   „Meine Freunde“ öffnet die Freundesliste aus freunde.js (Anfragen annehmen, Freunde verwalten). */
 (function () {
   'use strict';
   if (!window.LERN_ZUGANG || !window.LERN_AVATAR) return;
@@ -72,6 +73,11 @@
       var s = LERN_STUFEN[n];
       return '<option value="' + n + '"' + (n === wahl.stufe ? ' selected' : '') + '>' + e(s.titel + ' (' + s.klasse.split(' ').slice(0, 2).join(' ') + ' ' + (n <= 4 ? 'VS' : 'MS/AHS') + ')') + '</option>';
     }).join('') + '</select><p class="hinweis" id="phin"></p></fieldset>';
+    if (window.FQ && FQ.freunde) {
+      var n = FQ.anfragen ? FQ.anfragen() : 0;
+      h += '<fieldset><legend>Freunde</legend><p class="hinweis" style="margin:0 0 8px">' + (n ? (n === 1 ? 'Ein Kind möchte' : n + ' Kinder möchten') + ' mit dir befreundet sein.' : 'Deine Freunde kannst du ins Freundschaftsquiz einladen.') + '</p>' +
+        '<button class="go ghost" type="button" data-p="freunde">Meine Freunde' + (n ? ' <span class="frzahl">' + n + '</span>' : '') + '</button></fieldset>';
+    }
     h += '<p class="perr" id="perr" role="alert" hidden></p>';
     h += '<div class="pknopf"><button class="go ghost" type="button" data-p="abbrechen">Abbrechen</button><button class="go" type="button" data-p="speichern">Speichern</button></div></form>';
     dlg.innerHTML = h;
@@ -139,7 +145,7 @@
   });
   dlg.addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-p]');
-    if (b) { if (b.dataset.p === 'speichern') speichern(); else schliesse(); return; }
+    if (b) { if (b.dataset.p === 'speichern') speichern(); else if (b.dataset.p === 'freunde') { schliesse(); FQ.freunde(); } else schliesse(); return; }
     if (ev.target === dlg) schliesse();   // Klick neben das Fenster
   });
 })();

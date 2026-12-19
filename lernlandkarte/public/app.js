@@ -8,8 +8,12 @@ const QN_KURZ = 5, QN_LANG = 10;
 function qnFor(b){
   if(b.qn) return b.qn;
   if(b.sets) return QN_KURZ;
+  if(b._qn) return b._qn;
   const gens = new Set(b.pool.filter(x => typeof x==="function")).size;
-  return (gens>=4 || b.pool.length>=20) ? QN_LANG : QN_KURZ;
+  let n = (gens>=4 || b.pool.length>=20) ? QN_LANG : QN_KURZ;
+  // Nur 10 Fragen, wenn es auch wirklich mindestens 10 verschiedene gibt (sonst würden sich Fragen wiederholen)
+  if(n===QN_LANG){ const k=new Set(); for(let t=0;t<40 && k.size<QN_LANG;t++) b.pool.forEach(x => { try{ k.add(frageKey(mat(x))); }catch(e){} }); if(k.size<QN_LANG) n=QN_KURZ; }
+  return (b._qn = n);
 }
 const passFor = n => Math.ceil(n*0.8);
 const PROFIL = window.LERN_PROFIL, STUFE = window.LERN_STUFE;
@@ -99,13 +103,26 @@ function mat(item){
   if(it.n!==undefined) return {q:it.q, n:it.n, dec:it.dec, e:it.e, u:it.u};
   return {q:it.q, e:it.e, opts:shuf(it.o.map((t,i) => ({t:t, ok:i===0})))};
 }
+/* n Fragen ziehen, ohne dass dieselbe Frage zweimal kommt: Zufallsaufgaben werden so oft neu erzeugt,
+   bis eine neue Frage dabei ist. Nur wenn ein Thema wirklich zu wenige verschiedene Fragen hat, darf sich eine wiederholen. */
+// Gleiche Frage = gleicher Text UND gleiche Antworten (z. B. „Welches Wort ist richtig?“ mit anderen Wörtern zählt als neue Frage)
+function frageKey(q){ return String(q.q).replace(/\s+/g," ").trim()+"|"+(q.opts ? q.opts.map(o => o.t).sort().join("¦") : String(q.n)); }
+function ziehe(pool, n){
+  const gens=pool.filter(x => typeof x==="function"), out=[], seen=new Set();
+  const nimm=q => { const k=frageKey(q); if(seen.has(k)) return false; seen.add(k); out.push(q); return true; };
+  shuf(pool).forEach(x => { if(out.length<n) nimm(mat(x)); });
+  for(let t=0; out.length<n && gens.length && t<n*40; t++) nimm(mat(pick(gens)));
+  while(out.length<n && pool.length) out.push(mat(pick(pool)));
+  return shuf(out);
+}
 function startQuiz(rid,tid){
   const r=byId(rid), b=r.tb.find(x => x.id===tid);
   let txt="", qs;
   const n=qnFor(b);
   if(b.sets){ const s=pick(b.sets); txt=s.txt; qs=shuf(s.qs).slice(0,n); }
-  else { qs=shuf(b.pool); while(qs.length<n) qs=qs.concat(shuf(b.pool.filter(x => typeof x==="function"))); qs=qs.slice(0,n); }
-  state.quiz = { rid:rid, tid:tid, txt:txt, qs:qs.map(mat), i:0, score:0, res:[], phase:"ask", given:null, ok:null };
+  else qs=ziehe(b.pool, n);
+  if(b.sets) qs=qs.map(mat);
+  state.quiz = { rid:rid, tid:tid, txt:txt, qs:qs, i:0, score:0, res:[], phase:"ask", given:null, ok:null, sel:null };
   state.view = "quiz"; state.region = rid;
   render(); $("#panel").scrollIntoView({block:"start"});
 }
@@ -117,16 +134,25 @@ function answer(val){
   else { const raw = String(val).trim(); if(!raw) return; if(q.dec){ const x=parseFloat(raw.replace(/\s/g,"").replace(/−/g,"-").replace(",",".")), y=parseFloat(String(q.n).replace(/\s/g,"").replace(",",".")); ok = !isNaN(x) && Math.abs(x-y)<1e-9; } else { const norm = raw.replace(/\s/g,"").replace(/−/g,"-").replace(/\.(?=\d{3})/g,""); ok = norm===q.n; } shown = raw; }
   qz.phase="fb"; qz.given=val; qz.ok=ok; if(ok) qz.score++;
   qz.res.push({q:q.q, ok:ok, right:rightText(q), shown:shown, e:q.e});
+  if(qz.tag && window.TAG) TAG.beantwortet(qz, ok);
   drawPanel(false); focusPrimary();
   if(ok) sparkle($("#panel .opt.right") || $("#ans"), 14, false);
+  if(window.LK_TON) LK_TON.signal(ok?"richtig":"falsch");
+}
+function waehle(k){
+  const qz=state.quiz; if(!qz || qz.phase!=="ask") return;
+  qz.sel=k;
+  document.querySelectorAll("#panel .opt").forEach(b => { const on=Number(b.dataset.opt)===k; b.classList.toggle("sel",on); b.setAttribute("aria-pressed",on?"true":"false"); });
+  const pb=$("#panel [data-pruef]"); if(pb){ pb.disabled=false; const hn=pb.nextElementSibling; if(hn) hn.textContent="Du kannst noch wechseln."; }
 }
 function nextQ(){
-  const qz=state.quiz; qz.i++; qz.phase="ask"; qz.given=null; qz.ok=null;
+  const qz=state.quiz; qz.i++; qz.phase="ask"; qz.given=null; qz.ok=null; qz.sel=null;
   if(qz.i>=qz.qs.length){ finishQuiz(); }
   drawPanel(qz.i>=qz.qs.length); focusPrimary();
 }
 function finishQuiz(){
   if(state.quiz.fq){ FQ.finish(state.quiz); return; }
+  if(state.quiz.tag){ if(window.TAG) TAG.fertig(state.quiz); return; }
   const qz=state.quiz, r=byId(qz.rid), b=r.tb.find(x => x.id===qz.tid), k=qkey(r,b);
   const rec = done[k] || {best:0, tries:0, passed:false};
   const before=rang().i, wasPassed=rec.passed;
@@ -137,6 +163,7 @@ function finishQuiz(){
   qz.newRank = rang().i>before ? rang().r : null;
   qz.islandFull = !wasPassed && rec.passed && (c => c.d===c.t)(cnt(r));
   if(qz.score>=pass) setTimeout(() => sparkle(null, qz.newRank||qz.islandFull?90:46, true), 120);
+  if(window.LK_TON) LK_TON.signal(qz.score>=pass?"geschafft":"fertig");
 }
 function focusPrimary(){
   const el = $("#panel [data-focus]");
@@ -144,32 +171,74 @@ function focusPrimary(){
 }
 
 /* ---------- Karte: jedes Fach ist eine eigene Galaxie im Universum (keine Reihenfolge, kein Pfad) ---------- */
-function blob(cx,cy,rad,seed){
-  const pts=[], n=72;
-  for(let k=0;k<n;k++){
-    const a=k/n*2*Math.PI;
-    const w=1+0.05*Math.sin(a*3+seed)+0.03*Math.sin(a*5+seed*2);
-    pts.push((cx+Math.cos(a)*rad*w).toFixed(1)+","+(cy+Math.sin(a)*rad*w).toFixed(1));
-  }
-  return "M"+pts.join("L")+"Z";
-}
-function arm(x,y,R,a0){
-  // Spiralarm einer Galaxie: beginnt am Rand des Kerns und dreht sich nach außen
-  let p=""; const n=28;
-  for(let k=0;k<=n;k++){ const t=k/n, a=a0+t*Math.PI*1.25, rr=R*(0.92+t*0.68); p+=(k?"L":"M")+(x+Math.cos(a)*rr).toFixed(1)+","+(y+Math.sin(a)*rr*0.78).toFixed(1); }
+/* Spiralgalaxie: heller Kern, drei Spiralarme aus vielen kleinen Sternen, Staubschleier.
+   Pseudo-Zufall mit festem Startwert, damit jede Galaxie bei jedem Zeichnen gleich aussieht. */
+function rnd(seed){ let t=seed*9301+49297; return () => { t=(t*9301+49297)%233280; return t/233280; }; }
+function arm(x,y,R,a0,turn,bis){
+  // logarithmische Spirale vom Kern nach außen (bis: 0–1, wie weit der Arm reicht)
+  let p=""; const n=Math.max(1,Math.round(34*bis));
+  for(let k=0;k<=n;k++){ const t=k/n*bis, a=a0+t*turn, rr=R*(0.22+t*1.38); p+=(k?"L":"M")+(x+Math.cos(a)*rr).toFixed(1)+","+(y+Math.sin(a)*rr).toFixed(1); }
   return p;
 }
-function galaxie(x,y,R,i){
-  const a0=i*1.3, dur=(70+i*13%40), dir=i%2?"reverse":"normal";
+/* f = Anteil geschafft (0–1): die Galaxie leuchtet vom Kern nach außen Schritt für Schritt auf */
+function galaxie(x,y,R,i,f){
+  const r=rnd(i+3), arms=3, turn=Math.PI*1.35, a0=r()*6.28, dur=(80+i*13%40), dir=i%2?"reverse":"normal";
   let s='<g class="gal" style="transform-origin:'+x+'px '+y+'px;animation-duration:'+dur+'s;animation-direction:'+dir+'">';
-  s+='<ellipse class="halo" cx="'+x+'" cy="'+y+'" rx="'+(R*1.65)+'" ry="'+(R*1.3)+'"/>';
-  for(let k=0;k<2;k++){
-    const a=a0+k*Math.PI, d=arm(x,y,R,a);
+  for(let k=0;k<arms;k++){
+    const a=a0+k*2*Math.PI/arms, d=arm(x,y,R,a,turn,1);
     s+='<path class="armw" d="'+d+'"/><path class="arm" d="'+d+'"/>';
-    for(let j=1;j<=6;j++){ const t=j/7+(Math.sin(i*7+j*3+k)*0.04), aa=a+t*Math.PI*1.25, rr=R*(0.92+t*0.68), off=Math.sin(i+j*5+k*2)*5;
-      s+='<circle class="gs" cx="'+(x+Math.cos(aa)*(rr+off)).toFixed(1)+'" cy="'+(y+Math.sin(aa)*(rr+off)*0.78).toFixed(1)+'" r="'+(1+((i+j+k)%3)*0.6).toFixed(1)+'" style="animation-delay:-'+((j*0.7+k)%3).toFixed(1)+'s"/>'; }
+    if(f>0){ const dl=arm(x,y,R,a,turn,f); s+='<path class="armw an" d="'+dl+'"/><path class="arm an" d="'+dl+'"/>'; }
+    for(let j=0;j<22;j++){
+      const t=Math.pow(r(),0.8), aa=a+t*turn+(r()-0.5)*0.35, rr=R*(0.22+t*1.38)+(r()-0.5)*R*0.22*(0.4+t);
+      const big=r()<0.12, an=t<=f+0.02, cls=(big?"gs":(r()<0.55?"gd c":"gd"))+(an?" an":"");
+      s+='<circle class="'+cls+'" cx="'+(x+Math.cos(aa)*rr).toFixed(1)+'" cy="'+(y+Math.sin(aa)*rr).toFixed(1)+'" r="'+(big?1.4+r()*0.9:0.5+r()*0.9).toFixed(1)+'"'+
+         (big?' style="animation-delay:-'+(r()*3).toFixed(1)+'s"':' style="--o:'+(0.45+(1-t)*0.5).toFixed(2)+'"')+'/>';
+    }
   }
+  // verstreute Sterne zwischen den Armen
+  for(let j=0;j<14;j++){ const a=r()*6.28, t=r(), rr=R*(0.3+t*1.3); s+='<circle class="gd'+(t<=f?" an":"")+'" cx="'+(x+Math.cos(a)*rr).toFixed(1)+'" cy="'+(y+Math.sin(a)*rr).toFixed(1)+'" r="'+(0.4+r()*0.6).toFixed(1)+'" style="--o:'+(0.25+r()*0.35).toFixed(2)+'"/>'; }
   return s+'</g>';
+}
+/* Design „Orbit“ (look.css): feine Galaxie aus vielen Sternen, Fortschritt als Umlaufbahn mit Satellit,
+   Beschriftung darunter: Nummer · Name · Stand – klar lesbar, ohne dunklen Schriftrand. */
+function orbitKnoten(r,i,x,y,R,c,f,full){
+  const rnd2=rnd(i+7), arms=2, turn=Math.PI*1.55, a0=rnd2()*6.28, dur=(110+i*17%50), dir=i%2?"reverse":"normal";
+  let g='<g class="gal ogal" style="transform-origin:'+x+'px '+y+'px;animation-duration:'+dur+'s;animation-direction:'+dir+'">';
+  for(let k=0;k<arms;k++){
+    const a=a0+k*Math.PI;
+    g+='<path class="oarm" d="'+arm(x,y,R*0.8,a,turn,1)+'"/>';
+    if(f>0) g+='<path class="oarm an" d="'+arm(x,y,R*0.8,a,turn,f)+'"/>';
+    for(let j=0;j<70;j++){
+      const t=Math.pow(rnd2(),0.7), aa=a+t*turn+(rnd2()-0.5)*0.5, rr=R*0.8*(0.22+t*1.38)+(rnd2()-0.5)*R*0.18*(0.5+t);
+      const big=rnd2()<0.08, an=t<=f+0.02;
+      g+='<circle class="'+(big?"os":"od")+(rnd2()<0.5?" c":"")+(an?" an":"")+'" cx="'+(x+Math.cos(aa)*rr).toFixed(1)+'" cy="'+(y+Math.sin(aa)*rr).toFixed(1)+'" r="'+(big?1+rnd2()*0.6:0.35+rnd2()*0.55).toFixed(2)+'" style="--o:'+(0.35+(1-t)*0.6).toFixed(2)+'"/>';
+    }
+  }
+  g+='</g>';
+  // Umlaufbahn wie im ersten Orbit-Entwurf: geneigte Ellipse (gestrichelt), Fortschritt als leuchtender Bogen darauf, Satellit am Ende
+  const rx=R*1.32, ry=R*0.5, rot=-18, n=64, cr=Math.cos(rot*Math.PI/180), sr=Math.sin(rot*Math.PI/180);
+  const pt=t => { const a=-Math.PI/2+t*2*Math.PI, ex=Math.cos(a)*rx, ey=Math.sin(a)*ry; return [x+ex*cr-ey*sr, y+ex*sr+ey*cr]; };
+  let bahn="", bog="";
+  for(let k=0;k<=n;k++){ const q=pt(k/n); bahn+=(k?"L":"M")+q[0].toFixed(1)+","+q[1].toFixed(1); }
+  if(f>0){ const m=Math.max(2,Math.round(n*f)); for(let k=0;k<=m;k++){ const q=pt(k/m*f); bog+=(k?"L":"M")+q[0].toFixed(1)+","+q[1].toFixed(1); } }
+  const sat=pt(f);
+  let s='<radialGradient id="ok'+i+'"><stop offset="0" style="stop-color:#fff;stop-opacity:.9"/><stop offset=".18" style="stop-color:var(--c);stop-opacity:.7"/><stop offset=".55" style="stop-color:var(--c);stop-opacity:.14"/><stop offset="1" style="stop-color:var(--c);stop-opacity:0"/></radialGradient>';
+  s+='<circle class="oglow" cx="'+x+'" cy="'+y+'" r="'+(R*1.1)+'"/>';
+  s+='<circle class="ohalo" cx="'+x+'" cy="'+y+'" r="'+(R*0.75)+'" fill="url(#ok'+i+')"/>';
+  s+='<path class="obahn" d="'+bahn+'"/>';
+  s+=g;
+  if(bog) s+='<path class="obogw" d="'+bog+'"/><path class="obog" d="'+bog+'"/>';
+  s+='<circle class="okern" cx="'+x+'" cy="'+y+'" r="'+(R*0.26)+'"/>';
+  if(f>0) s+='<circle class="osatw" cx="'+sat[0].toFixed(1)+'" cy="'+sat[1].toFixed(1)+'" r="7"/>';
+  s+='<circle class="osat" cx="'+sat[0].toFixed(1)+'" cy="'+sat[1].toFixed(1)+'" r="3"/>';
+  s+='<circle class="hit" cx="'+x+'" cy="'+y+'" r="'+(R*1.3)+'"/>';
+  const isz=16; s+='<use class="onic" href="#i-'+r.id+'" x="'+(x-isz/2)+'" y="'+(y-isz/2)+'" width="'+isz+'" height="'+isz+'"/>';
+  const ly=y+R*0.95+24, nr=String(i+1).padStart(2,"0");
+  s+='<text class="onr" x="'+x+'" y="'+(ly-16)+'">'+nr+'</text>';
+  const zl=r.short||[r.name];
+  zl.forEach((ln,k) => { s+='<text class="onm" x="'+x+'" y="'+(ly+k*17)+'">'+esc(ln)+'</text>'; });
+  s+='<text class="oct" x="'+x+'" y="'+(ly+16+(zl.length-1)*17)+'">'+(full?"FERTIG · ":"")+c.d+'/'+c.t+'</text>';
+  return s;
 }
 function star(x,y,r){
   let p=""; for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, rr=i%2?r*0.45:r; p+=(i?"L":"M")+(x+Math.cos(a)*rr).toFixed(1)+","+(y+Math.sin(a)*rr).toFixed(1); }
@@ -178,34 +247,36 @@ function star(x,y,r){
 function drawMap(){
   const host=$("#mapwrap"); const w=host.clientWidth; if(!w) return;
   const n=DATA.length, wide=w>=560, cols=3, rows=Math.ceil(n/cols);
-  const W=wide?720:400, H=wide?140+(rows-1)*200+50+140:120+(n-1)*105+120, R=wide?60:50;
+  const W=wide?720:400, H=wide?140+(rows-1)*200+50+160:120+(n-1)*105+140, R=wide?60:50;
   // frei verteilt (leicht versetzt, damit es nicht wie ein Raster oder Weg aussieht)
   const jx=i => Math.sin(i*2.7+1)*(wide?22:14), jy=i => Math.cos(i*1.9+2)*(wide?16:10);
   const pos=DATA.map((_,i) => {
     if(wide){ const row=Math.floor(i/cols), col=i%cols; return [120+col*240+jx(i), 140+row*200+(col===1?50:0)+jy(i)]; }
     return [(i%2?290:110)+jx(i), 120+i*105+jy(i)];
   });
+  const ORBIT=document.documentElement.dataset.look==="orbit";
   let s='<svg id="map" viewBox="0 0 '+W+' '+H+'" role="group" aria-label="Karte mit allen Fächern">';
-  s+='<defs><filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>'+
+  s+='<defs><filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter><filter id="oglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter>'+
      '<radialGradient id="landgrad" cx="45%" cy="35%" r="75%"><stop offset="0" style="stop-color:var(--land1)"/><stop offset="1" style="stop-color:var(--land2)"/></radialGradient>'+
-     '<linearGradient id="fullgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF3C4"/><stop offset=".5" stop-color="#F6C744"/><stop offset="1" stop-color="#FFB547"/></linearGradient>'+'</defs>';
+     '<linearGradient id="fullgrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF3C4"/><stop offset=".5" stop-color="#F6C744"/><stop offset="1" stop-color="#FFB547"/></linearGradient>'+''+'</defs>';
   DATA.forEach((r,i) => {
     const x=pos[i][0], y=pos[i][1], c=cnt(r), f=c.t?c.d/c.t:0, rho=R+8, circ=2*Math.PI*rho, full=c.t && c.d===c.t;
     const lines=r.short, base=y-(lines.length===2?8:0);
     const sel=(state.region===r.id && state.view!=="home" && state.view!=="search");
-    s+='<g class="node'+(sel?" sel":"")+(full?" full":"")+'" tabindex="0" role="button" data-id="'+r.id+'" aria-label="'+esc(r.name)+', '+c.d+' von '+c.t+' geschafft" style="--c:var(--c-'+r.id+')">';
+    s+='<g class="node'+(sel?" sel":"")+(full?" full":"")+'" tabindex="0" role="button" data-id="'+r.id+'" aria-label="'+esc(r.name)+', '+c.d+' von '+c.t+' geschafft" style="--c:var(--c-'+r.id+');--f:'+f.toFixed(2)+'">';
     s+='<g class="fl" style="--dl:-'+(i*0.9).toFixed(1)+'s">';
-    s+='<circle class="glow" cx="'+x+'" cy="'+y+'" r="'+(R+6)+'"/>';
-    s+=galaxie(x,y,R,i);
-    s+='<path class="land" d="'+blob(x,y,R,i*2.3)+'"/>';
-    s+='<path class="tint" d="'+blob(x,y,R,i*2.3)+'"/>';
-    s+='<circle class="track" cx="'+x+'" cy="'+y+'" r="'+rho+'"/>';
-    if(f>0) s+='<circle class="ring" cx="'+x+'" cy="'+y+'" r="'+rho+'" stroke-dasharray="'+(circ*f).toFixed(1)+' '+circ.toFixed(1)+'" transform="rotate(-90 '+x+' '+y+')"/>';
+    if(ORBIT){ s+=orbitKnoten(r,i,x,y,R,c,f,full)+'</g></g>'; return; }
+    s+='<radialGradient id="kern'+i+'"><stop offset="0" style="stop-color:#fff;stop-opacity:.95"/><stop offset=".16" style="stop-color:var(--c);stop-opacity:.85"/><stop offset=".5" style="stop-color:var(--c);stop-opacity:.22"/><stop offset="1" style="stop-color:var(--c);stop-opacity:0"/></radialGradient>';
+    if(full) s+='<radialGradient id="aura'+i+'"><stop offset="0" style="stop-color:#fff;stop-opacity:.5"/><stop offset=".3" style="stop-color:var(--c);stop-opacity:.4"/><stop offset=".65" style="stop-color:var(--c);stop-opacity:.12"/><stop offset="1" style="stop-color:var(--c);stop-opacity:0"/></radialGradient><circle class="aura" cx="'+x+'" cy="'+y+'" r="'+(R*2)+'" fill="url(#aura'+i+')"/>';
+    s+='<circle class="glow" cx="'+x+'" cy="'+y+'" r="'+(R*1.25)+'"/>';
+    s+=galaxie(x,y,R,i,f);
+    s+='<circle class="kern" cx="'+x+'" cy="'+y+'" r="'+(R*0.95)+'" fill="url(#kern'+i+')"/>';
+    s+='<circle class="lens" cx="'+x+'" cy="'+y+'" r="'+(R*0.78)+'"/>';
+    s+='<circle class="hit" cx="'+x+'" cy="'+y+'" r="'+(R*1.3)+'"/>';
     { const isz=R>55?24:20; s+='<use class="nic" href="#i-'+r.id+'" x="'+(x-isz/2)+'" y="'+(base-14-isz)+'" width="'+isz+'" height="'+isz+'"/>'; }
     lines.forEach((ln,k) => { s+='<text class="nm" x="'+x+'" y="'+(base+6+k*17)+'">'+esc(ln)+'</text>'; });
     s+='<text class="ct" x="'+x+'" y="'+(y+R*0.62)+'">'+(full?"★ ":"")+c.d+' / '+c.t+'</text>';
     if(full){
-      s+='<path class="crown" d="'+star(x,y-rho,11)+'"/>';
       [[-0.9,-0.5],[0.95,-0.2],[0.7,0.8],[-0.75,0.75]].forEach((p,k) => { s+='<path class="spark" style="animation-delay:'+(k*0.4)+'s" d="'+star(x+p[0]*(rho+10),y+p[1]*(rho+10),4)+'"/>'; });
     }
     s+='</g></g>';
@@ -234,6 +305,7 @@ function homeHtml(){
   const rg=rang(), w=weiter();
   let h='<h2>Willkommen, '+esc(PROFIL.name)+'!</h2>';
   if(window.FQ && FQ.einlBox) h+=FQ.einlBox();
+  if(window.TAG) h+=TAG.box();
   if(w){
     const sub = w.rec ? 'Dein bestes Ergebnis: '+w.rec.best+' von '+(w.rec.n||10)+' – noch ein Versuch?' : 'Lernstoff lesen, üben, dann das Quiz.';
     h+='<button class="weiter" type="button" data-weiter="'+w.r.id+'" data-tb="'+w.b.id+'" style="--c:var(--c-'+w.r.id+')"><span class="tile">'+ic(w.r.id)+'</span>'+
@@ -243,15 +315,24 @@ function homeHtml(){
   h+='<h3>So funktioniert’s</h3><ol class="steps">'+
      '<li>'+ic('target')+'<span><b>Galaxie wählen</b>Jedes Fach ist eine Galaxie – die Reihenfolge bestimmst du.</span></li>'+
      '<li>'+ic('book')+'<span><b>Lernen und üben</b>Lernstoff lesen, Übungen mit Lösungen machen.</span></li>'+
-     '<li>'+ic('star')+'<span><b>Quiz schaffen</b>Ab 80 % richtig ist ein Thema geschafft – der goldene Ring wächst.</span></li>'+
-     (DATA.some(r=>r.id==='lerntricks')?'<li>'+ic('lerntricks')+'<span><b>Lerntricks und Bewegung</b>In der Galaxie Lerntricks lernst du, wie Lernen leichter geht. Zwischendurch kommt eine kurze Bewegungspause.</span></li>':'')+'</ol>'+
+     '<li>'+ic('star')+'<span><b>Quiz schaffen</b>Ab 80 % richtig ist ein Thema geschafft – deine Galaxie leuchtet ein Stück weiter auf.</span></li>'+
+     (DATA.some(r=>r.id==='lerntricks')?'<li>'+ic('lerntricks')+'<span><b>Lerntricks und Bewegung</b>In der Galaxie Lerntricks lernst du, wie Lernen leichter geht. Zwischendurch kommt eine kurze Bewegungspause.</span></li>':'')+
+     (window.FQ?'<li>'+ic('users')+'<span><b>Freunde</b>Unter „Meine Freunde“ schickst du eine Freundesanfrage. Nimmt das andere Kind an, könnt ihr euch zum Freundschaftsquiz einladen.</span></li>':'')+
+     '<li>'+ic('palette')+'<span><b>Thema wählen</b>Mit der Farbpalette oben wechselst du zwischen Bunt und Professionell. Dein Fortschritt bleibt gleich.</span></li></ol>'+
      '<button class="linkbtn" type="button" data-intro>'+ic('play')+'Einführung noch einmal ansehen</button>';
   h+=(window.FQ ? FQ.homeBox() : '')+
   '<h3>Deine Ränge</h3>'+
   '<div class="ranks">'+RAENGE.map((r,k) => '<div class="rk'+(k<=rg.i?" on":"")+(k===rg.i?" cur":"")+'">'+rangIc(r.id)+'<b>'+r.n+'</b><span>'+(r.min>=1?"alles":Math.round(r.min*100)+" %")+'</span></div>').join("")+'</div>'+
   '<p class="small muted">Bei jedem Versuch kommen andere Fragen. Du kannst jedes Quiz so oft machen, wie du willst.</p>'+
-  ((STUFE.info || (window.LK_BEITRAG && LK_BEITRAG.aktiv)) ? '<details class="fold"><summary>Für Eltern: Prüfung, Schulbücher'+(window.LK_BEITRAG && LK_BEITRAG.aktiv ? ', Quellen und Unterstützung' : ' und Quellen')+'</summary>'+(STUFE.info||'')+(window.BEWEGUNG ? BEWEGUNG.eltern() : '')+(window.LK_BEITRAG && LK_BEITRAG.aktiv ? LK_BEITRAG.html() : '')+'</details>' : '');
+  ((STUFE.info || window.BEWEGUNG) ? '<details class="fold"><summary>Für Eltern: Prüfung, Schulbücher und Quellen</summary>'+(STUFE.info||'')+(window.BEWEGUNG ? BEWEGUNG.eltern() : '')+'<p class="small muted"><a href="/datenschutz/" target="_blank">Datenschutz und Impressum</a></p></details>' : '')+
+  beitragHtml();
   return h;
+}
+/* „Gefällt euch die Lernlandkarte?“ mit Beitrag und Ideen-Zeile (unterstuetzen.js) – sichtbar, nicht eingeklappt */
+function beitragHtml(){
+  if(!window.LK_BEITRAG) return '';
+  if(LK_BEITRAG.aktiv) return LK_BEITRAG.html();
+  return LK_BEITRAG.ideeHtml ? '<div class="lkb">'+LK_BEITRAG.ideeHtml()+'</div>' : '';
 }
 function regionHead(r,c,label){
   let h='<button class="back" type="button" data-back>'+ic('arrow-left')+'Alle Fächer</button>';
@@ -276,7 +357,7 @@ function regionHtml(r){
       b.items.forEach((it,i) => { const id=ckey(r,b,i); h+='<li><label><input type="checkbox" data-k="'+id+'" data-tb="'+b.id+'"'+(done[id]?" checked":"")+'><span>'+esc(it)+'</span></label></li>'; });
       h+='</ul>'+(b.tip?'<p class="tip"><b>Tipp:</b> '+esc(b.tip)+'</p>':'')+(LERN[lernKey(r,b)]?'<div class="btnrow">'+lernBtn(r,b).replace('Lernstoff','Lesen')+'</div>':'')+'</div></details>';
     });
-    return h+'</div>';
+    return h+'</div>'+(r.id==='orga'?beitragHtml():'');
   }
   let h=regionHead(r,c,"geschafft")+'<div class="tbs">';
   r.tb.forEach(b => {
@@ -290,21 +371,22 @@ function regionHtml(r){
 }
 function quizHtml(){
   const qz=state.quiz, r=qz.fq?null:byId(qz.rid), b=r&&r.tb.find(x => x.id===qz.tid);
-  if(qz.i>=qz.qs.length) return qz.fq ? FQ.resultHtml(qz) : resultHtml(qz,r,b);
+  if(qz.i>=qz.qs.length) return qz.fq ? FQ.resultHtml(qz) : qz.tag ? TAG.ergebnis(qz) : resultHtml(qz,r,b);
   const q=qz.qs[qz.i];
-  let h=(qz.fq?'<span class="fqband">'+ic('trophy')+'Freundschaftsquiz'+(qz.uebung?' · Übung':'')+'</span>':'')+'<div class="qhead"><button class="back" type="button" data-quit>'+ic('cross')+'Abbrechen</button><span class="muted small">'+(qz.fq?ic('trophy')+' '+esc(qz.fq.titel):esc(r.name)+' · '+esc(b.title))+'</span></div>';
-  h+='<div class="dots" aria-hidden="true">'+qz.qs.map((_,k) => '<span class="dot'+(k<qz.res.length?(qz.res[k].ok?" ok":" bad"):(k===qz.i?" cur":""))+'"></span>').join("")+'</div>';
-  h+='<p class="muted small" style="margin-top:8px">Frage '+(qz.i+1)+' von '+qz.qs.length+'</p>';
+  let h=(qz.fq?'<span class="fqband">'+ic('trophy')+'Freundschaftsquiz'+(qz.uebung?' · Übung':'')+'</span>':'')+(qz.tag?'<span class="tagband">'+TAG.flamme+'Aufgabe des Tages'+(qz.wdh?' · Wiederholung':'')+'</span>':'')+'<div class="qhead"><button class="back" type="button" data-quit>'+ic('cross')+'Abbrechen</button><span class="muted small">'+(qz.fq?ic('trophy')+' '+esc(qz.fq.titel):esc(r.name)+' · '+esc(b.title))+'</span></div>';
+  if(!qz.tag) h+='<div class="dots" aria-hidden="true">'+qz.qs.map((_,k) => '<span class="dot'+(k<qz.res.length?(qz.res[k].ok?" ok":" bad"):(k===qz.i?" cur":""))+'"></span>').join("")+'</div>';
+  if(!qz.tag) h+='<p class="muted small" style="margin-top:8px">Frage '+(qz.i+1)+' von '+qz.qs.length+'</p>';
   if(qz.txt) h+='<div class="passage">'+esc(qz.txt)+'</div>';
   h+='<p class="qtext">'+nb(esc(q.q))+'</p>';
   const fb = qz.phase==="fb";
   if(q.opts){
     h+='<div class="opts">';
     q.opts.forEach((o,k) => {
-      let cl="opt"; if(fb){ if(o.ok) cl+=" right"; else if(k===qz.given) cl+=" wrong"; }
-      h+='<button type="button" class="'+cl+'" data-opt="'+k+'"'+(fb?" disabled":"")+'>'+nb(esc(o.t))+'</button>';
+      let cl="opt"; if(fb){ if(o.ok) cl+=" right"; else if(k===qz.given) cl+=" wrong"; } else if(k===qz.sel) cl+=" sel";
+      h+='<button type="button" class="'+cl+'" data-opt="'+k+'"'+(fb?" disabled":' aria-pressed="'+(k===qz.sel)+'"')+'>'+nb(esc(o.t))+'</button>';
     });
     h+='</div>';
+    if(!fb) h+='<div class="nextrow pruefrow"><button type="button" class="go" data-pruef'+(qz.sel==null?" disabled":"")+'>'+ic('check-circle')+'Antwort prüfen</button><span class="muted small">'+(qz.sel==null?"Tippe auf eine Antwort.":"Du kannst noch wechseln.")+'</span></div>';
   } else {
     const cl = fb ? (qz.ok?"right":"wrong") : "";
     const im = q.dec || String(q.n).indexOf("-")===0 ? "text" : (STUFE.zahlTastatur||"text");
@@ -313,7 +395,7 @@ function quizHtml(){
   if(fb){
     const last = qz.i===qz.qs.length-1;
     h+='<div class="fb '+(qz.ok?"ok":"bad")+'" role="status"><b class="'+(qz.ok?"ok":"bad")+'">'+(qz.ok?ic('check-circle')+"Richtig!":ic('cross-circle')+"Leider falsch.")+'</b>'+(qz.ok?'':'<p>Richtig ist: <b>'+nb(esc(rightText(q)))+'</b></p>')+(q.e?'<p>'+nb(esc(q.e))+'</p>':'')+'</div>';
-    h+='<div class="nextrow"><button type="button" class="go" data-next data-focus>'+(last?"Ergebnis ansehen":"Weiter")+'</button></div>';
+    h+='<div class="nextrow"><button type="button" class="go" data-next data-focus>'+(last?(qz.tag?"Zu deiner Serie":"Ergebnis ansehen"):"Weiter")+'</button></div>';
   }
   return h;
 }
@@ -362,8 +444,12 @@ function drawPanel(anim){
   else if(state.view==="lern"){ p.style.setProperty("--c","var(--c-"+state.region+")"); const r=byId(state.region); p.innerHTML=lernHtml(r, r.tb.find(x => x.id===state.lernTb)); }
   else if(state.view==="search"){ p.style.setProperty("--c","var(--accent)"); p.innerHTML=searchHtml(state.q); }
   else { p.style.setProperty("--c","var(--accent)"); p.innerHTML=homeHtml(); }
+  if(window.LK_BEITRAG && LK_BEITRAG.mount) LK_BEITRAG.mount(p);
   const fq = state.view==="freund" || (state.view==="quiz" && state.quiz && state.quiz.fq);
   p.classList.toggle("fqmode", !!fq);
+  const tg = state.view==="quiz" && !!(state.quiz && state.quiz.tag);
+  p.classList.toggle("tagmode", tg);
+  if(tg) p.style.setProperty("--c","var(--tg)");
   if(fq) p.style.setProperty("--c","var(--fq)");
   const key=state.view+"|"+state.region+"|"+(state.lernTb||"")+"|"+(state.quiz?state.quiz.i:"")+"|"+(window.FQ?FQ.key():"");
   if(anim!==false && key!==lastPanelKey){ p.classList.remove("enter"); void p.offsetWidth; p.classList.add("enter"); }
@@ -401,12 +487,14 @@ $("#panel").addEventListener("click", e => {
   const t=e.target;
   if(t.closest("[data-back]")){ home(); return; }
   const wt=t.closest("[data-weiter]"); if(wt){ go(wt.dataset.weiter, wt.dataset.tb); return; }
+  if(t.closest("[data-tag]")){ if(window.TAG) TAG.start(); return; }
   if(t.closest("[data-intro]")){ if(window.LK_INTRO) LK_INTRO.open(); return; }
-  if(t.closest("[data-quit]")){ if(state.quiz && state.quiz.fq){ FQ.back(); return; } go(state.quiz?state.quiz.rid:state.region); return; }
+  if(t.closest("[data-quit]")){ if(state.quiz && state.quiz.fq){ FQ.back(); return; } if(state.quiz && state.quiz.tag){ home(); return; } go(state.quiz?state.quiz.rid:state.region); return; }
   const ln=t.closest("[data-lern]"); if(ln){ if(ln.dataset.r) state.region=ln.dataset.r; state.view="lern"; state.lernTb=ln.dataset.lern; state.quiz=null; setRoute(state.region); render(); $("#panel").scrollIntoView({block:"start"}); return; }
   const st=t.closest("[data-start]"); if(st){ startQuiz(state.region,st.dataset.start); return; }
   if(t.closest("[data-again]")){ startQuiz(state.quiz.rid,state.quiz.tid); return; }
-  const op=t.closest("[data-opt]"); if(op){ answer(Number(op.dataset.opt)); return; }
+  const op=t.closest("[data-opt]"); if(op){ waehle(Number(op.dataset.opt)); return; }
+  const pr=t.closest("[data-pruef]"); if(pr){ if(state.quiz && state.quiz.sel!=null) answer(state.quiz.sel); return; }
   if(t.closest("[data-check]")){ answer($("#ans").value); return; }
   if(t.closest("[data-next]")){ nextQ(); return; }
   const g=t.closest("[data-go]"); if(g) go(g.dataset.go,g.dataset.tb);
@@ -441,6 +529,58 @@ $("#reset").addEventListener("click", e => {
     resetTimer=setTimeout(() => { b.textContent="Fortschritt zurücksetzen"; b.classList.remove("warn"); delete b.dataset.armed; },5000);
   }
 });
+/* ---------- Sternschweif: die Maus zieht über dem Universum funkelnde Sterne hinter sich her ---------- */
+(function sternschweif(){
+  if(reduceMotion()) return;
+  const host=$("#mapwrap"), cv=document.createElement("canvas"), cx=cv.getContext("2d");
+  if(!cx) return;
+  cv.className="schweif"; cv.setAttribute("aria-hidden","true");
+  document.body.appendChild(cv);
+  const P=[], MAX=260; let last=null, raf=0, dpr=1, W=0, H=0;
+  function groesse(){ dpr=Math.min(2,window.devicePixelRatio||1); W=innerWidth; H=innerHeight; cv.width=W*dpr; cv.height=H*dpr; }
+  groesse(); addEventListener("resize", groesse);
+  const hell=() => document.documentElement.dataset.theme==="light";
+  const FARBEN=["#FFF6D6","#FFE08A","#F6C744","#FFFFFF","#C9B8FF","#9FE7FF"], FARBEN_HELL=["#D9A22B","#E0A100","#B9822B","#8E6CE0","#F6C744"];
+  function neu(x,y,dx,dy){
+    if(P.length>=MAX) P.shift();
+    const f=hell()?FARBEN_HELL:FARBEN, a=Math.random()*6.283, v=0.15+Math.random()*0.5;
+    P.push({x:x, y:y, vx:Math.cos(a)*v-dx*0.03, vy:Math.sin(a)*v-dy*0.03+0.08, t:0, life:500+Math.random()*700,
+      r:1+Math.random()*2.4, c:f[(Math.random()*f.length)|0], st:Math.random()<0.28, rot:Math.random()*6.283});
+  }
+  function funkel(x,y,r,rot){
+    // vierzackiger Funkelstern
+    cx.save(); cx.translate(x,y); cx.rotate(rot); cx.beginPath();
+    for(let k=0;k<8;k++){ const rr=k%2?r*0.28:r*2.4, a=k*Math.PI/4; cx.lineTo(Math.cos(a)*rr, Math.sin(a)*rr); }
+    cx.closePath(); cx.fill(); cx.restore();
+  }
+  let vorher=0;
+  function frame(now){
+    const dt=Math.min(50, now-(vorher||now)); vorher=now;
+    cx.setTransform(dpr,0,0,dpr,0,0); cx.clearRect(0,0,W,H);
+    cx.globalCompositeOperation=hell()?"source-over":"lighter";
+    for(let i=P.length-1;i>=0;i--){
+      const p=P[i]; p.t+=dt; if(p.t>=p.life){ P.splice(i,1); continue; }
+      const k=dt/16; p.x+=p.vx*k; p.y+=p.vy*k; p.vx*=0.985; p.vy*=0.985; p.rot+=0.04*k;
+      const q=1-p.t/p.life, r=p.r*(0.4+q*0.8);
+      cx.globalAlpha=Math.min(1,q*1.4); cx.fillStyle=p.c;
+      if(p.st) funkel(p.x,p.y,r,p.rot);
+      else { cx.shadowColor=p.c; cx.shadowBlur=hell()?0:8; cx.beginPath(); cx.arc(p.x,p.y,r,0,6.283); cx.fill(); cx.shadowBlur=0; }
+    }
+    cx.globalAlpha=1;
+    if(P.length) raf=requestAnimationFrame(frame); else { raf=0; vorher=0; cx.clearRect(0,0,W,H); }
+  }
+  host.addEventListener("pointermove", e => {
+    const x=e.clientX, y=e.clientY;
+    if(last){
+      const dx=x-last.x, dy=y-last.y, d=Math.hypot(dx,dy), n=Math.min(8, Math.ceil(d/7));
+      for(let k=1;k<=n;k++) neu(last.x+dx*k/n+(Math.random()-0.5)*4, last.y+dy*k/n+(Math.random()-0.5)*4, dx/n, dy/n);
+    } else neu(x,y,0,0);
+    last={x:x,y:y};
+    if(!raf) raf=requestAnimationFrame(frame);
+  }, {passive:true});
+  host.addEventListener("pointerleave", () => { last=null; });
+  addEventListener("scroll", () => { last=null; }, {passive:true});
+})();
 let lastW=0;
 if(window.ResizeObserver){ new ResizeObserver(() => { const w=$("#mapwrap").clientWidth; if(w && Math.abs(w-lastW)>1){ lastW=w; drawMap(); } }).observe($("#mapwrap")); }
 (function init(){

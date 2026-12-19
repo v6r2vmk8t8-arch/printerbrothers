@@ -80,7 +80,7 @@ kommen aus diesem Repo:
 - Printer Brothers liefert nur noch `GET /api/lernen/export` (mit Shop-Admin-Passwort) für diesen Umzug.
 
 **Für neue Kinder:**
-- Beim ersten Öffnen zeigt die Karte eine **Einführung in 6 Schritten** (Datei `lernlandkarte/public/intro.js`).
+- Beim ersten Öffnen zeigt die Karte eine **Einführung in 7 Schritten** (letzter Schritt: Ton, Thema wählen, Hell/Dunkel) (Datei `lernlandkarte/public/intro.js`).
   Sie wird im Gerät gemerkt; der Knopf **?** oben rechts zeigt sie jederzeit wieder.
 - Die Startseite zeigt **„Als Nächstes“** (angefangenes Fach zuerst, sonst das erste offene Thema), den Knopf **„Bewegungspause“** und „So funktioniert’s“.
 - Das **Freundschaftsquiz** hat ein eigenes Farbschema (Rosa→Orange, Variablen `--fq`, `--fq-2`, `--fq-ink` in `index.html`),
@@ -122,6 +122,7 @@ speichert das Kind nur die eigene Karte. Fortschritt liegt auf dem Server (Netli
 - **Handy-Ansicht:** Die Kopfzeile stapelt sich unter 640 px Breite (Rang, Fortschritt, Knöpfe und Suche linksbündig über die volle Breite, Titel passt sich der Breite an). Die Regeln stehen in `index.html` im Block `@media (max-width:640px)`.
 - **Profi-Aufgaben:** `stufen/<nr>/profi.js` hängt schwierigere Übungen an jedes Thema an und mischt
   schwerere Mathe-Quizfragen in die Quizze.
+- **Quiz-Antworten:** Antippen wählt eine Antwort nur aus (man kann noch wechseln), erst der Knopf „Antwort prüfen“ wertet sie – gegen versehentliches Tippen.
 - **Lernstoff:** Bei jedem Thema gibt es neben „Quiz starten“ den Knopf „Lernstoff“ mit einer
   kompakten Erklärung (Merksätze, Schritt-für-Schritt, Beispiele). Die Suche findet auch Wörter im
   Lernstoff (z. B. „kgV“). Texte bearbeiten: `lernlandkarte/public/stufen/<nr>/lernstoff*.js`.
@@ -145,6 +146,35 @@ speichert das Kind nur die eigene Karte. Fortschritt liegt auf dem Server (Netli
   Teilaufgaben trennt man mit ` ;; ` – sie werden als a), b), c) angezeigt, in Aufgabe und Lösung gleich.
 - **Achtung-Box:** `<div class="achtung">…</div>` zeigt einen typischen Fehler rot umrandet an.
 
+**Freunde (wie bei Stumble Guys):** Auf der Karte kann ein Kind nur seine **Freunde** ins Freundschaftsquiz einladen.
+Freund wird man mit einer **Freundesanfrage**, die das andere Kind annimmt („Meine Freunde“ im Freundschaftsquiz,
+auf der Startseite und unter „Mein Profil“). Andere Kinder findet man auf zwei Wegen (Wahl Matthias 19.12.: „Beides“):
+als Vorschlag, wenn man schon in einem Freundschaftsquiz zusammen war (Funktion `bekannteIds` in `lernen.mjs`), oder mit
+der **Namenssuche**: nur der ganze Name genau richtig (Groß/Klein egal), keine Teil-Treffer, höchstens 20 Suchen am Tag
+je Kind (`FR_SUCHEN_TAG`), höchstens 30 offene Anfragen. Gespeichert in `fr/<id>.json`
+(`freunde`, `an` = geschickte, `von` = erhaltene Anfragen), Schnittstelle `/api/lernen/me/freundesliste`.
+Beim Löschen eines Profils verschwindet es aus allen Freundeslisten. In der Admin-Ansicht sieht man weiterhin alle
+Kinder und kann im Namen des Kindes jedes Kind anfragen.
+
+**Wer ist online:** Solange die Lernlandkarte sichtbar offen ist, meldet sich die App alle 2 Minuten
+(`POST /api/lernen/me/online`, nicht in der Admin-Ansicht). Gespeichert wird nur der letzte Zeitpunkt in `on/<id>.json`,
+kein Verlauf. Online heißt: in den letzten 3 Minuten gemeldet. Kinder sehen das nur bei ihren Freunden (grüner Punkt),
+der Admin sieht oben „Gerade online“ und bei jedem Kind „online“ oder „zuletzt aktiv“ (aktualisiert sich jede Minute).
+
+**Datenschutz und Impressum:** Seite `lernlandkarte/public/datenschutz/index.html` (https://lernlandkarte-at.netlify.app/datenschutz/),
+verlinkt in der Fußzeile der Vorstellseite, bei den Anfrage-Formularen und in der App unter „Für Eltern“.
+Wenn neue Daten gespeichert werden, die Tabelle dort mitändern.
+
+**Eltern-Konten (in Vorbereitung, Konzept vom 18.12.2026):** Eltern sollen sich selbst mit ihrer E-Mail anmelden
+(Anmelde-Link per Mail, kein Passwort) und ihre Kinder anlegen. Für die Anmelde-Mails braucht es einen Mail-Dienst.
+Vorschlag Brevo (EU-Firma, Gratis-Stufe). Einmalig einrichten:
+1. Konto bei brevo.com anlegen (Gratis-Stufe), Auftragsverarbeitungs-Vertrag in den Einstellungen bestätigen.
+2. Absender-Adresse auf einer eigenen Domain anlegen, z. B. `lernlandkarte@beimir.at`, und die Domain `beimir.at`
+   bestätigen: Brevo zeigt dafür DNS-Einträge (SPF, DKIM), die man beim Anbieter von beimir.at einträgt.
+   Von einer `netlify.app`-Adresse kann man keine Mails verschicken.
+3. In Brevo einen API-Schlüssel erzeugen und in Netlify (Seite lernlandkarte-at) unter *Environment variables*
+   als `MAIL_API_KEY` eintragen, dazu `MAIL_ABSENDER` = die Absender-Adresse. Erst danach neu deployen.
+
 **Freundschaftsquiz:** Über den Knopf „Freundschaftsquiz“ wählt ein Kind Schulstufe, Fach (optional Thema) und
 10 oder 20 Fragen. Es bekommt einen 6-stelligen Code und einen Link (`/#q=CODE`) zum Teilen. Mitspielen kann
 jedes Kind mit eigenem Profil; alle bekommen dieselben Fragen, danach gibt es eine Bestenliste (meiste richtige
@@ -167,3 +197,5 @@ Abstand (10–45 Minuten) einstellen oder abschalten – gespeichert im Gerät (
 Liste `UEBUNGEN` am Anfang der Datei.
 
 **Hell/Dunkel:** Der Knopf mit Sonne/Mond oben rechts schaltet zwischen Nacht- und Tag-Schema um (wird im Gerät gemerkt).
+
+**Thema:** Der Knopf mit der Farbpalette (neben Ton und Hell/Dunkel) öffnet ein Fenster mit allen Themen: „Bunt“ (Zauber-Stil) und „Professionell“ (schlicht, schwarz-weiß mit Orange). Die Wahl wird im Gerät gemerkt und gilt auch im Admin. Die Figuren haben in jedem Thema einen eigenen Zeichenstil, die gewählte Figur und Farbe bleiben gleich. Neues Thema: Eintrag in `public/themen.js` (THEMEN) und Regeln in `public/look.css`.

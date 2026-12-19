@@ -6,14 +6,14 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Admin · Lernlandkarte</title>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,600..800,100&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,400..800,0..100&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap">
 <style>
 :root{--bg:#0B0A22;--surface:#16153A;--surface-2:#1F1E4A;--ink:#F1EEFB;--muted:#ABA8D0;--line:#34326E;--gold:#F6C744;--ok:#6EE7A0;--bad:#FF8A8A;
   --body:'Nunito Sans','Segoe UI',system-ui,sans-serif}
 *{box-sizing:border-box}
 body{margin:0;font:16px/1.5 var(--body);background:radial-gradient(1200px 600px at 20% -10%,#24206a,transparent),var(--bg);color:var(--ink);min-height:100vh;padding-bottom:100px}
 main{max-width:860px;margin:0 auto;padding:24px 16px 80px}
-h1{font:700 1.6rem/1.2 'Fraunces',Georgia,serif;font-variation-settings:'SOFT' 100;margin:0 0 4px}
+h1{font:540 1.7rem/1.2 'Fraunces',Georgia,serif;font-variation-settings:'SOFT' 0;letter-spacing:-.015em;margin:0 0 4px}
 h2{font-size:1.05rem;margin:24px 0 8px;color:var(--gold)}
 p{margin:.3em 0}
 .muted{color:var(--muted)}.small{font-size:.88rem}
@@ -27,6 +27,9 @@ label.f{display:grid;gap:4px;margin:10px 0;font-size:.9rem}
 input,select{font:inherit;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
 .kid{display:flex;gap:12px;align-items:center}
 .kid .av{width:54px;height:54px;flex:none}.kid .av svg{width:100%;height:100%;border-radius:50%}
+.onsum{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:600;margin:4px 0 0}
+.ondot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#22C55E;box-shadow:0 0 0 3px rgba(34,197,94,.25)}.ondot.aus{background:var(--muted);box-shadow:none}
+.ontag{color:#16A34A;border-color:rgba(34,197,94,.6);font-weight:700}.ontag .ondot{width:8px;height:8px;margin-right:4px;box-shadow:none;vertical-align:1px}
 .tag{display:inline-block;font-size:.8rem;border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin:2px 4px 0 0;color:var(--muted)}
 .off{opacity:.6}
 .pick{display:flex;flex-wrap:wrap;gap:6px}
@@ -44,9 +47,43 @@ input,select{font:inherit;padding:9px 11px;border-radius:10px;border:1px solid v
 .antwort summary{cursor:pointer;font-weight:700;color:var(--gold)}
 .antwort textarea{font:inherit;font-size:.92rem;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%;min-height:290px;resize:vertical}
 </style>
+<script>/* Thema aus der Lern-App übernehmen (gleiches Gerät, siehe /themen.js) */
+try{var t0=localStorage.getItem('lernkarte-thema');document.documentElement.dataset.theme=t0==='light'?'light':'dark';}catch(e){}
+try{if(localStorage.getItem('lernkarte-look')==='profi'){document.documentElement.dataset.look='orbit';var k=document.createElement('link');k.rel='stylesheet';k.id='schriftProfi';k.href='https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap';document.head.appendChild(k);}}catch(e){}</script>
+<style>
+/* Thema „Professionell“ (Orbit): schwarz-weiß, Signal-Orange, klare Schrift, eckige Formen */
+:root[data-look="orbit"]{--bg:#07080B;--surface:#0E1015;--surface-2:#14171E;--ink:#EEF0F4;--muted:#8B91A0;--line:#22262F;--gold:#FF5B37;--ok:#5BE39B;--bad:#FF6B6B;
+  --body:'Inter','Helvetica Neue',Arial,sans-serif;--display:'Space Grotesk','Helvetica Neue',Arial,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+:root[data-look="orbit"] body{background:radial-gradient(900px 600px at 80% -10%,rgba(255,91,55,.08),transparent 60%),var(--bg);-webkit-font-smoothing:antialiased}
+:root[data-look="orbit"] h1{font:600 1.7rem/1.2 var(--display);font-variation-settings:normal;letter-spacing:-.025em}
+:root[data-look="orbit"] h2{font:500 .76rem/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+:root[data-look="orbit"] h2::before{content:"[ "}:root[data-look="orbit"] h2::after{content:" ]"}
+:root[data-look="orbit"] .card{border-radius:4px}
+:root[data-look="orbit"] .btn{border-radius:2px;font-weight:600}
+:root[data-look="orbit"] .btn.pri{background:var(--gold);color:#0A0A0A;border-color:var(--gold)}
+:root[data-look="orbit"] input,:root[data-look="orbit"] select,:root[data-look="orbit"] .antwort textarea,:root[data-look="orbit"] .link{border-radius:2px}
+:root[data-look="orbit"] .tag{border-radius:2px;font:500 .72rem var(--mono);letter-spacing:.05em;text-transform:uppercase}
+:root[data-look="orbit"] .pick button{border-radius:4px;border-width:1px}
+:root[data-look="orbit"] .qr img,:root[data-look="orbit"] .toast{border-radius:2px}
+:root[data-look="orbit"] .antwort summary{color:var(--ink)}
+/* Hell (gleiche Farben wie die Lern-App) */
+:root[data-theme="light"]{--bg:#F6F0E1;--surface:#FFFCF4;--surface-2:#F3EBD8;--ink:#241F3D;--muted:#5E5880;--line:#DDD1B4;--gold:#C98A0C;--ok:#2B8A3E;--bad:#C92A2A;color-scheme:light}
+:root[data-theme="light"] body{background:radial-gradient(1200px 600px at 85% -10%,rgba(255,196,90,.35),transparent 60%),linear-gradient(180deg,#FBF6EA,#F3EAD6);background-attachment:fixed}
+:root[data-theme="light"] .btn.pri{color:#FFFFFF}
+:root[data-look="orbit"][data-theme="light"]{--bg:#F3F3F0;--surface:#FFFFFF;--surface-2:#F7F7F4;--ink:#0B0C0F;--muted:#5A5F6B;--line:#DEDED8;--gold:#E8431E;--ok:#2B8A3E;--bad:#C92A2A}
+:root[data-look="orbit"][data-theme="light"] body{background:radial-gradient(900px 600px at 80% -10%,rgba(232,67,30,.07),transparent 60%),var(--bg)}
+:root[data-look="orbit"][data-theme="light"] .btn.pri{color:#FFFFFF}
+/* Umschalter oben rechts: Thema + Hell/Dunkel */
+.umsch{display:flex;justify-content:flex-end;gap:8px;margin:0 0 10px}
+.umsch .btn{padding:6px 12px;font-size:.9rem;white-space:nowrap}
+.umsch .vor{font-style:normal}
+@media (max-width:420px){.umsch .vor{display:none}}
+.umsch svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+</style>
 </head>
 <body>
 <main>
+  <div class="umsch"><button class="btn" id="lookUm" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.6-.8 1.6-1.6 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5c0-4.1-4-7.4-9-7.4z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7.5" r="1.2"/><circle cx="15" cy="7.8" r="1.2"/></svg><span></span></button><button class="btn" id="hellUm" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"></svg><span></span></button></div>
   <section id="login" hidden>
     <h1>Lernlandkarte · Admin</h1>
     <p class="muted">Kinder anlegen, Links und QR-Codes verwalten.</p>
@@ -75,6 +112,37 @@ input,select{font:inherit;padding:9px 11px;border-radius:10px;border:1px solid v
     <p class="small muted" style="margin-top:28px"><a href="#" id="zeigUmzug" style="color:var(--muted)">Daten erneut von Printer Brothers übernehmen …</a> · <a href="/vorstellen/" style="color:var(--muted)">Seite zum Vorstellen für Freunde</a></p>
   </section>
 </main>
+<script>
+/* Umschalter: Thema (Bunt/Professionell) und Hell/Dunkel – gleiche Speicher-Schlüssel wie die Lern-App */
+(function(){
+  var d = document.documentElement, lb = document.getElementById('lookUm'), hb = document.getElementById('hellUm');
+  var SONNE = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
+  var MOND = '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>';
+  function profi(){ return d.dataset.look === 'orbit'; }
+  function hell(){ return d.dataset.theme === 'light'; }
+  function beschrifte(){
+    lb.querySelector('span').innerHTML = '<i class="vor">Thema: </i>' + (profi() ? 'Professionell' : 'Bunt');
+    lb.title = 'Thema wechseln'; lb.setAttribute('aria-label', 'Thema wechseln, jetzt ' + (profi() ? 'Professionell' : 'Bunt'));
+    hb.querySelector('svg').innerHTML = hell() ? MOND : SONNE;
+    hb.querySelector('span').textContent = hell() ? 'Dunkel' : 'Hell';
+    hb.setAttribute('aria-label', hell() ? 'Zu dunkel wechseln' : 'Zu hell wechseln');
+  }
+  lb.addEventListener('click', function(){
+    var p = !profi();
+    if(p){ d.dataset.look = 'orbit'; if(!document.getElementById('schriftProfi')){ var k = document.createElement('link'); k.rel = 'stylesheet'; k.id = 'schriftProfi'; k.href = 'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap'; document.head.appendChild(k); } }
+    else delete d.dataset.look;
+    try{ localStorage.setItem('lernkarte-look', p ? 'profi' : 'bunt'); }catch(e){}
+    if(window.LERN_AVATARE_NEU) LERN_AVATARE_NEU();
+    beschrifte();
+  });
+  hb.addEventListener('click', function(){
+    d.dataset.theme = hell() ? 'dark' : 'light';
+    try{ localStorage.setItem('lernkarte-thema', d.dataset.theme); }catch(e){}
+    beschrifte();
+  });
+  beschrifte();
+})();
+</script>
 <script src="/avatare.js"></script>
 <script src="/stufen/stufen.js"></script>
 <script>
@@ -112,16 +180,25 @@ input,select{font:inherit;padding:9px 11px;border-radius:10px;border:1px solid v
     api('status').then(function(s){ $('umzug').hidden = !s.leer; });
     return api('profile').then(function(l){ kids = l; zeichne(); }).catch(function(ex){ $('list').innerHTML = '<p class="err">' + esc(ex.message) + '</p>'; });
   }
+  /* Online: Die App des Kindes meldet sich alle 2 Minuten. Online = in den letzten 3 Minuten gemeldet. */
+  function onTag(k){
+    if(k.online) return '<span class="tag ontag"><i class="ondot"></i>online</span>';
+    if(!k.zuletztOnline) return '';
+    var d = new Date(k.zuletztOnline), heute = new Date().toDateString() === d.toDateString();
+    return '<span class="tag">zuletzt aktiv ' + (heute ? 'heute ' + d.toLocaleTimeString('de-AT', { hour: '2-digit', minute: '2-digit' }) : d.toLocaleDateString('de-AT')) + '</span>';
+  }
+  setInterval(function(){ if(document.visibilityState === 'visible' && kids.length && !document.querySelector('dialog[open]')) api('profile').then(function(l){ kids = l; zeichne(); }, function(){}); }, 60e3);
   function zeichne(){
     var ST = window.LERN_STUFEN || {}, host = $('list');
     if(!kids.length){ host.innerHTML = '<p class="muted">Noch keine Kinder. Oben auf „+ Kind hinzufügen“ tippen' + ($('umzug').hidden ? '' : ' oder die Daten von Printer Brothers übernehmen') + '.</p>'; return; }
     var stufen = kids.map(function(k){ return k.stufe; }).filter(function(x, i, a){ return a.indexOf(x) === i; }).sort(function(a, b){ return a - b; });
-    host.innerHTML = stufen.map(function(n){
+    var on = kids.filter(function(k){ return k.online; });
+    host.innerHTML = '<p class="onsum"><i class="ondot' + (on.length ? '' : ' aus') + '"></i>' + (on.length ? 'Gerade online: ' + on.map(function(k){ return esc(k.name); }).join(', ') : 'Gerade ist niemand online.') + ' <span class="muted">(aktualisiert sich jede Minute)</span></p>' + stufen.map(function(n){
       var st = ST[n] || { titel: n + '. Schulstufe', klasse: '' };
       return '<h2>' + esc(st.titel) + (st.klasse ? ' · ' + esc(st.klasse) : '') + '</h2>' +
         kids.filter(function(k){ return k.stufe === n; }).sort(function(a, b){ return a.name.localeCompare(b.name, 'de'); }).map(function(k){
           var info = k.updatedAt ? k.geschafft + (k.geschafft === 1 ? ' Quiz' : ' Quizze') + ' geschafft · zuletzt ' + new Date(k.updatedAt).toLocaleDateString('de-AT') : 'noch nichts gespeichert';
-          return '<div class="card' + (k.aktiv ? '' : ' off') + '" data-id="' + esc(k.id) + '"><div class="kid"><div class="av">' + av(k.avatar) + '</div><div><b>' + esc(k.name) + '</b><br><span class="tag">' + esc(info) + '</span>' + (k.aktiv ? '' : '<span class="tag">Link gesperrt</span>') + '</div></div>' +
+          return '<div class="card' + (k.aktiv ? '' : ' off') + '" data-id="' + esc(k.id) + '"><div class="kid"><div class="av">' + av(k.avatar) + '</div><div><b>' + esc(k.name) + '</b><br><span class="tag">' + esc(info) + '</span>' + onTag(k) + (k.aktiv ? '' : '<span class="tag">Link gesperrt</span>') + '</div></div>' +
             '<div class="acts"><a class="btn pri" href="/?p=' + encodeURIComponent(k.id) + '">Karte öffnen</a><button class="btn" type="button" data-a="link">Link &amp; QR-Code</button><button class="btn" type="button" data-a="edit">Bearbeiten</button></div>' +
             (offen[k.id] ? linkBox(k) : '') + '</div>';
         }).join('');

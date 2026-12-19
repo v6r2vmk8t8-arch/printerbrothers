@@ -193,7 +193,12 @@ window.LERN = Object.assign(window.LERN || {}, {
 <h4>Farben</h4>
 <p>Die <b>Grundfarben</b> sind <b>Rot, Gelb und Blau</b>. Daraus kannst du mischen:</p>
 <ul><li>Blau + Gelb = <b>Grün</b></li><li>Rot + Gelb = <b>Orange</b></li><li>Rot + Blau = <b>Lila</b></li></ul>
+<div class="fig" data-g="farbmischen" data-a='{"v":"Lila"}'>Wo sich zwei Grundfarben treffen, entsteht eine neue Farbe.</div>
 <p>Mit <b>Weiß</b> wird eine Farbe heller, mit <b>Schwarz</b> dunkler.</p>
+<div class="fig" data-g="hell-dunkel">Ein bisschen Weiß macht die Farbe heller, ein bisschen Schwarz dunkler.</div>
+<h4>Warm und kalt</h4>
+<p><b>Rot, Orange und Gelb</b> sind <b>warme</b> Farben – wie Feuer und Sonne. <b>Blau</b> und <b>Türkis</b> sind <b>kalte</b> Farben – wie Wasser und Eis.</p>
+<div class="fig" data-g="warm-kalt">Das gleiche Bild wirkt mit warmen Farben ganz anders als mit kalten.</div>
 <h4>Basteln</h4>
 <p>Schneiden, kleben, falten, kneten – aus Papier, Knete und Naturmaterial wie Blättern und Kastanien entstehen kleine Kunstwerke.</p>
 <div class="merk">Nach dem Malen: Pinsel auswaschen und den Platz aufräumen.</div>`

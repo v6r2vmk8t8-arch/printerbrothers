@@ -44,7 +44,7 @@
     '.istep{animation:istep .35s cubic-bezier(.2,.8,.2,1)}' +
     '@keyframes istep{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}' +
     '@media (prefers-reduced-motion: reduce){.istep{animation:none}.idots i{transition:none}}' +
-    '@media (max-width:420px){.ibox{padding:22px 18px 16px}.ibox h2{font-size:1.35rem}.ibild{min-height:128px}.ibild svg.big{width:110px;height:110px}.ibox p{font-size:.98rem}}' +
+    '@media (max-width:420px){.ibox{padding:22px 18px 16px}.ibox h2{font-size:1.35rem}.ibild{min-height:128px}.ibild svg.big{width:110px;height:110px}.ibox p{font-size:.98rem}.idots{gap:4px}.idots i{width:6px;height:6px}.idots i.on{width:14px}.ifoot{flex-wrap:wrap;justify-content:flex-end;gap:10px}.idots{flex:1 1 100%;justify-content:center;margin:0 0 2px}}' +
     '#helpBtn{font-weight:800;font-size:1.05rem}';
   document.head.appendChild(css);
 
@@ -63,15 +63,18 @@
       { kick: 'Schritt 2', t: 'Lernen, üben, Quiz',
         bild: '<div class="iflow"><span><i>' + ic('book') + '</i>Lernstoff</span>' + ic('arrow-right') + '<span><i>' + ic('pencil') + '</i>Übungen</span>' + ic('arrow-right') + '<span><i>' + ic('star') + '</i>Quiz</span></div>',
         p: 'In jedem Thema liest du zuerst den <b>Lernstoff</b>, dann machst du <b>Übungen</b> (die Lösungen kannst du aufklappen). Wenn du dich sicher fühlst, startest du das <b>Quiz</b>.' },
-      { kick: 'Schritt 3', t: 'Ringe füllen, Ränge sammeln',
+      { kick: 'Schritt 3', t: 'Galaxien erhellen, Ränge sammeln',
         bild: '<div class="irang">' + RAENGE.map(function (r) { return '<span>' + rangIc(r.id) + e(r.n) + '</span>'; }).join('') + '</div>',
-        p: 'Ab <b>80 %</b> richtigen Antworten ist ein Thema geschafft und der goldene Ring um die Galaxie wächst. Mit jedem geschafften Quiz steigst du auf – vom Funken bis zum Universum. Du kannst jedes Quiz so oft machen, wie du willst.' },
+        p: 'Ab <b>80 %</b> richtigen Antworten ist ein Thema geschafft und die Galaxie leuchtet vom Kern aus ein Stück weiter auf. Mit jedem geschafften Quiz steigst du auf – vom Funken bis zum Universum. Du kannst jedes Quiz so oft machen, wie du willst.' },
       { kick: 'Schritt 4', t: 'Lerntricks und Bewegungspausen',
         bild: '<div class="igal"><span style="--c:var(--c-lerntricks)" title="Lerntricks">' + ic('lerntricks') + '</span><span style="--c:var(--c-sachunterricht)" title="Bewegung">' + ic('bewegung') + '</span></div>',
         p: 'In der Galaxie <b>Lerntricks</b> findest du Tipps, wie du dir Sachen leichter merkst und besser lernst – ohne Quiz, zum Ausprobieren und Abhaken. Wenn du eine Weile gelernt hast, kommt eine kurze <b>Bewegungspause</b>: aufstehen, hüpfen, durchatmen.' },
       { kick: 'Schritt 5', t: 'Freunde und dein Profil',
         bild: '<div class="iduo"><span class="fqic">' + ic('trophy') + '</span><span class="iav">' + LERN_AVATAR(a.figur, a.farbe) + '<i>' + ic('pencil') + '</i></span></div>',
-        p: 'Mit dem <b>Freundschaftsquiz</b> forderst du Freunde heraus – alle bekommen dieselben Fragen. Tippe auf <b>deinen Avatar</b>, um Figur, Farbe oder Schulstufe zu ändern. Dein Fortschritt wird automatisch gespeichert.' }
+        p: 'Mit dem <b>Freundschaftsquiz</b> forderst du Freunde heraus – alle bekommen dieselben Fragen. Unter <b>Meine Freunde</b> schickst du eine Freundesanfrage. Erst wenn das andere Kind annimmt, seid ihr Freunde und könnt euch einladen. Tippe auf <b>deinen Avatar</b>, um Figur, Farbe oder Schulstufe zu ändern. Dein Fortschritt wird automatisch gespeichert.' },
+      { kick: 'Schritt 6', t: 'Dein Thema, Ton und Licht',
+        bild: '<div class="igal"><span style="--c:var(--gold)" title="Ton">' + ic('lautsprecher') + '</span><span style="--c:var(--gold)" title="Thema">' + ic('palette') + '</span><span style="--c:var(--gold)" title="Hell / Dunkel">' + ic('helldunkel') + '</span></div>',
+        p: 'Oben gibt es drei runde Knöpfe: den <b>Lautsprecher</b> für Musik und Töne, die <b>Farbpalette</b> für dein Thema (<b>Bunt</b> oder <b>Professionell</b>, dein Fortschritt bleibt) und <b>Sonne/Mond</b> für hell oder dunkel.' }
     ];
   }
 

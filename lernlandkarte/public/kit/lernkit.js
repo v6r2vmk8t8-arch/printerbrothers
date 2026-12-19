@@ -12,6 +12,9 @@ var LK_ICONS = {
   /* Bedienung */
   "arrow-left": '<path d="M19 12H5M11 6l-6 6 6 6"/>',
   "arrow-right": '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  palette: '<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.3 0 2-.8 2-1.8 0-.5-.2-.9-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8h2.1a4.6 4.6 0 0 0 4.6-4.6C21.5 6.8 17.3 3.5 12 3.5z"/><circle cx="7.6" cy="11.6" r="1.3"/><circle cx="10.4" cy="7.6" r="1.3"/><circle cx="15.2" cy="7.9" r="1.3"/>',
+  lautsprecher: '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>',
+  helldunkel: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
   "book": '<path d="M12 6.6C10.4 5.2 8.2 4.5 5.5 4.5H3v14h2.5c2.7 0 4.9.7 6.5 2 1.6-1.3 3.8-2 6.5-2H21v-14h-2.5c-2.7 0-4.9.7-6.5 2.1zM12 6.6v13.9"/>',
   "play": '<circle cx="12" cy="12" r="9"/><path d="M10.2 8.6v6.8l5.6-3.4z"/>',
   "retry": '<path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4v4h4"/>',
@@ -138,6 +141,13 @@ function ic(name, cls) {
     '.lern tr:last-child>*{border-bottom:0}',
     '.lern td+td,.lern th+th,.lern th+td,.lern td+th{border-left:1px solid var(--line)}',
     '.lern th{background:color-mix(in oklab,var(--c) 10%,var(--surface));font-weight:700}',
+    /* Wortgleichung (z. B. Fotosynthese) und Ketten: bricht am Handy um, echter Pfeil mit Beschriftung */
+    '.lern .wgl{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px;margin:10px 0;padding:12px 16px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line);font-weight:700;text-align:center;line-height:1.3}',
+    '.lern .wgl .pf{display:inline-flex;flex-direction:column;align-items:center;color:var(--c,var(--accent));line-height:1}',
+    '.lern .wgl .pf small{font-size:.74rem;font-weight:600;color:var(--muted);max-width:14em;line-height:1.2}',
+    '.lern .wgl .pf i{font-style:normal;font-size:1.9rem;line-height:.9}',
+    '@media (max-width:520px){.lern .wgl:not(.kette){flex-direction:column}.lern .wgl:not(.kette) .pf{gap:2px;margin:2px 0}.lern .wgl:not(.kette) .pf i{transform:rotate(90deg);margin-top:6px}}',
+    '.lern .wgl.kette i{font-style:normal;color:var(--c,var(--accent));font-size:1.2rem}',
     '.lern pre.calc{font:600 1.02rem/1.45 var(--mono);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 16px;display:inline-block;max-width:100%;overflow-x:auto;margin:8px 0;white-space:pre}',
     '.lern mark{background:color-mix(in oklab,var(--c) 22%,transparent);color:inherit;border-radius:4px;padding:0 3px}',
     '.lern .ic{color:var(--c)}.lern .ic.ok{color:var(--ok)}.lern .ic.no{color:var(--bad)}',
@@ -243,7 +253,7 @@ function lernBtn(r, b) {
 /* Bausteine und Platzhalter im Lernstoff-HTML aufbereiten */
 /* Teilaufgaben: „Rechne: 7 · 8 ;; 6 · 9“ → a) 7 · 8   b) 6 · 9  (in Aufgabe und Lösung gleich) */
 /* Brüche automatisch stapeln: „3/4“ → gestapelter Bruch, „2 1/3“ → gemischte Zahl.
-   Nur im Text (nie in HTML-Tags/Attributen), nicht in <pre>-Rechenblöcken.
+   Nur im Text (nie in HTML-Tags/Attributen), nicht in <pre>-Rechenblöcken und nicht in Grafiken (<svg>).
    Ausnahmen: Taktangaben (4/4-Takt), Jahreszahlen (1900/1920), Einheiten (km/h),
    Dezimalzahlen (0,5/2) und Ketten wie 1/2/3. Formeln mit Buchstaben gezielt mit {s/t} schreiben (geht auch in Quizfragen). */
 var BR_EINZEL = /(^|[^\w\/.,\u00b7-]|·)(\d{1,3})\/(\d{1,3})(?![\w\/,.]\d|[\w\/]|-Takt| ?Takt)/g;
@@ -252,7 +262,7 @@ var BR_FORMEL = /\{([^{}\/<>"=\n]{1,50})\/([^{}\/<>"=\n]{1,50})\}/g;
 var BR_BUCHST = /[A-Za-zÄÖÜäöüΔπρ+−·]/;
 function bruchSpan(z, n) { return '<span class="frac" role="math" aria-label="' + z + ' durch ' + n + '"><span>' + z + '</span><span>' + n + '</span></span>'; }
 function bruchAuto(html) {
-  var teile = String(html).split(/(<pre[\s\S]*?<\/pre>|<[^>]*>)/i);
+  var teile = String(html).split(/(<pre[\s\S]*?<\/pre>|<svg[\s\S]*?<\/svg>|<[^>]*>)/i);   // Grafiken (SVG) nie anfassen
   for (var i = 0; i < teile.length; i += 2) {
     if (!teile[i] || teile[i].indexOf('/') < 0) continue;
     teile[i] = teile[i]

@@ -59,6 +59,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 "mathe.kreis": `
 <h4>Begriffe</h4>
 <p>Radius r (Mittelpunkt bis Rand), Durchmesser d = 2r. Die Kreiszahl <b>π ≈ 3,14</b> ist das Verhältnis von Umfang zu Durchmesser.</p>
+<div class="fig" data-g="kreis">Radius, Durchmesser und Kreisring.</div>
 <h4>Formeln</h4>
 <div class="merk">Umfang: u = 2 · r · π = d · π<br>Fläche: A = r² · π</div>
 <div class="bsp">r = 5 cm: u = 2 · 5 · 3,14 = 31,4 cm; A = 25 · 3,14 = 78,5 cm²</div>
@@ -70,6 +71,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 "mathe.koerper": `
 <h4>Prismen und Zylinder</h4>
 <p>Volumen = Grundfläche · Höhe. Zylinder: <b>V = r² · π · h</b>. Mantel: M = 2 · r · π · h.</p>
+<div class="fig" data-g="koerper">Geometrische Körper im Überblick.</div>
 <h4>Spitze Körper</h4>
 <p>Pyramide und Kegel haben ein Drittel des Volumens des passenden Prismas bzw. Zylinders.</p>
 <div class="merk">Pyramide: V = {G · h/3} &nbsp; Kegel: V = {r² · π · h/3}</div>
@@ -160,7 +162,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 
 "englisch.wortschatz": `
 <h4>Work and jobs</h4>
-<p>application, CV, job interview, experience, skill, salary, employer, employee</p>
+<p>application, CV (curriculum vitae = Lebenslauf), job interview, experience, skill, salary, employer, employee</p>
 <h4>Society and politics</h4>
 <p>government, election, society, equality, prejudice, refugee, freedom, justice</p>
 <h4>Environment and science</h4>
@@ -188,6 +190,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 
 "geschichte.ns": `
 <h4>NS-Diktatur</h4>
+<p class="small">NS = Nationalsozialismus</p>
 <p>1933 kam Hitler in Deutschland an die Macht. Im <b>März 1938</b> wurde Österreich an das Deutsche Reich „angeschlossen“. Gegner wurden verfolgt, die Medien gleichgeschaltet.</p>
 <h4>Verfolgung und Holocaust</h4>
 <p>Jüdinnen und Juden wurden entrechtet, beraubt und vertrieben; beim Novemberpogrom 1938 brannten Synagogen. Im Holocaust (Shoah) wurden rund 6 Millionen europäische Jüdinnen und Juden ermordet, darunter rund 65 000 aus Österreich. Auch Roma und Sinti, Menschen mit Behinderung, Homosexuelle und politische Gegner wurden verfolgt. In Mauthausen (Oberösterreich) war ein großes Konzentrationslager.</p>
@@ -198,13 +201,13 @@ window.LERN = Object.assign(window.LERN || {}, {
 
 "geschichte.republik": `
 <h4>1945</h4>
-<p>Am 27. April 1945 wurde die Zweite Republik ausgerufen (Karl Renner). Österreich wurde von vier Mächten besetzt: USA, Sowjetunion, Großbritannien, Frankreich.</p>
+<p>Am 27. April 1945 wurde die Zweite Republik ausgerufen (Karl Renner). Österreich wurde von vier Mächten besetzt: USA (Vereinigte Staaten von Amerika), Sowjetunion, Großbritannien, Frankreich.</p>
 <h4>1955</h4>
 <p>Am <b>15. Mai 1955</b> wurde im Belvedere der Staatsvertrag unterzeichnet. Am <b>26. Oktober 1955</b> beschloss der Nationalrat die immerwährende Neutralität – heute Nationalfeiertag.</p>
 <h4>Kalter Krieg</h4>
-<p>Westen (USA, NATO) und Osten (Sowjetunion, Warschauer Pakt) standen sich gegenüber, getrennt durch den Eisernen Vorhang. Österreich nahm 1956 Flüchtlinge aus Ungarn auf. 1989 fiel die Berliner Mauer.</p>
+<p>Westen (USA, NATO = Nordatlantikpakt, ein Verteidigungsbündnis) und Osten (Sowjetunion, Warschauer Pakt) standen sich gegenüber, getrennt durch den Eisernen Vorhang. Österreich nahm 1956 Flüchtlinge aus Ungarn auf. 1989 fiel die Berliner Mauer.</p>
 <h4>Österreich in Europa</h4>
-<p>1995 Beitritt zur EU, 2002 Euro-Bargeld. Wien ist Sitz von UNO-Organisationen.</p>`,
+<p>1995 Beitritt zur EU (Europäische Union), 2002 Euro-Bargeld. Wien ist Sitz von UNO-Organisationen (UNO = Vereinte Nationen).</p>`,
 
 "geschichte.polbild": `
 <h4>Die Republik Österreich</h4>
@@ -220,11 +223,11 @@ window.LERN = Object.assign(window.LERN || {}, {
 <h4>Globalisierung</h4>
 <p>Waren, Geld, Informationen und Menschen bewegen sich weltweit. Containerschiffe und das Internet haben das stark beschleunigt. Ein T-Shirt kann in Indien aus Baumwolle hergestellt, in Bangladesch genäht und in Wien verkauft werden.</p>
 <h4>Arm und Reich</h4>
-<p>Das <b>BIP</b> misst die Wirtschaftsleistung. Der <b>HDI</b> berücksichtigt zusätzlich Lebenserwartung und Bildung. Viele Länder des globalen Südens sind wirtschaftlich benachteiligt.</p>
+<p>Das <b>BIP</b> (Bruttoinlandsprodukt) misst die Wirtschaftsleistung. Der <b>HDI</b> (Human Development Index, Index der menschlichen Entwicklung) berücksichtigt zusätzlich Lebenserwartung und Bildung. Viele Länder des globalen Südens sind wirtschaftlich benachteiligt.</p>
 <h4>Bevölkerung</h4>
 <p>Rund 8 Milliarden Menschen leben auf der Erde; Indien hat seit 2023 die meisten Einwohner. Megastädte haben über 10 Millionen Einwohner.</p>
 <h4>Gerechter wirtschaften</h4>
-<p>Fairer Handel, Lieferkettengesetze und die 17 Nachhaltigkeitsziele der UNO (SDGs) sollen Ausbeutung und Armut verringern.</p>`,
+<p>Fairer Handel, Lieferkettengesetze und die 17 Nachhaltigkeitsziele der UNO (SDGs = Sustainable Development Goals) sollen Ausbeutung und Armut verringern.</p>`,
 
 "geografie.europa": `
 <h4>Die Europäische Union</h4>
@@ -239,7 +242,8 @@ window.LERN = Object.assign(window.LERN || {}, {
 
 "geografie.klima": `
 <h4>Treibhauseffekt</h4>
-<p>Gase wie CO₂ und Methan halten Wärme in der Atmosphäre. Der natürliche Treibhauseffekt macht Leben möglich; durch Verbrennung von Kohle, Öl und Gas verstärkt der Mensch ihn.</p>
+<p>Gase wie CO₂ (Kohlenstoffdioxid) und Methan halten Wärme in der Atmosphäre. Der natürliche Treibhauseffekt macht Leben möglich; durch Verbrennung von Kohle, Öl und Gas verstärkt der Mensch ihn.</p>
+<div class="fig" data-g="treibhaus">Der Treibhauseffekt: Gase in der Luft halten Wärme zurück.</div>
 <h4>Folgen</h4>
 <p>In Österreich: schmelzende Gletscher, tauender Permafrost, Hitzetage, Trockenheit, Starkregen. Weltweit: steigender Meeresspiegel, Dürren, Flucht.</p>
 <h4>Klimaschutz</h4>
@@ -248,9 +252,11 @@ window.LERN = Object.assign(window.LERN || {}, {
 
 "biologie.genetik": `
 <h4>DNA und Chromosomen</h4>
-<p>Die Erbinformation liegt als <b>DNA</b> (Doppelhelix) im Zellkern. Sie ist auf Chromosomen verpackt: Der Mensch hat 46 Chromosomen (23 Paare). Ein <b>Gen</b> ist ein DNA-Abschnitt für ein Merkmal.</p>
+<p>Die Erbinformation liegt als <b>DNA</b> (Desoxyribonukleinsäure, auf Deutsch auch DNS abgekürzt; eine Doppelhelix) im Zellkern. Sie ist auf Chromosomen verpackt: Der Mensch hat 46 Chromosomen (23 Paare). Ein <b>Gen</b> ist ein DNA-Abschnitt für ein Merkmal.</p>
+<div class="fig" data-g="dna">Von der Zelle bis zur DNA.</div>
 <h4>Vererbung nach Mendel</h4>
 <p>Gregor Mendel kreuzte Erbsen. Jedes Merkmal hat zwei Anlagen (eine von jedem Elternteil). <b>Dominante</b> Anlagen setzen sich gegenüber <b>rezessiven</b> durch.</p>
+<div class="fig" data-g="mendel">Kreuzungsschema: Zwei mischerbige rote Blumen (Rr) bekommen Nachkommen.</div>
 <h4>Geschlecht</h4>
 <p>Frauen XX, Männer XY. Die Eizelle trägt immer ein X, die Samenzelle X oder Y.</p>
 <h4>Zellteilung und Mutation</h4>
@@ -259,6 +265,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 "biologie.evolution": `
 <h4>Evolution</h4>
 <p>Lebewesen verändern sich über viele Generationen. <b>Charles Darwin</b> erklärte das mit der natürlichen Auslese: Die besser Angepassten überleben und haben mehr Nachkommen.</p>
+<div class="fig" data-g="erdzeit">Die Geschichte des Lebens auf der Erde.</div>
 <h4>Belege</h4>
 <p>Fossilien, Übergangsformen (Archaeopteryx), homologe Organe (Arm, Flügel, Flosse), Ähnlichkeit der DNA.</p>
 <h4>Der Mensch</h4>
@@ -270,6 +277,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <h4>Rollen</h4>
 <ul><li><b>Produzenten</b>: grüne Pflanzen (Photosynthese)</li><li><b>Konsumenten</b>: Pflanzen- und Fleischfresser</li><li><b>Destruenten</b>: Pilze und Bakterien zersetzen Totes</li></ul>
 <div class="merk">Photosynthese: Kohlenstoffdioxid + Wasser + Licht → Traubenzucker + Sauerstoff</div>
+<div class="fig" data-g="oekopyramide">Die ökologische Pyramide.</div>
 <h4>Biodiversität</h4>
 <p>Vielfalt an Arten, Genen und Lebensräumen. Bedroht durch Versiegelung, Monokulturen, Pestizide, Klimawandel und eingeschleppte Arten (Neobiota).</p>`,
 
@@ -281,12 +289,14 @@ window.LERN = Object.assign(window.LERN || {}, {
 <div class="merk">Ohmsches Gesetz: U = R · I &nbsp; Leistung: P = U · I &nbsp; Energie: E = P · t</div>
 <h4>Schaltungen</h4>
 <p>Reihenschaltung: R = R₁ + R₂, überall gleicher Strom. Parallelschaltung: überall gleiche Spannung; so sind Geräte im Haushalt angeschlossen.</p>
+<div class="fig" data-g="stromkreis">Reihen- und Parallelschaltung.</div>
 <h4>Sicherheit</h4>
-<p>230 V aus der Steckdose sind lebensgefährlich. Sicherungen und FI-Schalter schützen.</p>`,
+<p>230 V aus der Steckdose sind lebensgefährlich. Sicherungen und FI-Schalter (Fehlerstrom-Schutzschalter) schützen.</p>`,
 
 "physik.magnetismus": `
 <h4>Magnete</h4>
 <p>Nord- und Südpol. Gleiche Pole stoßen sich ab, ungleiche ziehen sich an. Eisen, Nickel und Kobalt werden angezogen. Die Erde ist selbst ein großer Magnet (Kompass).</p>
+<div class="fig" data-g="magnet">Gleiche Pole stoßen sich ab, ungleiche ziehen sich an.</div>
 <h4>Elektromagnetismus</h4>
 <p>Strom durch eine Spule erzeugt ein Magnetfeld – ein Eisenkern verstärkt es (Elektromagnet). Der Elektromotor wandelt so elektrische Energie in Bewegung um.</p>
 <h4>Induktion</h4>
@@ -295,9 +305,11 @@ window.LERN = Object.assign(window.LERN || {}, {
 "physik.atom": `
 <h4>Atombau</h4>
 <p>Kern aus Protonen (+) und Neutronen (neutral), Hülle aus Elektronen (−).</p>
+<div class="fig" data-g="atom" data-a='{"z":6,"info":1}'>Schalenmodell eines Kohlenstoff-Atoms.</div>
 <h4>Radioaktivität</h4>
 <p>Instabile Kerne zerfallen und senden Alpha-, Beta- oder Gammastrahlung aus. Die <b>Halbwertszeit</b> ist die Zeit, nach der die Hälfte der Kerne zerfallen ist.</p>
 <div class="bsp">Halbwertszeit 8 Tage, 800 Kerne: nach 8 Tagen 400, nach 16 Tagen 200, nach 24 Tagen 100.</div>
+<div class="fig" data-g="halbwert">Nach jeder Halbwertszeit ist nur noch die Hälfte der radioaktiven Kerne übrig.</div>
 <h4>Kernenergie</h4>
 <p>Kernspaltung (Atomkraftwerk) und Kernfusion (Sonne). Österreich nutzt keine Atomkraft (Volksabstimmung Zwentendorf 1978).</p>
 <h4>Schutz</h4>
@@ -308,19 +320,42 @@ window.LERN = Object.assign(window.LERN || {}, {
 <p>Reinstoffe bestehen aus einer Stoffart (destilliertes Wasser, Gold). Gemische bestehen aus mehreren: Lösung (Salzwasser), Suspension (Sand in Wasser), Emulsion (Milch), Legierung (Bronze).</p>
 <h4>Trennverfahren</h4>
 <ul><li>Filtrieren: fest aus flüssig</li><li>Eindampfen: gelösten Stoff zurückgewinnen</li><li>Destillieren: nach Siedetemperatur trennen</li><li>Magnetscheiden, Sieben, Dekantieren</li></ul>
+<div class="fig" data-g="trennen">Filtrieren und Destillieren.</div>
 <h4>Aggregatzustände</h4>
 <p>fest ⇄ flüssig (Schmelzen/Erstarren), flüssig ⇄ gasförmig (Verdampfen/Kondensieren).</p>
+<div class="fig" data-g="aggregat">Die Aggregatzustände und ihre Übergänge.</div>
 <h4>Element und Verbindung</h4>
 <p>Elemente lassen sich chemisch nicht zerlegen. Verbindungen bestehen aus mehreren Elementen in festem Verhältnis, z. B. Wasser H₂O.</p>`,
 
 "chemie.pse": `
-<h4>Atombau</h4>
-<p>Protonen (+) und Neutronen im Kern, Elektronen (−) in Schalen in der Hülle. Im neutralen Atom gilt: Protonen = Elektronen = <b>Ordnungszahl</b>.</p>
-<h4>Periodensystem</h4>
-<p>Nach Ordnungszahl geordnet (Mendelejew, Meyer, 1869). Zeilen = Perioden (Zahl der Schalen), Spalten = Gruppen (Zahl der Außenelektronen).</p>
-<ul><li>1. Hauptgruppe: Alkalimetalle (Li, Na, K) – sehr reaktiv</li><li>7. Hauptgruppe: Halogene (F, Cl)</li><li>8. Hauptgruppe: Edelgase (He, Ne, Ar) – reaktionsträge</li></ul>
+<h4>Woraus ein Atom besteht</h4>
+<p>Alles um uns besteht aus winzigen <b>Atomen</b>. Jedes Atom hat einen <b>Atomkern</b> in der Mitte und eine <b>Atomhülle</b> rundherum.</p>
+<ul><li><b>Protonen</b> (positiv geladen) und <b>Neutronen</b> (ungeladen) sitzen im Kern.</li>
+<li><b>Elektronen</b> (negativ geladen) bewegen sich in der Hülle auf <b>Schalen</b> um den Kern.</li></ul>
+<div class="fig" data-g="atom" data-a='{"z":3,"info":1}'>Schalenmodell eines Lithium-Atoms: 3 Protonen und 4 Neutronen im Kern, 3 Elektronen auf zwei Schalen (2 · 1).</div>
+<div class="merk">Fast die ganze Masse steckt im Kern, aber fast der ganze Platz gehört der Hülle: Wäre ein Atom so groß wie ein Fußballstadion, wäre der Kern nur so groß wie eine Erbse in der Mitte.</div>
+<h4>Ordnungszahl und Massenzahl</h4>
+<p>Die <b>Ordnungszahl</b> sagt, wie viele Protonen im Kern sind – sie bestimmt, welches Element es ist. Im neutralen Atom gibt es genauso viele Elektronen wie Protonen.</p>
+<p>Die <b>Massenzahl</b> ist Protonen + Neutronen. Kohlenstoff hat 6 Protonen; mit 6 Neutronen ist das C-12, mit 8 Neutronen C-14. Solche Atome desselben Elements mit verschiedener Neutronenzahl heißen <b>Isotope</b>. Mit C-14 kann man das Alter von Funden bestimmen.</p>
+<h4>Schalen und Außenelektronen</h4>
+<p>Die Elektronen verteilen sich von innen nach außen auf die Schalen K, L, M, N … Für die ersten 20 Elemente gilt: Auf die 1. Schale passen 2, auf die 2. Schale 8 Elektronen, auf der 3. Schale kommen zuerst 8.</p>
+<div class="fig" data-g="atom" data-a='{"z":[6,11,17]}'>Kohlenstoff (2 · 4), Natrium (2 · 8 · 1) und Chlor (2 · 8 · 7). Die Elektronen der äußersten Schale heißen Außen- oder Valenzelektronen.</div>
+<p>Die <b>Außenelektronen</b> bestimmen, wie ein Element reagiert. Edelgase haben eine volle Außenschale (8, bei Helium 2) – deshalb reagieren sie kaum.</p>
+<h4>Das Periodensystem</h4>
+<p>Im Periodensystem stehen alle 118 Elemente nach der Ordnungszahl geordnet (Mendelejew und Meyer, 1869).</p>
+<ul><li><b>Perioden</b> (Zeilen): Die Nummer sagt, wie viele Schalen das Atom hat.</li>
+<li><b>Hauptgruppen</b> (Spalten I bis VIII): Die Nummer sagt, wie viele Außenelektronen das Atom hat.</li></ul>
+<div class="fig" data-g="pse"></div>
+<h4>Elementfamilien</h4>
+<ul><li><b>I. Hauptgruppe – Alkalimetalle</b> (Li, Na, K): weiche Metalle, 1 Außenelektron, reagieren heftig mit Wasser.</li>
+<li><b>II. Hauptgruppe – Erdalkalimetalle</b> (Mg, Ca): 2 Außenelektronen, Calcium steckt in Knochen und Kalk.</li>
+<li><b>VII. Hauptgruppe – Halogene</b> (F, Cl, Br, I): 7 Außenelektronen, bilden mit Metallen Salze („Salzbildner“).</li>
+<li><b>VIII. Hauptgruppe – Edelgase</b> (He, Ne, Ar): volle Außenschale, reagieren kaum.</li></ul>
+<h4>Ionen: Elektronen abgeben oder aufnehmen</h4>
+<p>Atome „wollen“ eine volle Außenschale wie die Edelgase. Natrium gibt sein 1 Außenelektron ab und wird zum <b>Na⁺-Ion</b>. Chlor nimmt 1 Elektron auf und wird zum <b>Cl⁻-Ion</b>. Plus und Minus ziehen sich an – so entsteht Kochsalz (NaCl).</p>
+<div class="merk">Metalle geben Elektronen ab (positive Ionen), Nichtmetalle nehmen Elektronen auf (negative Ionen).</div>
 <h4>Wichtige Symbole</h4>
-<p>H Wasserstoff, C Kohlenstoff, N Stickstoff, O Sauerstoff, Na Natrium, Cl Chlor, Ca Calcium, Fe Eisen, Cu Kupfer, Ag Silber, Au Gold, Pb Blei.</p>`,
+<p>H Wasserstoff, C Kohlenstoff, N Stickstoff, O Sauerstoff, Na Natrium, Cl Chlor, Ca Calcium, Fe Eisen, Cu Kupfer, Ag Silber, Au Gold, Pb Blei. Tipp: Viele Symbole kommen vom lateinischen Namen – Au von „aurum“ (Gold), Ag von „argentum“ (Silber), Fe von „ferrum“ (Eisen).</p>`,
 
 "chemie.reaktionen": `
 <h4>Chemische Reaktion</h4>
@@ -328,12 +363,15 @@ window.LERN = Object.assign(window.LERN || {}, {
 <div class="merk">Gesetz von der Erhaltung der Masse: Die Gesamtmasse bleibt gleich.</div>
 <h4>Verbrennung</h4>
 <p>Ein Stoff reagiert mit Sauerstoff (Oxidation). Feuer braucht Brennstoff, Sauerstoff und Zündtemperatur – fehlt eines, erlischt es.</p>
+<div class="fig" data-g="feuer">Das Verbrennungsdreieck.</div>
 <h4>Formeln lesen</h4>
-<p>H₂O: 2 Wasserstoff-Atome und 1 Sauerstoff-Atom. CO₂: 1 C und 2 O. Reaktion: C + O₂ → CO₂.</p>`,
+<p>H₂O: 2 Wasserstoff-Atome und 1 Sauerstoff-Atom. CO₂: 1 C und 2 O. Reaktion: C + O₂ → CO₂.</p>
+<div class="fig" data-g="molekuele">Molekülmodelle: Die Atome werden neu verbunden, keines geht verloren.</div>`,
 
 "chemie.saeuren": `
 <h4>pH-Wert</h4>
-<p>0–6 sauer, 7 neutral, 8–14 basisch (alkalisch). Indikatoren wie Universalindikator oder Rotkrautsaft zeigen ihn durch Farbe an.</p>
+<p>pH kommt vom lateinischen <i>potentia Hydrogenii</i> („Stärke des Wasserstoffs“). 0–6 sauer, 7 neutral, 8–14 basisch (alkalisch). Indikatoren wie Universalindikator oder Rotkrautsaft zeigen ihn durch Farbe an.</p>
+<div class="fig" data-g="ph">Die pH-Skala mit Beispielen aus dem Alltag.</div>
 <h4>Im Alltag</h4>
 <p>Sauer: Zitronensaft, Essig, Magensaft (Salzsäure), Cola. Basisch: Seife, Backpulver, Abflussreiniger (Natronlauge).</p>
 <h4>Neutralisation</h4>
@@ -347,9 +385,11 @@ window.LERN = Object.assign(window.LERN || {}, {
 <h4>Reinigungsmittel</h4>
 <p>Tenside lösen Fett. Niemals Reiniger mischen – es können giftige Gase entstehen.</p>
 <h4>Gefahrenpiktogramme</h4>
-<p>Rot umrandete Rauten: Flamme (entzündbar), Totenkopf (giftig), Ätzwirkung, Ausrufezeichen (reizend), toter Baum und Fisch (umweltgefährlich).</p>
+<p>Rot umrandete Rauten auf weißem Grund, weltweit einheitlich (GHS): Flamme (entzündbar), Totenkopf (giftig), Ätzwirkung, Ausrufezeichen (reizend), toter Baum und Fisch (umweltgefährlich) und weitere.</p>
+<div class="fig" data-g="ghs">Alle neun Gefahrenpiktogramme, wie sie auf Verpackungen stehen.</div>
 <h4>Luft</h4>
-<p>78 % Stickstoff, 21 % Sauerstoff, Rest Argon, CO₂ u. a. Die Ozonschicht schützt vor UV-Strahlung.</p>`,
+<p>78 % Stickstoff, 21 % Sauerstoff, Rest Argon, CO₂ u. a. Die Ozonschicht schützt vor UV-Strahlung (ultraviolette Strahlung).</p>
+<div class="fig" data-g="luft">Woraus Luft besteht.</div>`,
 
 "digital.ki": `
 <h4>Wie KI lernt</h4>
@@ -357,13 +397,13 @@ window.LERN = Object.assign(window.LERN || {}, {
 <h4>Risiken</h4>
 <ul><li>Halluzinationen: überzeugend klingende Fehler</li><li>Bias: Vorurteile aus den Daten</li><li>Deepfakes: gefälschte Bilder, Videos, Stimmen</li><li>Datenschutz: keine persönlichen Daten eingeben</li></ul>
 <h4>Gut nutzen</h4>
-<p>KI als Hilfe zum Erklären oder Üben verwenden, Antworten prüfen, Quellen angeben. Der AI Act der EU regelt KI nach Risiko.</p>`,
+<p>KI als Hilfe zum Erklären oder Üben verwenden, Antworten prüfen, Quellen angeben. Der AI Act der EU (AI = artificial intelligence, englisch für KI) regelt KI nach Risiko.</p>`,
 
 "digital.netze": `
 <h4>Das Internet</h4>
-<p>Geräte haben <b>IP-Adressen</b>. Router leiten Datenpakete weiter. Das DNS übersetzt Namen wie orf.at in IP-Adressen. Server stellen Dienste bereit, Clients nutzen sie.</p>
+<p>Geräte haben <b>IP-Adressen</b> (IP = Internet Protocol). Router leiten Datenpakete weiter. Das DNS (Domain Name System) übersetzt Namen wie orf.at in IP-Adressen. Server stellen Dienste bereit, Clients nutzen sie.</p>
 <h4>Sicherheit</h4>
-<ul><li>HTTPS: verschlüsselte Verbindung (Schloss-Symbol)</li><li>Lange, unterschiedliche Passwörter, Passwortmanager</li><li>Zwei-Faktor-Authentifizierung</li><li>Phishing erkennen: Absender, Links, Druck („sofort!“)</li></ul>
+<ul><li>HTTPS (Hypertext Transfer Protocol Secure): verschlüsselte Verbindung (Schloss-Symbol)</li><li>Lange, unterschiedliche Passwörter, Passwortmanager</li><li>Zwei-Faktor-Authentifizierung</li><li>Phishing erkennen: Absender, Links, Druck („sofort!“)</li></ul>
 <h4>Binärzahlen</h4>
 <p>Computer rechnen mit 0 und 1. Stellenwerte: 16, 8, 4, 2, 1. 10110 = 16 + 4 + 2 = 22. 8 Bit = 1 Byte.</p>`,
 
@@ -389,14 +429,20 @@ window.LERN = Object.assign(window.LERN || {}, {
 <h4>Kunst im 20. Jahrhundert</h4>
 <ul><li><b>Expressionismus</b>: starke Farben, Gefühle (Kokoschka, Schiele)</li><li><b>Kubismus</b>: Gegenstände in Formen zerlegt (Picasso)</li>
 <li><b>Surrealismus</b>: Traumwelten (Dalí)</li><li><b>Pop-Art</b>: Alltag und Werbung (Warhol)</li></ul>
+<div class="fig" data-g="kunststile" data-a='{"s":["expressionismus","kubismus","surrealismus","popart"]}'>Typische Merkmale – eigene Beispielbilder, keine echten Werke.</div>
 <h4>Architektur und Design</h4>
 <p>Otto Wagner (Stadtbahn, Postsparkasse), Bauhaus („Form folgt Funktion“), Hundertwasser (bunte, unregelmäßige Formen).</p>
-<h4>Fotografie und Film</h4>
-<p>Drittel-Regel, Perspektive, Licht. Filme plant man mit einem Storyboard.</p>`,
+<div class="fig" data-g="architektur">Drei ganz verschiedene Arten zu bauen – eigene Zeichnungen.</div>
+<h4>Fotografie: Drittel-Regel</h4>
+<p>Teile das Bild in Gedanken mit zwei waagrechten und zwei senkrechten Linien in neun Felder. Setze das Hauptmotiv auf eine Linie oder einen Schnittpunkt und den Horizont auf das untere oder obere Drittel – das Foto wirkt spannender. Auch Blickwinkel (von oben, von unten) und Licht verändern die Wirkung.</p>
+<div class="fig" data-g="drittelregel">Das gleiche Motiv – einmal in der Mitte, einmal nach der Drittel-Regel.</div>
+<h4>Film: Storyboard</h4>
+<p>Ein <b>Storyboard</b> ist ein Comic-Plan für einen Film: Jedes Kästchen zeigt eine Einstellung. Die <b>Einstellungsgröße</b> sagt, wie viel man sieht: <b>Totale</b> (der ganze Ort), <b>Halbtotale</b> (ganze Person), <b>Nah</b> (Kopf und Schultern, Gefühle), <b>Detail</b> (ein kleiner, wichtiger Gegenstand).</p>
+<div class="fig" data-g="storyboard">Ein kurzes Storyboard: vom ganzen Ort bis zum wichtigen Detail.</div>`,
 
 "kreativ.sport": `
 <h4>Erste Hilfe</h4>
-<ol><li>Situation sichern, ansprechen, Atmung prüfen</li><li>Notruf 144</li><li>Keine normale Atmung: 30 Herzdruckmassagen (100–120/min, Brustmitte, 5–6 cm tief) und 2 Beatmungen; Defi (AED) holen lassen</li><li>Bewusstlos, atmet normal: stabile Seitenlage</li></ol>
+<ol><li>Situation sichern, ansprechen, Atmung prüfen</li><li>Notruf 144</li><li>Keine normale Atmung: 30 Herzdruckmassagen (100–120/min, Brustmitte, 5–6 cm tief) und 2 Beatmungen; Defi (AED = automatisierter externer Defibrillator) holen lassen</li><li>Bewusstlos, atmet normal: stabile Seitenlage</li></ol>
 <h4>Training</h4>
 <p>Belastung und Erholung wechseln (Superkompensation), langsam steigern, regelmäßig trainieren, aufwärmen.</p>
 <h4>Verletzungen</h4>
@@ -408,9 +454,9 @@ window.LERN = Object.assign(window.LERN || {}, {
 <h4>Wege nach der 8. Schulstufe</h4>
 <table><tr><th>Weg</th><th>Dauer</th><th>Abschluss</th></tr>
 <tr><td>Polytechnische Schule + Lehre</td><td>1 Jahr + 2–4 Jahre</td><td>Lehrabschlussprüfung</td></tr>
-<tr><td>BMS (Fachschule)</td><td>3–4 Jahre</td><td>Abschlussprüfung</td></tr>
-<tr><td>BHS (HTL, HAK, HLW …)</td><td>5 Jahre</td><td>Reife- und Diplomprüfung</td></tr>
-<tr><td>AHS-Oberstufe / ORG</td><td>4 Jahre</td><td>Matura</td></tr></table>
+<tr><td>BMS (berufsbildende mittlere Schule, Fachschule)</td><td>3–4 Jahre</td><td>Abschlussprüfung</td></tr>
+<tr><td>BHS (berufsbildende höhere Schule: HTL = Höhere Technische Lehranstalt, HAK = Handelsakademie, HLW = Höhere Lehranstalt für wirtschaftliche Berufe …)</td><td>5 Jahre</td><td>Reife- und Diplomprüfung</td></tr>
+<tr><td>AHS-Oberstufe / ORG (allgemeinbildende höhere Schule / Oberstufenrealgymnasium)</td><td>4 Jahre</td><td>Matura</td></tr></table>
 <p>Die Schulpflicht dauert 9 Jahre, danach gilt die Ausbildungspflicht bis 18.</p>
 <h4>Bewerben</h4>
 <p>Bewerbungsschreiben, Lebenslauf, Zeugnisse. Beim Gespräch: pünktlich, vorbereitet, höflich, eigene Fragen stellen.</p>`
@@ -422,7 +468,7 @@ window.LERN_UEB = Object.assign(window.LERN_UEB || {}, {
 <li>Löse: 2(x + 3) = 5x − 9 || 2x + 6 = 5x − 9 → 15 = 3x → x = 5</li>
 <li>Forme um: v = {s/t} nach s ;; A = a · b nach a || s = v · t ;; a = {A/b}</li>
 <li>Eine Zahl ist um 6 größer als eine andere. Zusammen ergeben sie 40. Wie heißen die Zahlen? || x + (x + 6) = 40 → x = 17; die Zahlen sind 17 und 23</li>
-<li class="plus">Ein Handyvertrag kostet 15 € Grundgebühr und 2 € pro GB. Die Rechnung beträgt 31 €. Wie viele GB wurden verbraucht? || 15 + 2x = 31 → x = 8 GB</li>`,
+<li class="plus">Ein Handyvertrag kostet 15 € Grundgebühr und 2 € pro GB (Gigabyte). Die Rechnung beträgt 31 €. Wie viele GB wurden verbraucht? || 15 + 2x = 31 → x = 8 GB</li>`,
 "mathe.funktionen": `
 <li>f(x) = 2x − 3. Berechne f(0) ;; f(4) ;; f(−1) || −3 ;; 5 ;; −5</li>
 <li>Gib Steigung und y-Abschnitt von y = −3x + 5 an. Ist die Gerade steigend? || k = −3, d = 5; fallend</li>
@@ -577,7 +623,10 @@ window.LERN_UEB = Object.assign(window.LERN_UEB || {}, {
 <li>Symbole: Natrium ;; Eisen ;; Gold || Na ;; Fe ;; Au</li>
 <li>Sauerstoff hat die Ordnungszahl 8. Wie viele Protonen ;; Elektronen hat das Atom? || 8 ;; 8</li>
 <li>Wie heißen die Gruppen der Elemente Li, Na, K ;; He, Ne, Ar? || Alkalimetalle ;; Edelgase</li>
-<li class="plus">Warum reagieren Edelgase kaum? || Ihre äußerste Elektronenschale ist voll besetzt.</li>`,
+<li>Wie verteilen sich die Elektronen von Magnesium (Ordnungszahl 12) auf die Schalen? || 2 · 8 · 2 – also 3 Schalen (3. Periode) und 2 Außenelektronen (II. Hauptgruppe)</li>
+<li>Ein Atom hat 17 Protonen und 18 Neutronen. Welches Element ;; welche Massenzahl? || Chlor (Cl) ;; 35</li>
+<li class="plus">Warum reagieren Edelgase kaum? || Ihre äußerste Elektronenschale ist voll besetzt.</li>
+<li class="plus">Warum wird Kalium zum K⁺-Ion und nicht zum K⁻-Ion? || Kalium hat 1 Außenelektron (2 · 8 · 8 · 1). Es ist leichter, dieses eine abzugeben, als 7 aufzunehmen – danach hat es eine volle Außenschale wie Argon.</li>`,
 "chemie.reaktionen": `
 <li>Chemisch oder physikalisch? Eis schmilzt ;; Holz verbrennt || physikalisch ;; chemisch</li>
 <li>Wie viele Atome hat H₂O ;; CO₂ ;; CH₄? || 3 ;; 3 ;; 5</li>
@@ -627,5 +676,5 @@ window.LERN_UEB = Object.assign(window.LERN_UEB || {}, {
 <li>Wie lange dauern BHS ;; AHS-Oberstufe? || 5 Jahre ;; 4 Jahre</li>
 <li>Was bedeutet „duale Ausbildung“? || Lehre im Betrieb plus Berufsschule</li>
 <li>Bis zu welchem Alter gilt die Ausbildungspflicht? || bis 18</li>
-<li class="plus">Schreibe einen kurzen tabellarischen Lebenslauf. || persönliche Daten, Schulbildung, Kenntnisse (Sprachen, EDV), Interessen</li>`
+<li class="plus">Schreibe einen kurzen tabellarischen Lebenslauf. || persönliche Daten, Schulbildung, Kenntnisse (Sprachen, EDV = elektronische Datenverarbeitung), Interessen</li>`
 });

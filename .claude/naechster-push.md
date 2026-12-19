@@ -70,6 +70,32 @@ in main gemergt – **ein** Deploy statt vieler.
 
 ## Weitere Wünsche
 
+- [x] (live mit PR #20, 16.12.) Chemie 8. Schulstufe „Atombau und Periodensystem“ ausgebaut: neues kit/chemie.js
+      (in start.js geladen) mit interaktivem Periodensystem (118 Elemente, Familienfarben, Antippen → Steckbrief mit
+      kreisendem Schalenmodell, Protonen/Neutronen/Elektronen, Fakten) und Grafik „atom“ (beschriftet oder mehrere nebeneinander).
+      Lernstoff chemie.pse neu (Atombau, Isotope, Schalen, Familien, Ionen) + 3 neue Übungen.
+
+- [x] (live mit PR #20, 16.12.) ~40 neue Lerngrafiken in kit/bilder.js (in start.js geladen), 62× eingebaut im Lernstoff
+      der Stufen 5–8: Biologie (Pflanze, Blüte, Fotosynthese, Nahrungskette, Wald, Wirbeltiere, Frosch, Kreislauf, Verdauung,
+      Nervenzelle, Bedürfnispyramide, DNA, Mendel, Erdzeitalter, Ökopyramide), Geometrie (Vierecke, Koordinaten,
+      Flächenformeln, Winkelsumme, Pythagoras, Kreis), Physik (Hebel, Energiekette, Stromkreis, Halbwertszeit, Diagramme),
+      Geografie (Gradnetz, Jahreszeiten, Klimazonen, Maßstab, Wirtschaftssektoren, Klimadiagramm Wien, Treibhaus),
+      Chemie (Stofftrennung, Molekülmodelle, Verbrennungsdreieck, pH-Skala, GHS-Zeichen, Luft-Zusammensetzung).
+- [x] (live mit PR #20, 16.12.) Screenshots auf /vorstellen/ erneuert (Spiralgalaxien, aktuelle Texte).
+
+- [x] (live mit PR #19, 15.12.) „Gefällt euch die Lernlandkarte?“ sichtbar auf der Startseite der App (nicht mehr unter „Für Eltern“ eingeklappt)
+      und unten in „Prüfung & Organisation“; darunter neue Zeile für Ideen/Verbesserungsvorschläge (+ freiwillige E-Mail),
+      verschickt über Netlify Forms, Formular „ideen“ (mit Absender Name + Schulstufe). Nach dem Deploy in Netlify prüfen,
+      dass die E-Mail-Benachrichtigung auch für „ideen“ gilt (Forms → Form notifications).
+
+- [x] (live mit PR #18, 15.12.) Fortschritt ohne goldenen Ring: Galaxie leuchtet Schritt für Schritt vom Kern nach außen auf
+      (Arme und Sterne erhellen sich je geschafftem Quiz), volle Galaxie mit pulsierender Aura in eigener Farbe; Krone entfernt.
+      Texte in Startseite, Einführung und Instagram-Vorlage angepasst („Galaxie leuchtet auf“ statt „goldener Ring“).
+
+- [x] (live mit PR #17, 15.12.) Universum: Galaxien sehen jetzt wie Spiralgalaxien aus (heller Kern, drei Sternenarme aus vielen kleinen Sternen),
+      volle Galaxien leuchten mit pulsierender goldener Aura; Sternschweif hinter dem Mauszeiger über der Karte
+      (Canvas, nur bei Bewegung aktiv, aus bei „weniger Bewegung“). Dateien: lernlandkarte/public/app.js, index.html
+
 ## Nächster Sammel-Push (nach PR #7)
 
 - **Neue Schulstufen 1, 2 und 4 (Volksschule)** – je Fächer Deutsch, Mathematik, Sachunterricht,
@@ -133,8 +159,125 @@ in main gemergt – **ein** Deploy statt vieler.
 - Bewegungspausen (bewegung.js): nach 15 (VS) / 20 (MS) Min aktiver Lernzeit, nie mitten im Quiz; Countdown mit Avatar, „Andere Übung“, „In 5 Minuten“; Chip auf der Startseite; Einstellung unter „Für Eltern“
 - Admin-Ansicht (/?p=<id>): Freundschaftsquiz und Bewegungspausen jetzt auch dort, im Namen des geöffneten Kindes (neue Admin-Routen /profile/<id>/freunde… und /kinder)
 
-## Nächster Sammel-Push
+## PR #16 (live): Vorstellseite, Einführung und Anleitung – Lerntricks und Bewegungspausen
 - Vorstellseite: „Was steckt drin?“ mit Lerntricks und Bewegungspausen (6 Kacheln), neuer Abschnitt „Lernen lernen – und zwischendurch bewegen“ mit 2 Bildern, neue Vorschaubilder (desktop, karte), Eltern-Hinweis
 - App: Einführung jetzt 6 Schritte (neu: Lerntricks und Bewegungspausen), „So funktioniert’s“ mit 4. Punkt
 - ANLEITUNG.md: Lerntricks, Bewegungspausen, Freundschaftsquiz im Admin
-- (hier ergänzen)
+
+## Nächster Sammel-Push
+- [x] (live mit PR #22, 16.12.) **Galaxien:** Fortschritt als leuchtender Kreisbogen um die Galaxie (statt schräger Ellipse, die bei Chemie
+      quer heraus wirkte), Satellit mit Leuchten, Fach-Symbole wieder als Linien (Safari zeigte sie schwarz gefüllt), Beschriftung etwas tiefer.
+- [x] (live mit PR #22, 16.12.) **Fachfarbe im Fach:** Knöpfe, Rahmen, Links und Markierungen im Fach/Quiz in der Fachfarbe statt Orange.
+- [x] (live mit PR #22, 16.12.) **Avatare neu im Orbit-Stil:** flache, kantige Figuren (gleiche 8 Figuren/Farben, Daten bleiben), deutlicher verschieden.
+- [x] (live mit PR #22, 16.12.) **Bewegungspausen:** Vorturner-Figur macht jede Übung als Animation vor (bewegung.js, `mensch()`, CSS-Animationen
+      je Übung; aus bei „weniger Bewegung“), eigener Avatar klein daneben.
+- [x] (live mit PR #22, 16.12.) **Admin-Bereich und Vorstellseite im Orbit-Stil**, alle 8 Vorstell-Screenshots neu (vorstellen/img/*.webp).
+- [x] (live mit PR #22, 16.12.) **Echte GHS-Piktogramme** (alle 9, kit/ghs/ghs01–09.svg aus npm @ghs-hazard-pictograms/assets, MIT,
+      Vorlagen der UNECE gemeinfrei) statt selbst gezeichneter Symbole; Text Chemie 8. Stufe angepasst.
+- [x] **Neues Design „Orbit“ als Standard** (16.12., Wahl von Matthias): `public/look.css` + `public/einstieg.js`, `<html data-look="orbit">`.
+  Schriften Space Grotesk / Inter / JetBrains Mono, schwarz-weiß mit Signal-Orange, eckige Knöpfe, ruhigere Etiketten.
+  Galaxien neu (app.js `orbitKnoten`): feine Sternenarme, Umlaufbahn als Fortschritt mit Satellit, Beschriftung darunter (Nr. · Name · Stand).
+  Einstieg: Ton-Wahl beim ersten Öffnen (Standard aus, Klang per Web Audio, keine Dateien), Ladekreis mit Prozent (1× pro Sitzung),
+  Ton-Schalter oben. Vorschau des Einstiegs: `?ein=zeigen`. Entwurf „Nebel“ verworfen. Vorstellseite und Admin noch im alten Stil.
+
+- [x] Abkürzungen im Lernstoff ausgeschrieben (Stufen 4–8), z. B. BIP (Bruttoinlandsprodukt), DNS (Domain Name System),
+      DNA (Desoxyribonukleinsäure), HDI, IP, HTTPS, NATO, UNO/UN, SDGs, DSGVO, AMS, AHS/BHS/BMS/HTL/HAK/HLW/BAfEP/ORG, CPU, SSD, USB,
+      GPS, KB/MB/GB/TB, CO₂, UV, LED, AED, FI, EDV, CV, PLA, STL, Länderkennzeichen der Nachbarländer, Stellenwert-Kürzel (HT, ZT …).
+      Dazu 4 Quizfragen (AMS, BMI, DSGVO, DNS). Nicht bei Fragen, die nach der Bedeutung fragen (z. B. „Wofür steht HTL?“).
+
+- [ ] **Startseite zeigt immer die Vorstellung** (16.12.): `/` leitet ohne persönlichen Link auf `/vorstellen/`, auch wenn ein Schlüssel
+      im Browser gespeichert ist. Dort dann Kasten „Auf diesem Gerät angemeldet“ mit Avatar, „Weiter zu <Name>s Karte“ (→ `/?app=1`)
+      und „Abmelden“ (löscht `lernkarte-schluessel` + `lernkarte-profil`). Direkt zur Karte: `#t=…`, `#q=…`, `?app=1` oder als
+      Home-Bildschirm-App (standalone). Manifest: `start_url: /?app=1`, Farben #07080B.
+
+- [ ] **Zurück zum bunten Zauber-Design** (16.12., Wunsch Matthias): `<html>` ohne `data-look` → alter Stil; Orbit-Regeln in look.css bleiben
+      inaktiv. Behalten: Ton-Wahl + Ladekreis (einstieg.js, jetzt immer aktiv, im Zauber-Stil), Startseite mit Weiter/Abmelden,
+      echte GHS-Piktogramme, Vorturner-Figur, ausgeschriebene Abkürzungen.
+      Neu: leise Hintergrundmusik (Klangteppich + zufällige Glockentöne, Pentatonik) und Signaltöne bei richtig/falsch/Quiz geschafft
+      (`LK_TON.signal`), Ton standardmäßig aus. Überschriften Fraunces feiner (Gewicht 500, ohne „SOFT“).
+      Avatare: alte Tiere detaillierter (Iris, Glanz, Fell/Federn) + **Löwe** und **Pinguin** (auch in netlify/functions/lernen.mjs FIGUREN).
+      Am Handy Ton-Schalter als runder Lautsprecher-Knopf. Admin + Vorstellseite wieder im alten Stil, 8 Screenshots neu.
+
+- [ ] **Fix Home-Bildschirm-App (iPhone)** (16.12.): `start_url` aus dem Manifest entfernt. Mit `start_url: /?app=1` öffnete die
+      App am iPhone ohne den persönlichen Link (#t=…), und weil die App einen eigenen Speicher hat, landete man auf der Vorstellseite.
+      Jetzt merkt sich die App wieder die Adresse mit dem Link. Schon installierte Apps einmal neu zum Home-Bildschirm hinzufügen.
+
+- [ ] **Fix Bruch-Grafiken** (16.12.): Die automatische Bruch-Darstellung (bruchAuto in kit/lernkit.js) hat auch Text in Grafiken (<svg>)
+      umgebaut. Dadurch zerbrachen 3 Grafiken in Mathe 6. Stufe „Brüche“ (Balken fehlten, „1012“ statt Bruch). Jetzt bleiben SVGs unberührt;
+      alle Grafiken der Stufen 1–8 geprüft, keine weiteren betroffen.
+
+- [ ] **Fotosynthese-Formel lesbar** (16.12.): Biologie 5. Stufe, statt Code-Kasten „--(Licht, Chlorophyll)-->“ jetzt Wortgleichung mit echtem
+      Pfeil und Beschriftung „Licht, Blattgrün (Chlorophyll)“ (neue Klasse `.wgl` in kit/lernkit.js, am Handy untereinander mit Pfeil nach unten).
+      Nahrungskette „Pflanze → Raupe → Meise → Habicht“ ebenfalls umbrechend. Sonst keine ASCII-Pfeile im Lernstoff gefunden.
+
+- [ ] **Ton am iPhone trotz Lautlos-Schalter** (16.12.): einstieg.js setzt beim Einschalten `navigator.audioSession.type = 'playback'`
+      (Safari 16.4+), sonst bleibt Web Audio bei lautlos gestelltem iPhone stumm.
+
+- [ ] **Keine doppelten Quizfragen** (16.12.): app.js `ziehe()` zieht n Fragen ohne Wiederholung (gleich = gleicher Text + gleiche
+      Antworten), Zufallsaufgaben werden neu erzeugt, bis eine neue Frage kommt. `qnFor` gibt nur dann 10 Fragen, wenn es mindestens
+      10 verschiedene gibt (sonst 5). Geprüft: 4 320 Probe-Quizze aller Stufen, keine Wiederholung. Viele Sachfach-Themen haben nur
+      10–12 Fragen → Quizze ähneln sich; mehr Fragen wären gut (offen).
+
+- [ ] **Themen-Wahl** (17.12., Wunsch Matthias): Knopf mit Farbpalette neben Ton und Hell/Dunkel öffnet „Thema wählen“ mit
+      „Bunt“ (Standard) und „Professionell“ (das Orbit-Design von PR #21/#22, war noch komplett in look.css). Neue Datei
+      `public/themen.js` (Liste erweiterbar), Wahl in `lernkarte-look`, gilt live ohne Neuladen und auch im Admin.
+      Schriften fürs Profi-Thema werden nur geladen, wenn es gewählt ist.
+      **Figuren überarbeitet:** jedes Thema eigener Zeichenstil (avatare.js). Bunt: Sticker-Rand, Drache, Einhorn, Löwe und
+      Pinguin (mit Mütze) neu gezeichnet. Profi: alle kantig, Katze/Hase/Stern/Feuervogel neu, Löwe und Pinguin neu dazu,
+      Umlaufbahn mit Satellit am Rand. Vorschau: /mnt/project-files/vorschau/themen/. Vorstellseite bleibt bunt.
+- [ ] **Ergänzungen 17.12.:**
+      - Freundschaftsquiz „Kinder einladen“: bei jedem Kind der aktuelle Rang (Funke … Universum). Die App schickt den Rang
+        beim Speichern mit (Kopfzeile `x-lern-rang`), der Server merkt ihn in p/<id>.json, `/me/kinder` liefert `rang`.
+        Kinder, die die App seit dem Deploy noch nicht geöffnet haben, zeigen erst danach einen Rang (ohne Fortschritt: Funke).
+      - Themen-Fenster zeigt Vorschaubilder der Startseite mit Galaxien statt Avatar (`public/themen/<thema>-hell|dunkel.webp`).
+      - Farbleiste oben an der Karte (v. a. Freundschaftsquiz) steht an den runden Ecken nicht mehr über.
+      - Handy (Bunt): Freundschaftsquiz-Knopf eigene Zeile, damit die 4 runden Knöpfe nicht über den Rand laufen.
+
+## Nächster Sammel-Push (nach PR #29, live 17.12.)
+- [ ] **Avatar-Farbe Schwarz** (Wunsch Matthias 17.12.): 9. Farbe „Schwarz“ (dunkles Anthrazit #33313F, damit die Figur
+      sich vom Hintergrund abhebt) in avatare.js und FARBEN in netlify/functions/lernen.mjs; im Profi-Thema Ring/Satellit hell.
+- [ ] **Profi-Thema: schräge Umlaufbahnen wie im 1. Orbit-Entwurf** (Wahl Matthias 17.12.): Fortschritt wieder als geneigte,
+      gestrichelte Ellipse um die Galaxie mit leuchtendem Bogen und Satellit (statt Kreis), app.js orbitKnoten, look.css.
+- [ ] **Rang beim Einladen bei allen Kindern** (17.12., Matthias: „Warum steht nicht bei allen der Rang da?“): Kinder, die die App seit
+      PR #29 noch nicht geöffnet haben, hatten keinen Rang. Jetzt schätzt der Server ihn aus dem gespeicherten Fortschritt
+      (geschaffte Quizze / QUIZ_ANZAHL je Stufe in lernen.mjs). „Funke“ bei den anderen war richtig (noch kein Fortschritt gespeichert).
+      Bei neuen Quizzen QUIZ_ANZAHL nachziehen (Zahlen = quizTotals() der App je Stufe).
+- [ ] **Bestenliste Freundschaftsquiz: Zeit auch am Handy** (17.12., Matthias): Bei Gleichstand entscheidet die Zeit; die Zeit war am Handy
+      (unter 420 px) ausgeblendet. Jetzt unter dem Namen, dazu Hinweis „Gleich viele richtig? Dann ist vorne, wer schneller war.“
+- [ ] **Gleicher Platz bei Gleichstand** (17.12., Matthias): gleich viele richtig UND gleiche Zeit (ganze Sekunden, wie angezeigt) = gleicher Platz
+      (z. B. zweimal 1., danach 3.). Server fqPlatz() für „Du bist auf Platz …“, App rangHtml() für die Bestenliste.
+- [ ] **Anleitung: Thema wechseln** (17.12., Matthias): Einführung (intro.js) mit neuem Schritt 6 „Dein Thema, Ton und Licht“
+      (Lautsprecher, Farbpalette = Thema, Sonne/Mond), „So funktioniert’s“ mit Punkt „Thema wählen“, ANLEITUNG.md angepasst.
+      Neue Icons palette/lautsprecher/helldunkel in kit/lernkit.js. Am kleinen Handy Punkte der Einführung in eigener Zeile.
+- [ ] **Antwort erst bestätigen** (17.12., Matthias): In allen Quizzen (Lern- und Freundschaftsquiz) wählt ein Tipp auf eine Antwort
+      sie nur aus (umrandet, wechselbar), erst „Antwort prüfen“ wertet. app.js waehle(), qz.sel, data-pruef; Stil .opt.sel in index.html.
+      Zahl-Fragen hatten schon den Knopf „Prüfen“.
+
+## Nächster Sammel-Push (nach PR #30, live 17.12.)
+- [x] **Vorstellseite: Bild vom Thema „Professionell“** (17.12., Matthias): Eltern sollen sehen, dass es beide Themen gibt
+      (Bunt und Professionell). Screenshot(s) in /vorstellen/ ergänzen, hell und dunkel prüfen.
+- [x] **Admin: Knöpfe für Thema und Hell/Dunkel** (17.12., Matthias): Im Admin-Bereich einen Wechselknopf für das Thema (Bunt/Professionell)
+      und für Hell/Dunkel, gleich wie in der App (localStorage lernkarte-look / lernkarte-thema). Admin folgt bisher nur dem Thema der App.
+      Erledigt: Admin oben rechts „Thema: Bunt/Professionell“ + Hell/Dunkel (Admin jetzt auch hell); Vorstellseite Abschnitt „Bunt oder professionell“ mit img/profi.webp.
+
+## Nächster Sammel-Push (Branch claude/project-thread-9oa3de)
+- [x] **Kunst und Gestaltung: schönere Bilder in allen Stufen** (18.12., Matthias): neue Datei `kit/kunst.js` mit 17 eigenen
+      Grafiken (Farbmischen, Hell/Dunkel, Warm/Kalt, Farbkreis, Kontraste, Bildgattungen, Raumtiefe, Fluchtpunkt,
+      Licht und Schatten, Maltechniken, Hochdruck, Kunstrichtungen, Hundertwasser-Haus, Architektur, Typografie,
+      Drittel-Regel, Storyboard), geladen in start.js, eingebaut in den Kunst-Lernstoff der Stufen 1–8.
+      Mehrteilige Bilder rutschen am Handy untereinander (Schrift bleibt lesbar). Beispiele „im Stil von“ sind eigene
+      Zeichnungen, keine echten Kunstwerke. Stufe 7/8: kurze Texte zu Zentralperspektive, Typografie, Drittel-Regel, Storyboard ergänzt.
+
+## Vorgemerkt 18.12.2026 (Branch `claude/project-thread-q05oh9`): Stufe 1 Eltern-Konten
+- Freundschaftsquiz: Kinder sehen zum Einladen nur noch Kinder, mit denen sie schon gespielt haben (Admin sieht alle).
+- Neue Seite `/datenschutz/` mit Impressum (Matthias Habringer, beimir.at), verlinkt in Vorstellseite, Formularen und „Für Eltern“.
+- ANLEITUNG: Einrichtung Mail-Dienst für spätere Eltern-Anmeldung.
+
+## Vorgemerkt 19.12.2026 (Branch `claude/project-thread-761kgr`, enthält auch `claude/project-thread-q05oh9`): Freundesliste
+- Freundesanfragen wie bei Stumble Guys: Anfrage schicken, das andere Kind nimmt an, dann stehen beide in „Meine Freunde“
+  (im Freundschaftsquiz, auf der Startseite bei neuen Anfragen und unter „Mein Profil“).
+- Ins Freundschaftsquiz einladen (auf der Karte) nur noch Freunde. Code und Link bleiben für Kinder, die noch keine Freunde sind.
+- Finden (Wahl Matthias „Beides“): Vorschläge = Kinder aus gemeinsamen Freundschaftsquizzen, dazu Namenssuche nur mit ganzem, genauem Namen (20 Suchen/Tag). Kein Freundescode.
+- Freunde auch in der Einführung (Schritt 5), in „So funktioniert’s“ und auf der Vorstellseite erklärt.
+- Nach dem Deploy: Bestehende Kinder (z. B. Marlon und Nathanael) müssen sich einmal gegenseitig anfragen, sie stehen unter „Freunde finden“.
+- Online-Anzeige (Wunsch Matthias 19.12.): grüner Punkt bei Freunden, im Admin „Gerade online“ und „zuletzt aktiv“. Nur letzter Zeitpunkt gespeichert.

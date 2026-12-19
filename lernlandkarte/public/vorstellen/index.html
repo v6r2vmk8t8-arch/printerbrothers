@@ -10,7 +10,7 @@
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,600..800,100&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,400..800,0..100&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
 :root{
   --bg:#0B0A22; --surface:#16153A; --surface-2:#1F1E4A; --ink:#F1EEFB; --muted:#ABA8D0; --line:#34326E;
@@ -71,6 +71,11 @@ ol.steps p{margin:0;color:#D3CFEE}
 .extra p{color:#D3CFEE}
 .extra ul.dots li::marker{color:var(--c)}
 .extra img{width:100%;height:auto;border-radius:20px;border:1px solid var(--line);box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.extra.themen{grid-template-columns:1fr 380px}
+.extra.themen h2{margin-top:0}
+.tbilder{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tbilder figure{margin:0}
+.tbilder figcaption{font-size:.92rem;color:var(--muted);margin-top:8px;text-align:center}
 ul.dots{margin:0;padding-left:1.1em}
 ul.dots li{margin-bottom:6px}
 ul.dots li::marker{color:var(--gold)}
@@ -96,6 +101,7 @@ ul.dots li::marker{color:var(--gold)}
 .anfrage-danke:focus{outline:none}
 .card.form{border-color:color-mix(in oklab,var(--gold) 45%,var(--line));box-shadow:0 0 60px rgba(246,199,68,.08)}
 footer{margin-top:40px;font-size:.9rem;color:var(--muted);text-align:center}
+.ok-box a,footer a{color:inherit;text-decoration:underline}
 @media (max-width:900px){
   .hero{grid-template-columns:1fr;gap:24px}
   .grid4{grid-template-columns:1fr 1fr}
@@ -104,6 +110,8 @@ footer{margin-top:40px;font-size:.9rem;color:var(--muted);text-align:center}
   .anmelden{grid-template-columns:1fr}
   .fqgrid img{max-width:260px;margin:0 auto}
   .extra{grid-template-columns:1fr 170px}
+  .extra.themen{grid-template-columns:1fr}
+  .tbilder{max-width:420px}
 }
 @media (max-width:560px){
   body{font-size:16px}
@@ -111,6 +119,8 @@ footer{margin-top:40px;font-size:.9rem;color:var(--muted);text-align:center}
   .grid4,.two,.anfrage .row2{grid-template-columns:1fr}
   .extra{grid-template-columns:1fr}
   .extra img{max-width:240px;margin:0 auto}
+  .tbilder{max-width:none}
+  .tbilder img{max-width:100%}
 }
 /* Drucken: hell, kompakt, ohne Knöpfe */
 @media print{
@@ -139,6 +149,24 @@ footer{margin-top:40px;font-size:.9rem;color:var(--muted);text-align:center}
 /* Schrift: Fraunces (weich, „SOFT“) für Überschriften, Nunito Sans für Text */
 h1,h2,h3,h4,.score,.nm{font-variation-settings:'SOFT' 100}
 </style>
+<style>
+/* Überschriften feiner und eleganter (wie in der App) */
+h1,h2,.extra h3{font-weight:500;font-variation-settings:'SOFT' 0;letter-spacing:-.012em}
+h1{font-weight:540;letter-spacing:-.02em}
+h3{font-variation-settings:'SOFT' 0;font-weight:600}
+/* Auf diesem Gerät angemeldet: Weiter zur Karte / Abmelden */
+.schon[hidden],.konto[hidden]{display:none}
+.konto{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;margin:20px 0 4px;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:linear-gradient(180deg,rgba(246,199,68,.08),rgba(255,255,255,.03));max-width:52ch}
+.konto .av{flex:none;width:52px;height:52px}
+.konto .av svg{width:100%;height:100%;display:block}
+.konto .tx{flex:1 1 180px;min-width:0}
+.konto .tx small{display:block;font-size:.78rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+.konto .tx b{display:block;font:600 1.25rem/1.25 var(--display);color:var(--ink);overflow-wrap:anywhere}
+.konto .ak{display:flex;gap:8px;flex-wrap:wrap;width:100%}
+.konto .btn{margin:0;padding:10px 16px}
+.konto .btn.ghost{border:1px solid var(--line);color:var(--muted)}
+@media print{.konto{display:none !important}}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -151,12 +179,13 @@ h1,h2,h3,h4,.score,.nm{font-variation-settings:'SOFT' 100}
     <ul class="chips" aria-label="Auf einen Blick">
       <li>1. bis 8. Schulstufe</li><li>Nach aktuellem österreichischen Lehrplan</li><li>Handy, Tablet &amp; Computer</li><li>Ohne Werbung</li>
     </ul>
+    <div class="konto" id="konto" hidden></div>
     <div class="btns">
       <a class="btn" href="#anfrage">Lernlandkarte anfragen</a>
     </div>
     <p class="schon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 7h3a5 5 0 0 1 0 10h-3M9 17H6A5 5 0 0 1 6 7h3M8 12h8"/></svg><span><b>Schon eine Lernlandkarte?</b> Öffne deinen persönlichen Link oder scanne deinen QR-Code, dann geht es los.</span></p>
   </div>
-  <img class="shot" src="img/desktop.webp" width="1600" height="1000" alt="Die Lernlandkarte am Computer: die Fächer und die Galaxie Lerntricks als leuchtende Galaxien, rechts „Als Nächstes“, die Bewegungspause und „So funktioniert’s“.">
+  <img class="shot" src="img/desktop.webp" width="1600" height="1000" alt="Die Lernlandkarte am Computer: die Fächer und die Galaxie Lerntricks als Spiralgalaxien, rechts „Als Nächstes“, die Bewegungspause und „So funktioniert’s“.">
 </header>
 
 <section aria-labelledby="was">
@@ -169,7 +198,7 @@ h1,h2,h3,h4,.score,.nm{font-variation-settings:'SOFT' 100}
     <div class="feat" style="--c:var(--gold)"><i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5L2.5 9.3l6.6-.8z"/></svg></i>
       <h3>Quiz &amp; Ränge</h3><p>Ab 80 % richtig ist ein Thema geschafft. Jedes Mal kommen andere Fragen. Vom Funken bis zum Universum.</p></div>
     <div class="feat" style="--c:var(--fq)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></i>
-      <h3>Freundschaftsquiz</h3><p>Freunde fordern sich gegenseitig heraus – alle bekommen dieselben Fragen, danach gibt es eine Bestenliste.</p></div>
+      <h3>Freundschaftsquiz</h3><p>Freunde fordern sich gegenseitig heraus – alle bekommen dieselben Fragen, danach gibt es eine Bestenliste. Freund wird man mit einer Freundesanfrage, die das andere Kind annimmt.</p></div>
     <div class="feat" style="--c:var(--lt)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg></i>
       <h3>Lerntricks</h3><p>Wie lernt man eigentlich? Merktricks, Lernkartei, Rechentricks und mehr – Methoden, die in der Schule oft zu kurz kommen.</p></div>
     <div class="feat" style="--c:var(--c4)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="4.5" r="2"/><path d="M9 21l2.5-5.5L14 17v4M7 11l3-3.5 3.5 1 2.5 3.5 2.5.5M11.5 15.5l1.5-5"/></svg></i>
@@ -187,6 +216,25 @@ h1,h2,h3,h4,.score,.nm{font-variation-settings:'SOFT' 100}
   </div>
 </section>
 
+<section aria-labelledby="themenh">
+  <div class="card extra themen" style="--c:var(--gold)">
+    <div>
+      <p class="kick">Zwei Themen zur Wahl</p>
+      <h2 id="themenh">Bunt oder professionell</h2>
+      <p>Jedes Kind sucht sich aus, wie seine Lernlandkarte aussieht. Gewechselt wird jederzeit über den Knopf mit der Farbpalette, ganz oben neben Ton und Hell/Dunkel.</p>
+      <ul class="dots">
+        <li><b>Bunt:</b> Zauber-Universum mit warmen Farben und runden Tierfiguren</li>
+        <li><b>Professionell:</b> schlicht und klar, schwarz-weiß, kantige Figuren, der Fortschritt läuft als Umlaufbahn um jede Galaxie</li>
+        <li>Beide Themen gibt es hell und dunkel</li>
+      </ul>
+    </div>
+    <div class="tbilder">
+      <figure><img src="img/karte.webp" width="585" height="1266" loading="lazy" alt="Die Lernlandkarte im Thema Bunt mit Spiralgalaxien und Tier-Avatar."><figcaption>Bunt</figcaption></figure>
+      <figure><img src="img/profi.webp" width="585" height="1266" loading="lazy" alt="Die Lernlandkarte im Thema Professionell: schwarz-weiß, klare Schrift, Umlaufbahnen um die Galaxien."><figcaption>Professionell</figcaption></figure>
+    </div>
+  </div>
+</section>
+
 <section aria-labelledby="fqh">
   <div class="card fq">
     <div class="fqgrid">
@@ -195,7 +243,7 @@ h1,h2,h3,h4,.score,.nm{font-variation-settings:'SOFT' 100}
         <h2 id="fqh">Das Freundschaftsquiz</h2>
         <ol class="steps">
           <li><div><h3>Quiz erstellen</h3><p>Auf <b>Freundschaftsquiz</b> tippen, Schulstufe, Fach und Anzahl der Fragen wählen.</p></div></li>
-          <li><div><h3>Freunde einladen</h3><p>Andere Kinder direkt auf der Lernlandkarte auswählen – die Einladung erscheint auf ihrer Karte. Oder den Link teilen bzw. den Code weitersagen, z. B. <b>K7M2QX</b>.</p></div></li>
+          <li><div><h3>Freunde einladen</h3><p>Den Link teilen oder den Code weitersagen, z. B. <b>K7M2QX</b>. Freunde lädt man direkt auf der Karte ein. Freund wird man mit einer Freundesanfrage, die das andere Kind annimmt. Man findet andere Kinder nur über den genauen ganzen Namen oder weil man schon zusammen gespielt hat.</p></div></li>
           <li><div><h3>Alle spielen dieselben Fragen</h3><p>Jede und jeder auf der eigenen Lernlandkarte. Nur der erste Versuch zählt.</p></div></li>
           <li><div><h3>Bestenliste ansehen</h3><p>Wer die meisten richtig hat, gewinnt – bei Gleichstand zählt die Zeit. Danach kann man in Ruhe weiterüben.</p></div></li>
         </ol>
@@ -234,7 +282,7 @@ h1,h2,h3,h4,.score,.nm{font-variation-settings:'SOFT' 100}
           <li>Abstand unter „Für Eltern“ einstellbar oder abschaltbar</li>
         </ul>
       </div>
-      <img src="img/bewegung.webp" width="585" height="1266" loading="lazy" alt="Bewegungspause „Hampelmänner“ mit Countdown und dem eigenen Avatar.">
+      <img src="img/bewegung.webp" width="585" height="1266" loading="lazy" alt="Bewegungspause „Schattenboxen“ mit Countdown und einer Figur, die die Übung vormacht.">
     </div>
   </div>
 </section>
@@ -263,7 +311,7 @@ h1,h2,h3,h4,.score,.nm{font-variation-settings:'SOFT' 100}
         <label>E-Mail-Adresse oder Telefonnummer <small>(eines Elternteils)</small><input name="kontakt" required maxlength="80" autocomplete="email"></label>
         <label>Nachricht <small>(freiwillig)</small><textarea name="nachricht" maxlength="500"></textarea></label>
         <label class="ok-box"><input type="checkbox" name="einverstanden" value="ja" required>
-          <span>Ich bin ein Elternteil und einverstanden, dass ihr mich wegen der Lernlandkarte kontaktiert. Die Angaben verwenden wir nur dafür.</span></label>
+          <span>Ich bin ein Elternteil und einverstanden, dass ihr mich wegen der Lernlandkarte kontaktiert. Die Angaben verwenden wir nur dafür (<a href="/datenschutz/" target="_blank">Datenschutz</a>).</span></label>
         <button class="btn send" type="submit">Anfrage schicken</button>
         <p class="msg" role="status" aria-live="polite"></p>
       </form>
@@ -289,8 +337,33 @@ h1,h2,h3,h4,.score,.nm{font-variation-settings:'SOFT' 100}
   <div id="ustBox"></div>
 </section>
 
-<footer>Lernlandkarte · lernlandkarte-at.netlify.app</footer>
+<footer>Lernlandkarte · lernlandkarte-at.netlify.app · <a href="/datenschutz/">Datenschutz und Impressum</a></footer>
 </div>
+<script src="/avatare.js"></script>
+<script>
+/* Schon angemeldet auf diesem Gerät? Dann „Weiter zur Karte“ und „Abmelden“ zeigen statt automatisch weiterzuleiten. */
+(function () {
+  var tok = '', prof = null;
+  try { tok = localStorage.getItem('lernkarte-schluessel') || ''; prof = JSON.parse(localStorage.getItem('lernkarte-profil') || 'null'); } catch (e) {}
+  if (!tok) return;
+  var box = document.getElementById('konto'), schon = document.querySelector('.schon');
+  var name = (prof && prof.name) ? String(prof.name) : '';
+  var esc = function (t) { return t.replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); };
+  var av = '';
+  try { if (window.LERN_AVATAR && prof && prof.avatar) av = LERN_AVATAR(prof.avatar.figur, prof.avatar.farbe, 52); } catch (e) {}
+  box.innerHTML = (av ? '<span class="av" aria-hidden="true">' + av + '</span>' : '') +
+    '<span class="tx"><small>Auf diesem Gerät angemeldet</small><b>' + (name ? esc(name) : 'Deine Lernlandkarte') + '</b></span>' +
+    '<span class="ak"><a class="btn" href="/?app=1">' + (name ? 'Weiter zu ' + esc(name) + 's Karte' : 'Weiter zu deiner Karte') + '</a>' +
+    '<button type="button" class="btn ghost" id="abmelden">Abmelden</button></span>';
+  box.hidden = false; if (schon) schon.hidden = true;
+  var anf = document.querySelector('.btns .btn'); if (anf) anf.classList.add('ghost');
+  document.getElementById('abmelden').onclick = function () {
+    if (!confirm('Auf diesem Gerät abmelden? Zum Wiederkommen braucht es den persönlichen Link oder QR-Code.')) return;
+    try { ['lernkarte-schluessel', 'lernkarte-profil'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
+    box.hidden = true; if (schon) schon.hidden = false; if (anf) anf.classList.remove('ghost');
+  };
+})();
+</script>
 <script src="/anfrage.js"></script>
 <script>LK_ANFRAGE(document.getElementById('anfrage'));</script>
 <script src="/unterstuetzen.js"></script>

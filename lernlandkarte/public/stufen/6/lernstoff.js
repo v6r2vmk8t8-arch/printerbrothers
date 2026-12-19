@@ -217,6 +217,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <tr><td><b>Deltoid (Drachen)</b></td><td>2 Paare gleich langer Nachbarseiten</td></tr>
 </table>
 
+<div class="fig" data-g="vierecke">Die wichtigsten Vierecke und woran man sie erkennt.</div>
 <h4>Umfang und Flächeninhalt</h4>
 <p>Der <b>Umfang</b> ist der Weg einmal rundherum (in cm, m …). Der <b>Flächeninhalt</b> ist, wie viel Fläche bedeckt ist (in cm², m² …).</p>
 <table>
@@ -555,7 +556,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <h4>Family and friends</h4>
 <p>mother/mum, father/dad, parents, brother, sister, grandparents, aunt, uncle, cousin, best friend, neighbour</p>
 <h4>School and subjects</h4>
-<p>maths, German, English, history, geography, biology, physics, art, music, PE (Sport), timetable, break, homework, test, classroom, pencil case, ruler, rubber (Radiergummi)</p>
+<p>maths, German, English, history, geography, biology, physics, art, music, PE (physical education = Sport), timetable, break, homework, test, classroom, pencil case, ruler, rubber (Radiergummi)</p>
 <h4>Food and drinks</h4>
 <p>breakfast, lunch, dinner, bread, cheese, meat, chicken, fish, vegetables, fruit, apple juice, water, tea, hungry, thirsty, delicious</p>
 <div class="bsp">I'm hungry. Can I have a sandwich, please? – My favourite food is pizza.</div>

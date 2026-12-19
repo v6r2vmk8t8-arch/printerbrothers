@@ -6,6 +6,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <h4>Das Stellenwertsystem</h4>
 <table><tr><th>M</th><th>HT</th><th>ZT</th><th>T</th><th>H</th><th>Z</th><th>E</th></tr>
 <tr><td>3</td><td>4</td><td>0</td><td>7</td><td>2</td><td>0</td><td>5</td></tr></table>
+<p class="small">M = Millionen, HT = Hunderttausender, ZT = Zehntausender, T = Tausender, H = Hunderter, Z = Zehner, E = Einer</p>
 <p>3 407 205 = drei Millionen vierhundertsiebentausendzweihundertfünf. Große Zahlen schreibt man in <b>Dreiergruppen</b> von rechts.</p>
 <div class="merk">1 Million = 1 000 000 (6 Nullen) · 1 Milliarde = 1 000 000 000 (9 Nullen)</div>
 <h4>Runden</h4>
@@ -91,12 +92,16 @@ window.LERN = Object.assign(window.LERN || {}, {
 <tr><td>spitz</td><td>kleiner als 90°</td></tr><tr><td>recht</td><td>genau 90°</td></tr>
 <tr><td>stumpf</td><td>zwischen 90° und 180°</td></tr><tr><td>gestreckt</td><td>genau 180°</td></tr>
 <tr><td>erhaben</td><td>zwischen 180° und 360°</td></tr><tr><td>voll</td><td>360°</td></tr></table>
+<div class="fig" data-g="winkel">Spitzer, rechter, stumpfer und gestreckter Winkel.</div>
 <h4>Rechteck und Quadrat</h4>
 <p>Rechteck: u = 2 · a + 2 · b, A = a · b. Quadrat: u = 4 · a, A = a · a.</p>
+<div class="fig" data-g="vierecke">Die wichtigsten Vierecke und woran man sie erkennt.</div>
 <h4>Quader und Würfel</h4>
 <p>Volumen: V = a · b · c. Oberfläche: O = 2 · (a·b + a·c + b·c). Würfel: V = a³, O = 6 · a².</p>
+<div class="fig" data-g="koerper">Geometrische Körper im Überblick.</div>
 <h4>Koordinatensystem</h4>
-<p>P(3|5): zuerst 3 nach rechts (x-Achse), dann 5 nach oben (y-Achse).</p>`,
+<p>P(3|5): zuerst 3 nach rechts (x-Achse), dann 5 nach oben (y-Achse).</p>
+<div class="fig" data-g="koordinaten">Punkte im Koordinatensystem: zuerst x, dann y.</div>`,
 
 "deutsch.lesen": `
 <h4>Lesestrategien</h4>
@@ -193,18 +198,22 @@ window.LERN = Object.assign(window.LERN || {}, {
 <p><b>Ozeane</b>: Pazifik (größter), Atlantik, Indischer Ozean, dazu Arktischer und Südlicher Ozean. Etwa <b>70 %</b> der Erde sind mit Wasser bedeckt.</p>
 <h4>Das Gradnetz</h4>
 <p>Der <b>Äquator</b> teilt die Erde in Nord- und Südhalbkugel. <b>Breitenkreise</b> verlaufen parallel zum Äquator, <b>Längenkreise</b> (Meridiane) von Pol zu Pol. Der <b>Nullmeridian</b> geht durch Greenwich (London).</p>
+<div class="fig" data-g="gradnetz">Breiten- und Längenkreise bilden das Gradnetz der Erde.</div>
 <h4>Tag, Nacht und Jahreszeiten</h4>
-<p>Die Erde dreht sich in <b>24 Stunden</b> einmal um sich selbst (Tag und Nacht) und braucht ein <b>Jahr</b> für eine Runde um die Sonne. Weil die Erdachse <b>schräg</b> steht, gibt es Jahreszeiten.</p>`,
+<p>Die Erde dreht sich in <b>24 Stunden</b> einmal um sich selbst (Tag und Nacht) und braucht ein <b>Jahr</b> für eine Runde um die Sonne. Weil die Erdachse <b>schräg</b> steht, gibt es Jahreszeiten.</p>
+<div class="fig" data-g="jahreszeiten">Die Erde kreist in einem Jahr um die Sonne. Weil die Achse schräg steht, bekommt mal die Nord-, mal die Südhalbkugel mehr Sonne.</div>`,
 
 "geografie.karten": `
 <h4>Karten lesen</h4>
 <ul><li><b>Legende</b>: erklärt Zeichen und Farben.</li>
 <li><b>Maßstab</b>: 1 : 100 000 → 1 cm = 1 km.</li>
 <li><b>Nordpfeil</b>: Norden ist meist oben.</li></ul>
+<div class="fig" data-g="massstab">Mit der Maßstabsleiste kann man Entfernungen auf der Karte messen.</div>
+<div class="fig" data-g="kompass">Die Himmelsrichtungen.</div>
 <h4>Kartenarten</h4>
 <p><b>Physische Karte</b>: Landschaft – Grün = Tiefland, Gelb/Braun = Bergland, Weiß = Gletscher, Blau = Wasser. <b>Politische Karte</b>: Staaten, Grenzen, Hauptstädte. <b>Thematische Karte</b>: ein Thema, z. B. Klima oder Bevölkerung.</p>
 <h4>Digital orientieren</h4>
-<p>GPS bestimmt mit Satelliten deinen Standort. Digitale Karten zeigen Wege, aber: Akku leer? Dann helfen Karte und Kompass.</p>`,
+<p>GPS (Global Positioning System, ein weltweites Ortungssystem) bestimmt mit Satelliten deinen Standort. Digitale Karten zeigen Wege, aber: Akku leer? Dann helfen Karte und Kompass.</p>`,
 
 "geografie.zonen": `
 <h4>Klimazonen</h4>
@@ -214,6 +223,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <tr><td>Gemäßigte Zone</td><td>vier Jahreszeiten</td><td>Laub- und Mischwald – hier liegt Österreich</td></tr>
 <tr><td>Kalte Zone</td><td>lange, kalte Winter</td><td>Nadelwald (Taiga), Tundra</td></tr>
 <tr><td>Polarzone</td><td>eisig</td><td>Eiswüste</td></tr></table>
+<div class="fig" data-g="klimazonen">Vom Äquator zu den Polen wird es kälter – so entstehen die Klimazonen.</div>
 <h4>Anpassung</h4>
 <p>Das <b>Kamel</b> speichert Fett im Höcker und kommt lange ohne Wasser aus. Die <b>Inuit</b> lebten traditionell von Jagd und Fischfang. Im <b>Regenwald</b> wachsen Pflanzen in Stockwerken dem Licht entgegen.</p>
 <div class="merk"><b>Wetter</b> = wie es jetzt ist. <b>Klima</b> = der Durchschnitt über mindestens 30 Jahre.</div>`,
@@ -226,7 +236,8 @@ window.LERN = Object.assign(window.LERN || {}, {
 <h4>Bewusst einkaufen</h4>
 <p><b>Regional</b> (aus der Nähe) und <b>saisonal</b> (zur passenden Jahreszeit) spart lange Transportwege. <b>Bio</b>: ohne chemisch-synthetische Spritzmittel. <b>Fairtrade</b>: faire Bezahlung für Bauern in ärmeren Ländern.</p>
 <h4>Wirtschaftssektoren</h4>
-<p>Urproduktion (Landwirtschaft, Bergbau) – Industrie und Gewerbe (Waren herstellen) – Dienstleistungen (Handel, Schule, Spital, Tourismus).</p>`,
+<p>Urproduktion (Landwirtschaft, Bergbau) – Industrie und Gewerbe (Waren herstellen) – Dienstleistungen (Handel, Schule, Spital, Tourismus).</p>
+<div class="fig" data-g="sektoren">Die drei Wirtschaftssektoren – die meisten Menschen arbeiten im Dienstleistungsbereich.</div>`,
 
 "biologie.wirbeltiere": `
 <h4>Die fünf Wirbeltierklassen</h4>
@@ -237,36 +248,45 @@ window.LERN = Object.assign(window.LERN || {}, {
 <tr><td>Amphibien</td><td>feucht, nackt</td><td>Kiemen → Lunge + Haut</td><td>Laich im Wasser</td><td>wechselwarm</td></tr>
 <tr><td>Fische</td><td>Schuppen</td><td>Kiemen</td><td>Laich</td><td>wechselwarm</td></tr></table>
 <div class="merk">Wal, Delfin und Fledermaus sind <b>Säugetiere</b>! Der Pinguin ist ein <b>Vogel</b>.</div>
+<div class="fig" data-g="wirbeltiere">Woran man die fünf Wirbeltierklassen unterscheidet.</div>
 <h4>Haus- und Nutztiere</h4>
 <p>Der Hund stammt vom <b>Wolf</b> ab. Nutztiere liefern Nahrung und Rohstoffe: Rind (Milch, Fleisch, Leder), Schaf (Wolle), Huhn (Eier).</p>`,
 
 "biologie.pflanzen": `
 <h4>Aufbau einer Blütenpflanze</h4>
 <p><b>Wurzel</b> (Halt, Wasser und Mineralstoffe), <b>Sprossachse/Stängel</b> (Transport), <b>Blätter</b> (Fotosynthese), <b>Blüte</b> (Fortpflanzung).</p>
+<div class="fig" data-g="pflanze">Die Teile einer Blütenpflanze.</div>
 <h4>Die Blüte</h4>
 <p>Kelchblätter, Kronblätter, <b>Staubblätter</b> (männlich, Pollen), <b>Stempel</b> (weiblich: Narbe, Griffel, Fruchtknoten). <b>Bestäubung</b>: Pollen gelangt auf die Narbe (durch Insekten oder Wind). Danach entsteht aus dem Fruchtknoten die <b>Frucht</b> mit Samen.</p>
+<div class="fig" data-g="bluete">Eine Blüte im Längsschnitt.</div>
 <h4>Fotosynthese</h4>
-<pre class="calc">Wasser + Kohlenstoffdioxid  --(Licht, Chlorophyll)-->  Traubenzucker + Sauerstoff</pre>
-<div class="merk">Ohne Pflanzen gäbe es keinen Sauerstoff zum Atmen!</div>`,
+<div class="wgl"><span>Wasser + Kohlenstoffdioxid</span><span class="pf"><small>Licht, Blattgrün (Chlorophyll)</small><i>⟶</i></span><span>Traubenzucker + Sauerstoff</span></div>
+<div class="merk">Ohne Pflanzen gäbe es keinen Sauerstoff zum Atmen!</div>
+<div class="fig" data-g="fotosynthese">Mit Sonnenlicht stellt das Blatt Traubenzucker her und gibt Sauerstoff ab.</div>`,
 
 "biologie.mensch": `
 <h4>Bewegungsapparat</h4>
 <p>Etwa <b>206 Knochen</b>. Gelenke machen beweglich, <b>Muskeln</b> ziehen über <b>Sehnen</b> an den Knochen. Muskeln arbeiten als Gegenspieler (Beuger und Strecker).</p>
 <h4>Verdauung</h4>
 <p>Mund → Speiseröhre → Magen → <b>Dünndarm</b> (Nährstoffe ins Blut) → Dickdarm (Wasser wird entzogen).</p>
+<div class="fig" data-g="verdauung">Der Weg der Nahrung durch den Körper.</div>
 <h4>Nährstoffe</h4>
 <p><b>Kohlenhydrate</b> und <b>Fette</b> liefern Energie, <b>Eiweiß</b> baut Muskeln auf, <b>Vitamine</b> und <b>Mineralstoffe</b> halten gesund. Dazu viel <b>Wasser</b>.</p>
+<div class="fig" data-g="pyramide">Die Ernährungspyramide: unten viel, oben wenig.</div>
 <h4>Herz und Kreislauf</h4>
 <p>Das Herz pumpt Blut mit Sauerstoff und Nährstoffen durch den Körper. Die <b>Nieren</b> reinigen das Blut.</p>
+<div class="fig" data-g="kreislauf">Das Herz pumpt das Blut durch Lungen- und Körperkreislauf.</div>
 <h4>Pubertät</h4>
 <p>Hormone verändern Körper und Gefühle. Das passiert bei jedem zu einer anderen Zeit – völlig normal.</p>`,
 
 "biologie.lebensraum": `
 <h4>Stockwerke des Waldes</h4>
 <p>Von unten nach oben: <b>Moosschicht</b> – <b>Krautschicht</b> – <b>Strauchschicht</b> – <b>Baumschicht</b>. Dazu der Waldboden mit Pilzen, Würmern und Bakterien, die Laub zu Humus zersetzen.</p>
+<div class="fig" data-g="wald">Der Wald ist in Stockwerke gegliedert.</div>
 <h4>Nahrungskette</h4>
-<pre class="calc">Pflanze → Raupe → Meise → Habicht</pre>
+<div class="wgl kette"><span>Pflanze</span><i>→</i><span>Raupe</span><i>→</i><span>Meise</span><i>→</i><span>Habicht</span></div>
 <p><b>Erzeuger</b> (Pflanzen) – <b>Verbraucher</b> (Tiere) – <b>Zersetzer</b> (Pilze, Bakterien).</p>
+<div class="fig" data-g="nahrungskette">Eine Nahrungskette im Wald.</div>
 <h4>Schützen</h4>
 <p>Wege nicht verlassen, keinen Müll liegen lassen, Pflanzen in Schutzgebieten nicht pflücken. Der Wienerwald ist ein <b>Biosphärenpark</b>.</p>`,
 
@@ -275,7 +295,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <p><b>Hardware</b> kann man anfassen: Bildschirm, Tastatur, Prozessor, Speicher. <b>Software</b> sind Programme: Betriebssystem (Windows, macOS, iOS, Android) und Apps.</p>
 <p><b>Eingabe</b>: Tastatur, Maus, Mikrofon, Kamera. <b>Ausgabe</b>: Bildschirm, Drucker, Lautsprecher.</p>
 <h4>Dateien und Ordner</h4>
-<p>Dateiendungen: .docx (Text), .jpg/.png (Bild), .mp3 (Musik), .pdf (Dokument). Speichergrößen: 1 KB < 1 MB < 1 GB < 1 TB.</p>
+<p>Dateiendungen: .docx (Text), .jpg/.png (Bild), .mp3 (Musik), .pdf (Dokument). Speichergrößen: 1 KB (Kilobyte) < 1 MB (Megabyte) < 1 GB (Gigabyte) < 1 TB (Terabyte).</p>
 <h4>Tastenkürzel</h4>
 <p>Strg + C kopieren · Strg + X ausschneiden · Strg + V einfügen · Strg + Z rückgängig · Strg + S speichern.</p>`,
 
@@ -303,7 +323,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 → ein Quadrat</pre>
 <h4>Binär</h4>
 <p>Computer rechnen mit <b>0 und 1</b> (Bit). 8 Bit = 1 Byte.</p>
-<h4>Künstliche Intelligenz</h4>
+<h4>Künstliche Intelligenz (KI)</h4>
 <p>KI lernt aus vielen Daten. Sie kann helfen, macht aber Fehler – Antworten immer <b>überprüfen</b>.</p>`,
 
 "kreativ.musik": `
@@ -319,11 +339,16 @@ window.LERN = Object.assign(window.LERN || {}, {
 "kreativ.kunst": `
 <h4>Farbenlehre</h4>
 <p><b>Grundfarben</b>: Rot, Gelb, Blau. <b>Mischfarben</b>: Orange, Grün, Violett. <b>Komplementärfarben</b> stehen sich im Farbkreis gegenüber und verstärken sich: Rot–Grün, Gelb–Violett, Blau–Orange.</p>
+<div class="fig" data-g="farbkreis" data-a='{"k":1}'>Farbkreis mit zwölf Farben: Grundfarben (1), Mischfarben (2) und Zwischentöne.</div>
 <p><b>Warme</b> Farben (Rot, Orange, Gelb) wirken nah und lebendig, <b>kalte</b> (Blau, Grün) ruhig und fern.</p>
+<div class="fig" data-g="warm-kalt" data-a='{"t":1}'>Warme und kalte Farben wirken ganz unterschiedlich.</div>
 <h4>Bildgattungen</h4>
-<p>Porträt, Selbstporträt, Landschaft, Stillleben, Abstraktion.</p>
+<p><b>Porträt</b> (ein Mensch; malt man sich selbst: <b>Selbstporträt</b>), <b>Landschaft</b>, <b>Stillleben</b> (unbewegte Dinge) und <b>Abstraktion</b> (nur Formen und Farben, nichts Gegenständliches).</p>
+<div class="fig" data-g="bildgattungen" data-a='{"a":1}'>Die wichtigsten Bildgattungen – eigene Beispielbilder.</div>
 <h4>Österreichische Kunst</h4>
-<p><b>Gustav Klimt</b> („Der Kuss“, viel Gold), <b>Egon Schiele</b> (ausdrucksstarke Figuren), <b>Friedensreich Hundertwasser</b> (bunte Häuser ohne gerade Linien).</p>`,
+<p><b>Gustav Klimt</b> („Der Kuss“, viel Gold), <b>Egon Schiele</b> (ausdrucksstarke Figuren), <b>Friedensreich Hundertwasser</b> (bunte Häuser ohne gerade Linien).</p>
+<div class="fig" data-g="kunststile" data-a='{"s":["jugendstil","expressionismus"]}'>Typische Merkmale – eigene Beispielbilder, keine echten Werke.</div>
+<div class="fig" data-g="hundertwasser">So könnte ein Haus im Stil von Hundertwasser aussehen.</div>`,
 
 "kreativ.technik": `
 <h4>Sicher werken</h4>
@@ -448,7 +473,7 @@ window.LERN_UEB = Object.assign(window.LERN_UEB || {}, {
 <li>Wie ist das Klima in den Tropen? || heiß und feucht</li>
 <li>Nenne zwei Anpassungen des Kamels. || Fettspeicher im Höcker, breite Füße, verschließbare Nasenlöcher</li>
 <li>Was ist der Unterschied zwischen Wetter und Klima? || Wetter = jetzt; Klima = Durchschnitt über viele Jahre</li>
-<li class="plus">Warum ist die Abholzung des Regenwalds ein Problem für die ganze Erde? || Er speichert CO₂, ist Heimat vieler Arten und beeinflusst das Klima.</li>`,
+<li class="plus">Warum ist die Abholzung des Regenwalds ein Problem für die ganze Erde? || Er speichert CO₂ (Kohlenstoffdioxid), ist Heimat vieler Arten und beeinflusst das Klima.</li>`,
 "geografie.versorgung": `
 <li>Grundbedürfnis oder Wunsch? Wasser ;; Spielkonsole ;; Wohnung || Grundbedürfnis ;; Wunsch ;; Grundbedürfnis</li>
 <li>Was bedeutet regional ;; saisonal? || aus der Nähe ;; zur passenden Jahreszeit</li>

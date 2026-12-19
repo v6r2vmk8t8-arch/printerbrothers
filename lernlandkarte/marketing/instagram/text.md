@@ -11,7 +11,7 @@ Wir haben für Homeschooling-Kinder eine Lernlandkarte gebaut: Jedes Schulfach i
 
 📖 Lernstoff lesen – kurz erklärt, mit Beispielen
 ✏️ Üben – mit Lösungen zum Aufklappen
-⭐ Quiz mit 10 Fragen – ab 80 % ist ein Thema geschafft und der goldene Ring wächst
+⭐ Quiz mit 10 Fragen – ab 80 % ist ein Thema geschafft und die Galaxie leuchtet weiter auf
 🏆 Ränge sammeln – vom Funken bis zum Universum
 
 NEU: das **Freundschaftsquiz** 💗 Quiz erstellen, Freunde per Link oder Code einladen – alle bekommen dieselben Fragen, und am Ende gibt’s eine Bestenliste.
@@ -26,7 +26,7 @@ Läuft am Handy, Tablet und Computer – ohne Konto, ohne E-Mail, ohne Werbung.
 
 ## Alt-Text (Barrierefreiheit, je Bild unter „Erweiterte Einstellungen“)
 1. Titelbild „Lernlandkarte“ mit dem Hinweis „Alle Inhalte nach dem aktuellen österreichischen Lehrplan“: Computer- und Handyansicht mit Schulfächern als leuchtende Galaxien.
-2. „Jedes Fach eine Galaxie“: Handy mit der Lernlandkarte, goldene Ringe zeigen den Fortschritt.
+2. „Jedes Fach eine Galaxie“: Handy mit der Lernlandkarte, leuchtende Galaxien zeigen den Fortschritt.
 3. „Lernen. Üben. Quiz.“: Handy mit einer Quizfrage aus Englisch und vier Antworten.
 4. „Freundschaftsquiz“ in Rosa und Orange: Quiz erstellen, Freunde einladen, Bestenliste.
 5. „Euer Kind will mitspielen?“ mit dem Hinweis auf den aktuellen österreichischen Lehrplan: Aufruf, eine Nachricht mit Vorname und Schulstufe zu schicken.

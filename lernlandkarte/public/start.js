@@ -21,7 +21,8 @@
     var btn = document.getElementById('themeBtn'), meta = document.querySelector('meta[name=theme-color]');
     function setze(t) {
       document.documentElement.dataset.theme = t;
-      if (meta) meta.content = t === 'light' ? '#F6F0E1' : '#0B0A22';
+      var pro = document.documentElement.dataset.look === 'orbit';
+      if (meta) meta.content = t === 'light' ? (pro ? '#F3F3F0' : '#F6F0E1') : (pro ? '#07080B' : '#0B0A22');
       btn.setAttribute('aria-label', t === 'light' ? 'Dunkles Nacht-Schema einschalten' : 'Helles Tag-Schema einschalten');
     }
     setze(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
@@ -75,7 +76,7 @@
     window.LERN_PROFIL = profil;
     window.LERN_STUFE = st;
     window.LERN_ZUGANG = zugang;
-    var files = ['kit/lernkit.js', 'kit/lerngrafik.js'].concat(st.dateien.map(function (f) { return 'stufen/' + st.nr + '/' + f; }), ['stufen/lerntricks.js', 'unterstuetzen.js', 'app.js', 'sync.js', 'freunde.js', 'bewegung.js', 'profil.js', 'intro.js']);
+    var files = ['kit/lernkit.js', 'kit/lerngrafik.js', 'kit/chemie.js', 'kit/bilder.js', 'kit/kunst.js'].concat(st.dateien.map(function (f) { return 'stufen/' + st.nr + '/' + f; }), ['stufen/lerntricks.js', 'unterstuetzen.js', 'tagesaufgabe.js', 'app.js', 'sync.js', 'freunde.js', 'bewegung.js', 'profil.js', 'intro.js']);
     document.getElementById('loading').hidden = true;
     document.getElementById('app').hidden = false;
     loadScripts(files, function () {});
@@ -102,7 +103,11 @@
   if (hp.q && /^[A-Za-z0-9]{6}$/.test(hp.q)) ls('lernkarte-einladung', hp.q.toUpperCase());
   var tok = hp.t || ls(TOKEN_LS) || '';
   if (!tok && hp.q) return gate('Du wurdest eingeladen!', 'Jemand fordert dich zu einem Freundschaftsquiz heraus. Öffne zuerst deine eigene Lernlandkarte (deinen persönlichen Link oder QR-Code), dann geht es direkt mit dem Quiz los. Der Code ist ' + hp.q.toUpperCase() + '.', true);
-  // Ohne persönlichen Link: Vorstellseite mit Anfrageformular zeigen
+  // Die Startseite zeigt immer die Vorstellung mit Anmeldung. Direkt zur Karte geht es nur
+  // mit persönlichem Link (#t=…), Einladung (#q=…), ?app=1 oder als App vom Home-Bildschirm.
+  var alsApp = false;
+  try { alsApp = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) {}
+  if (!hp.t && !hp.q && !q.get('app') && !alsApp) { try { location.replace('/vorstellen/'); return; } catch (e) {} }
   if (!tok) { try { location.replace('/vorstellen/'); return; } catch (e) {} }
   if (!tok) return gate('Willkommen bei der Lernlandkarte', 'Öffne deinen persönlichen Link oder scanne deinen QR-Code, dann geht es los.', true);
   var zugang = { admin: false, url: '/api/lernen/me/fortschritt', headers: { 'x-lern-token': tok } };

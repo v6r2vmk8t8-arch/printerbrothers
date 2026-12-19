@@ -55,14 +55,17 @@ Probe: 5 · 5 − 7 = 18 ✔</pre>`,
 <tr><td>Trapez</td><td>A = {(a + c) · h/2}</td></tr>
 <tr><td>Raute / Deltoid</td><td>A = {e · f/2}</td></tr></table>
 <div class="merk">Die Höhe steht immer <b>normal</b> (im rechten Winkel) auf der Grundlinie.</div>
+<div class="fig" data-g="flaechenformeln">Flächenformeln für Dreieck, Parallelogramm und Trapez.</div>
 <h4>Winkelsummen</h4>
-<p>Im Dreieck ist die Winkelsumme <b>180°</b>, im Viereck <b>360°</b>.</p>`,
+<p>Im Dreieck ist die Winkelsumme <b>180°</b>, im Viereck <b>360°</b>.</p>
+<div class="fig" data-g="winkelsumme">Die drei Winkel eines Dreiecks ergeben zusammen einen gestreckten Winkel.</div>`,
 
 "mathe.pythagoras": `
 <h4>Lehrsatz des Pythagoras</h4>
 <p>Im <b>rechtwinkligen</b> Dreieck gilt: Die Fläche des Quadrats über der <b>Hypotenuse</b> (längste Seite, gegenüber dem rechten Winkel) ist gleich der Summe der Quadrate über den beiden <b>Katheten</b>.</p>
 <div class="merk">a² + b² = c²</div>
 <div class="bsp">a = 6, b = 8: c² = 36 + 64 = 100 → c = 10<br>c = 13, a = 5: b² = 169 − 25 = 144 → b = 12</div>
+<div class="fig" data-g="pythagoras">Die beiden kleinen Quadrate haben zusammen genau so viel Fläche wie das große.</div>
 <h4>Prismen</h4>
 <p>Volumen jedes Prismas: <b>V = G · h</b> (Grundfläche mal Körperhöhe). Oberfläche: 2 · G + Mantel.</p>`,
 
@@ -182,7 +185,7 @@ Probe: 5 · 5 − 7 = 18 ✔</pre>`,
 <h4>Aufgeklärter Absolutismus in Österreich</h4>
 <p><b>Maria Theresia</b> (1740–1780): Unterrichtspflicht 1774, Verwaltungsreformen. <b>Joseph II.</b>: Toleranzpatent 1781, Aufhebung der Leibeigenschaft.</p>
 <h4>Aufklärung und Revolutionen</h4>
-<p>Vernunft statt Gehorsam, Menschenrechte, Gewaltenteilung (Montesquieu). 1776 Unabhängigkeit der USA. <b>1789 Französische Revolution</b>: „Freiheit, Gleichheit, Brüderlichkeit“, Erklärung der Menschen- und Bürgerrechte.</p>
+<p>Vernunft statt Gehorsam, Menschenrechte, Gewaltenteilung (Montesquieu). 1776 Unabhängigkeit der USA (Vereinigte Staaten von Amerika). <b>1789 Französische Revolution</b>: „Freiheit, Gleichheit, Brüderlichkeit“, Erklärung der Menschen- und Bürgerrechte.</p>
 <h4>Napoleon und danach</h4>
 <p>Napoleon erobert große Teile Europas. <b>Wiener Kongress</b> 1814/15 ordnet Europa neu (Metternich). <b>1848</b>: Revolution in Wien – Forderung nach Verfassung und Freiheiten; Ende der Grundherrschaft. Kaiser Franz Joseph I. regiert bis 1916.</p>`,
 
@@ -201,7 +204,7 @@ Probe: 5 · 5 − 7 = 18 ✔</pre>`,
 <li><b>Gerichtsbarkeit</b>: unabhängige Gerichte, Verfassungsgerichtshof</li></ul>
 <p>Staatsoberhaupt ist der <b>Bundespräsident</b>. Wählen darf man ab <b>16 Jahren</b>.</p>
 <h4>Menschen- und Kinderrechte</h4>
-<p>Gleiche Würde für alle. UN-Kinderrechtskonvention: Recht auf Bildung, Schutz vor Gewalt, Mitbestimmung.</p>
+<p>Gleiche Würde für alle. UN-Kinderrechtskonvention (UN = Vereinte Nationen): Recht auf Bildung, Schutz vor Gewalt, Mitbestimmung.</p>
 <h4>Medien</h4>
 <p>Pressefreiheit ist ein Grundpfeiler der Demokratie. Propaganda und Fake News gefährden sie.</p>`,
 
@@ -216,6 +219,7 @@ Probe: 5 · 5 − 7 = 18 ✔</pre>`,
 "geografie.wirtschaft": `
 <h4>Wirtschaftssektoren</h4>
 <p>Primär (Land- und Forstwirtschaft), sekundär (Industrie, Gewerbe), tertiär (<b>Dienstleistungen</b> – hier arbeiten die meisten Menschen).</p>
+<div class="fig" data-g="sektoren">Die drei Wirtschaftssektoren in Österreich.</div>
 <h4>Energie</h4>
 <p>Strom vor allem aus <b>Wasserkraft</b>, dazu Wind, Sonne, Biomasse. Kein Atomkraftwerk (Zwentendorf 1978 per Volksabstimmung gestoppt).</p>
 <h4>Geld und Arbeit</h4>
@@ -236,6 +240,7 @@ Probe: 5 · 5 − 7 = 18 ✔</pre>`,
 <p>Nase/Mund → Luftröhre → Bronchien → <b>Lungenbläschen</b>: Sauerstoff geht ins Blut, Kohlenstoffdioxid in die Atemluft. Das <b>Zwerchfell</b> hilft beim Atmen.</p>
 <h4>Herz und Kreislauf</h4>
 <p>Das Herz hat 2 Vorhöfe und 2 Kammern. <b>Arterien</b> führen vom Herzen weg, <b>Venen</b> zum Herzen hin, in den <b>Kapillaren</b> findet der Stoffaustausch statt. Lungenkreislauf und Körperkreislauf.</p>
+<div class="fig" data-g="kreislauf">Das Herz pumpt das Blut durch Lungen- und Körperkreislauf.</div>
 <h4>Das Blut</h4>
 <p>Rote Blutkörperchen (Sauerstoff), weiße Blutkörperchen (Abwehr), Blutplättchen (Gerinnung), Blutplasma.</p>
 <div class="merk">Rauchen schädigt Lunge und Gefäße – es ist der wichtigste vermeidbare Krankheitsauslöser.</div>`,
@@ -243,14 +248,17 @@ Probe: 5 · 5 − 7 = 18 ✔</pre>`,
 "biologie.verdauung": `
 <h4>Der Weg der Nahrung</h4>
 <p>Mund (Zähne, Speichel spaltet Stärke) → Speiseröhre → Magen (Säure, Eiweißverdauung) → <b>Dünndarm</b> (mit Galle aus der Leber und Enzymen der Bauchspeicheldrüse; Aufnahme ins Blut) → Dickdarm (Wasserentzug).</p>
+<div class="fig" data-g="verdauung">Der Weg der Nahrung durch den Körper.</div>
 <h4>Nährstoffe</h4>
 <p>Kohlenhydrate und Fette (Energie), Eiweiße (Baustoffe), Vitamine, Mineralstoffe, Ballaststoffe, Wasser.</p>
 <h4>Gesundheit</h4>
-<p>Zu viel Zucker und zu wenig Bewegung können zu Übergewicht und <b>Diabetes Typ 2</b> führen. Essstörungen sind ernste Krankheiten – Hilfe holen!</p>`,
+<p>Zu viel Zucker und zu wenig Bewegung können zu Übergewicht und <b>Diabetes Typ 2</b> führen. Essstörungen sind ernste Krankheiten – Hilfe holen!</p>
+<div class="fig" data-g="pyramide">Die Ernährungspyramide: unten viel, oben wenig.</div>`,
 
 "biologie.nerven": `
 <h4>Nervensystem</h4>
 <p><b>Zentral</b>: Gehirn und Rückenmark. <b>Peripher</b>: Nerven im ganzen Körper. Reize → Sinnesorgan → Nerv → Gehirn → Reaktion. <b>Reflexe</b> laufen über das Rückenmark – blitzschnell.</p>
+<div class="fig" data-g="nervenzelle">Eine Nervenzelle leitet Signale vom Zellkörper über das Axon weiter.</div>
 <h4>Sinnesorgane</h4>
 <p><b>Auge</b>: Hornhaut, Pupille (regelt Licht), Linse, Netzhaut. <b>Ohr</b>: Trommelfell, Gehörknöchelchen, Schnecke; im Innenohr der Gleichgewichtssinn.</p>
 <h4>Hormone</h4>
@@ -272,6 +280,7 @@ Probe: 5 · 5 − 7 = 18 ✔</pre>`,
 <p>Ein Körper bleibt in Ruhe oder gleichförmiger Bewegung, solange keine Kraft wirkt (Gurt!). Reibung bremst – manchmal erwünscht (Reifen), manchmal nicht (Lager).</p>
 <h4>Hebel</h4>
 <div class="merk">Kraft · Kraftarm = Last · Lastarm</div>
+<div class="fig" data-g="hebel">Ein Hebel im Gleichgewicht.</div>
 <h4>Druck</h4>
 <p>p = {F/A}. Kleine Fläche → großer Druck (Messer), große Fläche → kleiner Druck (Schneeschuh). Im Wasser wirkt <b>Auftrieb</b>.</p>`,
 
@@ -279,6 +288,7 @@ Probe: 5 · 5 − 7 = 18 ✔</pre>`,
 <h4>Geschwindigkeit</h4>
 <div class="merk">v = {s/t} &nbsp;&nbsp; s = v · t &nbsp;&nbsp; t = {s/v}</div>
 <p>1 m/s = 3,6 km/h. 72 km/h = 20 m/s.</p>
+<div class="fig" data-g="linie" data-a='{"x":"Zeit in s","y":"Weg in m","d":[[0,0],[2,10],[4,20],[6,30],[8,40],[10,50]],"ymax":50,"ys":10,"xmax":10,"xs":2}'>Weg-Zeit-Diagramm: Wer gleichmäßig 5 m pro Sekunde fährt, ergibt eine Gerade.</div>
 <h4>Arbeit und Leistung</h4>
 <p><b>Arbeit</b> W = F · s (Einheit Joule). <b>Leistung</b> P = {W/t} (Einheit Watt). Ein Föhn mit 2 000 W braucht in einer Stunde 2 kWh.</p>
 <div class="bsp">Du hebst 50 N auf 2 m Höhe: W = 100 J. Schaffst du das in 2 s, ist P = 50 W.</div>`,
@@ -287,10 +297,11 @@ Probe: 5 · 5 − 7 = 18 ✔</pre>`,
 <h4>Energieformen</h4>
 <p>Bewegungsenergie, Lageenergie, Wärme, elektrische, chemische Energie, Strahlungsenergie, Kernenergie.</p>
 <div class="merk">Energie geht nie verloren – sie wird umgewandelt (Energieerhaltung). Oft entsteht dabei ungenutzte Wärme.</div>
+<div class="fig" data-g="energiekette">Eine Energieumwandlungskette.</div>
 <h4>Wärmetransport</h4>
 <p><b>Leitung</b> (Metalllöffel), <b>Strömung</b> (Heizkörper, Wind), <b>Strahlung</b> (Sonne). Dämmstoffe wie Styropor und Wolle leiten schlecht – sie halten warm.</p>
 <h4>Erneuerbare Energie</h4>
-<p>Wasser, Wind, Sonne, Biomasse, Erdwärme – sie erschöpfen sich nicht und verursachen kaum CO₂.</p>`,
+<p>Wasser, Wind, Sonne, Biomasse, Erdwärme – sie erschöpfen sich nicht und verursachen kaum CO₂ (Kohlenstoffdioxid).</p>`,
 
 "digital.daten": `
 <h4>Tabellenkalkulation</h4>
@@ -307,7 +318,7 @@ Probe: 5 · 5 − 7 = 18 ✔</pre>`,
 <h4>Informationen prüfen</h4>
 <p>Wer steckt dahinter? Gibt es Quellen? Berichten seriöse Medien auch? Ist das Bild echt (Rückwärtssuche)? Vorsicht bei <b>Deepfakes</b>, Clickbait und Filterblasen.</p>
 <h4>Datenschutz</h4>
-<p>Die <b>DSGVO</b> schützt persönliche Daten in der EU. Weniger teilen ist mehr – Privatsphäre-Einstellungen prüfen.</p>`,
+<p>Die <b>DSGVO</b> (Datenschutz-Grundverordnung) schützt persönliche Daten in der EU (Europäischen Union). Weniger teilen ist mehr – Privatsphäre-Einstellungen prüfen.</p>`,
 
 "digital.programmieren": `
 <h4>Grundbausteine</h4>
@@ -339,8 +350,13 @@ else:
 <p><b>Secession</b> („Der Zeit ihre Kunst, der Kunst ihre Freiheit“), <b>Gustav Klimt</b> (Gold, Ornamente), <b>Egon Schiele</b> (Expressionismus), Otto Wagner (Architektur, Stadtbahn).</p>
 <h4>Kunstrichtungen</h4>
 <p><b>Impressionismus</b> (Monet: Licht, Augenblick), <b>Kubismus</b> (Picasso: zerlegte Formen), <b>Pop-Art</b> (Warhol: Alltag und Werbung).</p>
-<h4>Gestalten</h4>
-<p>Zentralperspektive mit Fluchtpunkt, Komplementärkontrast, Typografie und Logo-Design.</p>`,
+<div class="fig" data-g="kunststile" data-a='{"s":["jugendstil","impressionismus","kubismus","popart"]}'>Woran man die Richtungen erkennt – eigene Beispielbilder, keine echten Werke.</div>
+<h4>Zentralperspektive</h4>
+<p>Der <b>Horizont</b> liegt auf Augenhöhe. Alle Linien, die nach hinten in die Tiefe gehen, laufen in einem Punkt auf dem Horizont zusammen: dem <b>Fluchtpunkt</b>. Senkrechte Linien bleiben senkrecht.</p>
+<div class="fig" data-g="fluchtpunkt">Straße und Hauswände: Die roten Fluchtlinien treffen sich im Fluchtpunkt.</div>
+<h4>Typografie und Logo</h4>
+<p><b>Typografie</b> heißt Gestalten mit Schrift. Schriften <b>mit Serifen</b> (kleine Füßchen) wirken klassisch, Schriften <b>ohne Serifen</b> klar und modern. Ein gutes <b>Logo</b> ist einfach, auch klein gut lesbar und kommt mit wenigen Farben aus.</p>
+<div class="fig" data-g="typografie">Serifen sind die kleinen Querstriche an den Enden der Buchstaben.</div>`,
 
 "kreativ.sport": `
 <h4>Trainieren</h4>
@@ -352,13 +368,13 @@ else:
 
 "kreativ.beruf": `
 <h4>Wege nach der 8. Schulstufe</h4>
-<ul><li><b>AHS-Oberstufe</b> (4 Jahre, Matura)</li>
-<li><b>BHS</b> (5 Jahre, Matura + Berufsausbildung): HTL, HAK, HLW, BAfEP …</li>
-<li><b>BMS</b> (Fachschule, 1–4 Jahre)</li>
+<ul><li><b>AHS-Oberstufe</b> (allgemeinbildende höhere Schule; 4 Jahre, Matura)</li>
+<li><b>BHS</b> (berufsbildende höhere Schule; 5 Jahre, Matura + Berufsausbildung): HTL (Höhere Technische Lehranstalt), HAK (Handelsakademie), HLW (Höhere Lehranstalt für wirtschaftliche Berufe), BAfEP (Bildungsanstalt für Elementarpädagogik) …</li>
+<li><b>BMS</b> (berufsbildende mittlere Schule, Fachschule; 1–4 Jahre)</li>
 <li><b>Polytechnische Schule</b> (1 Jahr) → <b>Lehre</b> (2–4 Jahre, Betrieb + Berufsschule)</li></ul>
 <div class="merk">In Österreich gilt die <b>Ausbildungspflicht bis 18</b>.</div>
 <h4>Sich orientieren</h4>
-<p>Stärken und Interessen erkennen, Interessenstests (bic.at), Berufsinformationszentren des AMS, Schnuppertage, Berufsmessen (BeSt in Wien).</p>`
+<p>Stärken und Interessen erkennen, Interessenstests (bic.at), Berufsinformationszentren des AMS (Arbeitsmarktservice), Schnuppertage, Berufsmessen (BeSt in Wien).</p>`
 });
 
 window.LERN_UEB = Object.assign(window.LERN_UEB || {}, {
@@ -522,7 +538,7 @@ window.LERN_UEB = Object.assign(window.LERN_UEB || {}, {
 <li>Energieumwandlung beim Fahrraddynamo? || Bewegungsenergie → elektrische Energie</li>
 <li>Nenne die drei Arten des Wärmetransports. || Leitung, Strömung, Strahlung</li>
 <li>Nenne drei erneuerbare Energiequellen. || Wasser, Wind, Sonne (auch Biomasse, Erdwärme)</li>
-<li class="plus">Warum wird eine Glühbirne heiß, eine LED kaum? || Die Glühbirne wandelt den Großteil der Energie in Wärme um, die LED in Licht – sie ist effizienter.</li>`,
+<li class="plus">Warum wird eine Glühbirne heiß, eine LED (Leuchtdiode) kaum? || Die Glühbirne wandelt den Großteil der Energie in Wärme um, die LED in Licht – sie ist effizienter.</li>`,
 "digital.daten": `
 <li>Formel für die Summe von B2 bis B9 || =SUMME(B2:B9)</li>
 <li>Welches Diagramm für Anteile ;; für eine Entwicklung? || Kreisdiagramm ;; Liniendiagramm</li>

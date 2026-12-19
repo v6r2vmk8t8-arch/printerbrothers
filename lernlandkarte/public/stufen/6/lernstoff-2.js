@@ -107,7 +107,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <div class="merk">Meine Rechte enden dort, wo die Rechte anderer beginnen.</div>
 
 <h4>Kinderrechte</h4>
-<p>Die <b>UN-Kinderrechtskonvention</b> (1989) gilt für alle unter 18 Jahren. Österreich hat wichtige Kinderrechte sogar in die Verfassung geschrieben. Einige davon:</p>
+<p>Die <b>UN-Kinderrechtskonvention</b> (UN = Vereinte Nationen; 1989) gilt für alle unter 18 Jahren. Österreich hat wichtige Kinderrechte sogar in die Verfassung geschrieben. Einige davon:</p>
 <ul><li>Recht auf <b>Bildung</b> und auf <b>Gesundheit</b></li><li>Recht auf <b>Schutz vor Gewalt</b></li><li>Recht, die eigene <b>Meinung</b> zu sagen und gehört zu werden</li><li>Recht auf <b>Spiel und Freizeit</b></li><li>Recht auf <b>Gleichbehandlung</b> – egal, woher man kommt</li></ul>
 <div class="tipp">Hilfe für Kinder und Jugendliche: <b>Rat auf Draht – Telefon 147</b> (kostenlos, anonym, rund um die Uhr).</div>
 
@@ -134,8 +134,9 @@ window.LERN = Object.assign(window.LERN || {}, {
 <p>Die <b>Legende</b> erklärt die Zeichen und Farben der Karte.</p>
 <p>Der <b>Maßstab</b> sagt, wie stark verkleinert wurde. 1 : 100 000 heißt: 1 cm auf der Karte = 100 000 cm = <b>1 km</b> in Wirklichkeit.</p>
 <div class="bsp">Maßstab 1 : 50 000 → 1 cm = 500 m. Zwei Orte sind auf der Karte 4 cm entfernt → 4 · 500 m = <b>2 km</b>.</div>
-<p><b>Himmelsrichtungen:</b> Norden ist auf Karten fast immer oben. Merksatz im Uhrzeigersinn: <b>N</b>ie <b>O</b>hne <b>S</b>eife <b>W</b>aschen. Dazwischen: NO, SO, SW, NW.</p>
+<p><b>Himmelsrichtungen:</b> Norden ist auf Karten fast immer oben. Merksatz im Uhrzeigersinn: <b>N</b>ie <b>O</b>hne <b>S</b>eife <b>W</b>aschen. Dazwischen: NO (Nordosten), SO (Südosten), SW (Südwesten), NW (Nordwesten).</p>
 
+<div class="fig" data-g="massstab">Mit der Maßstabsleiste kann man Entfernungen auf der Karte messen.</div>
 <h4>Mit dem Atlas arbeiten</h4>
 <ol><li>Im <b>Register</b> (hinten, alphabetisch) den Ort suchen, z. B. „Graz 42 C4“.</li>
 <li>Seite 42 aufschlagen.</li>
@@ -144,7 +145,8 @@ window.LERN = Object.assign(window.LERN || {}, {
 <h4>Das Gradnetz</h4>
 <ul><li><b>Breitenkreise</b> verlaufen parallel zum <b>Äquator</b> (0°). Bis zu den Polen zählt man 90° Nord bzw. 90° Süd.</li>
 <li><b>Längenkreise (Meridiane)</b> laufen von Pol zu Pol. Der <b>Nullmeridian</b> geht durch Greenwich bei London. Gezählt wird 180° Ost und 180° West.</li></ul>
-<div class="bsp">Wien liegt ungefähr bei 48° nördlicher Breite und 16° östlicher Länge.</div>`,
+<div class="bsp">Wien liegt ungefähr bei 48° nördlicher Breite und 16° östlicher Länge.</div>
+<div class="fig" data-g="gradnetz">Breiten- und Längenkreise bilden das Gradnetz der Erde.</div>`,
 
 "geografie.oesterreich": `
 <h4>Die 9 Bundesländer und ihre Hauptstädte</h4>
@@ -173,7 +175,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <p><b>Seen:</b> <b>Neusiedler See</b> (größter, flacher Steppensee, teils in Ungarn) · <b>Bodensee</b> (an Deutschland und die Schweiz grenzend) · <b>Attersee</b> (größter See ganz in Österreich) · Wörthersee · Traunsee · Mondsee</p>
 
 <h4>Wien</h4>
-<p>Wien ist <b>Bundeshauptstadt</b> und zugleich ein eigenes <b>Bundesland</b>. Es ist das flächenmäßig kleinste, aber bevölkerungsreichste Bundesland (rund 2 Millionen Menschen) und hat <b>23 Bezirke</b>. Hier sitzen Parlament, Regierung und internationale Organisationen (UNO-City).</p>`,
+<p>Wien ist <b>Bundeshauptstadt</b> und zugleich ein eigenes <b>Bundesland</b>. Es ist das flächenmäßig kleinste, aber bevölkerungsreichste Bundesland (rund 2 Millionen Menschen) und hat <b>23 Bezirke</b>. Hier sitzen Parlament, Regierung und internationale Organisationen (UNO-City; UNO = Vereinte Nationen).</p>`,
 
 "geografie.europa": `
 <h4>Lage und Grenzen Europas</h4>
@@ -183,7 +185,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 
 <h4>Die 8 Nachbarländer Österreichs</h4>
 <p>Deutschland, Tschechien, Slowakei, Ungarn, Slowenien, Italien, Schweiz, Liechtenstein</p>
-<div class="tipp">Im Uhrzeigersinn ab Norden: D – CZ – SK – H – SLO – I – CH – FL.</div>
+<div class="tipp">Im Uhrzeigersinn ab Norden: D – CZ – SK – H – SLO – I – CH – FL.<br><small>Das sind die Länderkennzeichen von den Autos: D = Deutschland, CZ = Tschechien, SK = Slowakei, H = Ungarn, SLO = Slowenien, I = Italien, CH = Schweiz, FL = Liechtenstein.</small></div>
 
 <h4>Hauptstädte</h4>
 <table>
@@ -207,6 +209,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <div class="merk"><b>Wetter</b> = wie es gerade an einem Ort ist (heute, morgen).<br><b>Klima</b> = das durchschnittliche Wetter an einem Ort über viele Jahre (mindestens 30).</div>
 <p><b>Wetterelemente:</b> Temperatur, Niederschlag, Wind, Luftdruck, Bewölkung, Luftfeuchtigkeit.</p>
 
+<div class="fig" data-g="klimadiagramm">Ein Klimadiagramm zeigt das Klima eines Ortes: Durchschnittstemperatur und Niederschlag für jeden Monat.</div>
 <h4>Klimazonen</h4>
 <table>
 <tr><th>Zone</th><th>Merkmale</th></tr>
@@ -217,6 +220,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 </table>
 <p>Je näher am Äquator, desto steiler fallen die Sonnenstrahlen ein – desto wärmer ist es.</p>
 
+<div class="fig" data-g="klimazonen">Vom Äquator zu den Polen wird es kälter – so entstehen die Klimazonen.</div>
 <h4>Die Wetterkarte lesen</h4>
 <ul><li><b>H = Hochdruckgebiet</b>: meist schönes, trockenes Wetter.</li>
 <li><b>T = Tiefdruckgebiet</b>: Wolken, Regen, Wind.</li>
@@ -247,7 +251,8 @@ window.LERN = Object.assign(window.LERN || {}, {
 <tr><td>Sekundärer Sektor</td><td>Waren herstellen</td><td>Industrie, Handwerk, Bau</td></tr>
 <tr><td>Tertiärer Sektor</td><td>Dienstleistungen</td><td>Handel, Schule, Spital, Tourismus, Bank</td></tr>
 </table>
-<p>In Österreich arbeiten die meisten Menschen im <b>Dienstleistungsbereich</b>.</p>`,
+<p>In Österreich arbeiten die meisten Menschen im <b>Dienstleistungsbereich</b>.</p>
+<div class="fig" data-g="sektoren">Die drei Wirtschaftssektoren in Österreich.</div>`,
 
 /* ======================= BIOLOGIE ======================= */
 
@@ -264,6 +269,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 </table>
 <div class="merk"><b>Wechselwarm:</b> Körpertemperatur passt sich der Umgebung an (im Winter Kältestarre).<br><b>Gleichwarm:</b> immer etwa gleiche Körpertemperatur (Mensch ca. 37 °C).</div>
 
+<div class="fig" data-g="wirbeltiere">Woran man die fünf Wirbeltierklassen unterscheidet.</div>
 <h4>Säugetiere</h4>
 <p><b>Haustiere</b> stammen von Wildtieren ab und wurden vom Menschen gezüchtet (Hund ← Wolf, Hausschwein ← Wildschwein). Am <b>Gebiss</b> erkennt man die Ernährung: Pflanzenfresser haben breite Mahlzähne (Rind), Fleischfresser spitze Eck- und Reißzähne (Katze), Allesfresser beides (Schwein, Mensch).</p>
 
@@ -276,6 +282,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <ol><li>Laich (Eier) im Wasser</li><li>Kaulquappe mit Kiemen und Ruderschwanz</li><li>Hinterbeine wachsen, dann Vorderbeine</li><li>Lunge entsteht, Schwanz bildet sich zurück</li><li>Junger Frosch geht an Land</li></ol>
 <p>Diese Verwandlung heißt <b>Metamorphose</b>. Amphibien sind an Wasser gebunden, weil ihre Haut nicht austrocknen darf.</p>
 
+<div class="fig" data-g="frosch">Vom Laich zum Frosch: die Metamorphose.</div>
 <h4>Fische und Reptilien im Vergleich</h4>
 <p>Fische leben nur im Wasser, atmen mit Kiemen und haben Flossen. Reptilien (Eidechse, Schlange, Schildkröte, Krokodil) sind an Land angepasst: Ihre trockene Haut schützt vor Austrocknung, ihre Eier haben eine Schale. Beide sind wechselwarm – Reptilien sonnen sich, um warm zu werden.</p>`,
 
@@ -290,16 +297,19 @@ window.LERN = Object.assign(window.LERN || {}, {
 </table>
 <p><b>Teile der Blüte:</b> Kelchblätter (außen, grün) · Kronblätter (bunt, locken Insekten an) · <b>Staubblätter</b> (männlich, bilden Pollen) · <b>Stempel</b> (weiblich: Narbe, Griffel, Fruchtknoten mit Samenanlagen).</p>
 
+<div class="fig" data-g="pflanze">Die Teile einer Blütenpflanze.</div>
 <h4>Fotosynthese</h4>
 <div class="merk">Wasser + Kohlenstoffdioxid <b>—Licht, Blattgrün→</b> Traubenzucker + Sauerstoff</div>
 <p>Pflanzen stellen ihre Nahrung (Zucker) mit Hilfe des Sonnenlichts selbst her. Das grüne <b>Blattgrün (Chlorophyll)</b> fängt das Licht ein. Den Sauerstoff, den sie dabei abgeben, atmen Menschen und Tiere.</p>
 
+<div class="fig" data-g="fotosynthese">Mit Sonnenlicht stellt das Blatt Traubenzucker her und gibt Sauerstoff ab.</div>
 <h4>Von der Blüte zur Frucht</h4>
 <ol><li><b>Bestäubung:</b> Pollen kommt auf die Narbe (durch Insekten oder Wind).</li>
 <li><b>Befruchtung:</b> Ein Pollenschlauch wächst zur Samenanlage.</li>
 <li>Aus der Samenanlage wird der <b>Samen</b>, aus dem Fruchtknoten die <b>Frucht</b>.</li>
 <li><b>Verbreitung:</b> durch Wind (Löwenzahn, Ahorn), Tiere (Kirschen werden gefressen, Kletten haften im Fell) oder die Pflanze selbst.</li></ol>
 
+<div class="fig" data-g="bluete">Aus dem Fruchtknoten wird nach der Bestäubung die Frucht.</div>
 <h4>Heimische Bäume erkennen</h4>
 <table>
 <tr><th>Baum</th><th>Erkennungsmerkmal</th></tr>
@@ -328,6 +338,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <li><b>Zersetzer (Destruenten):</b> Pilze, Bakterien, Regenwürmer zerlegen tote Lebewesen zu Humus.</li></ul>
 <p>Die meisten Tiere fressen mehrere Arten und werden von mehreren gefressen – so entsteht ein <b>Nahrungsnetz</b>. Fällt eine Art weg, betrifft das viele andere.</p>
 
+<div class="fig" data-g="nahrungskette">Eine Nahrungskette im Wald.</div>
 <h4>Überwintern</h4>
 <table>
 <tr><th>Strategie</th><th>Was passiert?</th><th>Beispiele</th></tr>
@@ -355,7 +366,8 @@ window.LERN = Object.assign(window.LERN || {}, {
 
 <h4>Klimawandel – die Grundidee</h4>
 <p>Gase wie <b>Kohlenstoffdioxid (CO₂)</b> wirken in der Lufthülle wie das Glas eines Glashauses: Sie halten Wärme zurück (<b>Treibhauseffekt</b>). Wenn wir Kohle, Erdöl und Erdgas verbrennen (Autos, Heizungen, Fabriken), kommt immer mehr CO₂ in die Luft – die Erde wird wärmer.</p>
-<p>Folgen in Österreich: Gletscher schmelzen, mehr Hitzetage, Trockenheit und Unwetter. Was hilft: Rad und Öffis statt Auto, Energie sparen, weniger Fleisch, Dinge länger verwenden.</p>`,
+<p>Folgen in Österreich: Gletscher schmelzen, mehr Hitzetage, Trockenheit und Unwetter. Was hilft: Rad und Öffis statt Auto, Energie sparen, weniger Fleisch, Dinge länger verwenden.</p>
+<div class="fig" data-g="treibhaus">Der Treibhauseffekt: Gase in der Luft halten Wärme zurück.</div>`,
 
 /* ======================= PHYSIK ======================= */
 
@@ -386,7 +398,8 @@ window.LERN = Object.assign(window.LERN || {}, {
 <p>Einheiten gehören in die Kopfzeile. Aus der Tabelle kann man ein Diagramm zeichnen.</p>
 <h4>Vom Messwert zum Diagramm</h4>
 <p>Aus der Tabelle oben kann man ein <b>Liniendiagramm</b> zeichnen: Die Zeit kommt nach rechts (x-Achse), die Temperatur nach oben (y-Achse). Jeder Messwert wird ein Punkt, dann verbindet man die Punkte.</p>
-<div class="tipp">Beschrifte beide Achsen mit <b>Größe und Einheit</b> – z. B. „Zeit in min“ – und wähle gleich große Abstände für gleich große Schritte.</div>`,
+<div class="tipp">Beschrifte beide Achsen mit <b>Größe und Einheit</b> – z. B. „Zeit in min“ – und wähle gleich große Abstände für gleich große Schritte.</div>
+<div class="fig" data-g="linie">Wasser wird erhitzt: Aus der Messtabelle wird ein Liniendiagramm.</div>`,
 
 "physik.waerme": `
 <h4>Temperatur und Wärme</h4>
@@ -461,12 +474,12 @@ window.LERN = Object.assign(window.LERN || {}, {
 /* ======================= DIGITALE GRUNDBILDUNG ======================= */
 
 "digital.geraete": `
-<h4>Wie ein Computer arbeitet: EVA</h4>
+<h4>Wie ein Computer arbeitet: EVA (Eingabe – Verarbeitung – Ausgabe)</h4>
 <table>
 <tr><th>Eingabe</th><th>Verarbeitung</th><th>Ausgabe</th></tr>
-<tr><td>Tastatur, Maus, Touchscreen, Mikrofon, Kamera</td><td>Prozessor (CPU) mit Arbeitsspeicher</td><td>Bildschirm, Lautsprecher, Drucker</td></tr>
+<tr><td>Tastatur, Maus, Touchscreen, Mikrofon, Kamera</td><td>Prozessor (CPU = Central Processing Unit, die zentrale Recheneinheit) mit Arbeitsspeicher</td><td>Bildschirm, Lautsprecher, Drucker</td></tr>
 </table>
-<p>Dazu kommt der <b>Speicher</b> (SSD, Festplatte, USB-Stick, Cloud). <b>Hardware</b> = Geräteteile zum Angreifen, <b>Software</b> = Programme und Apps.</p>
+<p>Dazu kommt der <b>Speicher</b> (SSD = Solid State Drive, ein schneller Speicher ohne bewegliche Teile; Festplatte; USB-Stick, USB = Universal Serial Bus, ein Anschluss; Cloud). <b>Hardware</b> = Geräteteile zum Angreifen, <b>Software</b> = Programme und Apps.</p>
 
 <h4>Dateien und Ordner</h4>
 <p>Eine Datei hat einen <b>Namen</b> und eine <b>Endung</b>, die den Dateityp verrät: .docx (Text), .pdf, .jpg/.png (Bild), .mp3 (Musik), .mp4 (Video), .stl (3D-Modell).</p>
@@ -599,29 +612,34 @@ window.LERN = Object.assign(window.LERN || {}, {
 <ul><li><b>Primärfarben (Grundfarben):</b> Gelb, Rot (Magenta), Blau (Cyan) – lassen sich nicht mischen.</li>
 <li><b>Sekundärfarben:</b> Gelb + Rot = <b>Orange</b> · Gelb + Blau = <b>Grün</b> · Rot + Blau = <b>Violett</b></li></ul>
 <p>Im <b>Farbkreis</b> stehen sich die <b>Komplementärfarben</b> gegenüber: Rot–Grün, Blau–Orange, Gelb–Violett. Nebeneinander leuchten sie besonders stark.</p>
+<div class="fig" data-g="farbkreis" data-a='{"k":1}'>Farbkreis: innen die Grundfarben (1) und Mischfarben (2), außen alle Zwischentöne.</div>
 <table>
 <tr><th>Kontrast</th><th>Beispiel</th></tr>
 <tr><td>Hell-Dunkel</td><td>Gelb neben Dunkelblau</td></tr>
 <tr><td>Warm-Kalt</td><td>Rot, Orange, Gelb (warm) neben Blau, Türkis (kalt)</td></tr>
 <tr><td>Komplementär</td><td>Rot neben Grün</td></tr>
 </table>
+<div class="fig" data-g="kontraste">Drei Kontraste, die ein Bild zum Leuchten bringen.</div>
 
 <h4>Zeichnen mit Licht und Schatten</h4>
 <ol><li>Lege fest, woher das <b>Licht</b> kommt.</li>
 <li>Die dem Licht abgewandte Seite wird dunkler: <b>Eigenschatten</b>.</li>
 <li>Auf dem Boden entsteht der <b>Schlagschatten</b> – auf der Seite gegenüber dem Licht.</li>
 <li>Abstufen mit <b>Schraffur</b> (dichte Linien = dunkel) oder Verwischen; ein weißer Punkt als <b>Glanzlicht</b>.</li></ol>
+<div class="fig" data-g="licht-schatten">Licht von links oben: Eigenschatten und Schlagschatten liegen rechts unten.</div>
 
 <h4>Collage und Druck</h4>
 <ul><li><b>Collage:</b> Bild aus ausgeschnittenen oder gerissenen Papieren, Fotos, Stoffen zusammenkleben.</li>
 <li><b>Hochdruck:</b> Was erhaben ist, druckt (Stempel, Kartoffeldruck, Linolschnitt). Achtung: Das Bild wird <b>spiegelverkehrt</b>!</li>
 <li><b>Monotypie:</b> Farbe auf eine glatte Platte, Papier darauflegen, von hinten zeichnen – ergibt einen einzigen Abdruck.</li></ul>
+<div class="fig" data-g="hochdruck">Darum schneidet man Schrift beim Druckstock verkehrt herum.</div>
 
 <h4>Ein Kunstwerk beschreiben</h4>
 <ol><li><b>Daten:</b> Titel, Künstler:in, Jahr, Technik.</li>
 <li><b>Beschreiben:</b> Was ist im Vorder-, Mittel- und Hintergrund? Welche Farben und Formen?</li>
 <li><b>Wirkung:</b> Welche Stimmung? Wohin schaut man zuerst?</li>
-<li><b>Deuten und bewerten:</b> Was will das Bild sagen? Was gefällt dir – und warum?</li></ol>`,
+<li><b>Deuten und bewerten:</b> Was will das Bild sagen? Was gefällt dir – und warum?</li></ol>
+<div class="fig" data-g="raumtiefe" data-a='{"z":1}'>Vordergrund, Mittelgrund, Hintergrund: Was weit weg ist, wird kleiner und blasser.</div>`,
 
 "kreativ.technik": `
 <h4>Sicher arbeiten</h4>
@@ -635,7 +653,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <tr><td><b>Holz</b></td><td>leicht zu bearbeiten, warm, kann splittern; Faserrichtung beachten</td></tr>
 <tr><td><b>Papier/Karton</b></td><td>billig, leicht zu schneiden und falten, nicht wasserfest</td></tr>
 <tr><td><b>Metall</b></td><td>fest, leitet Strom und Wärme, schwerer zu bearbeiten</td></tr>
-<tr><td><b>Kunststoff</b></td><td>leicht, wasserfest, formbar (z. B. PLA beim 3D-Druck)</td></tr>
+<tr><td><b>Kunststoff</b></td><td>leicht, wasserfest, formbar (z. B. PLA beim 3D-Druck; PLA = Polylactid, ein Kunststoff aus Maisstärke)</td></tr>
 <tr><td><b>Textil</b></td><td>weich, biegsam, nähen statt kleben</td></tr>
 </table>
 
@@ -647,7 +665,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <li><b>Skizze</b> mit Maßen, Material- und Werkzeugliste.</li>
 <li><b>Bauen</b> – Schritt für Schritt, zwischendurch messen.</li>
 <li><b>Prüfen und verbessern</b>: Funktioniert es? Was würde ich beim nächsten Mal anders machen?</li></ol>
-<div class="tipp">Beim 3D-Druck ist es genauso: Idee → Modell am Computer (z. B. Tinkercad) → STL-Datei → Slicer → Drucker → testen und verbessern.</div>`,
+<div class="tipp">Beim 3D-Druck ist es genauso: Idee → Modell am Computer (z. B. Tinkercad) → STL-Datei (STL von Stereolithografie, das übliche Dateiformat für 3D-Modelle) → Slicer → Drucker → testen und verbessern.</div>`,
 
 "kreativ.haushalt": `
 <h4>Die Ernährungspyramide</h4>

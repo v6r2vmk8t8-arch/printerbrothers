@@ -212,7 +212,7 @@ const GE7_WI = [
  ["Wo wird in Österreich viel Stahl erzeugt?","in Linz und Donawitz",["in Bregenz","in Eisenstadt","in Kitzbühel"]],
  ["Was bedeutet „Export“?","Waren ins Ausland verkaufen",["Waren aus dem Ausland kaufen","Waren verschenken","Waren vernichten"]],
  ["Was ist Arbeitslosigkeit?","Menschen, die arbeiten wollen, finden keine Stelle.",["Menschen in Pension","Kinder in der Schule","Urlaub"]],
- ["Was macht das AMS?","Es hilft bei Jobsuche und Arbeitslosigkeit.",["Es druckt Geld.","Es baut Straßen.","Es macht Gesetze."]]];
+ ["Was macht das AMS (Arbeitsmarktservice)?","Es hilft bei Jobsuche und Arbeitslosigkeit.",["Es druckt Geld.","Es baut Straßen.","Es macht Gesetze."]]];
 const GE7_RAUM = [
  ["Was ist ein Ballungsraum?","ein Gebiet mit sehr vielen Menschen, Wohnungen und Betrieben",["eine Wüste","ein Nationalpark","ein Bergsee"]],
  ["Was bedeutet Pendeln?","regelmäßig zwischen Wohnort und Arbeits-/Schulort fahren",["auf einer Schaukel sitzen","umziehen","in Pension gehen"]],
@@ -250,7 +250,7 @@ const B7_VERD = [
  ["Welche Nährstoffe sind Bausteine für Muskeln?","Eiweiße (Proteine)",["Fette","Ballaststoffe","Wasser"]],
  ["Wofür sind Ballaststoffe gut?","für eine gesunde Verdauung",["für die Haarfarbe","für das Sehen","für den Herzschlag"]],
  ["Welche Krankheit entsteht oft durch zu viel Zucker und Bewegungsmangel?","Diabetes Typ 2",["Schnupfen","Masern","Sonnenbrand"]],
- ["Was misst der BMI ungefähr?","das Verhältnis von Gewicht zu Körpergröße",["die Intelligenz","den Puls","die Sehkraft"]],
+ ["Was misst der BMI (Body-Mass-Index) ungefähr?","das Verhältnis von Gewicht zu Körpergröße",["die Intelligenz","den Puls","die Sehkraft"]],
  ["Was ist eine Essstörung?","eine Krankheit, bei der Essen das Leben bestimmt (z. B. Magersucht)",["eine Allergie gegen Nüsse","eine Diät","Appetit"]]];
 const B7_NERV = [
  ["Was steuert alle Vorgänge im Körper?","das Nervensystem mit dem Gehirn",["der Magen","die Haut","die Knochen"]],
@@ -337,7 +337,7 @@ const DG7_MEDIEN = [
  ["Wie überprüft man eine Nachricht?","Quelle prüfen, mehrere seriöse Medien vergleichen",["sofort teilen","nur Kommentare lesen","nach Likes gehen"]],
  ["Was ist eine Filterblase?","Man sieht nur Inhalte, die zur eigenen Meinung passen.",["ein Seifenblasenspiel","ein Wasserfilter","ein Spamfilter"]],
  ["Was ist Influencer-Werbung?","bezahlte Produktwerbung durch bekannte Social-Media-Personen",["neutrale Information","Nachrichten","Schulunterricht"]],
- ["Was regelt die DSGVO?","den Schutz persönlicher Daten in der EU",["Straßenverkehr","Steuern","Sport"]],
+ ["Was regelt die DSGVO (Datenschutz-Grundverordnung)?","den Schutz persönlicher Daten in der EU",["Straßenverkehr","Steuern","Sport"]],
  ["Was ist Sexting-Gefahr für Jugendliche?","Intime Bilder können weiterverbreitet werden und sind oft strafbar.",["keine","Man bekommt Geld.","Die Bilder verschwinden immer."]],
  ["Was ist ein Cookie auf Webseiten?","eine kleine Datei, die Informationen über deinen Besuch speichert",["ein Keks","ein Virus","ein Passwort"]],
  ["Was ist Clickbait?","reißerische Überschriften, die zum Klicken verleiten",["seriöse Nachrichten","ein Spiel","ein Fischköder"]],
