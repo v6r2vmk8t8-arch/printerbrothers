@@ -134,6 +134,7 @@ function answer(val){
   else { const raw = String(val).trim(); if(!raw) return; if(q.dec){ const x=parseFloat(raw.replace(/\s/g,"").replace(/−/g,"-").replace(",",".")), y=parseFloat(String(q.n).replace(/\s/g,"").replace(",",".")); ok = !isNaN(x) && Math.abs(x-y)<1e-9; } else { const norm = raw.replace(/\s/g,"").replace(/−/g,"-").replace(/\.(?=\d{3})/g,""); ok = norm===q.n; } shown = raw; }
   qz.phase="fb"; qz.given=val; qz.ok=ok; if(ok) qz.score++;
   qz.res.push({q:q.q, ok:ok, right:rightText(q), shown:shown, e:q.e});
+  if(qz.tag && window.TAG) TAG.beantwortet(qz, ok);
   drawPanel(false); focusPrimary();
   if(ok) sparkle($("#panel .opt.right") || $("#ans"), 14, false);
   if(window.LK_TON) LK_TON.signal(ok?"richtig":"falsch");
@@ -151,6 +152,7 @@ function nextQ(){
 }
 function finishQuiz(){
   if(state.quiz.fq){ FQ.finish(state.quiz); return; }
+  if(state.quiz.tag){ if(window.TAG) TAG.fertig(state.quiz); return; }
   const qz=state.quiz, r=byId(qz.rid), b=r.tb.find(x => x.id===qz.tid), k=qkey(r,b);
   const rec = done[k] || {best:0, tries:0, passed:false};
   const before=rang().i, wasPassed=rec.passed;
@@ -303,6 +305,7 @@ function homeHtml(){
   const rg=rang(), w=weiter();
   let h='<h2>Willkommen, '+esc(PROFIL.name)+'!</h2>';
   if(window.FQ && FQ.einlBox) h+=FQ.einlBox();
+  if(window.TAG) h+=TAG.box();
   if(w){
     const sub = w.rec ? 'Dein bestes Ergebnis: '+w.rec.best+' von '+(w.rec.n||10)+' – noch ein Versuch?' : 'Lernstoff lesen, üben, dann das Quiz.';
     h+='<button class="weiter" type="button" data-weiter="'+w.r.id+'" data-tb="'+w.b.id+'" style="--c:var(--c-'+w.r.id+')"><span class="tile">'+ic(w.r.id)+'</span>'+
@@ -367,11 +370,11 @@ function regionHtml(r){
 }
 function quizHtml(){
   const qz=state.quiz, r=qz.fq?null:byId(qz.rid), b=r&&r.tb.find(x => x.id===qz.tid);
-  if(qz.i>=qz.qs.length) return qz.fq ? FQ.resultHtml(qz) : resultHtml(qz,r,b);
+  if(qz.i>=qz.qs.length) return qz.fq ? FQ.resultHtml(qz) : qz.tag ? TAG.ergebnis(qz) : resultHtml(qz,r,b);
   const q=qz.qs[qz.i];
-  let h=(qz.fq?'<span class="fqband">'+ic('trophy')+'Freundschaftsquiz'+(qz.uebung?' · Übung':'')+'</span>':'')+'<div class="qhead"><button class="back" type="button" data-quit>'+ic('cross')+'Abbrechen</button><span class="muted small">'+(qz.fq?ic('trophy')+' '+esc(qz.fq.titel):esc(r.name)+' · '+esc(b.title))+'</span></div>';
-  h+='<div class="dots" aria-hidden="true">'+qz.qs.map((_,k) => '<span class="dot'+(k<qz.res.length?(qz.res[k].ok?" ok":" bad"):(k===qz.i?" cur":""))+'"></span>').join("")+'</div>';
-  h+='<p class="muted small" style="margin-top:8px">Frage '+(qz.i+1)+' von '+qz.qs.length+'</p>';
+  let h=(qz.fq?'<span class="fqband">'+ic('trophy')+'Freundschaftsquiz'+(qz.uebung?' · Übung':'')+'</span>':'')+(qz.tag?'<span class="tagband">'+TAG.flamme+'Aufgabe des Tages'+(qz.wdh?' · Wiederholung':'')+'</span>':'')+'<div class="qhead"><button class="back" type="button" data-quit>'+ic('cross')+'Abbrechen</button><span class="muted small">'+(qz.fq?ic('trophy')+' '+esc(qz.fq.titel):esc(r.name)+' · '+esc(b.title))+'</span></div>';
+  if(!qz.tag) h+='<div class="dots" aria-hidden="true">'+qz.qs.map((_,k) => '<span class="dot'+(k<qz.res.length?(qz.res[k].ok?" ok":" bad"):(k===qz.i?" cur":""))+'"></span>').join("")+'</div>';
+  if(!qz.tag) h+='<p class="muted small" style="margin-top:8px">Frage '+(qz.i+1)+' von '+qz.qs.length+'</p>';
   if(qz.txt) h+='<div class="passage">'+esc(qz.txt)+'</div>';
   h+='<p class="qtext">'+nb(esc(q.q))+'</p>';
   const fb = qz.phase==="fb";
@@ -391,7 +394,7 @@ function quizHtml(){
   if(fb){
     const last = qz.i===qz.qs.length-1;
     h+='<div class="fb '+(qz.ok?"ok":"bad")+'" role="status"><b class="'+(qz.ok?"ok":"bad")+'">'+(qz.ok?ic('check-circle')+"Richtig!":ic('cross-circle')+"Leider falsch.")+'</b>'+(qz.ok?'':'<p>Richtig ist: <b>'+nb(esc(rightText(q)))+'</b></p>')+(q.e?'<p>'+nb(esc(q.e))+'</p>':'')+'</div>';
-    h+='<div class="nextrow"><button type="button" class="go" data-next data-focus>'+(last?"Ergebnis ansehen":"Weiter")+'</button></div>';
+    h+='<div class="nextrow"><button type="button" class="go" data-next data-focus>'+(last?(qz.tag?"Zu deiner Serie":"Ergebnis ansehen"):"Weiter")+'</button></div>';
   }
   return h;
 }
@@ -443,6 +446,9 @@ function drawPanel(anim){
   if(window.LK_BEITRAG && LK_BEITRAG.mount) LK_BEITRAG.mount(p);
   const fq = state.view==="freund" || (state.view==="quiz" && state.quiz && state.quiz.fq);
   p.classList.toggle("fqmode", !!fq);
+  const tg = state.view==="quiz" && !!(state.quiz && state.quiz.tag);
+  p.classList.toggle("tagmode", tg);
+  if(tg) p.style.setProperty("--c","var(--tg)");
   if(fq) p.style.setProperty("--c","var(--fq)");
   const key=state.view+"|"+state.region+"|"+(state.lernTb||"")+"|"+(state.quiz?state.quiz.i:"")+"|"+(window.FQ?FQ.key():"");
   if(anim!==false && key!==lastPanelKey){ p.classList.remove("enter"); void p.offsetWidth; p.classList.add("enter"); }
@@ -480,8 +486,9 @@ $("#panel").addEventListener("click", e => {
   const t=e.target;
   if(t.closest("[data-back]")){ home(); return; }
   const wt=t.closest("[data-weiter]"); if(wt){ go(wt.dataset.weiter, wt.dataset.tb); return; }
+  if(t.closest("[data-tag]")){ if(window.TAG) TAG.start(); return; }
   if(t.closest("[data-intro]")){ if(window.LK_INTRO) LK_INTRO.open(); return; }
-  if(t.closest("[data-quit]")){ if(state.quiz && state.quiz.fq){ FQ.back(); return; } go(state.quiz?state.quiz.rid:state.region); return; }
+  if(t.closest("[data-quit]")){ if(state.quiz && state.quiz.fq){ FQ.back(); return; } if(state.quiz && state.quiz.tag){ home(); return; } go(state.quiz?state.quiz.rid:state.region); return; }
   const ln=t.closest("[data-lern]"); if(ln){ if(ln.dataset.r) state.region=ln.dataset.r; state.view="lern"; state.lernTb=ln.dataset.lern; state.quiz=null; setRoute(state.region); render(); $("#panel").scrollIntoView({block:"start"}); return; }
   const st=t.closest("[data-start]"); if(st){ startQuiz(state.region,st.dataset.start); return; }
   if(t.closest("[data-again]")){ startQuiz(state.quiz.rid,state.quiz.tid); return; }
