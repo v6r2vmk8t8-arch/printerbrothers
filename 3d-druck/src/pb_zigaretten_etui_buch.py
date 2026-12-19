@@ -57,8 +57,12 @@ KN_A = [(6.0, 24.0), (36.0, 54.0), (66.0, 84.0)]          # Knöchel unten (mit 
 KN_B = [(24.5, 35.5), (54.5, 65.5)]                        # Knöchel Deckel
 
 # Feuerzeugschiene (Einweg-Feuerzeug, z. B. BIC Maxi 80 x 25,5 x 14,5 mm), liegt längs
-LT_W, LT_T = 26.0, 15.0   # Innenbreite (X) / Innenhöhe (Z)
-LT_LIP = 3.0              # Halteleisten oben
+# Querschnitt BIC Maxi: ovales „Stadion“ ca. 25,3 x 14,5 mm → Schiene formschlüssig und leicht
+# enger (klemmt), umgreift die runden Seiten bis über die Oberseite
+LT_W, LT_T = 25.2, 14.1   # Innenbreite (X) / Innendicke (Z) – 0,4 mm Klemmung in der Dicke
+LT_SLOT = 16.5            # offener Schlitz oben (Halteleisten greifen über die Rundungen)
+LT_WALL = 1.6
+LT_LIP = 1.4              # Stärke der Halteleisten oben
 LT_HEAD = 26.0            # Kopfbereich oben offen (Reibrad frei)
 
 NAME = "Gertraud"
@@ -170,18 +174,39 @@ A = A + xz_y(CrossSection.circle(PIN_R).translate((XA, H)), KN_A[0][0] + 1, KN_A
 
 # Feuerzeugschiene an der Öffnungskante (x < 0), liegt längs, Kopf zeigt nach +Y
 PX1 = -0.4                             # 0,4 mm Luft zum geschlossenen Deckel
-PX0 = PX1 - LT_W - 2 * WALL
-PZ = FLOOR + LT_T + 0.4
+PX0 = PX1 - LT_W - 2 * LT_WALL
+PZ = FLOOR + LT_T + LT_LIP
+CX = (PX0 + PX1) / 2
+ix0, ix1 = PX0 + LT_WALL, PX1 - LT_WALL
 rail_cs = rrect(PX0, 0, PX1, L, 3.0)
 rail = chamfer_bottom(prism(rail_cs, 0, PZ), rail_cs, CH)
 rail = rail + box(PX1 - 0.5, 3.0, CH, 1.0, L - 3.0, H - 0.6)          # Verbindung zur Hälfte (unter der Trennfläche)
-ix0, ix1 = PX0 + WALL, PX1 - WALL
-rail = rail - box(ix0, END, FLOOR, ix1, L + 1, PZ + 1)
-for xa, s in ((ix0, 1), (ix1, -1)):     # Halteleisten oben mit 45°-Unterseite
-    rail = rail + xz_y(poly([(xa, PZ - LT_LIP - 0.4), (xa + s * LT_LIP, PZ - 0.4), (xa + s * LT_LIP, PZ), (xa, PZ)]),
-                       END, L - LT_HEAD)
-for xr in (ix0 + 7.0, ix1 - 7.0):       # Andrückrippen am Boden
-    rail = rail + xz_y(poly([(xr - 0.8, FLOOR - EPS), (xr, FLOOR + 0.5), (xr + 0.8, FLOOR - EPS)]), 10.0, L - LT_HEAD - 4)
+
+
+def lighter_cavity(w, t, slot, z0):
+    """Stadion-Querschnitt (Mitte x=0), obere Rundungen als 45°-Schrägen (druckbar ohne Stütze), Schlitz oben."""
+    r = t / 2
+    xe = w / 2 - r
+    zc = z0 + r
+    cs = CrossSection.square((2 * xe, t)).translate((-xe, z0)) + \
+        CrossSection.circle(r, 64).translate((-xe, zc)) + CrossSection.circle(r, 64).translate((xe, zc))
+    for sg in (-1, 1):            # 45°-Schräge oberhalb der Rundung bis zum Schlitz
+        px = sg * (xe + r * 0.7071)
+        pz = zc + r * 0.7071
+        cs = cs + poly([(px, pz), (sg * (xe + r * 0.7071 - 20), pz + 20), (0, pz + 20), (0, pz)])
+    cs = cs ^ CrossSection.square((w + 2, t + 40)).translate((-(w + 2) / 2, z0 - 1))
+    cs = cs - CrossSection.square((w + 4, 40)).translate((-(w + 4) / 2, z0 + t + 0.01 + 0.0)) \
+        + CrossSection.square((slot, 40)).translate((-slot / 2, z0 + r))
+    return cs
+
+
+cav = lighter_cavity(LT_W, LT_T, LT_SLOT, FLOOR)
+rail = rail - xz_y(cav.translate((CX, 0)), END, L + 1)
+# Einführschräge am Beginn der Leisten (Feuerzeug wird mit dem Boden voran vom Kopfende her eingeschoben)
+lead = lighter_cavity(LT_W + 1.6, LT_T + 1.2, LT_SLOT + 2.0, FLOOR - 0.6).translate((CX, 0))
+y_lead = L - LT_HEAD
+rail = rail - Manifold.batch_boolean([xz_y(cav.translate((CX, 0)), y_lead - 3.0, y_lead - 2.9),
+                                      xz_y(lead, y_lead, y_lead + 0.1)], OpType.Add).hull()
 # Kopfbereich frei: Außenwand und Leisten weg, Boden + Innenwand bleiben
 rail = rail - box(PX0 - 1, L - LT_HEAD, FLOOR + 2.5, ix1, L + 1, PZ + 1)
 rail = rail - box(PX0 - 1, L - LT_HEAD + 6, -1, ix1 - 6, L + 1, PZ + 1)   # Daumenzugang unten
@@ -244,8 +269,10 @@ druck = Manifold.batch_boolean([A, B], OpType.Add)
 print("Teile im Druckstück:", len(druck.decompose()))
 export_parts({"einfarbig": to_tm(druck)}, out / f"zigaretten-etui-buch_druckfertig_{L:.0f}mm")
 
-lighter = xz_y(CrossSection.square((25.3, 14.5)).translate((ix0 + 0.35, FLOOR + 0.45)).offset(0, JoinType.Round), END + 0.2, END + 66)
-headm = xz_y(CrossSection.square((22, 12)).translate((ix0 + 2, FLOOR + 1.5)), END + 66, END + 78)
+lighter = xz_y((CrossSection.square((25.3 - 14.5, 14.5)).translate((-(25.3 - 14.5) / 2, 0)) +
+                CrossSection.circle(7.25).translate((-(25.3 - 14.5) / 2, 7.25)) +
+                CrossSection.circle(7.25).translate(((25.3 - 14.5) / 2, 7.25))).translate((CX, FLOOR - 0.15)), END + 0.2, END + 64)
+headm = xz_y(CrossSection.square((20, 11)).translate((CX - 10, FLOOR + 1.5)), END + 64, END + 78)
 cols = {"a": "#6b5bd6", "b": "#8f80f0", "zig": "#f2efe8", "fz": "#d43a2f", "kopf": "#c9c9c9", "zigb": "#f2efe8"}
 import matplotlib  # noqa: E402
 matplotlib.use("Agg")
