@@ -27,6 +27,9 @@ label.f{display:grid;gap:4px;margin:10px 0;font-size:.9rem}
 input,select{font:inherit;padding:9px 11px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
 .kid{display:flex;gap:12px;align-items:center}
 .kid .av{width:54px;height:54px;flex:none}.kid .av svg{width:100%;height:100%;border-radius:50%}
+.onsum{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:600;margin:4px 0 0}
+.ondot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#22C55E;box-shadow:0 0 0 3px rgba(34,197,94,.25)}.ondot.aus{background:var(--muted);box-shadow:none}
+.ontag{color:#16A34A;border-color:rgba(34,197,94,.6);font-weight:700}.ontag .ondot{width:8px;height:8px;margin-right:4px;box-shadow:none;vertical-align:1px}
 .tag{display:inline-block;font-size:.8rem;border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin:2px 4px 0 0;color:var(--muted)}
 .off{opacity:.6}
 .pick{display:flex;flex-wrap:wrap;gap:6px}
@@ -177,16 +180,25 @@ try{if(localStorage.getItem('lernkarte-look')==='profi'){document.documentElemen
     api('status').then(function(s){ $('umzug').hidden = !s.leer; });
     return api('profile').then(function(l){ kids = l; zeichne(); }).catch(function(ex){ $('list').innerHTML = '<p class="err">' + esc(ex.message) + '</p>'; });
   }
+  /* Online: Die App des Kindes meldet sich alle 2 Minuten. Online = in den letzten 3 Minuten gemeldet. */
+  function onTag(k){
+    if(k.online) return '<span class="tag ontag"><i class="ondot"></i>online</span>';
+    if(!k.zuletztOnline) return '';
+    var d = new Date(k.zuletztOnline), heute = new Date().toDateString() === d.toDateString();
+    return '<span class="tag">zuletzt aktiv ' + (heute ? 'heute ' + d.toLocaleTimeString('de-AT', { hour: '2-digit', minute: '2-digit' }) : d.toLocaleDateString('de-AT')) + '</span>';
+  }
+  setInterval(function(){ if(document.visibilityState === 'visible' && kids.length && !document.querySelector('dialog[open]')) api('profile').then(function(l){ kids = l; zeichne(); }, function(){}); }, 60e3);
   function zeichne(){
     var ST = window.LERN_STUFEN || {}, host = $('list');
     if(!kids.length){ host.innerHTML = '<p class="muted">Noch keine Kinder. Oben auf „+ Kind hinzufügen“ tippen' + ($('umzug').hidden ? '' : ' oder die Daten von Printer Brothers übernehmen') + '.</p>'; return; }
     var stufen = kids.map(function(k){ return k.stufe; }).filter(function(x, i, a){ return a.indexOf(x) === i; }).sort(function(a, b){ return a - b; });
-    host.innerHTML = stufen.map(function(n){
+    var on = kids.filter(function(k){ return k.online; });
+    host.innerHTML = '<p class="onsum"><i class="ondot' + (on.length ? '' : ' aus') + '"></i>' + (on.length ? 'Gerade online: ' + on.map(function(k){ return esc(k.name); }).join(', ') : 'Gerade ist niemand online.') + ' <span class="muted">(aktualisiert sich jede Minute)</span></p>' + stufen.map(function(n){
       var st = ST[n] || { titel: n + '. Schulstufe', klasse: '' };
       return '<h2>' + esc(st.titel) + (st.klasse ? ' · ' + esc(st.klasse) : '') + '</h2>' +
         kids.filter(function(k){ return k.stufe === n; }).sort(function(a, b){ return a.name.localeCompare(b.name, 'de'); }).map(function(k){
           var info = k.updatedAt ? k.geschafft + (k.geschafft === 1 ? ' Quiz' : ' Quizze') + ' geschafft · zuletzt ' + new Date(k.updatedAt).toLocaleDateString('de-AT') : 'noch nichts gespeichert';
-          return '<div class="card' + (k.aktiv ? '' : ' off') + '" data-id="' + esc(k.id) + '"><div class="kid"><div class="av">' + av(k.avatar) + '</div><div><b>' + esc(k.name) + '</b><br><span class="tag">' + esc(info) + '</span>' + (k.aktiv ? '' : '<span class="tag">Link gesperrt</span>') + '</div></div>' +
+          return '<div class="card' + (k.aktiv ? '' : ' off') + '" data-id="' + esc(k.id) + '"><div class="kid"><div class="av">' + av(k.avatar) + '</div><div><b>' + esc(k.name) + '</b><br><span class="tag">' + esc(info) + '</span>' + onTag(k) + (k.aktiv ? '' : '<span class="tag">Link gesperrt</span>') + '</div></div>' +
             '<div class="acts"><a class="btn pri" href="/?p=' + encodeURIComponent(k.id) + '">Karte öffnen</a><button class="btn" type="button" data-a="link">Link &amp; QR-Code</button><button class="btn" type="button" data-a="edit">Bearbeiten</button></div>' +
             (offen[k.id] ? linkBox(k) : '') + '</div>';
         }).join('');

@@ -378,6 +378,26 @@ details.tb summary .n{font:600 .82rem var(--body);color:var(--muted);font-varian
 .fqkid .fqhak{width:20px;height:20px;flex:none;color:var(--fq)}
 .fqkid small.fqrg{display:flex;align-items:center;gap:4px;color:var(--ink);font-weight:600}.fqkid .fqrg svg{width:14px;height:14px;flex:none}
 .fqkid:focus-visible{outline:3px solid var(--fq);outline-offset:2px}
+/* Freundesliste (freunde.js, Ansicht „Freunde“) */
+.frlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin-top:10px}
+.frrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;color:var(--ink);background:rgb(var(--deep) / .4);border:1.5px solid var(--line);border-radius:14px;padding:8px 10px;min-height:56px}
+.frrow.neu{border-color:var(--fq);background:color-mix(in oklab,var(--fq) 12%,var(--surface))}
+.frrow>.frwer{flex:1 1 170px;min-width:0;display:flex;align-items:center;gap:10px}
+.frwer>span:not(.fqav){min-width:0}.frrow b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.frrow small{display:block;color:var(--muted);font-size:.82rem}
+.frrow small.fqrg{display:flex;align-items:center;gap:4px;color:var(--ink);font-weight:600}.frrow .fqrg svg{width:14px;height:14px;flex:none}
+.frknopf{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.frknopf .go{padding:8px 12px;min-height:40px;font-size:.88rem}
+.frleer{margin-top:6px}
+.frsuch input{width:auto;flex:1 1 0;min-width:0;text-transform:none!important;letter-spacing:normal!important;font-family:var(--body)!important;font-weight:500!important}
+.frav{position:relative;display:inline-flex;flex:none}
+.frav.on::after{content:"";position:absolute;right:0;bottom:0;width:12px;height:12px;border-radius:50%;background:#22C55E;box-shadow:0 0 0 2px var(--surface)}
+.fron{display:flex!important;align-items:center;gap:5px;color:#16A34A!important;font-weight:700}
+:root[data-theme=dark] .fron,:root:not([data-theme=light]) .fron{color:#4ADE80!important}
+.fron i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.frok{word-break:normal!important;font-weight:600}
+.frzahl{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;margin-left:6px;border-radius:99px;font:800 .78rem var(--body);color:#fff;background:#E03170;vertical-align:middle}
+:root[data-look] .frrow .fqrg svg{fill:var(--accent)}
+:root[data-look="orbit"] .frrow{border-radius:2px}
 .fqsend{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:2}
 #fqsuche{margin-top:12px}
 .fqinvite{margin-top:20px;padding:14px 16px;border-radius:16px;border:1px dashed rgba(246,199,68,.5);background:rgba(246,199,68,.05)}
@@ -403,6 +423,7 @@ details.tb summary .n{font:600 .82rem var(--body);color:var(--muted);font-varian
 .anfrage input:focus-visible,.anfrage select:focus-visible,.anfrage textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .anfrage .ok-box{display:flex;gap:10px;align-items:flex-start;font-weight:400}
 .anfrage .ok-box input{width:20px;height:20px;min-height:0;margin:2px 0 0;flex:none;accent-color:var(--accent)}
+.anfrage .ok-box a{color:inherit;text-decoration:underline}
 .anfrage .send{display:block;width:100%;margin-top:6px;font:700 1rem var(--body);color:var(--on-c);background:var(--accent);border:0;border-radius:12px;padding:12px;min-height:48px;cursor:pointer}
 .anfrage .send:disabled{opacity:.6;cursor:wait}
 .anfrage .msg{margin:12px 0 0;text-align:center;font-size:.95rem}
@@ -434,7 +455,7 @@ details.tb summary .n{font:600 .82rem var(--body);color:var(--muted);font-varian
       <label>Nachricht <small>(freiwillig)</small>
         <textarea name="nachricht" maxlength="500"></textarea></label>
       <label class="ok-box"><input type="checkbox" name="einverstanden" value="ja" required>
-        <span>Ich bin ein Elternteil und einverstanden, dass ihr mich wegen der Lernlandkarte kontaktiert. Die Angaben verwenden wir nur dafür.</span></label>
+        <span>Ich bin ein Elternteil und einverstanden, dass ihr mich wegen der Lernlandkarte kontaktiert. Die Angaben verwenden wir nur dafür (<a href="/datenschutz/" target="_blank">Datenschutz</a>).</span></label>
       <button class="send" type="submit">Anfrage schicken</button>
       <p class="msg" role="status" aria-live="polite"></p>
     </form>

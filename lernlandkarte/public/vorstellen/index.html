@@ -101,6 +101,7 @@ ul.dots li::marker{color:var(--gold)}
 .anfrage-danke:focus{outline:none}
 .card.form{border-color:color-mix(in oklab,var(--gold) 45%,var(--line));box-shadow:0 0 60px rgba(246,199,68,.08)}
 footer{margin-top:40px;font-size:.9rem;color:var(--muted);text-align:center}
+.ok-box a,footer a{color:inherit;text-decoration:underline}
 @media (max-width:900px){
   .hero{grid-template-columns:1fr;gap:24px}
   .grid4{grid-template-columns:1fr 1fr}
@@ -197,7 +198,7 @@ h3{font-variation-settings:'SOFT' 0;font-weight:600}
     <div class="feat" style="--c:var(--gold)"><i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5L2.5 9.3l6.6-.8z"/></svg></i>
       <h3>Quiz &amp; Ränge</h3><p>Ab 80 % richtig ist ein Thema geschafft. Jedes Mal kommen andere Fragen. Vom Funken bis zum Universum.</p></div>
     <div class="feat" style="--c:var(--fq)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></i>
-      <h3>Freundschaftsquiz</h3><p>Freunde fordern sich gegenseitig heraus – alle bekommen dieselben Fragen, danach gibt es eine Bestenliste.</p></div>
+      <h3>Freundschaftsquiz</h3><p>Freunde fordern sich gegenseitig heraus – alle bekommen dieselben Fragen, danach gibt es eine Bestenliste. Freund wird man mit einer Freundesanfrage, die das andere Kind annimmt.</p></div>
     <div class="feat" style="--c:var(--lt)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg></i>
       <h3>Lerntricks</h3><p>Wie lernt man eigentlich? Merktricks, Lernkartei, Rechentricks und mehr – Methoden, die in der Schule oft zu kurz kommen.</p></div>
     <div class="feat" style="--c:var(--c4)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="4.5" r="2"/><path d="M9 21l2.5-5.5L14 17v4M7 11l3-3.5 3.5 1 2.5 3.5 2.5.5M11.5 15.5l1.5-5"/></svg></i>
@@ -242,7 +243,7 @@ h3{font-variation-settings:'SOFT' 0;font-weight:600}
         <h2 id="fqh">Das Freundschaftsquiz</h2>
         <ol class="steps">
           <li><div><h3>Quiz erstellen</h3><p>Auf <b>Freundschaftsquiz</b> tippen, Schulstufe, Fach und Anzahl der Fragen wählen.</p></div></li>
-          <li><div><h3>Freunde einladen</h3><p>Andere Kinder direkt auf der Lernlandkarte auswählen – die Einladung erscheint auf ihrer Karte. Oder den Link teilen bzw. den Code weitersagen, z. B. <b>K7M2QX</b>.</p></div></li>
+          <li><div><h3>Freunde einladen</h3><p>Den Link teilen oder den Code weitersagen, z. B. <b>K7M2QX</b>. Freunde lädt man direkt auf der Karte ein. Freund wird man mit einer Freundesanfrage, die das andere Kind annimmt. Man findet andere Kinder nur über den genauen ganzen Namen oder weil man schon zusammen gespielt hat.</p></div></li>
           <li><div><h3>Alle spielen dieselben Fragen</h3><p>Jede und jeder auf der eigenen Lernlandkarte. Nur der erste Versuch zählt.</p></div></li>
           <li><div><h3>Bestenliste ansehen</h3><p>Wer die meisten richtig hat, gewinnt – bei Gleichstand zählt die Zeit. Danach kann man in Ruhe weiterüben.</p></div></li>
         </ol>
@@ -310,7 +311,7 @@ h3{font-variation-settings:'SOFT' 0;font-weight:600}
         <label>E-Mail-Adresse oder Telefonnummer <small>(eines Elternteils)</small><input name="kontakt" required maxlength="80" autocomplete="email"></label>
         <label>Nachricht <small>(freiwillig)</small><textarea name="nachricht" maxlength="500"></textarea></label>
         <label class="ok-box"><input type="checkbox" name="einverstanden" value="ja" required>
-          <span>Ich bin ein Elternteil und einverstanden, dass ihr mich wegen der Lernlandkarte kontaktiert. Die Angaben verwenden wir nur dafür.</span></label>
+          <span>Ich bin ein Elternteil und einverstanden, dass ihr mich wegen der Lernlandkarte kontaktiert. Die Angaben verwenden wir nur dafür (<a href="/datenschutz/" target="_blank">Datenschutz</a>).</span></label>
         <button class="btn send" type="submit">Anfrage schicken</button>
         <p class="msg" role="status" aria-live="polite"></p>
       </form>
@@ -336,7 +337,7 @@ h3{font-variation-settings:'SOFT' 0;font-weight:600}
   <div id="ustBox"></div>
 </section>
 
-<footer>Lernlandkarte · lernlandkarte-at.netlify.app</footer>
+<footer>Lernlandkarte · lernlandkarte-at.netlify.app · <a href="/datenschutz/">Datenschutz und Impressum</a></footer>
 </div>
 <script src="/avatare.js"></script>
 <script>
