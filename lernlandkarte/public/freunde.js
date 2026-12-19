@@ -164,7 +164,7 @@
   }
   function teilenHtml(q) {
     var n = (q.eingeladen || []).length;
-    return '<div class="fqinvite fqhier"><b>Kinder auf der Lernlandkarte einladen</b><p class="muted small">Such dir aus, wen du herausfordern willst. Die Einladung erscheint dann auf ihrer Karte.' +
+    return '<div class="fqinvite fqhier"><b>Bekannte Kinder einladen</b><p class="muted small">Hier stehen Kinder, mit denen du schon ein Freundschaftsquiz gespielt hast. Die Einladung erscheint dann auf ihrer Karte.' +
       (n ? ' Schon eingeladen: ' + n + (n === 1 ? ' Kind.' : ' Kinder.') : '') + '</p>' +
       '<div class="nextrow"><button class="go" type="button" data-fq="waehlen">' + ic('users') + 'Kinder auswählen</button></div>' +
       (fs.hinweis && fs.hinweisArt === 'hier' ? '<p class="small fqok" role="status">' + esc(fs.hinweis) + '</p>' : '') + '</div>' +
@@ -196,7 +196,7 @@
     if (!q) return h;
     h += '<p>Wen forderst du zu „' + esc(q.titel) + '“ heraus? Tippe die Kinder an.</p>';
     if (!fs.kinder) return h + (fs.err ? fehlerHtml() : '<p class="muted">Wird geladen …</p>');
-    if (!fs.kinder.length) return h + '<p class="muted">Noch keine anderen Kinder auf der Lernlandkarte.</p>';
+    if (!fs.kinder.length) return h + '<p class="muted">Hier erscheinen Kinder, mit denen du schon ein Freundschaftsquiz gespielt hast. Lade neue Freunde mit dem Code oder Link ein.</p>';
     var ein = q.eingeladen || [], mit = q.mitgespielt || [], f = fs.filter.trim().toLowerCase();
     if (fs.kinder.length > 8) h += '<label class="sr" for="fqsuche">Kind suchen</label><input id="fqsuche" class="fqsel" type="search" placeholder="Name suchen" autocomplete="off" value="' + esc(fs.filter) + '">';
     var liste = fs.kinder.filter(function (k) { return !f || k.name.toLowerCase().indexOf(f) >= 0; })

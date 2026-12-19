@@ -267,3 +267,8 @@ in main gemergt – **ein** Deploy statt vieler.
       Drittel-Regel, Storyboard), geladen in start.js, eingebaut in den Kunst-Lernstoff der Stufen 1–8.
       Mehrteilige Bilder rutschen am Handy untereinander (Schrift bleibt lesbar). Beispiele „im Stil von“ sind eigene
       Zeichnungen, keine echten Kunstwerke. Stufe 7/8: kurze Texte zu Zentralperspektive, Typografie, Drittel-Regel, Storyboard ergänzt.
+
+## Vorgemerkt 18.12.2026 (Branch `claude/project-thread-q05oh9`): Stufe 1 Eltern-Konten
+- Freundschaftsquiz: Kinder sehen zum Einladen nur noch Kinder, mit denen sie schon gespielt haben (Admin sieht alle).
+- Neue Seite `/datenschutz/` mit Impressum (Matthias Habringer, beimir.at), verlinkt in Vorstellseite, Formularen und „Für Eltern“.
+- ANLEITUNG: Einrichtung Mail-Dienst für spätere Eltern-Anmeldung.

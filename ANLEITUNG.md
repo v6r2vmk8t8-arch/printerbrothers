@@ -146,6 +146,24 @@ speichert das Kind nur die eigene Karte. Fortschritt liegt auf dem Server (Netli
   Teilaufgaben trennt man mit ` ;; ` – sie werden als a), b), c) angezeigt, in Aufgabe und Lösung gleich.
 - **Achtung-Box:** `<div class="achtung">…</div>` zeigt einen typischen Fehler rot umrandet an.
 
+**Wen Kinder beim Freundschaftsquiz sehen:** Nur Kinder, mit denen sie schon in einem Freundschaftsquiz waren
+(erstellt, mitgespielt oder eingeladen). Fremde Kinder sieht man nicht; neue Freunde kommen per Code oder Link dazu
+(Funktion `bekannteIds` in `lernen.mjs`). In der Admin-Ansicht sieht man weiterhin alle Kinder.
+
+**Datenschutz und Impressum:** Seite `lernlandkarte/public/datenschutz/index.html` (https://lernlandkarte-at.netlify.app/datenschutz/),
+verlinkt in der Fußzeile der Vorstellseite, bei den Anfrage-Formularen und in der App unter „Für Eltern“.
+Wenn neue Daten gespeichert werden, die Tabelle dort mitändern.
+
+**Eltern-Konten (in Vorbereitung, Konzept vom 18.12.2026):** Eltern sollen sich selbst mit ihrer E-Mail anmelden
+(Anmelde-Link per Mail, kein Passwort) und ihre Kinder anlegen. Für die Anmelde-Mails braucht es einen Mail-Dienst.
+Vorschlag Brevo (EU-Firma, Gratis-Stufe). Einmalig einrichten:
+1. Konto bei brevo.com anlegen (Gratis-Stufe), Auftragsverarbeitungs-Vertrag in den Einstellungen bestätigen.
+2. Absender-Adresse auf einer eigenen Domain anlegen, z. B. `lernlandkarte@beimir.at`, und die Domain `beimir.at`
+   bestätigen: Brevo zeigt dafür DNS-Einträge (SPF, DKIM), die man beim Anbieter von beimir.at einträgt.
+   Von einer `netlify.app`-Adresse kann man keine Mails verschicken.
+3. In Brevo einen API-Schlüssel erzeugen und in Netlify (Seite lernlandkarte-at) unter *Environment variables*
+   als `MAIL_API_KEY` eintragen, dazu `MAIL_ABSENDER` = die Absender-Adresse. Erst danach neu deployen.
+
 **Freundschaftsquiz:** Über den Knopf „Freundschaftsquiz“ wählt ein Kind Schulstufe, Fach (optional Thema) und
 10 oder 20 Fragen. Es bekommt einen 6-stelligen Code und einen Link (`/#q=CODE`) zum Teilen. Mitspielen kann
 jedes Kind mit eigenem Profil; alle bekommen dieselben Fragen, danach gibt es eine Bestenliste (meiste richtige
