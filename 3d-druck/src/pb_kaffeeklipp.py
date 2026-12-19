@@ -48,7 +48,7 @@ BARB_TIP = 1.4    # Dicke der Fangnase an der Spitze (v2: spitz zulaufend, 0 mm)
 BARB_RAMP = 4.0   # Höhe der Einlaufschräge (~40° zur Schließrichtung)
 HOOK_DEG = 15.0   # Hinterschnitt: Fangfläche fällt zur Spitze hin ab -> Zug zieht die Nase hinein
 BULGE = 9.0       # Verstärkungsbalken unter dem Finger (9 x 14 mm, v2: 6)
-END_L = 15.0      # Länge Endblock hinter Arm B
+END_L = 4.0       # Breite der Endwand (Anschlag + Schutz für den Federfinger, v3a: 11 -> 4 mm)
 
 # Klemmring + Hülse (Folie wird rundum zwischen Hülse und Ring eingespannt)
 R_SL_IN = 15.0    # Hülse innen (Ø 30 mm Öffnung)
@@ -201,7 +201,7 @@ def build_clip():
     y_out = y_a - BULGE
     xf0, xf1 = XB + 0.6, XB + 0.6 + FINGER_T
     x_blk = xf1 + BARB + 0.6   # Ausweichraum für den Federfinger
-    x_end = x_blk + END_L - 4.0
+    x_end = x_blk + END_L
     base = rect(0, y_a, x_end, -G / 2)
     base = base + (circle(R_RING, XR) ^ half_a)
     base = base + poly([(XB - 16, y_a), (XB - 4, y_out), (x_end, y_out), (x_end, y_a)])
