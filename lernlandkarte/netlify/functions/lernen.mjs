@@ -17,8 +17,8 @@
 // Freunde (wie bei Spielen: Anfrage schicken, das andere Kind nimmt an):
 //   GET  /api/lernen/me/freundesliste           → { freunde:[…], anfragen:[…] (an mich), gesendet:[…], vorschlaege:[…] }
 //                                                vorschlaege = Kinder, mit denen man schon ein Freundschaftsquiz gespielt hat.
-//                                                Es gibt keine Suche: fremde Kinder findet man nicht.
 //   POST /api/lernen/me/freundesliste           ← { aktion: "anfragen"|"annehmen"|"ablehnen"|"zurueckziehen"|"entfernen", id }
+//   POST /api/lernen/me/freundesliste           ← { aktion: "suchen", name } → { treffer:[…] }  nur genauer ganzer Name, höchstens 20 Suchen am Tag
 //
 // Admin (/admin/, Header "x-admin-password" = Netlify-Variable LERN_ADMIN_PASSWORT, mind. 8 Zeichen):
 //   GET    /api/lernen/profile                  → [ profil + link + zusammenfassung ]
@@ -203,13 +203,15 @@ async function mitRang(kinder) {
 
 /* ---------- Freunde ----------
    fr/<id>.json : { freunde:[id], an:[id] (Anfragen, die ich geschickt habe), von:[id] (Anfragen an mich) }
-   Eine Anfrage darf man nur an Kinder schicken, mit denen man schon ein Freundschaftsquiz gespielt hat (oder die einen
-   selbst angefragt haben). Es gibt keine Namenssuche. Der Admin (im Namen eines Kindes) darf jedes Kind anfragen. */
-const FR_MAX = 200, FR_MAX_OFFEN = 50;
+   Finden: Kinder, mit denen man schon ein Freundschaftsquiz gespielt hat (Vorschläge), oder Namenssuche (Wunsch Matthias
+   19.12.): nur der ganze Name genau richtig (Groß/Klein egal), keine Teil-Treffer, höchstens 20 Suchen am Tag, damit man
+   nicht einfach Namen durchprobieren kann. Erst nach dem Annehmen sind beide Freunde. */
+const FR_MAX = 200, FR_MAX_OFFEN = 30, FR_SUCHEN_TAG = 20;
+const nameNorm = (v) => String(v ?? "").normalize("NFC").toLowerCase().replace(/\s+/g, " ").trim();
 const frKey = (id) => "fr/" + id + ".json";
 async function frLaden(id) {
   const r = (await store().get(frKey(id), { type: "json" })) || {};
-  return { freunde: r.freunde || [], an: r.an || [], von: r.von || [] };
+  return { freunde: r.freunde || [], an: r.an || [], von: r.von || [], ...(r.suche ? { suche: r.suche } : {}) };
 }
 const frSpeichern = (id, r) => store().setJSON(frKey(id), r);
 const ohne = (arr, id) => arr.filter((x) => x !== id);
@@ -232,6 +234,20 @@ async function freundesliste(req, p, list, admin) {
   }
   if (req.method !== "POST") return json({ error: "Unbekannte Aktion." }, 405);
   const b = await req.json();
+  if (b.aktion === "suchen") {
+    const name = nameNorm(b.name);
+    if (name.length < 2) return json({ error: "Bitte den ganzen Namen eingeben." }, 400);
+    const tag = new Date().toISOString().slice(0, 10);
+    if (!admin) {
+      const su = ich.suche?.tag === tag ? ich.suche : { tag, n: 0 };
+      if (su.n >= FR_SUCHEN_TAG) return json({ error: "Für heute hast du genug gesucht. Morgen geht es wieder." }, 429);
+      ich.suche = { tag, n: su.n + 1 };
+      await frSpeichern(p.id, ich);
+    }
+    const treffer = list.filter((x) => x.aktiv && x.id !== p.id && nameNorm(x.name) === name).slice(0, 5).map((x) => ({
+      ...pub(x), status: ich.freunde.includes(x.id) ? "freund" : ich.an.includes(x.id) ? "gesendet" : ich.von.includes(x.id) ? "anfrage" : "" }));
+    return json({ treffer });
+  }
   const id = String(b.id || "");
   const k = list.find((x) => x.id === id && x.id !== p.id);
   if (!k) return json({ error: "Dieses Kind gibt es nicht." }, 404);
@@ -245,7 +261,6 @@ async function freundesliste(req, p, list, admin) {
       if (!k.aktiv) return json({ error: "Dieses Kind ist gerade nicht dabei." }, 400);
       if (ich.freunde.includes(k.id)) break;
       if (ich.von.includes(k.id)) { freunde(); break; }                 // hat mich schon angefragt → gleich Freunde
-      if (!admin && !(await bekannteIds(p)).has(k.id)) return json({ error: "Anfragen gehen nur an Kinder, mit denen du schon ein Freundschaftsquiz gespielt hast." }, 403);
       if (ich.freunde.length >= FR_MAX) return json({ error: "Du hast schon sehr viele Freunde." }, 400);
       if (ich.an.length >= FR_MAX_OFFEN) return json({ error: "Du hast schon viele offene Anfragen. Warte, bis sie angenommen werden." }, 400);
       ich.an = mit(ich.an, k.id); du.von = mit(du.von, p.id);

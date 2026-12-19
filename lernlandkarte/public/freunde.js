@@ -3,8 +3,8 @@
    Freunde bekommen Code oder Link (/#q=CODE), spielen dieselben Fragen, danach gibt es eine Bestenliste.
    Mitmachen kann jedes Kind mit eigenem Lernkarte-Profil; in der Admin-Ansicht (/?p=<id>) im Namen dieses Kindes.
    Freunde: Auf der Lernlandkarte einladen kann man nur Freunde. Freund wird man mit einer Anfrage, die das andere Kind
-   annimmt (Ansicht „Freunde“, auch über „Mein Profil“). Anfragen gehen nur an Kinder, mit denen man schon ein
-   Freundschaftsquiz gespielt hat (über Code oder Link). Es gibt keine Namenssuche, damit Fremde niemanden finden. */
+   annimmt (Ansicht „Freunde“, auch über „Mein Profil“). Finden: Kinder, mit denen man schon ein Freundschaftsquiz
+   gespielt hat, oder Suche nach dem ganzen, genauen Namen (keine Teil-Treffer, begrenzt am Server). */
 (function () {
   'use strict';
   if (!window.LERN_ZUGANG) return;
@@ -19,7 +19,7 @@
   var BASE = LERN_ZUGANG.admin ? '/api/lernen/profile/' + encodeURIComponent(PROFIL.id) : '/api/lernen/me';
   var API = BASE + '/freunde', EINL = 'lernkarte-einladung';
   var stufen = Object.keys(window.LERN_STUFEN || {}).map(Number).filter(function (n) { return LERN_STUFEN[n].bereit; });
-  var fs = { mode: 'liste', fr: null, frBusy: '', frWeg: '', liste: null, quiz: null, err: '', busy: false, hinweis: '', kinder: null, wahl: {}, filter: '', offen: [],
+  var fs = { mode: 'liste', fr: null, frBusy: '', frWeg: '', frSuche: '', frTreffer: null, liste: null, quiz: null, err: '', busy: false, hinweis: '', kinder: null, wahl: {}, filter: '', offen: [],
     bau: { stufe: PROFIL.stufe, fach: null, thema: '', n: 10, faecher: null } };
 
   function api(path, opts) {
@@ -267,31 +267,50 @@
       }).join('') + '</div>';
     }
     h += '<h3>Deine Freunde (' + r.freunde.length + ')</h3>';
-    if (!r.freunde.length) h += '<p class="muted frleer">Noch keine. Schick unten eine Anfrage an ein Kind, mit dem du schon gespielt hast.</p>';
+    if (!r.freunde.length) h += '<p class="muted frleer">Noch keine. Unten kannst du Kinder finden und ihnen eine Anfrage schicken.</p>';
     else h += '<div class="frlist">' + r.freunde.map(function (k) {
       var knopf = fs.frWeg === k.id ? frKnopf('entfernen', k.id, 'Wirklich entfernen', false) + '<button class="go ghost" type="button" data-fq="frWegNein">Nein</button>'
         : '<button class="go ghost" type="button" data-frweg="' + esc(k.id) + '" aria-label="' + esc(k.name) + ' als Freund entfernen">Entfernen</button>';
       return frZeile(k, knopf);
     }).join('') + '</div>';
     h += '<h3>Freunde finden</h3>';
-    h += '<p class="muted small">Hier stehen Kinder, mit denen du schon ein Freundschaftsquiz gespielt hast. Andere Kinder findest du nicht: Lade sie zuerst mit dem Code oder Link eines Freundschaftsquiz ein, zum Beispiel Kinder aus deiner Klasse.</p>';
+    h += '<p class="muted small">Tippe den ganzen Namen genau so ein, wie das Kind auf der Lernlandkarte heißt. Frag es am besten direkt.</p>';
+    h += '<div class="numrow fqcode frsuch"><label class="sr" for="frsuche">Ganzer Name</label><input id="frsuche" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Ganzer Name" value="' + esc(fs.frSuche) + '"><button class="go" type="button" data-fq="frSuchen"' + (fs.frBusy ? ' disabled' : '') + '>Suchen</button></div>';
+    if (fs.frTreffer) {
+      if (!fs.frTreffer.length) h += '<p class="muted small frleer">Kein Kind mit genau diesem Namen. Stimmt die Schreibweise?</p>';
+      else h += '<div class="frlist">' + fs.frTreffer.map(function (k) {
+        var st = k.status === 'freund' ? 'ist schon dein Freund' : k.status === 'gesendet' ? 'Anfrage geschickt' : k.status === 'anfrage' ? 'möchte mit dir befreundet sein' : '';
+        return frZeile(k, st ? '' : frKnopf('anfragen', k.id, 'Anfrage schicken', false, 'users'), st ? esc(stufeName(k.stufe)) + ' · ' + st : '');
+      }).join('') + '</div>';
+    }
     if (r.gesendet.length) h += '<div class="frlist">' + r.gesendet.map(function (k) {
       return frZeile(k, frKnopf('zurueckziehen', k.id, 'Zurückziehen', true), 'Anfrage geschickt, wartet auf Antwort');
     }).join('') + '</div>';
-    if (r.vorschlaege.length) h += '<div class="frlist">' + r.vorschlaege.map(function (k) {
+    if (r.vorschlaege.length) h += '<p class="muted small">Kinder, mit denen du schon ein Freundschaftsquiz gespielt hast:</p><div class="frlist">' + r.vorschlaege.map(function (k) {
       return frZeile(k, frKnopf('anfragen', k.id, 'Anfrage schicken', false, 'users'));
     }).join('') + '</div>';
-    else if (!r.gesendet.length) h += '<p class="muted frleer">Gerade niemand. Spiel ein Freundschaftsquiz mit anderen Kindern, dann erscheinen sie hier.</p>';
+    else if (!r.gesendet.length) h += '<p class="muted small frleer">Gerade niemand. Spiel ein Freundschaftsquiz mit anderen Kindern, dann erscheinen sie hier.</p>';
     h += '<div class="nextrow"><button class="go" type="button" data-fq="neu">' + ic('play') + 'Neues Freundschaftsquiz</button></div>';
     return h;
+  }
+  function frSuchen() {
+    var el = document.getElementById('frsuche'); fs.frSuche = el ? el.value : fs.frSuche;
+    if (fs.frBusy) return;
+    if (fs.frSuche.trim().length < 2) { fs.err = 'Bitte den ganzen Namen eingeben.'; redraw(); return; }
+    fs.frBusy = 'suchen'; fs.err = ''; fs.hinweis = ''; redraw();
+    api('', { pfad: BASE + '/freundesliste', method: 'POST', body: { aktion: 'suchen', name: fs.frSuche } }).then(function (r) {
+      fs.frBusy = ''; fs.frTreffer = r.treffer; redraw();
+    }, function (e) { fs.frBusy = ''; fehler(e); });
   }
   function frAktion(akt, id) {
     if (fs.frBusy) return;
     var k = null; ['freunde', 'anfragen', 'gesendet', 'vorschlaege'].forEach(function (l) { (fs.fr[l] || []).forEach(function (x) { if (x.id === id) k = x; }); });
+    (fs.frTreffer || []).forEach(function (x) { if (x.id === id) k = x; });
     fs.frBusy = akt + ':' + id; fs.err = ''; fs.hinweis = ''; redraw();
     api('', { pfad: BASE + '/freundesliste', method: 'POST', body: { aktion: akt, id: id } }).then(function (r) {
-      fs.frBusy = ''; fs.frWeg = ''; fs.fr = r; fs.kinder = null; badge();
+      fs.frBusy = ''; fs.frWeg = ''; fs.fr = r; fs.kinder = null; fs.frTreffer = null; badge();
       var name = k ? k.name : 'Das Kind';
+      if (akt === 'anfragen') fs.frSuche = '';
       var jetztFreund = r.freunde.some(function (x) { return x.id === id; });
       if (akt === 'annehmen' || (akt === 'anfragen' && jetztFreund)) { fs.hinweis = 'Ihr seid jetzt Freunde! Du kannst ' + name + ' ins Freundschaftsquiz einladen.'; sparkle(null, 40, true); }
       else if (akt === 'anfragen') fs.hinweis = 'Anfrage an ' + name + ' geschickt. Sobald sie angenommen wird, seid ihr Freunde.';
@@ -398,6 +417,7 @@
     else if (a === 'quiz') { fs.mode = 'quiz'; fs.err = ''; render(); }
     else if (a === 'freunde') zeigeFreunde();
     else if (a === 'frWegNein') { fs.frWeg = ''; redraw(); }
+    else if (a === 'frSuchen') frSuchen();
   });
   $('#panel').addEventListener('change', function (e) { if (e.target.id === 'fqthema') { fs.bau.thema = e.target.value; } });
   $('#panel').addEventListener('input', function (e) {
@@ -405,9 +425,9 @@
     fs.filter = e.target.value; var pos = e.target.selectionStart; redraw();
     var neu = document.getElementById('fqsuche'); if (neu) { neu.focus(); try { neu.setSelectionRange(pos, pos); } catch (x) {} }
   });
-  function zeigeFreunde() { fs.frWeg = ''; zeige('freunde'); ladeFreunde(); }
+  function zeigeFreunde() { fs.frWeg = ''; fs.frTreffer = null; zeige('freunde'); ladeFreunde(); }
   function ladeKinder() { api('', { pfad: BASE + '/kinder' }).then(function (l) { fs.kinder = l; redraw(); }, fehler); }
-  $('#panel').addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'fqcode') { e.preventDefault(); oeffne(e.target.value); } });
+  $('#panel').addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'fqcode') { e.preventDefault(); oeffne(e.target.value); } if (e.key === 'Enter' && e.target.id === 'frsuche') { e.preventDefault(); frSuchen(); } });
 
   window.FQ = {
     homeBox: homeBox,

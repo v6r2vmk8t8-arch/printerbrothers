@@ -148,9 +148,10 @@ speichert das Kind nur die eigene Karte. Fortschritt liegt auf dem Server (Netli
 
 **Freunde (wie bei Stumble Guys):** Auf der Karte kann ein Kind nur seine **Freunde** ins Freundschaftsquiz einladen.
 Freund wird man mit einer **Freundesanfrage**, die das andere Kind annimmt („Meine Freunde“ im Freundschaftsquiz,
-auf der Startseite und unter „Mein Profil“). Eine Anfrage darf man nur an Kinder schicken, mit denen man schon in einem
-Freundschaftsquiz war (Funktion `bekannteIds` in `lernen.mjs`). Es gibt **keine Namenssuche**: Den ersten Kontakt
-gibt es über Code oder Link eines Freundschaftsquiz (z. B. in der Schule weitergesagt). Gespeichert in `fr/<id>.json`
+auf der Startseite und unter „Mein Profil“). Andere Kinder findet man auf zwei Wegen (Wahl Matthias 19.12.: „Beides“):
+als Vorschlag, wenn man schon in einem Freundschaftsquiz zusammen war (Funktion `bekannteIds` in `lernen.mjs`), oder mit
+der **Namenssuche**: nur der ganze Name genau richtig (Groß/Klein egal), keine Teil-Treffer, höchstens 20 Suchen am Tag
+je Kind (`FR_SUCHEN_TAG`), höchstens 30 offene Anfragen. Gespeichert in `fr/<id>.json`
 (`freunde`, `an` = geschickte, `von` = erhaltene Anfragen), Schnittstelle `/api/lernen/me/freundesliste`.
 Beim Löschen eines Profils verschwindet es aus allen Freundeslisten. In der Admin-Ansicht sieht man weiterhin alle
 Kinder und kann im Namen des Kindes jedes Kind anfragen.
