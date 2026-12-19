@@ -162,7 +162,7 @@ details.fgroup .list{margin-top:8px}
 .fpick.mats button{padding-left:12px}
 .fpick-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
 .fpick-head small{opacity:.75}
-#fFils button[aria-pressed=false]{opacity:.5;text-decoration:line-through}
+#fFils button[aria-pressed=false],#mFils button[aria-pressed=false]{opacity:.5;text-decoration:line-through}
 .linkbtn{background:none;border:0;padding:0;color:var(--filament);font:inherit;text-decoration:underline;cursor:pointer}
 .fpick button .swatch{width:22px;height:22px}
 .fpick button[aria-pressed=true]{border-color:var(--filament-line);background:var(--filament-soft);color:var(--ink)}
@@ -390,7 +390,7 @@ details.fgroup .list{margin-top:8px}
   <div class="selbar" id="selBar" hidden>
     <span class="sel-count" id="selCount">0 ausgewählt</span>
     <button class="btn btn-ghost btn-sm" type="button" id="selAll">Alle</button>
-    <button class="btn btn-primary btn-sm" type="button" id="selMatBtn" disabled>Filamentarten …</button>
+    <button class="btn btn-primary btn-sm" type="button" id="selMatBtn" disabled>Weiter →</button>
     <button class="btn btn-ghost btn-sm" type="button" id="selDone">Fertig</button>
   </div>
 </div>
@@ -517,14 +517,18 @@ details.fgroup .list{margin-top:8px}
   </div>
 </form>
 
-<!-- ============ FILAMENTARTEN FÜR MEHRERE PRODUKTE ============ -->
+<!-- ============ FARBEN FÜR MEHRERE PRODUKTE ============ -->
 <form class="sheet" id="matSheet" aria-hidden="true" novalidate>
   <div class="sheet-head">
-    <h2 id="matSheetTitle">Filamentarten</h2>
+    <h2 id="matSheetTitle">Farben</h2>
     <button class="btn btn-ghost icon-btn" type="button" id="matSheetClose" aria-label="Schließen">✕</button>
   </div>
-  <p class="hint" style="margin:0 0 4px">Welche Filamentarten bzw. Lacke sind bei diesen Produkten wählbar? Gilt für alle ausgewählten Produkte.</p>
+  <p class="hint" style="margin:0 0 10px">In welchen Farben kann man die ausgewählten Produkte bestellen? Gilt für alle ausgewählten Produkte.</p>
+  <p class="hint" style="margin:0" id="mMatHint">Filamentart <small style="opacity:.75">– nichts angetippt = alle Arten</small></p>
   <div class="fpick mats" id="mMats" role="group" aria-label="Erlaubte Filamentarten"></div>
+  <p class="hint fpick-head" style="margin:6px 0 0">Farben <small>– angetippt = abwählen; neue Filamente sind automatisch dabei</small>
+    <span><button type="button" class="linkbtn" id="mFilAll">Alle</button> · <button type="button" class="linkbtn" id="mFilNone">Keine</button></span></p>
+  <div class="fpick" id="mFils" role="group" aria-label="Erlaubte Filamentfarben"></div>
   <p class="fpick-sum" id="mSum"></p>
   <p class="hint" id="matSheetNote" style="margin:-8px 0 14px" hidden></p>
   <p class="error" id="matSheetError" hidden></p>
@@ -695,28 +699,37 @@ details.fgroup .list{margin-top:8px}
     renderList();
   });
 
-  var bulkMats = [];
+  var bulkMats = [], bulkOff = [];
   function selectedProducts(){ return products.filter(function(p){ return selIds.indexOf(p.id) >= 0; }); }
+  function bulkMatOk(f){ return !bulkMats.length || bulkMats.indexOf(matOf(f)) >= 0; }
   function renderBulkMats(){
     var mats = allMats();
     bulkMats.forEach(function(m){ if(mats.indexOf(m) < 0) mats.push(m); });
-    $('mMats').innerHTML = mats.length ? mats.map(function(m){
+    $('mMatHint').hidden = $('mMats').hidden = mats.length < 2 && !bulkMats.length;
+    $('mMats').innerHTML = mats.map(function(m){
       return '<button type="button" data-mat="' + escH(m) + '" aria-pressed="' + (bulkMats.indexOf(m) >= 0) + '">' + escH(m) + '</button>';
+    }).join('');
+    $('mFils').innerHTML = filaments.length ? filaments.map(function(f){
+      if(!bulkMatOk(f)) return '';   // Art abgewählt → Farbe ausblenden
+      return '<button type="button" data-fil="' + escH(f.id) + '" aria-pressed="' + (bulkOff.indexOf(f.id) < 0) + '"' +
+        (f.available === false ? ' class="na" title="gerade nicht vorrätig"' : '') + '>' + swatchHTML(f) + escH(f.name) +
+        (mats.length > 1 ? ' <small style="opacity:.7">' + escH(matOf(f)) + '</small>' : '') + '</button>';
     }).join('') : '<span class="hint">Noch keine Filamente angelegt (Reiter „Filamente“).</span>';
-    var ok = filaments.filter(function(f){ return f.available !== false && (!bulkMats.length || bulkMats.indexOf(matOf(f)) >= 0); });
-    $('mSum').innerHTML = !bulkMats.length
-      ? 'Nichts angetippt → <b>alle Filamentarten</b> sind wählbar (wie bei einem neuen Produkt).'
-      : (ok.length ? 'Vorrätig in diesen Arten: <b>' + ok.length + (ok.length === 1 ? ' Filament' : ' Filamente') + '</b> – ' + ok.map(function(f){ return escH(f.name + ' · ' + matOf(f)); }).join(', ')
-                   : '<span style="color:var(--danger)">Achtung: Von diesen Arten ist gerade nichts vorrätig – im Shop gibt es dann keine Farbauswahl.</span>');
+    var ok = filaments.filter(function(f){ return f.available !== false && bulkMatOk(f) && bulkOff.indexOf(f.id) < 0; });
+    $('mSum').innerHTML = !bulkMats.length && !bulkOff.length
+      ? 'Alles ausgewählt → <b>alle vorrätigen Filamente</b> sind wählbar, neue kommen automatisch dazu (' + filaments.filter(function(f){ return f.available !== false; }).length + ').'
+      : (ok.length ? 'Im Shop wählbar: <b>' + ok.length + (ok.length === 1 ? ' Filament' : ' Filamente') + '</b> – ' + ok.map(function(f){ return escH(f.name + ' · ' + matOf(f)); }).join(', ')
+                   : '<span style="color:var(--danger)">Achtung: Keine der gewählten Farben ist gerade vorrätig – im Shop gibt es dann keine Farbauswahl.</span>');
   }
   function openMatSheet(){
     var sel = selectedProducts(); if(!sel.length) return;
-    // gleiche Einstellung bei allen → vorbelegen, sonst leer beginnen
-    var key = function(p){ return (p.materials || []).slice().sort().join('|'); };
+    // gleiche Einstellung bei allen → vorbelegen, sonst mit „alles erlaubt“ beginnen
+    var key = function(p){ return (p.materials || []).slice().sort().join('|') + '#' + (p.noFilaments || []).slice().sort().join('|'); };
     var same = sel.every(function(p){ return key(p) === key(sel[0]); });
     bulkMats = same ? (sel[0].materials || []).slice() : [];
-    $('matSheetTitle').textContent = 'Filamentarten für ' + sel.length + (sel.length === 1 ? ' Produkt' : ' Produkte');
-    $('matSheetNote').textContent = 'Die ausgewählten Produkte haben bisher unterschiedliche Filamentarten – nach dem Speichern gilt bei allen die neue Auswahl.';
+    bulkOff = same ? (sel[0].noFilaments || []).filter(function(id){ return filaments.some(function(f){ return f.id === id; }); }) : [];
+    $('matSheetTitle').textContent = 'Farben für ' + sel.length + (sel.length === 1 ? ' Produkt' : ' Produkte');
+    $('matSheetNote').textContent = 'Die ausgewählten Produkte haben bisher unterschiedliche Farben – nach dem Speichern gilt bei allen die neue Auswahl.';
     $('matSheetNote').hidden = same;
     $('matSheetError').hidden = true;
     renderBulkMats();
@@ -742,13 +755,29 @@ details.fgroup .list{margin-top:8px}
     if(i >= 0) bulkMats.splice(i, 1); else bulkMats.push(m);
     renderBulkMats();
   });
+  $('mFils').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-fil]'); if(!b) return;
+    var id = b.dataset.fil, i = bulkOff.indexOf(id);
+    if(i >= 0) bulkOff.splice(i, 1); else bulkOff.push(id);
+    renderBulkMats();
+  });
+  $('mFilAll').addEventListener('click', function(){
+    bulkOff = bulkOff.filter(function(id){ var f = filaments.find(function(x){ return x.id === id; }); return f && !bulkMatOk(f); });
+    renderBulkMats();
+  });
+  $('mFilNone').addEventListener('click', function(){
+    filaments.forEach(function(f){ if(bulkMatOk(f) && bulkOff.indexOf(f.id) < 0) bulkOff.push(f.id); });
+    renderBulkMats();
+  });
   $('matSheet').addEventListener('submit', function(e){
     e.preventDefault();
     if(busy) return;
-    var n = selIds.length, mats = bulkMats.slice();
-    var next = products.map(function(p){ return selIds.indexOf(p.id) >= 0 ? Object.assign({}, p, { materials: mats.slice() }) : p; });
+    var n = selIds.length, mats = bulkMats.slice(), off = bulkOff.slice();
+    var next = products.map(function(p){
+      return selIds.indexOf(p.id) >= 0 ? Object.assign({}, p, { materials: mats.slice(), noFilaments: off.slice(), filaments: [] }) : p;
+    });
     $('matSaveBtn').disabled = true;
-    save(next, 'Filamentarten für ' + n + (n === 1 ? ' Produkt' : ' Produkte') + ' gespeichert ✓')
+    save(next, 'Farben für ' + n + (n === 1 ? ' Produkt' : ' Produkte') + ' gespeichert ✓')
       .then(function(){ closeMatSheet(true); setSelecting(false); }, function(ex){
         $('matSheetError').textContent = ex.message; $('matSheetError').hidden = false;
       })
