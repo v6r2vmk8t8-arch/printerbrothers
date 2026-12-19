@@ -389,6 +389,11 @@ details.tb summary .n{font:600 .82rem var(--body);color:var(--muted);font-varian
 .frknopf .go{padding:8px 12px;min-height:40px;font-size:.88rem}
 .frleer{margin-top:6px}
 .frsuch input{width:auto;flex:1 1 0;min-width:0;text-transform:none!important;letter-spacing:normal!important;font-family:var(--body)!important;font-weight:500!important}
+.frav{position:relative;display:inline-flex;flex:none}
+.frav.on::after{content:"";position:absolute;right:0;bottom:0;width:12px;height:12px;border-radius:50%;background:#22C55E;box-shadow:0 0 0 2px var(--surface)}
+.fron{display:flex!important;align-items:center;gap:5px;color:#16A34A!important;font-weight:700}
+:root[data-theme=dark] .fron,:root:not([data-theme=light]) .fron{color:#4ADE80!important}
+.fron i{width:8px;height:8px;border-radius:50%;background:currentColor}
 .frok{word-break:normal!important;font-weight:600}
 .frzahl{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;margin-left:6px;border-radius:99px;font:800 .78rem var(--body);color:#fff;background:#E03170;vertical-align:middle}
 :root[data-look] .frrow .fqrg svg{fill:var(--accent)}

@@ -280,3 +280,4 @@ in main gemergt – **ein** Deploy statt vieler.
 - Finden (Wahl Matthias „Beides“): Vorschläge = Kinder aus gemeinsamen Freundschaftsquizzen, dazu Namenssuche nur mit ganzem, genauem Namen (20 Suchen/Tag). Kein Freundescode.
 - Freunde auch in der Einführung (Schritt 5), in „So funktioniert’s“ und auf der Vorstellseite erklärt.
 - Nach dem Deploy: Bestehende Kinder (z. B. Marlon und Nathanael) müssen sich einmal gegenseitig anfragen, sie stehen unter „Freunde finden“.
+- Online-Anzeige (Wunsch Matthias 19.12.): grüner Punkt bei Freunden, im Admin „Gerade online“ und „zuletzt aktiv“. Nur letzter Zeitpunkt gespeichert.

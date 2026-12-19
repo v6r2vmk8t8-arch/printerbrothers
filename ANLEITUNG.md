@@ -156,6 +156,11 @@ je Kind (`FR_SUCHEN_TAG`), höchstens 30 offene Anfragen. Gespeichert in `fr/<id
 Beim Löschen eines Profils verschwindet es aus allen Freundeslisten. In der Admin-Ansicht sieht man weiterhin alle
 Kinder und kann im Namen des Kindes jedes Kind anfragen.
 
+**Wer ist online:** Solange die Lernlandkarte sichtbar offen ist, meldet sich die App alle 2 Minuten
+(`POST /api/lernen/me/online`, nicht in der Admin-Ansicht). Gespeichert wird nur der letzte Zeitpunkt in `on/<id>.json`,
+kein Verlauf. Online heißt: in den letzten 3 Minuten gemeldet. Kinder sehen das nur bei ihren Freunden (grüner Punkt),
+der Admin sieht oben „Gerade online“ und bei jedem Kind „online“ oder „zuletzt aktiv“ (aktualisiert sich jede Minute).
+
 **Datenschutz und Impressum:** Seite `lernlandkarte/public/datenschutz/index.html` (https://lernlandkarte-at.netlify.app/datenschutz/),
 verlinkt in der Fußzeile der Vorstellseite, bei den Anfrage-Formularen und in der App unter „Für Eltern“.
 Wenn neue Daten gespeichert werden, die Tabelle dort mitändern.

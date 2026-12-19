@@ -216,8 +216,8 @@
     h += '<div class="fqkids">' + liste.map(function (k) {
       var status = mit.indexOf(k.id) >= 0 ? 'hat mitgespielt' : ein.indexOf(k.id) >= 0 ? 'eingeladen' : '';
       var on = !!fs.wahl[k.id];
-      return '<button type="button" class="fqkid' + (on ? ' on' : '') + '" data-fqkid="' + esc(k.id) + '" aria-pressed="' + on + '"' + (status ? ' disabled' : '') + '>' + av(k.avatar, 40) +
-        '<span><b>' + esc(k.name) + '</b><small>' + esc(status || stufeName(k.stufe)) + '</small>' + rangZeile(k.rang) + '</span>' + (on || status ? ic('check', 'fqhak') : '') + '</button>';
+      return '<button type="button" class="fqkid' + (on ? ' on' : '') + '" data-fqkid="' + esc(k.id) + '" aria-pressed="' + on + '"' + (status ? ' disabled' : '') + '><span class="frav' + (k.online ? ' on' : '') + '">' + av(k.avatar, 40) + '</span>' +
+        '<span><b>' + esc(k.name) + '</b>' + onl(k) + '<small>' + esc(status || stufeName(k.stufe)) + '</small>' + rangZeile(k.rang) + '</span>' + (on || status ? ic('check', 'fqhak') : '') + '</button>';
     }).join('') + '</div>';
     if (!liste.length) h += '<p class="muted">Kein Kind mit diesem Namen.</p>';
     var n = Object.keys(fs.wahl).filter(function (id) { return fs.wahl[id]; }).length;
@@ -247,8 +247,9 @@
       if (dann) dann(); else if (state.view === 'home' || fs.mode === 'freunde' || fs.mode === 'liste') drawPanel(false);
     }, function (e) { fs.frLaedt = false; if (fs.mode === 'freunde') fehler(e); });
   }
+  function onl(k) { return k.online ? '<small class="fron"><i></i>online</small>' : ''; }
   function frZeile(k, knoepfe, zusatz, neu) {
-    return '<div class="frrow' + (neu ? ' neu' : '') + '"><span class="frwer">' + av(k.avatar, 40) + '<span><b>' + esc(k.name) + '</b><small>' + esc(zusatz || stufeName(k.stufe)) + '</small>' + (k.rang ? rangZeile(k.rang) : '') + '</span></span>' +
+    return '<div class="frrow' + (neu ? ' neu' : '') + '"><span class="frwer"><span class="frav' + (k.online ? ' on' : '') + '">' + av(k.avatar, 40) + '</span><span><b>' + esc(k.name) + '</b>' + onl(k) + '<small>' + esc(zusatz || stufeName(k.stufe)) + '</small>' + (k.rang ? rangZeile(k.rang) : '') + '</span></span>' +
       (knoepfe ? '<span class="frknopf">' + knoepfe + '</span>' : '') + '</div>';
   }
   function frKnopf(akt, id, text, ghost, icon) {
@@ -268,7 +269,8 @@
     }
     h += '<h3>Deine Freunde (' + r.freunde.length + ')</h3>';
     if (!r.freunde.length) h += '<p class="muted frleer">Noch keine. Unten kannst du Kinder finden und ihnen eine Anfrage schicken.</p>';
-    else h += '<div class="frlist">' + r.freunde.map(function (k) {
+    else h += (r.freunde.some(function (k) { return k.online; }) ? '' : '<p class="muted small frleer">Gerade ist keiner deiner Freunde online.</p>') +
+      '<div class="frlist">' + r.freunde.slice().sort(function (a, b) { return (b.online ? 1 : 0) - (a.online ? 1 : 0); }).map(function (k) {
       var knopf = fs.frWeg === k.id ? frKnopf('entfernen', k.id, 'Wirklich entfernen', false) + '<button class="go ghost" type="button" data-fq="frWegNein">Nein</button>'
         : '<button class="go ghost" type="button" data-frweg="' + esc(k.id) + '" aria-label="' + esc(k.name) + ' als Freund entfernen">Entfernen</button>';
       return frZeile(k, knopf);
@@ -451,4 +453,22 @@
   // Einladungen anderer Kinder für die Startseite holen
   ladeEinladungen();
   ladeFreunde();
+
+  /* Online: alle 2 Minuten melden, solange die Seite sichtbar ist (nicht in der Admin-Ansicht).
+     Die Antwort sagt, welche Freunde gerade online sind. */
+  if (!LERN_ZUGANG.admin) {
+    var letzte = 0;
+    var melden = function () {
+      if (document.visibilityState !== 'visible' || Date.now() - letzte < 60e3) return;
+      letzte = Date.now();
+      api('', { pfad: BASE + '/online', method: 'POST' }).then(function (r) {
+        var ids = r.freundeOnline || [], neu = false;
+        [fs.fr && fs.fr.freunde, fs.kinder].forEach(function (l) { (l || []).forEach(function (k) { var o = ids.indexOf(k.id) >= 0; if (k.online !== o) { k.online = o; neu = true; } }); });
+        if (neu && state.view === 'freund' && (fs.mode === 'freunde' || fs.mode === 'waehlen')) redraw();
+      }, function () {});
+    };
+    melden();
+    setInterval(melden, 120e3);
+    document.addEventListener('visibilitychange', melden);
+  }
 })();

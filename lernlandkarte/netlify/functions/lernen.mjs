@@ -18,6 +18,8 @@
 //   GET  /api/lernen/me/freundesliste           → { freunde:[…], anfragen:[…] (an mich), gesendet:[…], vorschlaege:[…] }
 //                                                vorschlaege = Kinder, mit denen man schon ein Freundschaftsquiz gespielt hat.
 //   POST /api/lernen/me/freundesliste           ← { aktion: "anfragen"|"annehmen"|"ablehnen"|"zurueckziehen"|"entfernen", id }
+//   POST /api/lernen/me/online                  → { freundeOnline:[id] }  App meldet sich alle 2 Minuten, solange sie offen ist.
+//                                                Gespeichert wird nur „zuletzt aktiv“ (on/<id>.json), kein Verlauf.
 //   POST /api/lernen/me/freundesliste           ← { aktion: "suchen", name } → { treffer:[…] }  nur genauer ganzer Name, höchstens 20 Suchen am Tag
 //
 // Admin (/admin/, Header "x-admin-password" = Netlify-Variable LERN_ADMIN_PASSWORT, mind. 8 Zeichen):
@@ -194,11 +196,18 @@ async function andereKinder(list, p, nurIds) {
   const andere = list.filter((x) => x.aktiv && x.id !== p.id && (!nurIds || nurIds.has(x.id))).sort((a, b) => a.name.localeCompare(b.name, "de"));
   return mitRang(andere);
 }
+/* Online: die App meldet sich alle 2 Minuten (nur solange sie sichtbar offen ist). Wer sich in den letzten 3 Minuten
+   gemeldet hat, gilt als online. Gespeichert wird nur der letzte Zeitpunkt, kein Verlauf. */
+const ONLINE_MS = 3 * 60e3;
+const onKey = (id) => "on/" + id + ".json";
+const zuletzt = (id) => store().get(onKey(id), { type: "json" }).then((r) => r?.t || null, () => null);
+const istOnline = (t) => !!t && Date.now() - Date.parse(t) < ONLINE_MS;
 // Rang: wie ihn die App zuletzt geschickt hat; sonst aus dem gespeicherten Fortschritt geschätzt; ohne Fortschritt „Funke“
 async function mitRang(kinder) {
   const raenge = await Promise.all(kinder.map((x) => store().get("p/" + x.id + ".json", { type: "json" })
     .then((r) => r ? (r.rang || rangAusDaten(r.data, x.stufe)) : "funke", () => null)));
-  return kinder.map((x, i) => ({ ...pub(x), rang: raenge[i] }));
+  const on = await Promise.all(kinder.map((x) => zuletzt(x.id)));
+  return kinder.map((x, i) => ({ ...pub(x), rang: raenge[i], online: istOnline(on[i]) }));
 }
 
 /* ---------- Freunde ----------
@@ -322,6 +331,12 @@ async function kid(req, rest) {
     return freunde(req, p, rest.slice(8), fr ? list.filter((x) => fr.has(x.id)) : list);
   }
   if (rest === "/freundesliste") return freundesliste(req, p, list, false);
+  if (rest === "/online" && req.method === "POST") {
+    await store().setJSON(onKey(p.id), { t: new Date().toISOString() });
+    const fr = [...(await freundIds(p))];
+    const on = await Promise.all(fr.map(zuletzt));
+    return json({ freundeOnline: fr.filter((id, i) => istOnline(on[i])) });
+  }
   if (rest === "/kinder" && req.method === "GET") return json(await andereKinder(list, p, await freundIds(p)));
   return json({ error: "Unbekannt." }, 404);
 }
@@ -473,7 +488,10 @@ async function admin(req, path) {
 
   if (path === "profile") {
     if (req.method === "GET") {
-      const out = await Promise.all(list.map(async (p) => ({ ...pub(p), aktiv: p.aktiv, createdAt: p.createdAt, link: linkFor(req, p), ...(await summary(p.id)) })));
+      const out = await Promise.all(list.map(async (p) => {
+        const t = await zuletzt(p.id);
+        return { ...pub(p), aktiv: p.aktiv, createdAt: p.createdAt, link: linkFor(req, p), ...(await summary(p.id)), online: istOnline(t), zuletztOnline: t };
+      }));
       return json(out);
     }
     if (req.method === "POST") {
@@ -516,6 +534,7 @@ async function admin(req, path) {
     await saveProfile(list.filter((x) => x !== p));
     await store().delete("p/" + p.id + ".json");
     await frAufraeumen(p.id);
+    await store().delete(onKey(p.id));
     for (const n of STUFEN) await store().delete("p/" + p.id + ".s" + n + ".json");
     return json({ ok: true });
   }
