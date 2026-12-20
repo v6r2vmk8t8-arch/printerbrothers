@@ -117,24 +117,36 @@
 
   function listeHtml() {
     var h = kopf('Freundschaftsquiz');
+    var code = '<h3>Code von einem anderen Kind?</h3><div class="numrow fqcode"><label class="sr" for="fqcode">Einladungscode</label><input id="fqcode" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7M2QX"><button class="go" type="button" data-fq="code">Mitspielen</button></div>' + fehlerHtml();
     h += '<p>Wähle Schulstufe und Fach, dann lädst du deine Freunde direkt hier auf der Lernlandkarte ein – oder andere Kinder mit einem Code oder Link. Alle beantworten dieselben Fragen. Wer die meisten richtig hat, gewinnt – bei Gleichstand zählt die Zeit.</p>';
     h += '<div class="nextrow"><button class="go" type="button" data-fq="neu">' + ic('play') + 'Neues Freundschaftsquiz</button><button class="go ghost" type="button" data-fq="freunde">' + ic('users') + 'Meine Freunde' + frZahl() + '</button></div>';
-    h += '<h3>Einladungscode eingeben</h3><div class="numrow fqcode"><label class="sr" for="fqcode">Einladungscode</label><input id="fqcode" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7M2QX"><button class="go" type="button" data-fq="code">Mitspielen</button></div>';
-    h += fehlerHtml();
-    h += '<h3>Deine Freundschaftsquizze</h3>';
-    if (!fs.liste) h += '<p class="muted">Wird geladen …</p>';
-    else if (!fs.liste.length) h += '<p class="muted">Noch keine. Erstelle eines oder gib einen Code ein.</p>';
-    else {
-      h += '<div class="tbs">';
-      fs.liste.forEach(function (q) {
-        h += '<button class="res fqres" type="button" data-fqopen="' + q.code + '"><span class="fqrow">' + av(q.von.avatar, 34) + '<span><b>' + esc(q.titel) + '</b><small>' + esc(stufeName(q.stufe)) + ' · ' + q.n + ' Fragen · von ' + esc(q.von.name) + ' · Code ' + q.code + '</small><small>' +
-          (q.gespielt ? 'Du bist auf Platz ' + q.platz + ' von ' + q.mitspieler : '<b class="fqneu">' + (q.eingeladenVon ? 'Einladung von ' + esc(q.eingeladenVon) : 'Noch nicht gespielt') + '</b>' + (q.mitspieler ? ' · ' + q.mitspieler + ' haben schon mitgemacht' : '')) + '</small></span></span></button>';
-      });
-      h += '</div>';
+    // Zwei Reiter (Wunsch Matthias 20.12.): „Einladungen“ (neue Einladungen, Code, eigene noch offene Quizze)
+    // und „Schon gespielt“ (alle Quizze, bei denen man schon mitgespielt hat)
+    if (!fs.liste) return h + code + '<p class="muted">Wird geladen …</p>';
+    var mein = function (q) { return q.von && q.von.id === PROFIL.id; };
+    var ein = fs.liste.filter(function (q) { return !mein(q) && !q.gespielt; });
+    var eigen = fs.liste.filter(function (q) { return mein(q) && !q.gespielt; });
+    var fertig = fs.liste.filter(function (q) { return q.gespielt; });
+    var tab = fs.tab === 'gespielt' ? 'gespielt' : 'offen';
+    h += '<div class="fqtabs" role="tablist">' +
+      '<button type="button" role="tab" class="fqtab' + (tab === 'offen' ? ' on' : '') + '" aria-selected="' + (tab === 'offen') + '" data-fqtab="offen">Einladungen' + (ein.length ? ' <span class="frzahl">' + ein.length + '</span>' : '') + '</button>' +
+      '<button type="button" role="tab" class="fqtab' + (tab === 'gespielt' ? ' on' : '') + '" aria-selected="' + (tab === 'gespielt') + '" data-fqtab="gespielt">Schon gespielt <span class="fqtabn">' + fertig.length + '</span></button></div>';
+    if (tab === 'gespielt') {
+      h += fertig.length ? fqKarten(fertig) : '<p class="muted small">Noch keine. Hier stehen alle Freundschaftsquizze, bei denen du schon mitgespielt hast, mit deinem Platz.</p>';
+      return h;
     }
+    h += ein.length ? fqKarten(ein) : '<p class="muted small">Gerade keine neuen Einladungen. Wenn dich jemand herausfordert, steht es hier.</p>';
+    h += code;
+    if (eigen.length) h += '<h3>Von dir erstellt, noch nicht gespielt</h3>' + fqKarten(eigen);
     return h;
   }
 
+  function fqKarten(l) {
+    return '<div class="tbs">' + l.map(function (q) {
+      return '<button class="res fqres" type="button" data-fqopen="' + q.code + '"><span class="fqrow">' + av(q.von.avatar, 34) + '<span><b>' + esc(q.titel) + '</b><small>' + esc(stufeName(q.stufe)) + ' · ' + q.n + ' Fragen · von ' + esc(q.von.id === PROFIL.id ? 'dir' : q.von.name) + ' · Code ' + q.code + '</small><small>' +
+        (q.gespielt ? 'Du bist auf Platz ' + q.platz + ' von ' + q.mitspieler : '<b class="fqneu">' + (q.eingeladenVon ? 'Einladung von ' + esc(q.eingeladenVon) : 'Noch nicht gespielt') + '</b>' + (q.mitspieler ? ' · ' + q.mitspieler + ' haben schon mitgemacht' : '')) + '</small></span></span></button>';
+    }).join('') + '</div>';
+  }
   function neuHtml() {
     var b = fs.bau;
     var h = kopf('Neues Freundschaftsquiz', 'liste');
@@ -399,6 +411,7 @@
     if ((el = t.closest('[data-fqstufe]'))) { fs.bau.stufe = Number(el.dataset.fqstufe); fs.bau.thema = ''; ladeFaecher(); return; }
     if ((el = t.closest('[data-fqfach]'))) { fs.bau.fach = el.dataset.fqfach; fs.bau.thema = ''; redraw(); return; }
     if ((el = t.closest('[data-fqkid]'))) { fs.wahl[el.dataset.fqkid] = !fs.wahl[el.dataset.fqkid]; redraw(); return; }
+    if ((el = t.closest('[data-fqtab]'))) { fs.tab = el.dataset.fqtab; redraw(); var tb = document.querySelector('[data-fqtab=' + fs.tab + ']'); if (tb) tb.focus(); return; }
     if ((el = t.closest('[data-fqn]'))) { fs.bau.n = Number(el.dataset.fqn); redraw(); return; }
     if ((el = t.closest('[data-fraktion]'))) { frAktion(el.dataset.fraktion, el.dataset.frid); return; }
     if ((el = t.closest('[data-frweg]'))) { fs.frWeg = el.dataset.frweg; redraw(); var w = document.querySelector('[data-fraktion=entfernen]'); if (w) w.focus(); return; }

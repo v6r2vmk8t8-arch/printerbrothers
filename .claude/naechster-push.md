@@ -281,3 +281,6 @@ in main gemergt – **ein** Deploy statt vieler.
 - Freunde auch in der Einführung (Schritt 5), in „So funktioniert’s“ und auf der Vorstellseite erklärt.
 - Nach dem Deploy: Bestehende Kinder (z. B. Marlon und Nathanael) müssen sich einmal gegenseitig anfragen, sie stehen unter „Freunde finden“.
 - Online-Anzeige (Wunsch Matthias 19.12.): grüner Punkt bei Freunden, im Admin „Gerade online“ und „zuletzt aktiv“. Nur letzter Zeitpunkt gespeichert.
+
+## Vorgemerkt 19.12.2026 abends (Branch `claude/project-thread-761kgr`, neu von main nach PR #34)
+- Freundschaftsquiz-Liste mit zwei Reitern (Wunsch Matthias 20.12.): „Einladungen“ (neue Einladungen, Code, eigene noch offene Quizze) und „Schon gespielt“.

@@ -394,6 +394,15 @@ details.tb summary .n{font:600 .82rem var(--body);color:var(--muted);font-varian
 .fron{display:flex!important;align-items:center;gap:5px;color:#16A34A!important;font-weight:700}
 :root[data-theme=dark] .fron,:root:not([data-theme=light]) .fron{color:#4ADE80!important}
 .fron i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.fqtabs{display:flex;gap:4px;margin:20px 0 12px;padding:4px;border-radius:14px;background:rgb(var(--deep) / .4);border:1px solid var(--line)}
+.fqtab{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;font:700 .95rem var(--body);color:var(--muted);background:none;border:0;border-radius:10px;cursor:pointer;padding:6px 10px}
+.fqtab.on{background:linear-gradient(120deg,var(--fq),var(--fq-2));color:var(--fq-ink)}
+.fqtab:focus-visible{outline:3px solid var(--fq);outline-offset:2px}
+.fqtabn{font-weight:600;opacity:.8}
+.fqtab{white-space:nowrap}@media (max-width:360px){.fqtab{font-size:.84rem;padding:6px 4px;gap:4px}}
+.fqtab .frzahl{margin-left:0}
+:root[data-look] .fqtab.on{background:var(--fq);color:var(--fq-ink)}
+:root[data-look="orbit"] .fqtabs,:root[data-look="orbit"] .fqtab{border-radius:2px}
 .frok{word-break:normal!important;font-weight:600}
 .frzahl{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;margin-left:6px;border-radius:99px;font:800 .78rem var(--body);color:#fff;background:#E03170;vertical-align:middle}
 :root[data-look] .frrow .fqrg svg{fill:var(--accent)}
