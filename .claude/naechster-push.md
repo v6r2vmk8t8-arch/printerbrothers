@@ -283,4 +283,4 @@ in main gemergt – **ein** Deploy statt vieler.
 - Online-Anzeige (Wunsch Matthias 19.12.): grüner Punkt bei Freunden, im Admin „Gerade online“ und „zuletzt aktiv“. Nur letzter Zeitpunkt gespeichert.
 
 ## Vorgemerkt 19.12.2026 abends (Branch `claude/project-thread-761kgr`, neu von main nach PR #34)
-- Freundschaftsquiz-Liste getrennt (Wunsch Matthias): „Neue Einladungen“ (mit Zahl) oben, dann Code eingeben, „Von dir erstellt“, „Schon gespielt“.
+- Freundschaftsquiz-Liste mit zwei Reitern (Wunsch Matthias 20.12.): „Einladungen“ (neue Einladungen, Code, eigene noch offene Quizze) und „Schon gespielt“.
