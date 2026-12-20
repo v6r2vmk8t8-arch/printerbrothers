@@ -36,21 +36,23 @@ FLOOR = 1.6               # Bodenstärke außen
 FLOOR_UP = 1.4            # Rinnenboden höher (Platz für die Wippen-Mulde)
 WIPPE_Y = (2.0, 14.0)     # Mulde am Spitzenende, Kante bei y=14 ist der Drehpunkt
 WALL = 1.8                # Wand allgemein
-WALL_OPEN = 3.5           # Wand an der Öffnungskante (mit Rastlippe)
+WALL_OPEN = 4.5           # Wand an der Öffnungskante (mit Rastlippe)
+SPINE = 2.6               # Rückenwand am Scharnier (Knöchel dürfen nicht in die letzte Rinne ragen)
 END = 2.0                 # Stirnwände
 L_IN = 86.0               # Innenlänge (84 mm + 2 mm Luft)
 R_CORNER = 6.0
 CH = 0.6                  # Fase auf dem Bett
-LIP_H = 2.5               # Rastlippe über der Trennfläche
-LIP_T = 1.2
-SNAP_H = 0.6
+LIP_H = 3.0               # Rastlippe über der Trennfläche
+LIP_T = 2.0               # steif: die Deckelwand federt, nicht die Lippe
+SNAP_H = 0.7              # Rasthaken (radial), Überdeckung mit der Deckelwand = SNAP_H - CL
+SNAP_Y = (12.0, 78.0)     # Länge des Rasthakens
 CL = 0.25
 
 # Scharnier (Achse parallel Y)
 RK = 4.0
 PIN_R = 1.75
 PIN_CL = 0.45
-G = 1.2                   # halber Abstand der Hälften im Druck
+G = 2.6                   # halber Abstand der Hälften im Druck = Achse außerhalb der Rückenwand
 AX_GAP = 0.5
 CUT_CL = 0.5
 KN_A = [(6.0, 24.0), (36.0, 54.0), (66.0, 84.0)]          # Knöchel unten (mit Stift)
@@ -72,7 +74,7 @@ FONT = ROOT / "3d-druck/src/fonts/lobster-latin.ttf"
 
 # ---------------------------------------------------------------- abgeleitet
 H = FLOOR + FLOOR_UP + CH_D            # Höhe einer Hälfte
-W = WALL_OPEN + N * CH_W + (N - 1) * WEB + WALL
+W = WALL_OPEN + N * CH_W + (N - 1) * WEB + SPINE
 L = L_IN + 2 * END
 XA = W + G                             # Achse bei (XA, H)
 CH_X = [WALL_OPEN + i * (CH_W + WEB) for i in range(N)]
@@ -148,24 +150,27 @@ def hinge_profile(own_wall_x, sign):
     circ = CrossSection.circle(RK).translate((XA, H))
     wedge = CrossSection.batch_hull([circ, poly([(own_wall_x, H), (own_wall_x, H - 2 * RK - 3),
                                                  (own_wall_x - sign * 0.1, H - 2 * RK - 3)])])
-    clip = CrossSection.square((40, 60)).translate((XA + sign * (G - 0.6) - (40 if sign > 0 else 0), H - 40))
+    clip = CrossSection.square((40, 40)).translate((XA + sign * (G - 0.6) - (40 if sign > 0 else 0), H - 40))  # z <= H
     return (wedge ^ clip) + circ
 
 
 # ---------------------------------------------------------------- Hälfte A (unten, mit Feuerzeugschiene)
 A = half_shell()
-# Rastlippe innen an der Öffnungskante + Rastnase außen an der Lippe
+# Rastlippe innen an der Öffnungskante + Rasthaken außen an der Lippe
 lip_x0 = WALL + CL
 A = A + box(lip_x0, END + 4, H - EPS, lip_x0 + LIP_T, L - END - 4, H + LIP_H)
-# Lippe auf Kreisbogen um die Achse begrenzen (Deckelwand schwenkt frei), Nase bleibt (federnd)
+# Lippe auf Kreisbogen um die Achse begrenzen (Deckelwand schwenkt frei), Haken bleibt (federnd)
 R_ARC = XA - WALL - 0.3
 arc_keep = xz_y(CrossSection.circle(R_ARC, 512).translate((XA, H)), -1, L + 1)
 lip_zone = box(-1, -1, H + 0.01, WALL_OPEN + 0.5, L + 1, H + LIP_H + 1)
 A = A - (lip_zone - arc_keep)
-A = A + xz_y(poly([(lip_x0 + 0.3, H + 0.6), (lip_x0 - SNAP_H, H + 1.3), (lip_x0 + 0.3, H + 2.0)]), 25.0, 65.0)
-
+# Haken asymmetrisch: oben flache Auflaufschräge (zum Zuklappen), unten steile Haltekante
+# (hält beim Schütteln; ~33° zur Waagrechten, druckt noch ohne Stütze)
+hook = poly([(lip_x0 + 0.3, H + 0.45), (lip_x0 - SNAP_H, H + 1.1), (lip_x0 - SNAP_H, H + 1.3),
+             (lip_x0 + 0.3, H + 2.9)])
+A = A + xz_y(hook, *SNAP_Y)
 # Knöchel A + Stift
-kA = hinge_profile(W - WALL, +1)
+kA = hinge_profile(W - SPINE + 0.4, +1)
 for y0, y1 in KN_A:
     A = A + xz_y(kA, y0, y1)
 for y0, y1 in KN_B:
@@ -221,9 +226,10 @@ B = mirror_x(half_shell(), XA)
 # Falz für die Rastlippe (innen) + Rastnut
 bx = 2 * XA                            # Spiegel: x -> 2XA - x
 B = B - box(bx - (WALL_OPEN + 0.3), END + 3.5, H - LIP_H - 0.4, bx - (WALL), L - END - 3.5, H + 1)
-B = B - xz_y(poly([(bx - WALL - 0.05, H - 0.5), (bx - WALL + SNAP_H + 0.25, H - 1.3),
-                   (bx - WALL - 0.05, H - 2.1)]), 23.0, 67.0)
-kB = hinge_profile(XA + G + WALL, -1)
+# Rastnut = Haken + 0,15 mm Luft, auf den Deckel (Druckstellung) übertragen: x -> 2XA - x, z -> 2H - z
+groove = hook.offset(0.15, JoinType.Miter).mirror((1, 0)).mirror((0, 1)).translate((bx, 2 * H))
+B = B - xz_y(groove, SNAP_Y[0] - 1.0, SNAP_Y[1] + 1.0)
+kB = hinge_profile(XA + G + SPINE - 0.4, -1)
 for y0, y1 in KN_B:
     B = B + xz_y(kB, y0, y1)
 for y0, y1 in KN_A:
