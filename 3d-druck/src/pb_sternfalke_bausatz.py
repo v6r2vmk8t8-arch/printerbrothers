@@ -34,6 +34,7 @@ ZW = 20.0                       # Flügel-Mittelebene
 WT = 3.0                        # Flügelstärke
 WB, WTOP = ZW - WT / 2, ZW + WT / 2
 CL = 0.15                       # Spiel Steckverbindungen
+POCKET_XY, POCKET_Z = 0.2, 0.4  # Flügeltasche in Kapsel-/Gondel-Unterteil: Spiel seitlich / nach unten
 BELLY = (20.0, 140.0, 1.6)      # Bodenplatte x0, x1, Stärke
 Z_BELLY = 14.0 - BELLY[2]       # Unterkante Bodenplatte
 NAC_Y, NAC_R, NAC_X = 36.0, 11.0, (72.0, 128.0)      # Triebwerksgondel
@@ -266,7 +267,9 @@ def pod_body():
 
 def split_shell(bodym, reg_y):
     """Ober-/Unterteil: Trennung an der Flügel-Oberseite; das Unterteil hat die Tasche für den Flügel (+Spiel)."""
-    pocket = Manifold.extrude(wing_plan(CL), WT + 2 * CL).translate((0, 0, WB - CL)) ^ box(0, 200, reg_y[0], reg_y[1], -10, 60)
+    # Tasche 0.4 mm tiefer als der Flügel (gedruckte Flügel fallen eher dicker aus, Taschenboden eher flacher):
+    # so liegt das Oberteil sicher direkt auf dem Unterteil auf – kein Spalt. Boden zeigt beim Druck nach oben -> keine Stützen.
+    pocket = Manifold.extrude(wing_plan(POCKET_XY), WT + POCKET_Z + 1).translate((0, 0, WB - POCKET_Z)) ^ box(0, 200, reg_y[0], reg_y[1], -10, 60)
     top = bodym ^ box(0, 200, -100, 100, WTOP, 80)
     bot = (bodym ^ box(0, 200, -100, 100, -10, WTOP)) - pocket
     return top, bot
@@ -470,18 +473,19 @@ def kit(kind):
         cr = canard_right()
         parts = [("A1", P["A1 Rumpf links"].transform(T_LEFT)), ("A2", P["A2 Rumpf rechts"].transform(T_RIGHT)),
                  ("A3", belly()), ("A4", nose().rotate((0, 90, 0))), ("A5", fin().rotate(FLAT_XZ)),
-                 ("A6", tail_plate()), ("A7", cr), ("A7", cr)]
+                 ("A6", tail_plate()), ("A7", cr), ("A7", mirror_y(cr))]
         parts += [("A8", K.dowel(6.0).rotate((90, 0, 0))) for _ in range(len(DOWELS) + 1)]
     elif kind == "B":
         wr = wing_right()
         pt, pb = pod_halves()
         parts = [("B1", mirror_y(wr)), ("B2", wr)]
-        parts += [("B3", pt), ("B3", pt), ("B4", pb), ("B4", pb),
+        # linke Seite gespiegelt (nicht kopiert): die Flügeltasche folgt der Pfeilung
+        parts += [("B3", pt), ("B3", mirror_y(pt)), ("B4", pb), ("B4", mirror_y(pb)),
                   ("B5", flipz(missile_pod())), ("B5", flipz(missile_pod())),
                   ("B6", laser().rotate((90, 0, 0))), ("B6", laser().rotate((90, 0, 0))), ("B7", armor()), ("B7", armor())]
     elif kind == "C":
         nt, nb = nacelle_halves()
-        parts = [("C1", nt), ("C1", nt), ("C2", nb), ("C2", nb)]          # Unterteil steht auf dem Kiel
+        parts = [("C1", nt), ("C1", mirror_y(nt)), ("C2", nb), ("C2", mirror_y(nb))]   # Unterteil steht auf dem Kiel; links gespiegelt
         for nr, m in (("C3", intake_ring().rotate((0, 90, 0))), ("C4", fan()), ("C5", nozzle().rotate((180, 0, 0))), ("C6", nozzle_cone()),
                       ("C7", collar()), ("C8", nac_fin().rotate(FLAT_XZ))):
             parts += [(nr, m), (nr, m)]
