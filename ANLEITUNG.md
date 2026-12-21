@@ -154,8 +154,16 @@ speichert das Kind nur die eigene Karte. Fortschritt liegt auf dem Server (Netli
 verlinkt in der Fußzeile der Vorstellseite, bei den Anfrage-Formularen und in der App unter „Für Eltern“.
 Wenn neue Daten gespeichert werden, die Tabelle dort mitändern.
 
-**Eltern-Konten (in Vorbereitung, Konzept vom 18.12.2026):** Eltern sollen sich selbst mit ihrer E-Mail anmelden
-(Anmelde-Link per Mail, kein Passwort) und ihre Kinder anlegen. Absender ist das Postfach
+**Eltern-Konten (Familien-Konto):** Eltern melden sich auf https://lernlandkarte-at.netlify.app/eltern/ selbst mit ihrer E-Mail an
+(Anmelde-Link per Mail, 30 Minuten gültig, kein Passwort) und legen bis zu 5 Kinder an. Für jedes Kind gibt es wie gewohnt Link und QR-Code.
+Im Eltern-Bereich: Kind anlegen/bearbeiten/löschen, Link sperren oder neu machen, „Meine Daten herunterladen“, Abmelden, „Konto löschen“
+(löscht Konto, Kinder und Fortschritt). Gegen Spam: höchstens 3 Mails pro Adresse und Stunde, 200 pro Stunde insgesamt; das Konto entsteht erst
+beim Klick auf den Link. Dateien: `lernlandkarte/public/eltern/index.html`, Server-Teil „Eltern“ in `lernen.mjs`.
+- **Im Admin:** Kinder aus Familien-Konten haben das Schild „Familien-Konto“. Unten steht die Liste „Familien-Konten“ (Sperren, Löschen).
+  Sperren heißt: Eltern können sich nicht anmelden und die Links ihrer Kinder sind gesperrt.
+- **Bestehende Kinder ins Familien-Konto holen:** Im Admin beim Kind „Verbindungs-Code“ → Text an die Eltern schicken (Code gilt 7 Tage).
+  Die Eltern geben ihn unter „Euer Kind hat schon eine Lernlandkarte?“ ein; Link und Fortschritt bleiben gleich.
+- Die Vorstellseite und die Startseite ohne Link zeigen statt des Anfrage-Formulars den Weg zur Eltern-Seite. Absender ist das Postfach
 `lernlandkarte@beimir.at` (bei world4you). Die Server-Funktion verschickt die Anmelde-Mails direkt über dieses Postfach (SMTP),
 ein eigener Mail-Dienst ist für den Anfang nicht nötig. Einmalig in Netlify (Seite lernlandkarte-at) unter
 *Environment variables* eintragen, danach neu deployen:

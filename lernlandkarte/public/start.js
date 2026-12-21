@@ -51,12 +51,11 @@
     document.getElementById('gateP').textContent = text;
     if (mitAnfrage) anfrageZeigen();
   }
-  /* „Noch keine Lernlandkarte?“ – Formular siehe anfrage.js */
+  /* „Noch keine Lernlandkarte?“ – Hinweis auf die Eltern-Seite /eltern/ */
   function anfrageZeigen() {
     var f = document.getElementById('anfrage');
     if (!f || !f.hidden) return;
     f.hidden = false;
-    if (window.LK_ANFRAGE) LK_ANFRAGE(f);
   }
   function loadScripts(list, done) {
     var i = 0;
