@@ -222,10 +222,13 @@ window.LERN = Object.assign(window.LERN || {}, {
 "musik.kunst-t": `
 <h4>Farbenlehre</h4>
 <p>Grundfarben: Rot, Gelb, Blau. Mischfarben: Grün, Orange, Violett. <b>Komplementärfarben</b> liegen sich im Farbkreis gegenüber: Rot–Grün, Blau–Orange, Gelb–Violett.</p>
+<div class="fig" data-g="farbkreis" data-a='{"k":1}'>Im Farbkreis liegen die Komplementärfarben einander genau gegenüber.</div>
 <h4>Perspektive</h4>
 <p>Was <b>vorne</b> ist, malst du <b>groß</b> und unten im Bild. Was <b>hinten</b> ist, wird <b>kleiner</b> und rückt nach oben.</p>
+<div class="fig" data-g="raumtiefe">Die Straße wird nach hinten schmäler, die Bäume kleiner.</div>
 <h4>Österreichische Kunst</h4>
-<p><b>Gustav Klimt</b> malte „Der Kuss“ mit viel Gold (im Belvedere). <b>Hundertwasser</b> baute bunte Häuser ohne gerade Linien.</p>`
+<p><b>Gustav Klimt</b> malte „Der Kuss“ mit viel Gold (im Belvedere). <b>Hundertwasser</b> baute bunte Häuser ohne gerade Linien.</p>
+<div class="fig" data-g="hundertwasser">Typische Merkmale von Hundertwasser-Häusern.</div>`
 });
 
 window.LERN_UEB = Object.assign(window.LERN_UEB || {}, {

@@ -350,8 +350,13 @@ else:
 <p><b>Secession</b> („Der Zeit ihre Kunst, der Kunst ihre Freiheit“), <b>Gustav Klimt</b> (Gold, Ornamente), <b>Egon Schiele</b> (Expressionismus), Otto Wagner (Architektur, Stadtbahn).</p>
 <h4>Kunstrichtungen</h4>
 <p><b>Impressionismus</b> (Monet: Licht, Augenblick), <b>Kubismus</b> (Picasso: zerlegte Formen), <b>Pop-Art</b> (Warhol: Alltag und Werbung).</p>
-<h4>Gestalten</h4>
-<p>Zentralperspektive mit Fluchtpunkt, Komplementärkontrast, Typografie und Logo-Design.</p>`,
+<div class="fig" data-g="kunststile" data-a='{"s":["jugendstil","impressionismus","kubismus","popart"]}'>Woran man die Richtungen erkennt – eigene Beispielbilder, keine echten Werke.</div>
+<h4>Zentralperspektive</h4>
+<p>Der <b>Horizont</b> liegt auf Augenhöhe. Alle Linien, die nach hinten in die Tiefe gehen, laufen in einem Punkt auf dem Horizont zusammen: dem <b>Fluchtpunkt</b>. Senkrechte Linien bleiben senkrecht.</p>
+<div class="fig" data-g="fluchtpunkt">Straße und Hauswände: Die roten Fluchtlinien treffen sich im Fluchtpunkt.</div>
+<h4>Typografie und Logo</h4>
+<p><b>Typografie</b> heißt Gestalten mit Schrift. Schriften <b>mit Serifen</b> (kleine Füßchen) wirken klassisch, Schriften <b>ohne Serifen</b> klar und modern. Ein gutes <b>Logo</b> ist einfach, auch klein gut lesbar und kommt mit wenigen Farben aus.</p>
+<div class="fig" data-g="typografie">Serifen sind die kleinen Querstriche an den Enden der Buchstaben.</div>`,
 
 "kreativ.sport": `
 <h4>Trainieren</h4>

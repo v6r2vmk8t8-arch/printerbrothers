@@ -339,11 +339,16 @@ window.LERN = Object.assign(window.LERN || {}, {
 "kreativ.kunst": `
 <h4>Farbenlehre</h4>
 <p><b>Grundfarben</b>: Rot, Gelb, Blau. <b>Mischfarben</b>: Orange, Grün, Violett. <b>Komplementärfarben</b> stehen sich im Farbkreis gegenüber und verstärken sich: Rot–Grün, Gelb–Violett, Blau–Orange.</p>
+<div class="fig" data-g="farbkreis" data-a='{"k":1}'>Farbkreis mit zwölf Farben: Grundfarben (1), Mischfarben (2) und Zwischentöne.</div>
 <p><b>Warme</b> Farben (Rot, Orange, Gelb) wirken nah und lebendig, <b>kalte</b> (Blau, Grün) ruhig und fern.</p>
+<div class="fig" data-g="warm-kalt" data-a='{"t":1}'>Warme und kalte Farben wirken ganz unterschiedlich.</div>
 <h4>Bildgattungen</h4>
-<p>Porträt, Selbstporträt, Landschaft, Stillleben, Abstraktion.</p>
+<p><b>Porträt</b> (ein Mensch; malt man sich selbst: <b>Selbstporträt</b>), <b>Landschaft</b>, <b>Stillleben</b> (unbewegte Dinge) und <b>Abstraktion</b> (nur Formen und Farben, nichts Gegenständliches).</p>
+<div class="fig" data-g="bildgattungen" data-a='{"a":1}'>Die wichtigsten Bildgattungen – eigene Beispielbilder.</div>
 <h4>Österreichische Kunst</h4>
-<p><b>Gustav Klimt</b> („Der Kuss“, viel Gold), <b>Egon Schiele</b> (ausdrucksstarke Figuren), <b>Friedensreich Hundertwasser</b> (bunte Häuser ohne gerade Linien).</p>`,
+<p><b>Gustav Klimt</b> („Der Kuss“, viel Gold), <b>Egon Schiele</b> (ausdrucksstarke Figuren), <b>Friedensreich Hundertwasser</b> (bunte Häuser ohne gerade Linien).</p>
+<div class="fig" data-g="kunststile" data-a='{"s":["jugendstil","expressionismus"]}'>Typische Merkmale – eigene Beispielbilder, keine echten Werke.</div>
+<div class="fig" data-g="hundertwasser">So könnte ein Haus im Stil von Hundertwasser aussehen.</div>`,
 
 "kreativ.technik": `
 <h4>Sicher werken</h4>

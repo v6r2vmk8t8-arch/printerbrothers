@@ -134,6 +134,7 @@ function answer(val){
   else { const raw = String(val).trim(); if(!raw) return; if(q.dec){ const x=parseFloat(raw.replace(/\s/g,"").replace(/−/g,"-").replace(",",".")), y=parseFloat(String(q.n).replace(/\s/g,"").replace(",",".")); ok = !isNaN(x) && Math.abs(x-y)<1e-9; } else { const norm = raw.replace(/\s/g,"").replace(/−/g,"-").replace(/\.(?=\d{3})/g,""); ok = norm===q.n; } shown = raw; }
   qz.phase="fb"; qz.given=val; qz.ok=ok; if(ok) qz.score++;
   qz.res.push({q:q.q, ok:ok, right:rightText(q), shown:shown, e:q.e});
+  if(qz.tag && window.TAG) TAG.beantwortet(qz, ok);
   drawPanel(false); focusPrimary();
   if(ok) sparkle($("#panel .opt.right") || $("#ans"), 14, false);
   if(window.LK_TON) LK_TON.signal(ok?"richtig":"falsch");
@@ -151,6 +152,7 @@ function nextQ(){
 }
 function finishQuiz(){
   if(state.quiz.fq){ FQ.finish(state.quiz); return; }
+  if(state.quiz.tag){ if(window.TAG) TAG.fertig(state.quiz); return; }
   const qz=state.quiz, r=byId(qz.rid), b=r.tb.find(x => x.id===qz.tid), k=qkey(r,b);
   const rec = done[k] || {best:0, tries:0, passed:false};
   const before=rang().i, wasPassed=rec.passed;
@@ -272,8 +274,8 @@ function drawMap(){
     s+='<circle class="lens" cx="'+x+'" cy="'+y+'" r="'+(R*0.78)+'"/>';
     s+='<circle class="hit" cx="'+x+'" cy="'+y+'" r="'+(R*1.3)+'"/>';
     { const isz=R>55?24:20; s+='<use class="nic" href="#i-'+r.id+'" x="'+(x-isz/2)+'" y="'+(base-14-isz)+'" width="'+isz+'" height="'+isz+'"/>'; }
-    lines.forEach((ln,k) => { s+='<text class="nm" x="'+x+'" y="'+(base+6+k*17)+'">'+esc(ln)+'</text>'; });
-    s+='<text class="ct" x="'+x+'" y="'+(y+R*0.62)+'">'+(full?"★ ":"")+c.d+' / '+c.t+'</text>';
+    lines.forEach((ln,k) => { s+='<text class="nm" x="'+x+'" y="'+(base+6+k*19)+'">'+esc(ln)+'</text>'; });
+    s+='<text class="ct" x="'+x+'" y="'+(y+R*0.62+(lines.length===2?6:0))+'">'+(full?"★ ":"")+c.d+' / '+c.t+'</text>';
     if(full){
       [[-0.9,-0.5],[0.95,-0.2],[0.7,0.8],[-0.75,0.75]].forEach((p,k) => { s+='<path class="spark" style="animation-delay:'+(k*0.4)+'s" d="'+star(x+p[0]*(rho+10),y+p[1]*(rho+10),4)+'"/>'; });
     }
@@ -303,6 +305,7 @@ function homeHtml(){
   const rg=rang(), w=weiter();
   let h='<h2>Willkommen, '+esc(PROFIL.name)+'!</h2>';
   if(window.FQ && FQ.einlBox) h+=FQ.einlBox();
+  if(window.TAG) h+=TAG.box();
   if(w){
     const sub = w.rec ? 'Dein bestes Ergebnis: '+w.rec.best+' von '+(w.rec.n||10)+' – noch ein Versuch?' : 'Lernstoff lesen, üben, dann das Quiz.';
     h+='<button class="weiter" type="button" data-weiter="'+w.r.id+'" data-tb="'+w.b.id+'" style="--c:var(--c-'+w.r.id+')"><span class="tile">'+ic(w.r.id)+'</span>'+
@@ -314,6 +317,7 @@ function homeHtml(){
      '<li>'+ic('book')+'<span><b>Lernen und üben</b>Lernstoff lesen, Übungen mit Lösungen machen.</span></li>'+
      '<li>'+ic('star')+'<span><b>Quiz schaffen</b>Ab 80 % richtig ist ein Thema geschafft – deine Galaxie leuchtet ein Stück weiter auf.</span></li>'+
      (DATA.some(r=>r.id==='lerntricks')?'<li>'+ic('lerntricks')+'<span><b>Lerntricks und Bewegung</b>In der Galaxie Lerntricks lernst du, wie Lernen leichter geht. Zwischendurch kommt eine kurze Bewegungspause.</span></li>':'')+
+     (window.FQ?'<li>'+ic('users')+'<span><b>Freunde</b>Unter „Meine Freunde“ schickst du eine Freundesanfrage. Nimmt das andere Kind an, könnt ihr euch zum Freundschaftsquiz einladen.</span></li>':'')+
      '<li>'+ic('palette')+'<span><b>Thema wählen</b>Mit der Farbpalette oben wechselst du zwischen Bunt und Professionell. Dein Fortschritt bleibt gleich.</span></li></ol>'+
      '<button class="linkbtn" type="button" data-intro>'+ic('play')+'Einführung noch einmal ansehen</button>';
   h+=(window.FQ ? FQ.homeBox() : '')+
@@ -367,11 +371,11 @@ function regionHtml(r){
 }
 function quizHtml(){
   const qz=state.quiz, r=qz.fq?null:byId(qz.rid), b=r&&r.tb.find(x => x.id===qz.tid);
-  if(qz.i>=qz.qs.length) return qz.fq ? FQ.resultHtml(qz) : resultHtml(qz,r,b);
+  if(qz.i>=qz.qs.length) return qz.fq ? FQ.resultHtml(qz) : qz.tag ? TAG.ergebnis(qz) : resultHtml(qz,r,b);
   const q=qz.qs[qz.i];
-  let h=(qz.fq?'<span class="fqband">'+ic('trophy')+'Freundschaftsquiz'+(qz.uebung?' · Übung':'')+'</span>':'')+'<div class="qhead"><button class="back" type="button" data-quit>'+ic('cross')+'Abbrechen</button><span class="muted small">'+(qz.fq?ic('trophy')+' '+esc(qz.fq.titel):esc(r.name)+' · '+esc(b.title))+'</span></div>';
-  h+='<div class="dots" aria-hidden="true">'+qz.qs.map((_,k) => '<span class="dot'+(k<qz.res.length?(qz.res[k].ok?" ok":" bad"):(k===qz.i?" cur":""))+'"></span>').join("")+'</div>';
-  h+='<p class="muted small" style="margin-top:8px">Frage '+(qz.i+1)+' von '+qz.qs.length+'</p>';
+  let h=(qz.fq?'<span class="fqband">'+ic('trophy')+'Freundschaftsquiz'+(qz.uebung?' · Übung':'')+'</span>':'')+(qz.tag?'<span class="tagband">'+TAG.flamme+'Aufgabe des Tages'+(qz.wdh?' · Wiederholung':'')+'</span>':'')+'<div class="qhead"><button class="back" type="button" data-quit>'+ic('cross')+'Abbrechen</button><span class="muted small">'+(qz.fq?ic('trophy')+' '+esc(qz.fq.titel):esc(r.name)+' · '+esc(b.title))+'</span></div>';
+  if(!qz.tag) h+='<div class="dots" aria-hidden="true">'+qz.qs.map((_,k) => '<span class="dot'+(k<qz.res.length?(qz.res[k].ok?" ok":" bad"):(k===qz.i?" cur":""))+'"></span>').join("")+'</div>';
+  if(!qz.tag) h+='<p class="muted small" style="margin-top:8px">Frage '+(qz.i+1)+' von '+qz.qs.length+'</p>';
   if(qz.txt) h+='<div class="passage">'+esc(qz.txt)+'</div>';
   h+='<p class="qtext">'+nb(esc(q.q))+'</p>';
   const fb = qz.phase==="fb";
@@ -386,12 +390,12 @@ function quizHtml(){
   } else {
     const cl = fb ? (qz.ok?"right":"wrong") : "";
     const im = q.dec || String(q.n).indexOf("-")===0 ? "text" : (STUFE.zahlTastatur||"text");
-    h+='<div class="numrow"><label class="sr" for="ans">Deine Antwort</label><input id="ans" type="text" inputmode="'+im+'" autocomplete="off" class="'+cl+'"'+(fb?' value="'+esc(String(qz.given))+'" disabled':' data-focus')+'>'+(q.u?'<span>'+esc(q.u)+'</span>':'')+(fb?'':'<button type="button" class="go" data-check>Prüfen</button>')+'</div>';
+    h+='<div class="numrow"><label class="sr" for="ans">Deine Antwort</label><input id="ans" type="text" inputmode="'+im+'" autocomplete="off" placeholder="Antwort" class="'+cl+'"'+(fb?' value="'+esc(String(qz.given))+'" disabled':' data-focus')+'>'+(q.u?'<span>'+esc(q.u)+'</span>':'')+(fb?'':'<button type="button" class="go" data-check>Prüfen</button>')+'</div>';
   }
   if(fb){
     const last = qz.i===qz.qs.length-1;
     h+='<div class="fb '+(qz.ok?"ok":"bad")+'" role="status"><b class="'+(qz.ok?"ok":"bad")+'">'+(qz.ok?ic('check-circle')+"Richtig!":ic('cross-circle')+"Leider falsch.")+'</b>'+(qz.ok?'':'<p>Richtig ist: <b>'+nb(esc(rightText(q)))+'</b></p>')+(q.e?'<p>'+nb(esc(q.e))+'</p>':'')+'</div>';
-    h+='<div class="nextrow"><button type="button" class="go" data-next data-focus>'+(last?"Ergebnis ansehen":"Weiter")+'</button></div>';
+    h+='<div class="nextrow"><button type="button" class="go" data-next data-focus>'+(last?(qz.tag?"Zu deiner Serie":"Ergebnis ansehen"):"Weiter")+'</button></div>';
   }
   return h;
 }
@@ -443,6 +447,9 @@ function drawPanel(anim){
   if(window.LK_BEITRAG && LK_BEITRAG.mount) LK_BEITRAG.mount(p);
   const fq = state.view==="freund" || (state.view==="quiz" && state.quiz && state.quiz.fq);
   p.classList.toggle("fqmode", !!fq);
+  const tg = state.view==="quiz" && !!(state.quiz && state.quiz.tag);
+  p.classList.toggle("tagmode", tg);
+  if(tg) p.style.setProperty("--c","var(--tg)");
   if(fq) p.style.setProperty("--c","var(--fq)");
   const key=state.view+"|"+state.region+"|"+(state.lernTb||"")+"|"+(state.quiz?state.quiz.i:"")+"|"+(window.FQ?FQ.key():"");
   if(anim!==false && key!==lastPanelKey){ p.classList.remove("enter"); void p.offsetWidth; p.classList.add("enter"); }
@@ -480,8 +487,9 @@ $("#panel").addEventListener("click", e => {
   const t=e.target;
   if(t.closest("[data-back]")){ home(); return; }
   const wt=t.closest("[data-weiter]"); if(wt){ go(wt.dataset.weiter, wt.dataset.tb); return; }
+  if(t.closest("[data-tag]")){ if(window.TAG) TAG.start(); return; }
   if(t.closest("[data-intro]")){ if(window.LK_INTRO) LK_INTRO.open(); return; }
-  if(t.closest("[data-quit]")){ if(state.quiz && state.quiz.fq){ FQ.back(); return; } go(state.quiz?state.quiz.rid:state.region); return; }
+  if(t.closest("[data-quit]")){ if(state.quiz && state.quiz.fq){ FQ.back(); return; } if(state.quiz && state.quiz.tag){ home(); return; } go(state.quiz?state.quiz.rid:state.region); return; }
   const ln=t.closest("[data-lern]"); if(ln){ if(ln.dataset.r) state.region=ln.dataset.r; state.view="lern"; state.lernTb=ln.dataset.lern; state.quiz=null; setRoute(state.region); render(); $("#panel").scrollIntoView({block:"start"}); return; }
   const st=t.closest("[data-start]"); if(st){ startQuiz(state.region,st.dataset.start); return; }
   if(t.closest("[data-again]")){ startQuiz(state.quiz.rid,state.quiz.tid); return; }

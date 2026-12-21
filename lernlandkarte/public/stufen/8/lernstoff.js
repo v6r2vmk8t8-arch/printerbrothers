@@ -429,10 +429,16 @@ window.LERN = Object.assign(window.LERN || {}, {
 <h4>Kunst im 20. Jahrhundert</h4>
 <ul><li><b>Expressionismus</b>: starke Farben, Gefühle (Kokoschka, Schiele)</li><li><b>Kubismus</b>: Gegenstände in Formen zerlegt (Picasso)</li>
 <li><b>Surrealismus</b>: Traumwelten (Dalí)</li><li><b>Pop-Art</b>: Alltag und Werbung (Warhol)</li></ul>
+<div class="fig" data-g="kunststile" data-a='{"s":["expressionismus","kubismus","surrealismus","popart"]}'>Typische Merkmale – eigene Beispielbilder, keine echten Werke.</div>
 <h4>Architektur und Design</h4>
 <p>Otto Wagner (Stadtbahn, Postsparkasse), Bauhaus („Form folgt Funktion“), Hundertwasser (bunte, unregelmäßige Formen).</p>
-<h4>Fotografie und Film</h4>
-<p>Drittel-Regel, Perspektive, Licht. Filme plant man mit einem Storyboard.</p>`,
+<div class="fig" data-g="architektur">Drei ganz verschiedene Arten zu bauen – eigene Zeichnungen.</div>
+<h4>Fotografie: Drittel-Regel</h4>
+<p>Teile das Bild in Gedanken mit zwei waagrechten und zwei senkrechten Linien in neun Felder. Setze das Hauptmotiv auf eine Linie oder einen Schnittpunkt und den Horizont auf das untere oder obere Drittel – das Foto wirkt spannender. Auch Blickwinkel (von oben, von unten) und Licht verändern die Wirkung.</p>
+<div class="fig" data-g="drittelregel">Das gleiche Motiv – einmal in der Mitte, einmal nach der Drittel-Regel.</div>
+<h4>Film: Storyboard</h4>
+<p>Ein <b>Storyboard</b> ist ein Comic-Plan für einen Film: Jedes Kästchen zeigt eine Einstellung. Die <b>Einstellungsgröße</b> sagt, wie viel man sieht: <b>Totale</b> (der ganze Ort), <b>Halbtotale</b> (ganze Person), <b>Nah</b> (Kopf und Schultern, Gefühle), <b>Detail</b> (ein kleiner, wichtiger Gegenstand).</p>
+<div class="fig" data-g="storyboard">Ein kurzes Storyboard: vom ganzen Ort bis zum wichtigen Detail.</div>`,
 
 "kreativ.sport": `
 <h4>Erste Hilfe</h4>

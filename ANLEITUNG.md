@@ -70,14 +70,9 @@ kommen aus diesem Repo:
 3. Projektname `lernlandkarte-at` → Adresse https://lernlandkarte-at.netlify.app.
 4. *Environment variables* → `LERN_ADMIN_PASSWORT` = eigenes Admin-Passwort (mind. 8 Zeichen), dann neu deployen.
 
-**Umzug der Daten (einmalig, direkt nach dem ersten Deploy beider Seiten):**
-1. https://lernlandkarte-at.netlify.app/admin/ öffnen, mit `LERN_ADMIN_PASSWORT` anmelden.
-2. Karte „Daten von Printer Brothers übernehmen“ → Printer-Brothers-Admin-Passwort eingeben → Übernehmen.
-   Profile, Links, Fortschritt (auch je Schulstufe) und Freundschaftsquizze werden kopiert – die bisherigen
-   persönlichen Links und QR-Codes funktionieren weiter.
-3. Bis dahin sehen Kinder „Die Lernlandkarte zieht gerade um“. Alte Adressen `printerbrothers.netlify.app/lernen/…`
-   leiten automatisch auf die neue Seite weiter (inklusive Link-Code).
-- Printer Brothers liefert nur noch `GET /api/lernen/export` (mit Shop-Admin-Passwort) für diesen Umzug.
+**Umzug der Daten:** am 15.12.2026 erledigt. Der Übernahme-Knopf im Lernlandkarte-Admin wurde am 21.12. entfernt,
+damit niemand versehentlich die aktuellen Daten mit dem alten Stand überschreibt.
+Alte Adressen `printerbrothers.netlify.app/lernen/…` leiten weiterhin auf die neue Seite weiter (inklusive Link-Code).
 
 **Für neue Kinder:**
 - Beim ersten Öffnen zeigt die Karte eine **Einführung in 7 Schritten** (letzter Schritt: Ton, Thema wählen, Hell/Dunkel) (Datei `lernlandkarte/public/intro.js`).
@@ -146,9 +141,20 @@ speichert das Kind nur die eigene Karte. Fortschritt liegt auf dem Server (Netli
   Teilaufgaben trennt man mit ` ;; ` – sie werden als a), b), c) angezeigt, in Aufgabe und Lösung gleich.
 - **Achtung-Box:** `<div class="achtung">…</div>` zeigt einen typischen Fehler rot umrandet an.
 
-**Wen Kinder beim Freundschaftsquiz sehen:** Nur Kinder, mit denen sie schon in einem Freundschaftsquiz waren
-(erstellt, mitgespielt oder eingeladen). Fremde Kinder sieht man nicht; neue Freunde kommen per Code oder Link dazu
-(Funktion `bekannteIds` in `lernen.mjs`). In der Admin-Ansicht sieht man weiterhin alle Kinder.
+**Freunde (wie bei Stumble Guys):** Auf der Karte kann ein Kind nur seine **Freunde** ins Freundschaftsquiz einladen.
+Freund wird man mit einer **Freundesanfrage**, die das andere Kind annimmt („Meine Freunde“ im Freundschaftsquiz,
+auf der Startseite und unter „Mein Profil“). Andere Kinder findet man auf zwei Wegen (Wahl Matthias 19.12.: „Beides“):
+als Vorschlag, wenn man schon in einem Freundschaftsquiz zusammen war (Funktion `bekannteIds` in `lernen.mjs`), oder mit
+der **Namenssuche**: nur der ganze Name genau richtig (Groß/Klein egal), keine Teil-Treffer, höchstens 20 Suchen am Tag
+je Kind (`FR_SUCHEN_TAG`), höchstens 30 offene Anfragen. Gespeichert in `fr/<id>.json`
+(`freunde`, `an` = geschickte, `von` = erhaltene Anfragen), Schnittstelle `/api/lernen/me/freundesliste`.
+Beim Löschen eines Profils verschwindet es aus allen Freundeslisten. In der Admin-Ansicht sieht man weiterhin alle
+Kinder und kann im Namen des Kindes jedes Kind anfragen.
+
+**Wer ist online:** Solange die Lernlandkarte sichtbar offen ist, meldet sich die App alle 2 Minuten
+(`POST /api/lernen/me/online`, nicht in der Admin-Ansicht). Gespeichert wird nur der letzte Zeitpunkt in `on/<id>.json`,
+kein Verlauf. Online heißt: in den letzten 3 Minuten gemeldet. Kinder sehen das nur bei ihren Freunden (grüner Punkt),
+der Admin sieht oben „Gerade online“ und bei jedem Kind „online“ oder „zuletzt aktiv“ (aktualisiert sich jede Minute).
 
 **Datenschutz und Impressum:** Seite `lernlandkarte/public/datenschutz/index.html` (https://lernlandkarte-at.netlify.app/datenschutz/),
 verlinkt in der Fußzeile der Vorstellseite, bei den Anfrage-Formularen und in der App unter „Für Eltern“.

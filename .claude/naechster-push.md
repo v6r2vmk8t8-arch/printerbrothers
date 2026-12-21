@@ -260,7 +260,15 @@ in main gemergt – **ein** Deploy statt vieler.
       und für Hell/Dunkel, gleich wie in der App (localStorage lernkarte-look / lernkarte-thema). Admin folgt bisher nur dem Thema der App.
       Erledigt: Admin oben rechts „Thema: Bunt/Professionell“ + Hell/Dunkel (Admin jetzt auch hell); Vorstellseite Abschnitt „Bunt oder professionell“ mit img/profi.webp.
 
-## Vorgemerkt 18.12.2026 (Branch `claude/project-thread-q05oh9`): Stufe 1 Eltern-Konten
+## Nächster Sammel-Push (Branch claude/project-thread-9oa3de)
+- [x] **Kunst und Gestaltung: schönere Bilder in allen Stufen** (18.12., Matthias): neue Datei `kit/kunst.js` mit 17 eigenen
+      Grafiken (Farbmischen, Hell/Dunkel, Warm/Kalt, Farbkreis, Kontraste, Bildgattungen, Raumtiefe, Fluchtpunkt,
+      Licht und Schatten, Maltechniken, Hochdruck, Kunstrichtungen, Hundertwasser-Haus, Architektur, Typografie,
+      Drittel-Regel, Storyboard), geladen in start.js, eingebaut in den Kunst-Lernstoff der Stufen 1–8.
+      Mehrteilige Bilder rutschen am Handy untereinander (Schrift bleibt lesbar). Beispiele „im Stil von“ sind eigene
+      Zeichnungen, keine echten Kunstwerke. Stufe 7/8: kurze Texte zu Zentralperspektive, Typografie, Drittel-Regel, Storyboard ergänzt.
+
+## 18.12.2026 Stufe 1 Eltern-Konten (schon live mit PR #35)
 - Freundschaftsquiz: Kinder sehen zum Einladen nur noch Kinder, mit denen sie schon gespielt haben (Admin sieht alle).
 - Neue Seite `/datenschutz/` mit Impressum (Matthias Habringer, beimir.at), verlinkt in Vorstellseite, Formularen und „Für Eltern“.
 - ANLEITUNG: Einrichtung Mail-Dienst für spätere Eltern-Anmeldung.
@@ -270,3 +278,14 @@ in main gemergt – **ein** Deploy statt vieler.
 - Admin: Liste der Familien-Konten (sperren, löschen), „Verbindungs-Code“ für bestehende Kinder.
 - Vorstellseite und Startseite ohne Link: „Kostenlos anmelden“ statt Anfrage-Formular.
 - Nach dem Deploy: einmal echte Anmeldung mit eigener Mail-Adresse testen (SMTP von world4you konnte vorher nicht getestet werden).
+## Vorgemerkt 19.12.2026 (Branch `claude/project-thread-761kgr`, enthält auch `claude/project-thread-q05oh9`): Freundesliste
+- Freundesanfragen wie bei Stumble Guys: Anfrage schicken, das andere Kind nimmt an, dann stehen beide in „Meine Freunde“
+  (im Freundschaftsquiz, auf der Startseite bei neuen Anfragen und unter „Mein Profil“).
+- Ins Freundschaftsquiz einladen (auf der Karte) nur noch Freunde. Code und Link bleiben für Kinder, die noch keine Freunde sind.
+- Finden (Wahl Matthias „Beides“): Vorschläge = Kinder aus gemeinsamen Freundschaftsquizzen, dazu Namenssuche nur mit ganzem, genauem Namen (20 Suchen/Tag). Kein Freundescode.
+- Freunde auch in der Einführung (Schritt 5), in „So funktioniert’s“ und auf der Vorstellseite erklärt.
+- Nach dem Deploy: Bestehende Kinder (z. B. Marlon und Nathanael) müssen sich einmal gegenseitig anfragen, sie stehen unter „Freunde finden“.
+- Online-Anzeige (Wunsch Matthias 19.12.): grüner Punkt bei Freunden, im Admin „Gerade online“ und „zuletzt aktiv“. Nur letzter Zeitpunkt gespeichert.
+
+## Vorgemerkt 19.12.2026 abends (Branch `claude/project-thread-761kgr`, neu von main nach PR #34)
+- Freundschaftsquiz-Liste mit zwei Reitern (Wunsch Matthias 20.12.): „Einladungen“ (neue Einladungen, Code, eigene noch offene Quizze) und „Schon gespielt“.

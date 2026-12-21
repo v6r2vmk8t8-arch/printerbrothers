@@ -612,29 +612,34 @@ window.LERN = Object.assign(window.LERN || {}, {
 <ul><li><b>Primärfarben (Grundfarben):</b> Gelb, Rot (Magenta), Blau (Cyan) – lassen sich nicht mischen.</li>
 <li><b>Sekundärfarben:</b> Gelb + Rot = <b>Orange</b> · Gelb + Blau = <b>Grün</b> · Rot + Blau = <b>Violett</b></li></ul>
 <p>Im <b>Farbkreis</b> stehen sich die <b>Komplementärfarben</b> gegenüber: Rot–Grün, Blau–Orange, Gelb–Violett. Nebeneinander leuchten sie besonders stark.</p>
+<div class="fig" data-g="farbkreis" data-a='{"k":1}'>Farbkreis: innen die Grundfarben (1) und Mischfarben (2), außen alle Zwischentöne.</div>
 <table>
 <tr><th>Kontrast</th><th>Beispiel</th></tr>
 <tr><td>Hell-Dunkel</td><td>Gelb neben Dunkelblau</td></tr>
 <tr><td>Warm-Kalt</td><td>Rot, Orange, Gelb (warm) neben Blau, Türkis (kalt)</td></tr>
 <tr><td>Komplementär</td><td>Rot neben Grün</td></tr>
 </table>
+<div class="fig" data-g="kontraste">Drei Kontraste, die ein Bild zum Leuchten bringen.</div>
 
 <h4>Zeichnen mit Licht und Schatten</h4>
 <ol><li>Lege fest, woher das <b>Licht</b> kommt.</li>
 <li>Die dem Licht abgewandte Seite wird dunkler: <b>Eigenschatten</b>.</li>
 <li>Auf dem Boden entsteht der <b>Schlagschatten</b> – auf der Seite gegenüber dem Licht.</li>
 <li>Abstufen mit <b>Schraffur</b> (dichte Linien = dunkel) oder Verwischen; ein weißer Punkt als <b>Glanzlicht</b>.</li></ol>
+<div class="fig" data-g="licht-schatten">Licht von links oben: Eigenschatten und Schlagschatten liegen rechts unten.</div>
 
 <h4>Collage und Druck</h4>
 <ul><li><b>Collage:</b> Bild aus ausgeschnittenen oder gerissenen Papieren, Fotos, Stoffen zusammenkleben.</li>
 <li><b>Hochdruck:</b> Was erhaben ist, druckt (Stempel, Kartoffeldruck, Linolschnitt). Achtung: Das Bild wird <b>spiegelverkehrt</b>!</li>
 <li><b>Monotypie:</b> Farbe auf eine glatte Platte, Papier darauflegen, von hinten zeichnen – ergibt einen einzigen Abdruck.</li></ul>
+<div class="fig" data-g="hochdruck">Darum schneidet man Schrift beim Druckstock verkehrt herum.</div>
 
 <h4>Ein Kunstwerk beschreiben</h4>
 <ol><li><b>Daten:</b> Titel, Künstler:in, Jahr, Technik.</li>
 <li><b>Beschreiben:</b> Was ist im Vorder-, Mittel- und Hintergrund? Welche Farben und Formen?</li>
 <li><b>Wirkung:</b> Welche Stimmung? Wohin schaut man zuerst?</li>
-<li><b>Deuten und bewerten:</b> Was will das Bild sagen? Was gefällt dir – und warum?</li></ol>`,
+<li><b>Deuten und bewerten:</b> Was will das Bild sagen? Was gefällt dir – und warum?</li></ol>
+<div class="fig" data-g="raumtiefe" data-a='{"z":1}'>Vordergrund, Mittelgrund, Hintergrund: Was weit weg ist, wird kleiner und blasser.</div>`,
 
 "kreativ.technik": `
 <h4>Sicher arbeiten</h4>
