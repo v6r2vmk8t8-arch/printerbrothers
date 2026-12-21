@@ -507,7 +507,11 @@ async function sendeMail(an, betreff, text, html) {
     host: process.env.MAIL_SMTP_HOST, port, secure: port === 465,
     auth: { user: process.env.MAIL_SMTP_USER, pass: process.env.MAIL_SMTP_PASS },
   });
-  await t.sendMail({ from: process.env.MAIL_ABSENDER || process.env.MAIL_SMTP_USER, to: an, subject: betreff, text, html });
+  // Absender-Adresse ist immer das Postfach (MAIL_SMTP_USER); MAIL_ABSENDER liefert nur den angezeigten Namen,
+  // z. B. „Lernlandkarte <lernlandkarte@beimir.at>“ oder einfach „Lernlandkarte“.
+  const adresse = String(process.env.MAIL_SMTP_USER).trim();
+  const name = String(process.env.MAIL_ABSENDER || "").replace(/<[^>]*>/g, "").replace(/["“”„]/g, "").trim();
+  await t.sendMail({ from: { name: name && !name.includes("@") ? name : "Lernlandkarte", address: adresse }, envelope: { from: adresse, to: an }, to: an, subject: betreff, text, html });
 }
 /* Höchstens 3 Mails pro Adresse und Stunde, 200 Mails insgesamt pro Stunde */
 async function mailErlaubt(email) {
