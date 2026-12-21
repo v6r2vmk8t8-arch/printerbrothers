@@ -4,6 +4,7 @@
   "type": "module",
   "dependencies": {
     "@netlify/blobs": "^11.1.0",
+    "nodemailer": "^7.0.13",
     "qrcode": "^1.5.4"
   }
 }

@@ -35,6 +35,15 @@
 //   GET    /api/lernen/status                   → { profile, leer }  (Passwort-Prüfung beim Anmelden)
 //   GET    /api/lernen/export                   → alle gespeicherten Einträge (Sicherung)
 //
+// Eltern (Familien-Konto, /eltern/, Header "x-eltern-token" nach der Anmeldung):
+//   POST   /api/lernen/eltern/anmelden     ← { email, einwilligung:true }  schickt einen Anmelde-Link per Mail (SMTP, Netlify-Variablen MAIL_*)
+//   POST   /api/lernen/eltern/bestaetigen  ← { token }  → { sitzung, email }  (legt das Konto beim ersten Mal an)
+//   GET    /api/lernen/eltern/ich          → { email, kinder:[…] }      DELETE löscht Konto, Kinder und Fortschritt
+//   POST   /api/lernen/eltern/abmelden,  GET /api/lernen/eltern/export  (alle Daten als Datei)
+//   POST   /api/lernen/eltern/kinder ← { name, stufe, avatar }   PATCH/DELETE /api/lernen/eltern/kinder/<id>   GET …/<id>/qr
+//   POST   /api/lernen/eltern/verbinden ← { code }  holt ein bestehendes Kind ins Konto (Code vom Admin)
+// Admin dazu: GET /api/lernen/familien, PATCH (gesperrt) / DELETE /api/lernen/familien/<id>, POST /api/lernen/profile/<id>/verbinden → { code, bis }
+//
 // Ein Link kann gesperrt (aktiv: false) oder neu erzeugt werden; der alte Link funktioniert dann nicht mehr.
 import { randomBytes, timingSafeEqual, createHash } from "node:crypto";
 import { getStore } from "@netlify/blobs";
@@ -55,7 +64,7 @@ async function checkAuth(req) {
 }
 
 const MAX_BYTES = 200 * 1024;
-const MAX_PROFILE = 200;
+const MAX_PROFILE = 5000;                                    // alle Kinder zusammen (Admin und Familien-Konten)
 const KEY = /^[a-z]\.[A-Za-z0-9._-]{1,80}$/;
 const ID = /^[a-z0-9-]{2,40}$/;
 const STUFEN = [1, 2, 3, 4, 5, 6, 7, 8];                      // Schulstufen mit fertigen Inhalten (siehe public/lernen/stufen/stufen.js)
@@ -467,6 +476,194 @@ async function freunde(req, p, rest, alle) {
   return json({ error: "Unbekannte Aktion." }, 405);
 }
 
+/* ---------- Eltern: Familien-Konto ----------
+   Eltern melden sich mit ihrer E-Mail an (Anmelde-Link per Mail, kein Passwort) und verwalten ihre Kinder.
+   e/<fid>.json   : { id, email, createdAt, lastLogin, einwilligung:{at,version}, gesperrt, sitzungen:[hash…] }   fid = Hash der E-Mail
+   l/<hash>.json  : { email, exp }            Anmelde-Link (30 Minuten, nur einmal gültig)
+   s/<hash>.json  : { fid, exp }              Sitzung im Browser der Eltern (180 Tage), Header "x-eltern-token"
+   v/<CODE>.json  : { id, exp }               Verbindungs-Code vom Admin, um ein bestehendes Kind ins Familien-Konto zu holen (7 Tage)
+   rl/…           : Zähler gegen zu viele Mails
+   Kinder einer Familie: Einträge in profile.json mit familie = fid. */
+const EINWILLIGUNG = "2026-12";
+const MAX_KINDER = 5;
+const LINK_MIN = 30, SITZUNG_TAGE = 180, CODE_TAGE = 7;
+const hex = (s) => h(s).toString("hex");
+const fidVon = (email) => hex("eltern:" + email).slice(0, 32);
+const FID = /^[a-f0-9]{32}$/;
+const famKey = (fid) => "e/" + fid + ".json";
+
+function cleanEmail(v) {
+  const s = String(v ?? "").trim().toLowerCase();
+  if (s.length > 120 || !/^[^\s@<>"',;]+@[^\s@<>"',;]+\.[a-z]{2,}$/.test(s)) throw new Error("Bitte eine gültige E-Mail-Adresse eingeben.");
+  return s;
+}
+function mailBereit() {
+  return !!(process.env.MAIL_SMTP_HOST && process.env.MAIL_SMTP_USER && process.env.MAIL_SMTP_PASS);
+}
+async function sendeMail(an, betreff, text, html) {
+  const { default: nodemailer } = await import("nodemailer");
+  const port = Number(process.env.MAIL_SMTP_PORT) || 587;
+  const t = nodemailer.createTransport({
+    host: process.env.MAIL_SMTP_HOST, port, secure: port === 465,
+    auth: { user: process.env.MAIL_SMTP_USER, pass: process.env.MAIL_SMTP_PASS },
+  });
+  await t.sendMail({ from: process.env.MAIL_ABSENDER || process.env.MAIL_SMTP_USER, to: an, subject: betreff, text, html });
+}
+/* Höchstens 3 Mails pro Adresse und Stunde, 200 Mails insgesamt pro Stunde */
+async function mailErlaubt(email) {
+  const s = store(), jetzt = Date.now(), stunde = Math.floor(jetzt / 3600e3);
+  const gk = "rl/alle-" + stunde + ".json", g = (await s.get(gk, { type: "json" })) || { n: 0 };
+  if (g.n >= 200) return false;
+  const ek = "rl/" + fidVon(email) + ".json", e = (await s.get(ek, { type: "json" })) || { t: [] };
+  e.t = e.t.filter((x) => jetzt - x < 3600e3);
+  if (e.t.length >= 3) return false;
+  e.t.push(jetzt); g.n++;
+  await s.setJSON(ek, e); await s.setJSON(gk, g);
+  return true;
+}
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
+
+async function loescheKind(list, p) {
+  const rest = list.filter((x) => x !== p);
+  await saveProfile(rest);
+  const s = store();
+  await s.delete("p/" + p.id + ".json");
+  for (const n of STUFEN) await s.delete("p/" + p.id + ".s" + n + ".json");
+  await s.delete(fqListKey(p.id));
+  await frAufraeumen(p.id);
+  await s.delete(onKey(p.id));
+  return rest;
+}
+async function loescheFamilie(fam) {
+  let list = await loadProfile();
+  for (const p of list.filter((x) => x.familie === fam.id)) list = await loescheKind(list, p);
+  const s = store();
+  for (const sh of fam.sitzungen || []) await s.delete("s/" + sh + ".json");
+  await s.delete("rl/" + fam.id + ".json");
+  await s.delete(famKey(fam.id));
+}
+const kindFuerEltern = async (req, p) => ({ ...pub(p), aktiv: p.aktiv, createdAt: p.createdAt, link: linkFor(req, p), ...(await summary(p.id)) });
+
+async function eltern(req, rest) {
+  const s = store();
+  // Anmelde-Link anfordern (neues oder bestehendes Konto). Antwort ist immer gleich, damit niemand herausfinden kann, wer ein Konto hat.
+  if (rest === "/anmelden" && req.method === "POST") {
+    const b = await req.json();
+    const email = cleanEmail(b.email);
+    if (!b.einwilligung) throw new Error("Bitte bestätigen, dass du ein Elternteil bist, und den Datenschutz-Hinweisen zustimmen.");
+    if (!mailBereit()) return json({ error: "Die Anmeldung ist noch nicht eingerichtet. Bitte später noch einmal versuchen." }, 503);
+    const fam = await s.get(famKey(fidVon(email)), { type: "json" });
+    if (fam?.gesperrt || !(await mailErlaubt(email))) { await sleep(300); return json({ ok: true }); }
+    const tok = newToken();
+    await s.setJSON("l/" + hex(tok) + ".json", { email, exp: Date.now() + LINK_MIN * 60e3 });
+    const link = new URL(req.url).origin + "/eltern/#l=" + tok;
+    const text = "Hallo!\n\nMit diesem Link meldest du dich bei der Lernlandkarte an" + (fam ? "" : " und legst dein Familien-Konto an") + ":\n\n" + link +
+      "\n\nDer Link gilt " + LINK_MIN + " Minuten und funktioniert nur einmal.\nWenn du das nicht angefordert hast, kannst du diese Mail einfach löschen.\n\nLiebe Grüße\nDie Lernlandkarte";
+    const html = '<div style="font-family:system-ui,sans-serif;font-size:16px;line-height:1.5;color:#1E1B3A"><p>Hallo!</p><p>Mit diesem Knopf meldest du dich bei der Lernlandkarte an' + (fam ? "" : " und legst dein Familien-Konto an") + ':</p>' +
+      '<p><a href="' + esc(link) + '" style="display:inline-block;background:#F6C744;color:#1E1B3A;font-weight:700;padding:12px 20px;border-radius:10px;text-decoration:none">Bei der Lernlandkarte anmelden</a></p>' +
+      '<p style="color:#5C5878;font-size:14px">Der Link gilt ' + LINK_MIN + ' Minuten und funktioniert nur einmal. Wenn du das nicht angefordert hast, kannst du diese Mail einfach löschen.</p><p>Liebe Grüße<br>Die Lernlandkarte</p></div>';
+    try { await sendeMail(email, "Dein Anmelde-Link für die Lernlandkarte", text, html); }
+    catch (e) { console.error("Mail", e?.message); return json({ error: "Die Mail konnte gerade nicht verschickt werden. Bitte später noch einmal versuchen." }, 502); }
+    return json({ ok: true });
+  }
+  // Klick auf den Link in der Mail: Konto anlegen (falls neu) und Sitzung starten
+  if (rest === "/bestaetigen" && req.method === "POST") {
+    const b = await req.json();
+    const tok = String(b.token || "");
+    const lk = "l/" + hex(tok) + ".json", l = tok.length >= 20 && tok.length <= 64 ? await s.get(lk, { type: "json" }) : null;
+    if (!l || l.exp < Date.now()) { if (l) await s.delete(lk); await sleep(400); return json({ error: "Dieser Anmelde-Link ist abgelaufen oder wurde schon benutzt. Bitte einen neuen anfordern." }, 401); }
+    await s.delete(lk);
+    const fid = fidVon(l.email), jetzt = new Date().toISOString();
+    const fam = (await s.get(famKey(fid), { type: "json" })) || { id: fid, email: l.email, createdAt: jetzt, einwilligung: { at: jetzt, version: EINWILLIGUNG }, gesperrt: false, sitzungen: [] };
+    if (fam.gesperrt) return json({ error: "Dieses Konto ist gesperrt." }, 403);
+    const st = newToken(), sh = hex(st);
+    await s.setJSON("s/" + sh + ".json", { fid, exp: Date.now() + SITZUNG_TAGE * 864e5 });
+    const alt = (fam.sitzungen || []).slice(-9);
+    for (const x of (fam.sitzungen || []).slice(0, -9)) await s.delete("s/" + x + ".json");
+    fam.sitzungen = [...alt, sh]; fam.lastLogin = jetzt;
+    await s.setJSON(famKey(fid), fam);
+    return json({ sitzung: st, email: fam.email });
+  }
+  // Ab hier nur mit Sitzung
+  const st = (req.headers.get("x-eltern-token") || "").trim();
+  const sk = "s/" + hex(st) + ".json", sitz = st.length >= 20 && st.length <= 64 ? await s.get(sk, { type: "json" }) : null;
+  if (!sitz || sitz.exp < Date.now()) { if (sitz) await s.delete(sk); return json({ error: "Bitte neu anmelden." }, 401); }
+  const fam = await s.get(famKey(sitz.fid), { type: "json" });
+  if (!fam || fam.gesperrt) { await s.delete(sk); return json({ error: fam ? "Dieses Konto ist gesperrt." : "Bitte neu anmelden." }, 401); }
+  const list = await loadProfile();
+  const meine = list.filter((x) => x.familie === fam.id).sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
+
+  if (rest === "/ich" && req.method === "GET") {
+    return json({ email: fam.email, createdAt: fam.createdAt, maxKinder: MAX_KINDER, kinder: await Promise.all(meine.map((p) => kindFuerEltern(req, p))) });
+  }
+  if (rest === "/abmelden" && req.method === "POST") {
+    await s.delete(sk);
+    fam.sitzungen = (fam.sitzungen || []).filter((x) => x !== hex(st));
+    await s.setJSON(famKey(fam.id), fam);
+    return json({ ok: true });
+  }
+  if (rest === "/ich" && req.method === "DELETE") {
+    await loescheFamilie(fam);
+    return json({ ok: true });
+  }
+  if (rest === "/export" && req.method === "GET") {
+    const kinder = [];
+    for (const p of meine) {
+      const fortschritt = {};
+      for (const n of STUFEN) { const r = await s.get("p/" + p.id + ".s" + n + ".json", { type: "json" }); if (r) fortschritt["stufe" + n] = r; }
+      fortschritt.aktuell = await s.get("p/" + p.id + ".json", { type: "json" });
+      kinder.push({ profil: { ...pub(p), aktiv: p.aktiv, createdAt: p.createdAt }, fortschritt });
+    }
+    return json({ erstellt: new Date().toISOString(), konto: { email: fam.email, createdAt: fam.createdAt, lastLogin: fam.lastLogin, einwilligung: fam.einwilligung }, kinder },
+      200, { "content-disposition": 'attachment; filename="lernlandkarte-daten.json"' });
+  }
+  if (rest === "/kinder" && req.method === "POST") {
+    if (meine.length >= MAX_KINDER) return json({ error: "Pro Familie gehen höchstens " + MAX_KINDER + " Kinder." }, 400);
+    if (list.length >= MAX_PROFILE) return json({ error: "Gerade können keine neuen Kinder angelegt werden. Bitte später noch einmal versuchen." }, 503);
+    const b = await req.json();
+    const name = cleanName(b.name);
+    const p = { id: makeId(name, list), name, stufe: cleanStufe(b.stufe), avatar: cleanAvatar(b.avatar), token: newToken(), aktiv: true, familie: fam.id, createdAt: new Date().toISOString() };
+    list.push(p);
+    await saveProfile(list);
+    return json(await kindFuerEltern(req, p), 201);
+  }
+  if (rest === "/verbinden" && req.method === "POST") {
+    const b = await req.json();
+    const code = String(b.code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    const vk = "v/" + code + ".json", v = /^[A-Z0-9]{8}$/.test(code) ? await s.get(vk, { type: "json" }) : null;
+    if (!v || v.exp < Date.now()) { await sleep(500); return json({ error: "Dieser Code stimmt nicht oder ist abgelaufen." }, 400); }
+    const p = list.find((x) => x.id === v.id);
+    if (!p) return json({ error: "Dieses Kind gibt es nicht mehr." }, 404);
+    if (p.familie && p.familie !== fam.id) return json({ error: "Dieses Kind gehört schon zu einem anderen Familien-Konto." }, 409);
+    if (!p.familie && meine.length >= MAX_KINDER) return json({ error: "Pro Familie gehen höchstens " + MAX_KINDER + " Kinder." }, 400);
+    p.familie = fam.id;
+    await saveProfile(list);
+    await s.delete(vk);
+    return json(await kindFuerEltern(req, p));
+  }
+  const m = rest.match(/^\/kinder\/([^/]+)(\/qr)?$/);
+  if (m) {
+    const p = meine.find((x) => x.id === m[1]);
+    if (!p) return json({ error: "Kind nicht gefunden." }, 404);
+    if (m[2] && req.method === "GET") {
+      const svg = await QRCode.toString(linkFor(req, p), { type: "svg", errorCorrectionLevel: "M", margin: 2, color: { dark: "#1E1B3A", light: "#FFFFFF" } });
+      return new Response(svg, { headers: { "content-type": "image/svg+xml", "cache-control": "no-store" } });
+    }
+    if (!m[2] && req.method === "PATCH") {
+      const b = await req.json();
+      if (b.name !== undefined) p.name = cleanName(b.name);
+      if (b.stufe !== undefined) await wechsleStufe(p, cleanStufe(b.stufe));
+      if (b.avatar !== undefined) p.avatar = cleanAvatar(b.avatar);
+      if (b.aktiv !== undefined) p.aktiv = !!b.aktiv;
+      if (b.neuerLink) p.token = newToken();
+      await saveProfile(list);
+      return json(await kindFuerEltern(req, p));
+    }
+    if (!m[2] && req.method === "DELETE") { await loescheKind(list, p); return json({ ok: true }); }
+  }
+  return json({ error: "Unbekannte Aktion." }, 405);
+}
+
 /* ---------- Admin ---------- */
 async function admin(req, path) {
   const denied = await checkAuth(req);
@@ -480,7 +677,7 @@ async function admin(req, path) {
     if (req.method === "GET") {
       const out = await Promise.all(list.map(async (p) => {
         const t = await zuletzt(p.id);
-        return { ...pub(p), aktiv: p.aktiv, createdAt: p.createdAt, link: linkFor(req, p), ...(await summary(p.id)), online: istOnline(t), zuletztOnline: t };
+        return { ...pub(p), aktiv: p.aktiv, createdAt: p.createdAt, familie: !!p.familie, link: linkFor(req, p), ...(await summary(p.id)), online: istOnline(t), zuletztOnline: t };
       }));
       return json(out);
     }
@@ -496,7 +693,31 @@ async function admin(req, path) {
     return json({ error: "Unbekannte Aktion." }, 405);
   }
 
-  const m = path.match(/^profile\/([^/]+)(\/fortschritt|\/qr|\/kinder|\/freundesliste|\/freunde(?:\/.*)?)?$/);
+  if (path === "familien" && req.method === "GET") {
+    const { blobs } = await store().list({ prefix: "e/" });
+    const fams = (await Promise.all(blobs.map((b) => store().get(b.key, { type: "json" })))).filter(Boolean);
+    return json(fams.map((f) => ({ id: f.id, email: f.email, createdAt: f.createdAt, lastLogin: f.lastLogin || null, gesperrt: !!f.gesperrt,
+      kinder: list.filter((p) => p.familie === f.id).map((p) => p.name) })).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))));
+  }
+  const fm = path.match(/^familien\/([a-f0-9]{32})$/);
+  if (fm) {
+    const f = await store().get(famKey(fm[1]), { type: "json" });
+    if (!f) return json({ error: "Familie nicht gefunden." }, 404);
+    if (req.method === "PATCH") {
+      const b = await req.json();
+      f.gesperrt = !!b.gesperrt;
+      // Gesperrte Familie: Eltern können sich nicht mehr anmelden, die Links der Kinder sind gesperrt
+      for (const p of list) if (p.familie === f.id) p.aktiv = !f.gesperrt;
+      if (f.gesperrt) { for (const sh of f.sitzungen || []) await store().delete("s/" + sh + ".json"); f.sitzungen = []; }
+      await saveProfile(list);
+      await store().setJSON(famKey(f.id), f);
+      return json({ ok: true, gesperrt: f.gesperrt });
+    }
+    if (req.method === "DELETE") { await loescheFamilie(f); return json({ ok: true }); }
+    return json({ error: "Unbekannte Aktion." }, 405);
+  }
+
+  const m = path.match(/^profile\/([^/]+)(\/fortschritt|\/qr|\/kinder|\/verbinden|\/freundesliste|\/freunde(?:\/.*)?)?$/);
   if (!m || !ID.test(m[1])) return json({ error: "Unbekannt." }, 404);
   const p = list.find((x) => x.id === m[1]);
   if (!p) return json({ error: "Profil nicht gefunden." }, 404);
@@ -505,6 +726,15 @@ async function admin(req, path) {
   if (m[2] === "/freundesliste") return freundesliste(req, p, list, true);
   if (m[2] && m[2].startsWith("/freunde")) return freunde(req, p, m[2].slice(8), list);
   if (m[2] === "/kinder" && req.method === "GET") return json(await andereKinder(list, p));
+  // Verbindungs-Code: damit Eltern ein bestehendes Kind in ihr Familien-Konto holen
+  if (m[2] === "/verbinden" && req.method === "POST") {
+    if (p.familie) return json({ error: "Dieses Kind gehört schon zu einem Familien-Konto." }, 409);
+    const abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    const code = Array.from(randomBytes(8), (x) => abc[x % abc.length]).join("");
+    const exp = Date.now() + CODE_TAGE * 864e5;
+    await store().setJSON("v/" + code + ".json", { id: p.id, exp });
+    return json({ code, bis: new Date(exp).toISOString() });
+  }
   if (m[2] === "/qr") {
     const svg = await QRCode.toString(linkFor(req, p), { type: "svg", errorCorrectionLevel: "M", margin: 2, color: { dark: "#1E1B3A", light: "#FFFFFF" } });
     return new Response(svg, { headers: { "content-type": "image/svg+xml", "cache-control": "no-store" } });
@@ -520,14 +750,7 @@ async function admin(req, path) {
     await saveProfile(list);
     return json({ ...pub(p), aktiv: p.aktiv, link: linkFor(req, p) });
   }
-  if (req.method === "DELETE") {
-    await saveProfile(list.filter((x) => x !== p));
-    await store().delete("p/" + p.id + ".json");
-    await frAufraeumen(p.id);
-    await store().delete(onKey(p.id));
-    for (const n of STUFEN) await store().delete("p/" + p.id + ".s" + n + ".json");
-    return json({ ok: true });
-  }
+  if (req.method === "DELETE") { await loescheKind(list, p); return json({ ok: true }); }
   return json({ error: "Unbekannte Aktion." }, 405);
 }
 
@@ -535,6 +758,7 @@ export default async (req) => {
   const path = new URL(req.url).pathname.replace(/^\/api\/lernen\/?/, "").replace(/\/$/, "");
   try {
     if (path === "me" || path.startsWith("me/")) return await kid(req, path.slice(2));
+    if (path === "eltern" || path.startsWith("eltern/")) return await eltern(req, path.slice(6));
     return await admin(req, path);
   } catch (e) {
     return json({ error: e?.message || "Fehler." }, 400);

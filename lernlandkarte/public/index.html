@@ -463,24 +463,11 @@ details.tb summary .n{font:600 .82rem var(--body);color:var(--muted);font-varian
   <div class="panel">
     <h2 id="gateT">Willkommen bei der Lernlandkarte</h2>
     <p id="gateP">Öffne deinen persönlichen Link oder scanne deinen QR-Code, dann geht es los.</p>
-    <form class="anfrage" id="anfrage" name="mitmachen" method="POST" data-netlify="true" netlify-honeypot="bot-feld" hidden novalidate>
-      <input type="hidden" name="form-name" value="mitmachen">
+    <div class="anfrage" id="anfrage" hidden>
       <h3>Noch keine Lernlandkarte?</h3>
-      <p>Schick uns eine Anfrage. Wir legen die Karte an und schicken euch den persönlichen Link.</p>
-      <p class="hp"><label>Nicht ausfüllen <input name="bot-feld" tabindex="-1" autocomplete="off"></label></p>
-      <label>Vorname des Kindes
-        <input name="vorname" required maxlength="40" autocomplete="off"></label>
-      <label>Schulstufe
-        <select name="schulstufe"><option value="">bitte wählen</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
-      <label>E-Mail-Adresse oder Telefonnummer <small>(eines Elternteils)</small>
-        <input name="kontakt" required maxlength="80" autocomplete="email"></label>
-      <label>Nachricht <small>(freiwillig)</small>
-        <textarea name="nachricht" maxlength="500"></textarea></label>
-      <label class="ok-box"><input type="checkbox" name="einverstanden" value="ja" required>
-        <span>Ich bin ein Elternteil und einverstanden, dass ihr mich wegen der Lernlandkarte kontaktiert. Die Angaben verwenden wir nur dafür (<a href="/datenschutz/" target="_blank">Datenschutz</a>).</span></label>
-      <button class="send" type="submit">Anfrage schicken</button>
-      <p class="msg" role="status" aria-live="polite"></p>
-    </form>
+      <p>Frag deine Eltern! Sie können dir auf der Eltern-Seite in ein paar Minuten eine eigene Lernlandkarte anlegen.</p>
+      <p><a class="send" href="/eltern/" style="display:inline-block;text-decoration:none;text-align:center">Zur Eltern-Seite</a></p>
+    </div>
   </div>
 </div>
 

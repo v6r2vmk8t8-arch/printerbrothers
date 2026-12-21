@@ -100,6 +100,9 @@ ul.dots li::marker{color:var(--gold)}
 .anfrage-danke{text-align:center;padding:30px 10px}
 .anfrage-danke h3{font-size:1.4rem;margin-bottom:8px;color:var(--gold-2)}
 .anfrage-danke:focus{outline:none}
+.anfrage .small{font-size:.9rem;margin-top:12px}
+.anfrage a:not(.btn){color:inherit;text-decoration:underline}
+.anfrage ul.dots{margin:6px 0 16px}
 .card.form{border-color:color-mix(in oklab,var(--gold) 45%,var(--line));box-shadow:0 0 60px rgba(246,199,68,.08)}
 footer{margin-top:40px;font-size:.9rem;color:var(--muted);text-align:center}
 .ok-box a,footer a{color:inherit;text-decoration:underline}
@@ -182,7 +185,7 @@ h3{font-variation-settings:'SOFT' 0;font-weight:600}
     </ul>
     <div class="konto" id="konto" hidden></div>
     <div class="btns">
-      <a class="btn" href="#anfrage">Lernlandkarte anfragen</a>
+      <a class="btn" href="/eltern/">Kostenlos anmelden</a>
     </div>
     <p class="schon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 7h3a5 5 0 0 1 0 10h-3M9 17H6A5 5 0 0 1 6 7h3M8 12h8"/></svg><span><b>Schon eine Lernlandkarte?</b> Öffne deinen persönlichen Link oder scanne deinen QR-Code, dann geht es los.</span></p>
   </div>
@@ -293,29 +296,21 @@ h3{font-variation-settings:'SOFT' 0;font-weight:600}
     <div class="card">
       <h2 id="mit">So macht ihr mit</h2>
       <ol class="steps gold">
-        <li><div><h3>Anfrage schicken</h3><p>Vorname und Schulstufe eures Kindes und wie wir euch erreichen – das Formular reicht.</p></div></li>
-        <li><div><h3>Persönlichen Link bekommen</h3><p>Wir legen die Lernlandkarte an und schicken euch einen Link. Kein Konto, kein Passwort.</p></div></li>
+        <li><div><h3>Mit E-Mail anmelden</h3><p>Ihr bekommt einen Anmelde-Link per Mail. Kein Passwort nötig.</p></div></li>
+        <li><div><h3>Kind hinzufügen</h3><p>Vorname oder Spitzname, Schulstufe und eine Figur. Dazu gibt es einen persönlichen Link mit QR-Code.</p></div></li>
         <li><div><h3>Aufs Handy oder Tablet legen</h3><p>Link öffnen und „Zum Home-Bildschirm“ wählen. Dann startet die Lernlandkarte wie eine App.</p></div></li>
       </ol>
     </div>
-    <div class="card form noprint">
-      <form class="anfrage" id="anfrage" name="mitmachen" method="POST" data-netlify="true" netlify-honeypot="bot-feld" novalidate>
-        <input type="hidden" name="form-name" value="mitmachen">
-        <h2>Lernlandkarte anfragen</h2>
-        <p class="muted">Kostenlos und ohne Werbung. Wir melden uns meist innerhalb von ein, zwei Tagen.</p>
-        <p class="hp"><label>Nicht ausfüllen <input name="bot-feld" tabindex="-1" autocomplete="off"></label></p>
-        <div class="row2">
-          <label>Vorname des Kindes<input name="vorname" required maxlength="40" autocomplete="off"></label>
-          <label>Schulstufe
-            <select name="schulstufe"><option value="">bitte wählen</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
-        </div>
-        <label>E-Mail-Adresse oder Telefonnummer <small>(eines Elternteils)</small><input name="kontakt" required maxlength="80" autocomplete="email"></label>
-        <label>Nachricht <small>(freiwillig)</small><textarea name="nachricht" maxlength="500"></textarea></label>
-        <label class="ok-box"><input type="checkbox" name="einverstanden" value="ja" required>
-          <span>Ich bin ein Elternteil und einverstanden, dass ihr mich wegen der Lernlandkarte kontaktiert. Die Angaben verwenden wir nur dafür (<a href="/datenschutz/" target="_blank">Datenschutz</a>).</span></label>
-        <button class="btn send" type="submit">Anfrage schicken</button>
-        <p class="msg" role="status" aria-live="polite"></p>
-      </form>
+    <div class="card form noprint anfrage" id="anfrage">
+      <h2>Kostenlos anmelden</h2>
+      <p class="muted">Kostenlos und ohne Werbung. Ihr braucht nur eine E-Mail-Adresse, kein Passwort.</p>
+      <ul class="dots">
+        <li>Familien-Konto mit eurer E-Mail anlegen</li>
+        <li>Bis zu 5 Kinder hinzufügen, jedes mit eigener Karte</li>
+        <li>Links und QR-Codes selbst verwalten, Konto jederzeit löschen</li>
+      </ul>
+      <p><a class="btn send" href="/eltern/">Jetzt anmelden</a></p>
+      <p class="small muted">Schon angemeldet? Über denselben Knopf meldet ihr euch wieder an. <a href="/datenschutz/">Datenschutz</a></p>
     </div>
   </div>
 </section>
@@ -365,8 +360,6 @@ h3{font-variation-settings:'SOFT' 0;font-weight:600}
   };
 })();
 </script>
-<script src="/anfrage.js"></script>
-<script>LK_ANFRAGE(document.getElementById('anfrage'));</script>
 <script src="/unterstuetzen.js"></script>
 <script>
 if (window.LK_BEITRAG && LK_BEITRAG.aktiv) {

@@ -268,11 +268,16 @@ in main gemergt – **ein** Deploy statt vieler.
       Mehrteilige Bilder rutschen am Handy untereinander (Schrift bleibt lesbar). Beispiele „im Stil von“ sind eigene
       Zeichnungen, keine echten Kunstwerke. Stufe 7/8: kurze Texte zu Zentralperspektive, Typografie, Drittel-Regel, Storyboard ergänzt.
 
-## Vorgemerkt 18.12.2026 (Branch `claude/project-thread-q05oh9`): Stufe 1 Eltern-Konten
+## 18.12.2026 Stufe 1 Eltern-Konten (schon live mit PR #35)
 - Freundschaftsquiz: Kinder sehen zum Einladen nur noch Kinder, mit denen sie schon gespielt haben (Admin sieht alle).
 - Neue Seite `/datenschutz/` mit Impressum (Matthias Habringer, beimir.at), verlinkt in Vorstellseite, Formularen und „Für Eltern“.
 - ANLEITUNG: Einrichtung Mail-Dienst für spätere Eltern-Anmeldung.
 
+## Vorgemerkt 21.12.2026: Stufe 2 Eltern-Konten
+- Neue Eltern-Seite `/eltern/`: Anmeldung per Mail-Link (SMTP über lernlandkarte@beimir.at, Netlify-Variablen MAIL_* sind gesetzt), Kinder verwalten, Daten-Download, Konto löschen.
+- Admin: Liste der Familien-Konten (sperren, löschen), „Verbindungs-Code“ für bestehende Kinder.
+- Vorstellseite und Startseite ohne Link: „Kostenlos anmelden“ statt Anfrage-Formular.
+- Nach dem Deploy: einmal echte Anmeldung mit eigener Mail-Adresse testen (SMTP von world4you konnte vorher nicht getestet werden).
 ## Vorgemerkt 19.12.2026 (Branch `claude/project-thread-761kgr`, enthält auch `claude/project-thread-q05oh9`): Freundesliste
 - Freundesanfragen wie bei Stumble Guys: Anfrage schicken, das andere Kind nimmt an, dann stehen beide in „Meine Freunde“
   (im Freundschaftsquiz, auf der Startseite bei neuen Anfragen und unter „Mein Profil“).
