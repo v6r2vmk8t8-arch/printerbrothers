@@ -14,6 +14,10 @@ Datei: 3d-druck/src/vorlagen/Cig_Container_v1.3mf
      an den breiten Seiten (Spalt 14,2 mm statt 15,0 mm), damit es nicht herausrutscht
      und sich trotzdem herausziehen lässt.
   3. „Gertraud“ auf der Vorderseite eingraviert (Lobster, 0,6 mm tief).
+  4. Fangnase innen an der Deckel-Stirnwand um 0,2 mm gekappt (0,96 → 0,76 mm), weil der
+     Deckel zu streng auf- und zuging. Sie rastet weiter in die 1,1 mm tiefe Rille am Gehäuse.
+
+Ausgabe getrennt: …_gehaeuse.stl und …_deckel.stl
 
 Aufruf: python3 3d-druck/src/pb_zigaretten_etui_container.py
 """
@@ -32,6 +36,7 @@ SRC = ROOT / "3d-druck/src/vorlagen/Cig_Container_v1.3mf"
 FONT = ROOT / "3d-druck/src/fonts/lobster-latin.ttf"
 NAME = "Gertraud"
 
+NASE_KAPPE = 0.2    # so viel wird von der Fangnase des Deckels abgenommen
 DZ = 2.0            # Streckung der Zigarettenlöcher
 Z_CUT = -41.0       # Schnitt knapp über dem Lochboden (-42,37); darunter nur Boden + Löcher
 RIB_GAP = 14.2      # lichte Weite zwischen den Klemmrippen (BIC Maxi ≈ 14,5 dick)
@@ -63,6 +68,17 @@ src = to_manifold(tm)
 parts = sorted(src.decompose(), key=lambda p: p.volume())
 lid, body = parts[0], parts[-1]
 print(f"Vorlage: {len(parts)} Teile, Etui {body.volume():.0f} mm³, Deckel {lid.volume():.0f} mm³")
+
+# ---------------------------------------------------------------- 0. Fangnase am Deckel kappen
+# Gemessen (Druckstellung): Stirnwand innen x = -25,46, Nase linsenförmig bei y -19…-9,
+# z -30,1…-28,3, Kuppe 0,96 mm nach innen (+x). Alles innerhalb der Nase über
+# 0,96 − NASE_KAPPE wird flach abgenommen; Rest des Deckels bleibt unberührt.
+NASE_X0 = -25.46
+nase_cut = box(NASE_X0 + 0.96 - NASE_KAPPE, -19.5, -30.5, NASE_X0 + 2.0, -8.5, -27.9)
+lid_vorher = lid
+lid = lid - nase_cut
+print(f"Fangnase: {(lid_vorher - lid).volume():.2f} mm³ abgenommen, steht jetzt "
+      f"{0.96 - NASE_KAPPE:.2f} mm vor (vorher 0,96)")
 
 # ---------------------------------------------------------------- 1. Löcher verlängern
 # Ohne Naht: jeder Punkt unter dem Schnitt wandert 2 mm nach unten. Wände, Löcher und Fach
@@ -144,9 +160,12 @@ print(f"BIC Maxi im Fach: Überschneidung mit Rippen {(lighter ^ ribs).volume():
 # ---------------------------------------------------------------- Export (aufs Bett, Mitte)
 druck = body + lid
 bb = druck.bounding_box()
-druck = druck.translate((-(bb[0] + bb[3]) / 2, -(bb[1] + bb[4]) / 2, -bb[2]))
+off = (-(bb[0] + bb[3]) / 2, -(bb[1] + bb[4]) / 2, -bb[2])
+druck = druck.translate(off)
 bb = druck.bounding_box()
 print(f"Druckstück: {bb[3] - bb[0]:.1f} × {bb[4] - bb[1]:.1f} × {bb[5] - bb[2]:.1f} mm, "
       f"Teile {len(druck.decompose())}")
-export_parts({"einfarbig": to_tm(druck)},
-             ROOT / f"3d-druck/zigaretten-etui-gertraud_container_{bb[5] - bb[2]:.0f}mm")
+# getrennt: Gehäuse und Deckel je eine Datei (gleiche Lage wie zusammen)
+export_parts({"gehaeuse": to_tm(body.translate(off)), "deckel": to_tm(lid.translate(off))},
+             ROOT / f"3d-druck/zigaretten-etui-gertraud_container_{bb[5] - bb[2]:.0f}mm",
+             write_combined=False)
