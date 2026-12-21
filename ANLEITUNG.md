@@ -155,14 +155,14 @@ verlinkt in der Fußzeile der Vorstellseite, bei den Anfrage-Formularen und in d
 Wenn neue Daten gespeichert werden, die Tabelle dort mitändern.
 
 **Eltern-Konten (in Vorbereitung, Konzept vom 18.12.2026):** Eltern sollen sich selbst mit ihrer E-Mail anmelden
-(Anmelde-Link per Mail, kein Passwort) und ihre Kinder anlegen. Für die Anmelde-Mails braucht es einen Mail-Dienst.
-Vorschlag Brevo (EU-Firma, Gratis-Stufe). Einmalig einrichten:
-1. Konto bei brevo.com anlegen (Gratis-Stufe), Auftragsverarbeitungs-Vertrag in den Einstellungen bestätigen.
-2. Absender-Adresse auf einer eigenen Domain anlegen, z. B. `lernlandkarte@beimir.at`, und die Domain `beimir.at`
-   bestätigen: Brevo zeigt dafür DNS-Einträge (SPF, DKIM), die man beim Anbieter von beimir.at einträgt.
-   Von einer `netlify.app`-Adresse kann man keine Mails verschicken.
-3. In Brevo einen API-Schlüssel erzeugen und in Netlify (Seite lernlandkarte-at) unter *Environment variables*
-   als `MAIL_API_KEY` eintragen, dazu `MAIL_ABSENDER` = die Absender-Adresse. Erst danach neu deployen.
+(Anmelde-Link per Mail, kein Passwort) und ihre Kinder anlegen. Absender ist das Postfach
+`lernlandkarte@beimir.at` (bei world4you). Die Server-Funktion verschickt die Anmelde-Mails direkt über dieses Postfach (SMTP),
+ein eigener Mail-Dienst ist für den Anfang nicht nötig. Einmalig in Netlify (Seite lernlandkarte-at) unter
+*Environment variables* eintragen, danach neu deployen:
+- `MAIL_SMTP_HOST` = Postausgangsserver laut world4you-Kundenbereich (E-Mail → Einstellungen), `MAIL_SMTP_PORT` = meist `587`
+- `MAIL_SMTP_USER` = `lernlandkarte@beimir.at`, `MAIL_SMTP_PASS` = Passwort des Postfachs (nur in Netlify, nirgends sonst)
+- `MAIL_ABSENDER` = `Lernlandkarte <lernlandkarte@beimir.at>`
+Werden es später sehr viele Mails, kann man auf einen Mail-Dienst wie Brevo wechseln (dafür DNS-Einträge bei world4you nötig).
 
 **Freundschaftsquiz:** Über den Knopf „Freundschaftsquiz“ wählt ein Kind Schulstufe, Fach (optional Thema) und
 10 oder 20 Fragen. Es bekommt einen 6-stelligen Code und einen Link (`/#q=CODE`) zum Teilen. Mitspielen kann
