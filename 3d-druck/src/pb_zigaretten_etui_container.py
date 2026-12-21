@@ -63,15 +63,18 @@ src = to_manifold(tm)
 parts = sorted(src.decompose(), key=lambda p: p.volume())
 lid, body = parts[0], parts[-1]
 print(f"Vorlage: {len(parts)} Teile, Etui {body.volume():.0f} mm³, Deckel {lid.volume():.0f} mm³")
-z_bot = body.bounding_box()[2]
 
 # ---------------------------------------------------------------- 1. Löcher verlängern
-big = 200.0
-lower = body ^ box(-big, -big, -big, big, big, Z_CUT)
-upper = body ^ box(-big, -big, Z_CUT, big, big, big)
-sl = body.slice(Z_CUT)
-mid = Manifold.extrude(sl, DZ + 0.02).translate((0, 0, Z_CUT - DZ - 0.01))
-body = upper + mid + lower.translate((0, 0, -DZ))
+# Ohne Naht: jeder Punkt unter dem Schnitt wandert 2 mm nach unten. Wände, Löcher und Fach
+# sind dort senkrecht und bleiben exakt erhalten; nur die Rundung an der Unterkante der
+# Feuerzeugseite wird im Übergang leicht gedehnt. Topologie bleibt gleich → sicher dicht.
+def _stretch(v):
+    v = np.array(v, copy=True)
+    v[v[:, 2] < Z_CUT, 2] -= DZ
+    return v
+
+
+body = body.warp_batch(_stretch)
 lid = lid.translate((0, 0, -DZ))             # Deckel steht weiter auf dem Bett
 
 # ---------------------------------------------------------------- 2. Klemmrippen im Feuerzeugfach
@@ -106,7 +109,7 @@ tp = TextPath((0, 0), NAME, size=10, prop=FontProperties(fname=str(FONT)))
 pl = [np.asarray(p) for p in tp.to_polygons() if len(p) > 2]
 lo, hi = np.vstack(pl).min(0), np.vstack(pl).max(0)
 k = NAME_W / (hi[0] - lo[0])
-txt = CrossSection([((p - (lo + hi) / 2) * k).tolist() for p in pl], FillRule.EvenOdd)
+txt = CrossSection([((p - (lo + hi) / 2) * k).tolist() for p in pl], FillRule.NonZero)  # Schreibschrift: überlappende Buchstaben verschmelzen
 txt = txt.translate((NAME_X, NAME_Z))
 Y_FACE = body.bounding_box()[1]              # Vorderseite (y min, flach)
 # (u,v,w) -> (x=u, y=-w, z=v), det +1; w 0…1.6 -> y von Y_FACE+0,6 nach außen
