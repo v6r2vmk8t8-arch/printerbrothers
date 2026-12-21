@@ -32,8 +32,7 @@
 //   PUT    /api/lernen/profile/<id>/fortschritt ← { ...Fortschritt }
 //   GET    /api/lernen/profile/<id>/qr          → QR-Code (SVG) mit dem persönlichen Link
 //   …      /api/lernen/profile/<id>/freunde…, /kinder → Freundschaftsquiz im Namen dieses Kindes (Admin lernt mit)
-//   GET    /api/lernen/status                   → { profile, leer }  (für den Umzug)
-//   POST   /api/lernen/import                   ← { pbPasswort, ersetzen? }  holt alle Daten von printerbrothers.netlify.app
+//   GET    /api/lernen/status                   → { profile, leer }  (Passwort-Prüfung beim Anmelden)
 //   GET    /api/lernen/export                   → alle gespeicherten Einträge (Sicherung)
 //
 // Ein Link kann gesperrt (aktiv: false) oder neu erzeugt werden; der alte Link funktioniert dann nicht mehr.
@@ -76,7 +75,6 @@ function rangAusDaten(data, stufe) {
 const FIGUREN = ["eule", "drache", "fuchs", "katze", "einhorn", "hase", "stern", "feuervogel", "loewe", "pinguin"];
 const FARBEN = ["violett", "blau", "tuerkis", "gruen", "gold", "orange", "rot", "rosa", "schwarz"];
 const PROFILE_KEY = "profile.json";
-const ALTE_SEITE = "https://printerbrothers.netlify.app";      // bisherige Adresse (Umzug der Daten)
 
 async function exportAlles() {
   const s = store(), { blobs } = await s.list();
@@ -477,19 +475,6 @@ async function admin(req, path) {
 
   if (path === "status" && req.method === "GET") return json({ profile: list.length, leer: !list.length });
   if (path === "export" && req.method === "GET") return json(await exportAlles());
-  if (path === "import" && req.method === "POST") {
-    const b = await req.json();
-    if (list.length && !b.ersetzen) return json({ error: "Hier sind schon Profile gespeichert. Zum Überschreiben „ersetzen“ wählen." }, 409);
-    const r = await fetch(ALTE_SEITE + "/api/lernen/export", { headers: { "x-admin-password": String(b.pbPasswort || "") } });
-    const alt = await r.json().catch(() => ({}));
-    if (!r.ok) return json({ error: "Printer Brothers: " + (alt.error || "Fehler " + r.status) }, 400);
-    if (!alt.eintraege || !alt.eintraege[PROFILE_KEY]) return json({ error: "Bei Printer Brothers wurden keine Profile gefunden." }, 400);
-    const s = store();
-    let n = 0;
-    for (const [k, v] of Object.entries(alt.eintraege)) { if (/^[A-Za-z0-9._\/-]{1,120}$/.test(k)) { await s.setJSON(k, v); n++; } }
-    const neu = await loadProfile();
-    return json({ ok: true, eintraege: n, profile: neu.length });
-  }
 
   if (path === "profile") {
     if (req.method === "GET") {

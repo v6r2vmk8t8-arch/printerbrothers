@@ -99,17 +99,9 @@ try{if(localStorage.getItem('lernkarte-look')==='profi'){document.documentElemen
       <div><h1>Lernlandkarte · Admin</h1><p class="muted">Jedes Kind bekommt einen eigenen Link (QR-Code) – ohne Passwort. Mit dem Link sieht und speichert es nur die eigene Karte.</p></div>
       <div class="acts" style="margin:0"><button class="btn pri" id="add" type="button">+ Kind hinzufügen</button><button class="btn" id="logout" type="button">Abmelden</button></div>
     </div>
-    <div class="card" id="umzug" hidden>
-      <b>Daten von Printer Brothers übernehmen</b>
-      <p class="small muted">Einmalig nach dem Umzug: holt alle Kinder, Links und Fortschritte von printerbrothers.netlify.app. Die bisherigen Links und QR-Codes funktionieren danach weiter (sie leiten hierher um).</p>
-      <label class="f">Admin-Passwort von Printer Brothers<input type="password" id="pbpw" autocomplete="off"></label>
-      <label class="small"><input type="checkbox" id="ersetzen" style="width:auto"> Vorhandene Daten hier überschreiben</label>
-      <div class="acts"><button class="btn pri" id="importBtn" type="button">Daten übernehmen</button></div>
-      <p class="small" id="importMsg"></p>
-    </div>
     <div class="card" id="editor" hidden></div>
     <div id="list"><p class="muted">Lädt …</p></div>
-    <p class="small muted" style="margin-top:28px"><a href="#" id="zeigUmzug" style="color:var(--muted)">Daten erneut von Printer Brothers übernehmen …</a> · <a href="/vorstellen/" style="color:var(--muted)">Seite zum Vorstellen für Freunde</a></p>
+    <p class="small muted" style="margin-top:28px"><a href="/vorstellen/" style="color:var(--muted)">Seite zum Vorstellen für Freunde</a></p>
   </section>
 </main>
 <script>
@@ -177,7 +169,6 @@ try{if(localStorage.getItem('lernkarte-look')==='profi'){document.documentElemen
   var kids = [], offen = {};
   function av(a){ a = a || {}; return LERN_AVATAR(a.figur, a.farbe); }
   function laden(){
-    api('status').then(function(s){ $('umzug').hidden = !s.leer; });
     return api('profile').then(function(l){ kids = l; zeichne(); }).catch(function(ex){ $('list').innerHTML = '<p class="err">' + esc(ex.message) + '</p>'; });
   }
   /* Online: Die App des Kindes meldet sich alle 2 Minuten. Online = in den letzten 3 Minuten gemeldet. */
@@ -190,7 +181,7 @@ try{if(localStorage.getItem('lernkarte-look')==='profi'){document.documentElemen
   setInterval(function(){ if(document.visibilityState === 'visible' && kids.length && !document.querySelector('dialog[open]')) api('profile').then(function(l){ kids = l; zeichne(); }, function(){}); }, 60e3);
   function zeichne(){
     var ST = window.LERN_STUFEN || {}, host = $('list');
-    if(!kids.length){ host.innerHTML = '<p class="muted">Noch keine Kinder. Oben auf „+ Kind hinzufügen“ tippen' + ($('umzug').hidden ? '' : ' oder die Daten von Printer Brothers übernehmen') + '.</p>'; return; }
+    if(!kids.length){ host.innerHTML = '<p class="muted">Noch keine Kinder. Oben auf „+ Kind hinzufügen“ tippen.</p>'; return; }
     var stufen = kids.map(function(k){ return k.stufe; }).filter(function(x, i, a){ return a.indexOf(x) === i; }).sort(function(a, b){ return a - b; });
     var on = kids.filter(function(k){ return k.online; });
     host.innerHTML = '<p class="onsum"><i class="ondot' + (on.length ? '' : ' aus') + '"></i>' + (on.length ? 'Gerade online: ' + on.map(function(k){ return esc(k.name); }).join(', ') : 'Gerade ist niemand online.') + ' <span class="muted">(aktualisiert sich jede Minute)</span></p>' + stufen.map(function(n){
@@ -314,16 +305,6 @@ try{if(localStorage.getItem('lernkarte-look')==='profi'){document.documentElemen
     else if(a === 'mail' || a === 'wa' || a === 'sms' || a === 'copytext') antworten(k, a);
     else if(a === 'regen'){ if(confirm('Neuen Link für ' + k.name + ' erzeugen? Der alte Link und QR-Code funktionieren dann nicht mehr.')){ delete texte[k.id]; patch({ neuerLink: true }, 'Neuer Link erzeugt'); } }
   });
-
-  /* ---------- Umzug von Printer Brothers ---------- */
-  $('zeigUmzug').onclick = function(e){ e.preventDefault(); $('umzug').hidden = false; $('ersetzen').checked = true; $('umzug').scrollIntoView({ behavior: 'smooth' }); };
-  $('importBtn').onclick = function(){
-    var b = this; b.disabled = true; $('importMsg').textContent = 'Wird übernommen …'; $('importMsg').className = 'small';
-    api('import', { method: 'POST', body: JSON.stringify({ pbPasswort: $('pbpw').value, ersetzen: $('ersetzen').checked }) })
-      .then(function(r){ $('importMsg').textContent = '✓ Übernommen: ' + r.profile + ' Kinder (' + r.eintraege + ' Einträge).'; $('pbpw').value = ''; laden(); })
-      .catch(function(x){ $('importMsg').textContent = x.message; $('importMsg').className = 'small err'; })
-      .then(function(){ b.disabled = false; });
-  };
 
   if(pw){ show(true); laden(); } else show(false);
 })();
