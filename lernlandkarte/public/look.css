@@ -243,3 +243,5 @@
 /* Profi: Umlaufbahn als geneigte, gestrichelte Ellipse (wie im ersten Orbit-Entwurf) */
 :root[data-look="orbit"] .node .obahn{stroke-dasharray:2 4;opacity:.5}
 :root[data-look="orbit"] .node:hover .obahn,:root[data-look="orbit"] .node.sel .obahn{stroke-dasharray:none;opacity:.6}
+/* Aufklapp-Knöpfe im Profi-Stil eckig */
+:root[data-look] .can summary,:root[data-look] .fold summary,:root[data-look] .lern .ueb summary{border-radius:4px;border-width:1px}
