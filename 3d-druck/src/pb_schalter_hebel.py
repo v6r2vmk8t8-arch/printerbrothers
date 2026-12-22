@@ -149,14 +149,14 @@ def clip_plate():
     return p
 
 
-ARM_T, ARM_W = 2.4, 24.0         # Federarme im Sockel (Dicke in x, Breite in y)
+ARM_T, ARM_W = 2.8, 30.0         # Federarme im Sockel (Dicke in x, Breite in y) – kräftiger, Nase 26 mm breit
 STOP_GAP = 0.2                 # Luft zwischen Anschlagrippen und Rahmenrand (oben/unten und links/rechts)
 STOP_X = (16.0, 30.0)          # Lage der Anschlagrippen (links/rechts der Mitte, frei vom Abhebel-Schlitz)
 FIN_T = 2.4                    # Rippenstärke
 FORK_PLAY = 0.5                # Luft je Seite zwischen Exzenter-Scheibe und Gabel des Mitnehmers
 LEHRE_CLEAR = 0.10             # Luft im Fenster der Klebelehre um die Mitnehmer-Platte
 ARM_GAP = 0.4                     # Luft zwischen Arm und Rahmenkante
-GRIP = 0.8                        # so tief greift die Nase in die Nut (Nut 1.0 tief)
+GRIP = 0.95                       # so tief greift die Nase in die Nut (Nut 1.0 tief, 0.05 Luft am Nutgrund)
 
 
 def base_clip():
