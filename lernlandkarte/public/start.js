@@ -49,7 +49,7 @@
   function merke(tok, profil) {
     var alle = {}; try { alle = JSON.parse(ls(ALLE_LS) || '{}') || {}; } catch (e) {}
     delete alle[tok]; if (profil) alle[tok] = profil;
-    Object.keys(alle).slice(0, -6).forEach(function (k) { delete alle[k]; });
+    Object.keys(alle).slice(0, -12).forEach(function (k) { delete alle[k]; });
     ls(ALLE_LS, JSON.stringify(alle));
   }
   window.LK_MERKE = function (profil) { merke(ls(TOKEN_LS), profil); };   // nach Änderungen in „Mein Profil“

@@ -52,7 +52,7 @@ function keineVerbindung() {
     '<title>Kein Internet – Lernlandkarte</title><style>:root{color-scheme:light dark}body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:24px;box-sizing:border-box;' +
     'background:#0B0A22;color:#F1EEFB;font:400 1.05rem/1.5 system-ui,sans-serif;text-align:center}main{max-width:24rem}h1{font-size:1.6rem;line-height:1.2;margin:0 0 8px}p{margin:0 0 24px}' +
     'a{display:inline-block;background:#F6C744;color:#0B0A22;font-weight:700;text-decoration:none;border-radius:14px;padding:14px 22px}' +
-    '@media (prefers-color-scheme:light){body{background:#F6F0E1;color:#2B2447}}</style></head><body><main><h1>Gerade kein Internet</h1>' +
+    '.hell body{background:#F6F0E1;color:#2B2447}</style><script>try{if(localStorage.getItem("lernkarte-thema")==="light")document.documentElement.className="hell"}catch(e){}</script></head><body><main><h1>Gerade kein Internet</h1>' +
     '<p>Diese Seite braucht Internet. Lernen kannst du auf deiner Karte trotzdem.</p><a href="/?app=1">Zur Lernlandkarte</a></main></body></html>',
     { status: 503, headers: { 'content-type': 'text/html; charset=utf-8' } });
 }
