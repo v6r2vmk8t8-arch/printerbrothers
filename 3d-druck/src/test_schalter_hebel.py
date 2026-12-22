@@ -50,12 +50,20 @@ sq_play = (S.SQ / 2 + 0.15) - S.SQ / 2
 check("Vierkant sitzt im Loch (Presssitz)", 0 < sq_play <= 0.2, f"{sq_play:.2f} mm Luft je Seite")
 
 print("2. Hebel von hinten (Wandseite) gerade in die Lagerböcke klicken")
+GAP_B = 2 * 1.65                                    # Engstelle zwischen den Rastbuckeln im Lagerbock
+def pin_width(a):
+    pin = S.place_lever(axle, a) ^ box(S.INNER_W / 2 + 0.5, S.INNER_W / 2 + 2.5, -9, 9, S.ZA - 9, S.ZA + 9)
+    bb = pin.bounding_box(); return bb[4] - bb[1]
+w0 = pin_width(0)
+check("Zapfen klickt in Einsteckstellung (0°) ohne Kraft durch die Engstelle", (w0 - GAP_B) / 2 <= 0.05,
+      f"Zapfen {w0:.2f} mm, Engstelle {GAP_B:.2f} mm (gedruckt meist 0.1–0.2 enger -> leichter Klick)")
+for a in (30, 45, -45):
+    wa = pin_width(a)
+    check(f"bei {a:+d}° hält der Zapfen (kann nicht heraus)", (wa - GAP_B) / 2 >= 0.3, f"{(wa - GAP_B) / 2:.2f} mm Überdeckung je Seite")
 for name, base in (("Sockel-Clip", BC), ("Sockel Klebe/Schraube", B)):
     path = [vol(S.place_lever(lv, 0).translate((0, 0, dz)), base) for dz in np.arange(-45, 0.01, 0.5)]
-    snap = max(path[-12:])          # letzte 6 mm: Rastbuckel, gewollt
     free = max(path[:-12])
-    check(f"{name}: Weg frei bis kurz vor dem Ziel", free < EPS, f"max. {free:.2f} mm³")
-    check(f"{name}: spürbarer Klick am Ende", 0.3 < snap < 20, f"Rastbuckel {snap:.1f} mm³")
+    check(f"{name}: Weg frei bis zum Lagerbock", free < EPS, f"max. {free:.2f} mm³")
     check(f"{name}: eingerastet ohne Spannung", vol(S.place_lever(lv, 0), base) < EPS)
 
 print("3. Hebel schwenken −45° … +45°")
@@ -68,7 +76,7 @@ for h in S.ROCKER_H:
     wb = max(vol(BC, tilt(f, a)) for a in ANGLES)
     check(f"Mitnehmer {h:.0f} mm läuft frei mit (Hebel und Sockel)", w < EPS and wb < EPS, f"{w:.3f} / {wb:.3f} mm³")
 hub = S.ECC_E * np.sin(np.radians(45))
-check("Hub reicht, um die Wippe über die Mitte zu drücken", hub > 1.5, f"±{hub:.2f} mm an der Gabel, Wippe ±4.2°")
+check("Hub reicht, um die Wippe über die Mitte zu drücken", hub > 1.5, f"±{hub:.2f} mm an der Gabel")
 
 print("4. Sockel-Clip aufdrücken (Mitnehmer klebt schon auf der Wippe)")
 f5 = S.follower(5)
@@ -107,14 +115,17 @@ print(f"  (Wippe im Modell: höchste Kante {rocker_dn.bounding_box()[5]:.1f} mm 
 check("Klebelehre passt über den Rahmen", vol(KL, frame) < EPS)
 check("Klebelehre passt auch über die Montageplatte (Klebe-Version)", vol(KL, pl) < EPS)
 check("Klebelehre berührt die Wippe nicht", vol(KL, rocker_dn) < EPS)
-F = tilt(f5.translate((0, 0, 4.3 - 5)), 45)      # Platte liegt mit 1 mm Klebepad auf der Wippe (Mitte 3.3 mm)
+def tilt_old(m, a=45):                            # Lehre ist auf den alten Exzenter (3.1 mm) eingefroren
+    dy = -3.1 * np.sin(np.radians(a)); beta = np.degrees(np.arctan2(dy, (S.ZA - 3.1) - S.ROCKER_AXIS_Z))
+    return m.translate((0, 0, -S.ROCKER_AXIS_Z)).rotate((-beta, 0, 0)).translate((0, 0, S.ROCKER_AXIS_Z))
+F = tilt_old(f5.translate((0, 0, 4.3 - 5)))      # Platte liegt mit 1 mm Klebepad auf der Wippe (Mitte 3.3 mm)
 w = max(vol(KL, F.translate((0, 0, dz))) for dz in np.arange(0, 40.1, 0.5))
 check("Mitnehmer geht durchs Fenster bis auf die Wippe, Lehre lässt sich abziehen", w < EPS, f"{w:.3f} mm³")
 g = S.LEHRE_CLEAR + 0.05
 for dx, dy in ((g, 0), (-g, 0), (0, g), (0, -g)):
     check(f"Fenster führt den aufliegenden Mitnehmer (x {dx:+.2f} / y {dy:+.2f} mm stößt an)", vol(KL, F.translate((dx, dy, 0))) > 0)
 check("Sockel-Clip kann seitlich nur wenig wandern (Anschlagrippen links/rechts)", vol(BC.translate((S.STOP_GAP + 0.1, 0, 0)), frame_g) > 0 and vol(BC.translate((0, S.STOP_GAP + 0.1, 0)), frame_g) > 0)
-err = 0.15 + S.STOP_GAP + S.LEHRE_CLEAR               # Lehre am Rahmen + Sockel am Rahmen + Fenster
+err = 0.15 + S.STOP_GAP + S.LEHRE_CLEAR + 0.1         # Lehre am Rahmen + Sockel am Rahmen + Fenster + Lehre vom alten Exzenter
 print(f"  (größter möglicher Versatz Mitnehmer ↔ Achse: ca. ±{err:.2f} mm)")
 for dz in (-2, -1, 1, 2):
     w = max(vol(S.place_lever(lv, a), tilt(f5.translate((0, 0, dz)), a)) for a in ANGLES)
@@ -122,10 +133,12 @@ for dz in (-2, -1, 1, 2):
 for dx, dy in ((err, 0), (-err, 0), (0, err), (0, -err), (0.45, 0.45)):
     w = max(vol(S.place_lever(lv, a), tilt(f5.translate((dx, dy, 0)), a)) for a in ANGLES)
     check(f"Mitnehmer versetzt um x {dx:+.2f} / y {dy:+.2f} mm", w < EPS, f"{w:.3f} mm³")
-lost = 2 * S.FORK_PLAY
+pin_play = (2 * S.SLOT_R - pin_width(10)) / 2                    # Zapfen im Lager nahe der Mitte (abgeflacht)
+lost = 2 * S.FORK_PLAY + 2 * pin_play
 moved = 2 * hub - lost
-check("trotz Luft in der Gabel wird die Wippe weit über die Mitte gedrückt", moved - hub > 0.8,
-      f"Gabel bewegt sich {moved:.2f} mm, Mitte bei {hub:.2f} mm -> Reserve {moved - hub:.2f} mm (bei Versatz {err:.2f}: {moved - hub - err:.2f} mm)")
+typ = float(np.sqrt(0.15**2 + S.STOP_GAP**2 + S.LEHRE_CLEAR**2) + 0.1)
+check("trotz Luft in Gabel und Lager wird die Wippe über die Mitte gedrückt (auch im ungünstigsten Fall)", moved - hub - err > 0.1,
+      f"Gabel bewegt sich {moved:.2f} mm (Luft Gabel {S.FORK_PLAY}, Zapfen {pin_play:.2f}), Mitte bei {hub:.2f} mm -> Reserve {moved - hub:.2f} mm, typisch (Versatz {typ:.2f}) {moved - hub - typ:.2f} mm, ungünstigster Fall (Versatz {err:.2f}) {moved - hub - err:.2f} mm")
 
 print("7. Klebe-/Schraubversion: Sockel sitzt fest auf der Platte")
 for name, pl in (("Schraubplatte", S.plate()), ("Klebeplatte", S.plate(klebe=True)), ("Clip-Platte", S.clip_plate())):

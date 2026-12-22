@@ -42,9 +42,11 @@ ZA = DEPTH - FRONT - 4.5 - 0.7  # Hebelachse knapp hinter der Vorderwand (Stab k
 STICK = 22.0                   # Stab 22 × 22 mm (kräftig, aber nicht riesig)
 STICK_L = 110.0                # Stab ab Achse
 ROD_R = 4.5                    # Achse im Inneren
-PIN_END_R = 2.0                # Lagerzapfen in den Seitenwänden
+PIN_END_R = 2.2                # Lagerzapfen in den Seitenwänden (Schlitz r 2.25 -> kaum Spiel bei ±45°)
+PIN_FLAT = 1.65                # Zapfen abgeflacht auf 2 × 1.65 = 3.3 mm = Engstelle der Rastbuckel (gedruckt etwas enger -> leichter Klick)
 SLOT_R = 2.25                  # Lagerschlitz (offen nach hinten zur Wand)
-ECC_R, ECC_E = 3.4, 3.1        # Exzenter: 3.1 mm außermittig -> ±2.2 mm Hub bei ±45° (Wippe ±4°, Achse jetzt weiter vorne)
+ECC_R, ECC_E = 3.0, 3.6        # Exzenter: 3.6 mm außermittig -> ±2.55 mm Hub bei ±45° (Wippe ±5°); passt durch den Kanal im Stab
+STICK_CH_E, STICK_CH_R = 3.1, 3.7   # Kanal im Stab (gedruckte Version vom 02.12. – nicht ändern, Stab bleibt gleich)
 ECC_X = (STICK / 2 + 0.3, STICK / 2 + 6.5)
 ROCKER_AXIS_Z = -2.0           # angenommene Drehachse der Wippe (hinter der Rahmenfläche)
 GAP = 0.4
@@ -153,7 +155,7 @@ ARM_T, ARM_W = 2.8, 30.0         # Federarme im Sockel (Dicke in x, Breite in y)
 STOP_GAP = 0.2                 # Luft zwischen Anschlagrippen und Rahmenrand (oben/unten und links/rechts)
 STOP_X = (16.0, 30.0)          # Lage der Anschlagrippen (links/rechts der Mitte, frei vom Abhebel-Schlitz)
 FIN_T = 2.4                    # Rippenstärke
-FORK_PLAY = 0.5                # Luft je Seite zwischen Exzenter-Scheibe und Gabel des Mitnehmers
+FORK_PLAY = 0.55               # Luft je Seite zwischen Exzenter-Scheibe und Gabel des Mitnehmers
 LEHRE_CLEAR = 0.10             # Luft im Fenster der Klebelehre um die Mitnehmer-Platte
 ARM_GAP = 0.4                     # Luft zwischen Arm und Rahmenkante
 GRIP = 0.95                       # so tief greift die Nase in die Nut (Nut 1.0 tief, 0.05 Luft am Nutgrund)
@@ -239,7 +241,16 @@ def axle():
     rod = cyl_x(ROD_R, -(ix - GAP), -ECC_X[1] + 0.01, 0, ZA) + cyl_x(ROD_R, ECC_X[1] - 0.01, ix - GAP, 0, ZA)
     sq = box(-ECC_X[0] - 0.01, ECC_X[0] + 0.01, -SQ / 2, SQ / 2, ZA - SQ / 2, ZA + SQ / 2)
     key = box(-STICK / 2 - 0.01, STICK / 2 + 0.01, -KEY[0] / 2, KEY[0] / 2, ZA - SQ / 2 - KEY[1], ZA - SQ / 2 + 0.01)
-    ends = cyl_x(PIN_END_R, -(ix + 2.6), -(ix - GAP) + 0.01, 0, ZA) + cyl_x(PIN_END_R, ix - GAP - 0.01, ix + 2.6, 0, ZA)
+    # Lagerzapfen mit 2 Abflachungen: in Einsteckstellung (Stab gerade, 0°) nur 2 × PIN_FLAT breit -> klickt sanft
+    # über die Rastbuckel; ab ca. ±30° wieder volle 4 mm -> fällt im Betrieb (±45°) nicht heraus.
+    # Kleiner Konus am Zapfenansatz gegen Abbrechen.
+    flat = box(-BASE_W, BASE_W, -PIN_FLAT, PIN_FLAT, ZA - 5, ZA + 5)
+    ends = Manifold.batch_boolean([
+        cyl_x(PIN_END_R, -(ix + 2.6), -(ix - GAP) + 0.01, 0, ZA) ^ flat,
+        cyl_x(PIN_END_R, ix - GAP - 0.01, ix + 2.6, 0, ZA) ^ flat], OpType.Add)
+    cone = Manifold.cylinder(GAP, PIN_END_R + 0.6, PIN_END_R + 0.05, 48).rotate((0, 90, 0)).translate((ix - GAP - 0.01 - 0.0, 0, ZA))
+    cone = cone ^ box(-BASE_W, BASE_W, -PIN_FLAT - 0.4, PIN_FLAT + 0.4, ZA - 5, ZA + 5)
+    ends = ends + cone + cone.mirror((1, 0, 0))
     ecc = cyl_x(ECC_R, -ECC_X[1], -ECC_X[0], 0, ZA - ECC_E) + cyl_x(ECC_R, ECC_X[0], ECC_X[1], 0, ZA - ECC_E)
     return rod + sq + key + ends + ecc
 
@@ -247,15 +258,14 @@ def axle():
 def stick_part():
     """Holzstab 2 × 2 × 10 Pixel; Vierkantloch für die Achse. Unten am Loch ein runder Kanal, durch den
     die Exzenter-Scheibe beim Durchstecken passt (zeigt zugleich die Richtung: Nase/Exzenter zur Wand)."""
-    ecc_pass = ECC_R + 0.3                          # Luft für die Scheibe beim Durchschieben
-    root_back = ZA - ECC_E - ecc_pass - 1.8
+    root_back = ZA - STICK_CH_E - STICK_CH_R - 1.8
     st = box(-STICK / 2, STICK / 2, -STICK / 2, STICK / 2, root_back, ZA + STICK_L)
     st = st ^ Manifold.batch_hull([box(-STICK / 2, STICK / 2, -STICK / 2, STICK / 2, root_back, ZA + STICK_L - 1.0),
                                    box(-STICK / 2 + 1.0, STICK / 2 - 1.0, -STICK / 2 + 1.0, STICK / 2 - 1.0, root_back, ZA + STICK_L)])
     c = 0.15        # Presssitz: Loch 0.15 mm größer als der Vierkant
     hole = box(-STICK, STICK, -SQ / 2 - c, SQ / 2 + c, ZA - SQ / 2 - c, ZA + SQ / 2 + c)
     notch = box(-STICK, STICK, -KEY[0] / 2 - c, KEY[0] / 2 + c, ZA - SQ / 2 - KEY[1] - c, ZA - SQ / 2)
-    passage = cyl_x(ecc_pass, -STICK, STICK, 0, ZA - ECC_E)
+    passage = cyl_x(STICK_CH_R, -STICK, STICK, 0, ZA - STICK_CH_E)
     return st - hole - notch - passage
 
 
@@ -291,8 +301,9 @@ def klebelehre():
     o = FRAME / 2 + c + wt
     cap = box(-o, o, -o, o, zb, zt + 2.0) - box(-o + wt, o - wt, -o + wt, o - wt, zb - 1, zt)
     # Fenster = Umriss der Mitnehmer-Platte in der Stellung „Wippe unten gedrückt“ (+ Luft)
-    dy = -ECC_E * np.sin(np.radians(SWING))
-    beta = np.degrees(np.arctan2(dy, (ZA - ECC_E) - ROCKER_AXIS_Z))
+    e = 3.1                                    # Fenster eingefroren auf die gedruckte Lehre (Exzenter damals 3.1 mm)
+    dy = -e * np.sin(np.radians(SWING))
+    beta = np.degrees(np.arctan2(dy, (ZA - e) - ROCKER_AXIS_Z))
     fp = box(-ECC_X[1] - 2.5, ECC_X[1] + 2.5, -11, 11, 4.3, 6.1)
     fp = fp.translate((0, 0, -ROCKER_AXIS_Z)).rotate((-beta, 0, 0)).translate((0, 0, ROCKER_AXIS_Z))
     bb = fp.bounding_box()
