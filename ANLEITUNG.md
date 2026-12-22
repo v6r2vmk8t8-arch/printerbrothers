@@ -101,6 +101,14 @@ speichert das Kind nur die eigene Karte. Fortschritt liegt auf dem Server (Netli
   erzeugen – der alte Link funktioniert dann nicht mehr), „Karte öffnen“ (Admin-Ansicht `/?p=<id>`).
 - **Am Gerät des Kindes:** QR-Code scannen, dann „Zum Home-Bildschirm“ – das App-Icon „Lernkarte“
   erscheint. Ohne Internet wird im Gerät weitergespeichert und später nachgeschickt.
+- **Ohne Internet:** Nach dem ersten Öffnen liegt die ganze Karte im Gerät (alle Schulstufen, Lernstoff, Quizze, Bilder, Schriften,
+  rund 2 MB). Lernen, Quiz und Aufgabe des Tages gehen dann offline. Internet brauchen weiterhin Freundschaftsquiz, Freunde,
+  Änderungen in „Mein Profil“, Eltern- und Admin-Bereich. **Wichtig am iPhone:** Die App am Home-Bildschirm hat einen eigenen Speicher,
+  also dort einmal mit Internet öffnen.
+  - Den Speicher baut Netlify bei jedem Deploy selbst (`lernlandkarte/offline/bauen.mjs` → `public/sw.js`, nicht im Repo).
+    Neue Dateien in `public/` sind automatisch dabei. Lokal testen: `node lernlandkarte/offline/bauen.mjs`.
+  - Neue Versionen lädt das Gerät im Hintergrund und schaltet auf der Startseite der Karte um, nie mitten im Quiz (`offline.js`).
+  - Offline-Fortschritt wird später nachgeschickt. Hat inzwischen ein anderes Gerät gespeichert, führt `abgleich.js` beide Stände zusammen.
 - **Dateien:** `lernlandkarte/public/index.html` (Aussehen), `start.js` (Anmeldung, lädt die Schulstufe),
   `app.js` (Karte, Quiz, Ränge), `sync.js` (Speichern), `avatare.js` (Figuren), Server:
   `lernlandkarte/netlify/functions/lernen.mjs`.

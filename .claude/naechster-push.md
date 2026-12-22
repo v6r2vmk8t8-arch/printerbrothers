@@ -289,3 +289,8 @@ in main gemergt – **ein** Deploy statt vieler.
 
 ## Vorgemerkt 19.12.2026 abends (Branch `claude/project-thread-761kgr`, neu von main nach PR #34)
 - Freundschaftsquiz-Liste mit zwei Reitern (Wunsch Matthias 20.12.): „Einladungen“ (neue Einladungen, Code, eigene noch offene Quizze) und „Schon gespielt“.
+
+## Vorgemerkt 22.12.2026 (Branch `claude/project-thread-jprtui`): Ohne Internet nutzbar
+- Ganze Karte offline (Service Worker, wird beim Deploy gebaut), neue Versionen automatisch, Fortschritt mehrerer Geräte wird zusammengeführt.
+- Schriften liegen jetzt auf der eigenen Seite statt bei Google, Datenschutz-Seite angepasst.
+- Nach dem Deploy prüfen: `/sw.js` ist da (Netlify hat gebaut), Karte einmal öffnen, Flugmodus an, neu öffnen. Am echten iPhone testen.

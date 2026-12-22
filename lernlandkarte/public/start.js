@@ -3,7 +3,7 @@
    Zugang für Admin:   /?p=<profil-id>   (Admin-Passwort aus /admin/, sessionStorage "lkpw") */
 (function () {
   'use strict';
-  var TOKEN_LS = 'lernkarte-schluessel', PROFIL_LS = 'lernkarte-profil';
+  var TOKEN_LS = 'lernkarte-schluessel', PROFIL_LS = 'lernkarte-profil', ALLE_LS = 'lernkarte-profile';
 
   /* ---------- Sternenhimmel ---------- */
   (function sky() {
@@ -44,6 +44,15 @@
     try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {}
     return null;
   }
+  /* Profile, die auf diesem Gerät schon offen waren, je Schlüssel (für den Start ohne Internet, auch bei Geschwistern) */
+  function gemerkt(tok) { try { return (JSON.parse(ls(ALLE_LS) || '{}') || {})[tok] || null; } catch (e) { return null; } }
+  function merke(tok, profil) {
+    var alle = {}; try { alle = JSON.parse(ls(ALLE_LS) || '{}') || {}; } catch (e) {}
+    delete alle[tok]; if (profil) alle[tok] = profil;
+    Object.keys(alle).slice(0, -6).forEach(function (k) { delete alle[k]; });
+    ls(ALLE_LS, JSON.stringify(alle));
+  }
+  window.LK_MERKE = function (profil) { merke(ls(TOKEN_LS), profil); };   // nach Änderungen in „Mein Profil“
   function gate(title, text, mitAnfrage) {
     document.getElementById('loading').hidden = true;
     document.getElementById('gate').hidden = false;
@@ -75,7 +84,7 @@
     window.LERN_PROFIL = profil;
     window.LERN_STUFE = st;
     window.LERN_ZUGANG = zugang;
-    var files = ['kit/lernkit.js', 'kit/lerngrafik.js', 'kit/chemie.js', 'kit/bilder.js', 'kit/kunst.js'].concat(st.dateien.map(function (f) { return 'stufen/' + st.nr + '/' + f; }), ['stufen/lerntricks.js', 'unterstuetzen.js', 'tagesaufgabe.js', 'app.js', 'sync.js', 'freunde.js', 'bewegung.js', 'profil.js', 'intro.js']);
+    var files = ['kit/lernkit.js', 'kit/lerngrafik.js', 'kit/chemie.js', 'kit/bilder.js', 'kit/kunst.js'].concat(st.dateien.map(function (f) { return 'stufen/' + st.nr + '/' + f; }), ['stufen/lerntricks.js', 'unterstuetzen.js', 'tagesaufgabe.js', 'app.js', 'abgleich.js', 'sync.js', 'freunde.js', 'bewegung.js', 'profil.js', 'intro.js']);
     document.getElementById('loading').hidden = true;
     document.getElementById('app').hidden = false;
     loadScripts(files, function () {});
@@ -106,30 +115,38 @@
   // mit persönlichem Link (#t=…), Einladung (#q=…), ?app=1 oder als App vom Home-Bildschirm.
   var alsApp = false;
   try { alsApp = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) {}
-  if (!hp.t && !hp.q && !q.get('app') && !alsApp) { try { location.replace('/vorstellen/'); return; } catch (e) {} }
+  // Ohne Internet gibt es die Vorstellung nicht, dann direkt zur Karte.
+  if (!hp.t && !hp.q && !q.get('app') && !alsApp && !(tok && navigator.onLine === false)) { try { location.replace('/vorstellen/'); return; } catch (e) {} }
   if (!tok) { try { location.replace('/vorstellen/'); return; } catch (e) {} }
   if (!tok) return gate('Willkommen bei der Lernlandkarte', 'Öffne deinen persönlichen Link oder scanne deinen QR-Code, dann geht es los.', true);
   var zugang = { admin: false, url: '/api/lernen/me/fortschritt', headers: { 'x-lern-token': tok } };
-  fetch('/api/lernen/me', { headers: { 'x-lern-token': tok } })
+  // Letzter bekannter Stand dieses Kindes (die zweite Hälfte: Geräte, die noch nichts unter ALLE_LS haben)
+  var bekannt = gemerkt(tok);
+  if (!bekannt && tok === ls(TOKEN_LS)) { try { bekannt = JSON.parse(ls(PROFIL_LS) || 'null'); } catch (e) {} }
+  // Bei sehr schlechtem Netz nicht ewig warten
+  var abbruch = window.AbortController ? new AbortController() : null;
+  var wecker = setTimeout(function () { if (abbruch) abbruch.abort(); }, bekannt ? 5000 : 25000);
+  fetch('/api/lernen/me', { headers: { 'x-lern-token': tok }, signal: abbruch ? abbruch.signal : undefined })
     .then(function (r) {
       if (r.status === 401 || r.status === 403) return r.json().then(function (j) { throw { code: r.status, msg: j.error }; });
       if (!r.ok) throw { offline: true };
       return r.json();
     })
     .then(function (j) {
-      ls(TOKEN_LS, tok); ls(PROFIL_LS, JSON.stringify(j.profil));
+      clearTimeout(wecker);
+      ls(TOKEN_LS, tok); ls(PROFIL_LS, JSON.stringify(j.profil)); merke(tok, j.profil);
       // Schlüssel in der Adresse lassen: so funktioniert auch „Zum Home-Bildschirm“.
       if (!hp.t) { try { history.replaceState(null, '', location.pathname + '#t=' + encodeURIComponent(tok)); } catch (e) {} }
       start(j.profil, zugang);
     })
     .catch(function (e) {
-      if (e && e.code) {
-        if (e.code === 401) { ls(TOKEN_LS, null); ls(PROFIL_LS, null); }
+      clearTimeout(wecker);
+      if (e && (e.code === 401 || e.code === 403)) {   // ein Abbruch hat auch einen code (20)
+        if (e.code === 401) { merke(tok, null); if (tok === ls(TOKEN_LS)) { ls(TOKEN_LS, null); ls(PROFIL_LS, null); } }
         return gate(e.code === 403 ? 'Link gesperrt' : 'Link ungültig', (e.msg || '') + ' Bitte frag nach einem neuen Link.');
       }
       // Offline: mit dem zuletzt bekannten Profil weitermachen, Fortschritt bleibt im Gerät
-      var cached = null; try { cached = JSON.parse(ls(PROFIL_LS) || 'null'); } catch (x) {}
-      if (cached) start(cached, zugang);
+      if (bekannt) { ls(TOKEN_LS, tok); ls(PROFIL_LS, JSON.stringify(bekannt)); start(bekannt, zugang); }
       else gate('Keine Verbindung', 'Die Lernlandkarte braucht beim ersten Öffnen Internet. Bitte später noch einmal versuchen.');
     });
 })();

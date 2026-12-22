@@ -3,7 +3,8 @@
 // Kinder (persönlicher Link /#t=<Schlüssel>, Header "x-lern-token"):
 //   GET  /api/lernen/me              → { profil }
 //   GET  /api/lernen/me/fortschritt  → { data, updatedAt }
-//   PUT  /api/lernen/me/fortschritt  ← { ...Fortschritt }
+//   PUT  /api/lernen/me/fortschritt  ← { ...Fortschritt }  Header x-lern-basis: Zeitpunkt des letzten Abgleichs („-“ = keiner);
+//        412 + { data, updatedAt }, wenn inzwischen ein anderes Gerät gespeichert hat. ?stufe=<n> = Ablage einer früheren Schulstufe
 //   PATCH /api/lernen/me             ← { stufe?, avatar? }  → { profil }  (Kind ändert Figur, Farbe, Schulstufe)
 //
 // Freundschaftsquiz (ebenfalls mit "x-lern-token"):
@@ -153,7 +154,10 @@ function makeId(name, list) {
 }
 
 async function progress(req, p) {
-  const key = "p/" + p.id + ".json";
+  // ?stufe=<n>: Fortschritt einer früheren Schulstufe (z. B. ohne Internet gelernt, dann wurde die Stufe gewechselt)
+  const alte = Number(new URL(req.url).searchParams.get("stufe")) || p.stufe;
+  if (!STUFEN.includes(alte)) return json({ error: "Diese Schulstufe gibt es nicht." }, 400);
+  const key = "p/" + p.id + (alte === p.stufe ? "" : ".s" + alte) + ".json";
   if (req.method === "GET") {
     const rec = await store().get(key, { type: "json" });
     return json({ data: rec?.data ?? null, updatedAt: rec?.updatedAt ?? null, rang: rec?.rang ?? null });
@@ -161,13 +165,17 @@ async function progress(req, p) {
   if (req.method === "PUT") {
     // Eine noch offene Seite der vorigen Schulstufe darf den Fortschritt der neuen nicht überschreiben
     const st = req.headers.get("x-lern-stufe");
-    if (st && Number(st) !== p.stufe) return json({ error: "Die Schulstufe wurde geändert. Bitte die Seite neu laden.", stufe: p.stufe }, 409);
+    if (st && Number(st) !== alte) return json({ error: "Die Schulstufe wurde geändert. Bitte die Seite neu laden.", stufe: p.stufe }, 409);
     const text = await req.text();
     if (text.length > MAX_BYTES) return json({ error: "Zu viele Daten." }, 413);
     const data = sanitize(JSON.parse(text));
+    // „x-lern-basis“ = Zeitpunkt des Standes, auf dem die Änderungen aufbauen. Hat inzwischen ein anderes Gerät gespeichert,
+    // kommt dessen Stand zurück, die App führt beides zusammen (abgleich.js) und schickt es noch einmal.
+    const basis = req.headers.get("x-lern-basis"), alt = await store().get(key, { type: "json" });
+    if (basis && basis !== (alt?.updatedAt ?? "-")) return json({ data: alt?.data ?? null, updatedAt: alt?.updatedAt ?? null }, 412);
     const updatedAt = new Date().toISOString();
     // Rang (rechnet die App aus, weil nur sie die Zahl der Quizze kennt) – für die Einladeliste im Freundschaftsquiz
-    const rang = RAENGE.includes(req.headers.get("x-lern-rang")) ? req.headers.get("x-lern-rang") : undefined;
+    const rang = RAENGE.includes(req.headers.get("x-lern-rang")) ? req.headers.get("x-lern-rang") : alt?.rang;
     await store().setJSON(key, rang ? { data, updatedAt, rang } : { data, updatedAt });
     return json({ ok: true, updatedAt });
   }

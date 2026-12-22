@@ -8,7 +8,7 @@
 <title>Lernlandkarte</title>
 <meta name="theme-color" content="#0B0A22">
 <script>/* Hell/Dunkel und Thema (Bunt / Professionell) vor dem ersten Bild setzen, siehe themen.js */
-try{var d=document.documentElement,m=document.querySelector('meta[name=theme-color]'),t=localStorage.getItem('lernkarte-thema'),l=localStorage.getItem('lernkarte-look');if(t==='light'||t==='dark')d.dataset.theme=t;var p=l==='profi';if(p){d.dataset.look='orbit';var k=document.createElement('link');k.rel='stylesheet';k.id='schriftProfi';k.href='https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap';document.head.appendChild(k);}m.content=d.dataset.theme==='light'?(p?'#F3F3F0':'#F6F0E1'):(p?'#07080B':'#0B0A22');}catch(e){}</script>
+try{var d=document.documentElement,m=document.querySelector('meta[name=theme-color]'),t=localStorage.getItem('lernkarte-thema'),l=localStorage.getItem('lernkarte-look');if(t==='light'||t==='dark')d.dataset.theme=t;var p=l==='profi';if(p){d.dataset.look='orbit';var k=document.createElement('link');k.rel='stylesheet';k.id='schriftProfi';k.href='/fonts/profi.css';document.head.appendChild(k);}m.content=d.dataset.theme==='light'?(p?'#F3F3F0':'#F6F0E1'):(p?'#07080B':'#0B0A22');}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Lernkarte">
@@ -18,9 +18,7 @@ try{var d=document.documentElement,m=document.querySelector('meta[name=theme-col
 <link rel="icon" href="/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="/icon-180.png">
 <meta name="claude:search" content="Interaktive Lernlandkarte nach Schulstufen. Jedes Fach ist eine eigene Galaxie im Lern-Universum, zu jedem Teilbereich gibt es Lernstoff, Übungen und ein Quiz mit fünf wechselnden Fragen.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,400..800,0..100&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="/fonts/bunt.css">
 <style>
 /* Magisches Universum: jedes Fach eine Galaxie links, Pergament-Panel rechts (am Handy nacheinander). */
 :root{
@@ -515,5 +513,6 @@ details.tb summary .n{font:600 .82rem var(--body);color:var(--muted);font-varian
 <script src="stufen/stufen.js"></script>
 <script src="anfrage.js"></script>
 <script src="start.js"></script>
+<script src="offline.js"></script>
 </body>
 </html>

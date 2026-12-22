@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Admin · Lernlandkarte</title>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,400..800,0..100&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap">
+<link rel="stylesheet" href="/fonts/bunt.css">
 <style>
 :root{--bg:#0B0A22;--surface:#16153A;--surface-2:#1F1E4A;--ink:#F1EEFB;--muted:#ABA8D0;--line:#34326E;--gold:#F6C744;--ok:#6EE7A0;--bad:#FF8A8A;
   --body:'Nunito Sans','Segoe UI',system-ui,sans-serif}
@@ -49,7 +49,7 @@ input,select{font:inherit;padding:9px 11px;border-radius:10px;border:1px solid v
 </style>
 <script>/* Thema aus der Lern-App übernehmen (gleiches Gerät, siehe /themen.js) */
 try{var t0=localStorage.getItem('lernkarte-thema');document.documentElement.dataset.theme=t0==='light'?'light':'dark';}catch(e){}
-try{if(localStorage.getItem('lernkarte-look')==='profi'){document.documentElement.dataset.look='orbit';var k=document.createElement('link');k.rel='stylesheet';k.id='schriftProfi';k.href='https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap';document.head.appendChild(k);}}catch(e){}</script>
+try{if(localStorage.getItem('lernkarte-look')==='profi'){document.documentElement.dataset.look='orbit';var k=document.createElement('link');k.rel='stylesheet';k.id='schriftProfi';k.href='/fonts/profi.css';document.head.appendChild(k);}}catch(e){}</script>
 <style>
 /* Thema „Professionell“ (Orbit): schwarz-weiß, Signal-Orange, klare Schrift, eckige Formen */
 :root[data-look="orbit"]{--bg:#07080B;--surface:#0E1015;--surface-2:#14171E;--ink:#EEF0F4;--muted:#8B91A0;--line:#22262F;--gold:#FF5B37;--ok:#5BE39B;--bad:#FF6B6B;
@@ -124,7 +124,7 @@ try{if(localStorage.getItem('lernkarte-look')==='profi'){document.documentElemen
   }
   lb.addEventListener('click', function(){
     var p = !profi();
-    if(p){ d.dataset.look = 'orbit'; if(!document.getElementById('schriftProfi')){ var k = document.createElement('link'); k.rel = 'stylesheet'; k.id = 'schriftProfi'; k.href = 'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap'; document.head.appendChild(k); } }
+    if(p){ d.dataset.look = 'orbit'; if(!document.getElementById('schriftProfi')){ var k = document.createElement('link'); k.rel = 'stylesheet'; k.id = 'schriftProfi'; k.href = '/fonts/profi.css'; document.head.appendChild(k); } }
     else delete d.dataset.look;
     try{ localStorage.setItem('lernkarte-look', p ? 'profi' : 'bunt'); }catch(e){}
     if(window.LERN_AVATARE_NEU) LERN_AVATARE_NEU();

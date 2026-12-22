@@ -9,9 +9,7 @@
 <meta name="theme-color" content="#0B0A22">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon-180.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,400..800,0..100&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="stylesheet" href="/fonts/bunt.css">
 <style>
 :root{
   --bg:#0B0A22; --surface:#16153A; --surface-2:#1F1E4A; --ink:#F1EEFB; --muted:#ABA8D0; --line:#34326E;
@@ -355,7 +353,7 @@ h3{font-variation-settings:'SOFT' 0;font-weight:600}
   var anf = document.querySelector('.btns .btn'); if (anf) anf.classList.add('ghost');
   document.getElementById('abmelden').onclick = function () {
     if (!confirm('Auf diesem Gerät abmelden? Zum Wiederkommen braucht es den persönlichen Link oder QR-Code.')) return;
-    try { ['lernkarte-schluessel', 'lernkarte-profil'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
+    try { ['lernkarte-schluessel', 'lernkarte-profil', 'lernkarte-profile'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
     box.hidden = true; if (schon) schon.hidden = false; if (anf) anf.classList.remove('ghost');
   };
 })();
