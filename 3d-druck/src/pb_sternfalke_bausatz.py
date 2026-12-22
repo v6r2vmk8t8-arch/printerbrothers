@@ -34,11 +34,12 @@ ZW = 20.0                       # Flügel-Mittelebene
 WT = 3.0                        # Flügelstärke
 WB, WTOP = ZW - WT / 2, ZW + WT / 2
 CL = 0.15                       # Spiel Steckverbindungen
+POCKET_XY, POCKET_Z = 0.2, 0.4  # Flügeltasche in Kapsel-/Gondel-Unterteil: Spiel seitlich / nach unten
 BELLY = (20.0, 140.0, 1.6)      # Bodenplatte x0, x1, Stärke
 Z_BELLY = 14.0 - BELLY[2]       # Unterkante Bodenplatte
 NAC_Y, NAC_R, NAC_X = 36.0, 11.0, (72.0, 128.0)      # Triebwerksgondel
 POD_Y, POD_R, POD_X = 83.0, 5.0, (90.0, 134.0)      # Waffenkapsel
-CANOPY = (32.0, 62.0, 8.5, 27.5)                     # x0, x1, halbe Breite, Auflage-z
+CANOPY = (32.0, 62.0, 8.5, 28.8)                     # x0, x1, halbe Breite, Auflage-z (knapp unter dem Rücken)
 FIN_T = 2.2
 LEG_T = 2.4
 STAND_X = 92.0
@@ -115,6 +116,25 @@ FIN_SLOT = (88.0, 136.0)
 NAC_FIN = (112.0, 126.0)
 
 
+def diamond_z(x, y, r, z0, z1):
+    """Senkrechtes Loch mit Rauten-Querschnitt (|dx| + |dy| <= r): liegt die Rumpfhälfte auf der Teilungsfläche,
+    hat das Loch ein 45°-Dach statt einer flachen Decke -> keine Stützen."""
+    return Manifold.extrude(poly([(x + r, y), (x, y + r), (x - r, y), (x, y - r)]), z1 - z0).translate((0, 0, z0))
+
+
+def roof_socket(x, y, half, z0, z1):
+    """Vierkantloch mit 45°-Dach auf der von der Teilungsfläche abgewandten Seite."""
+    sg = 1 if y >= 0 else -1
+    pts = [(x - half, y - sg * half), (x + half, y - sg * half), (x + half, y + sg * half), (x, y + sg * 2 * half), (x - half, y + sg * half)]
+    if sg < 0:
+        pts = pts[::-1]
+    return Manifold.extrude(poly(pts), z1 - z0).translate((0, 0, z0))
+
+
+FIN_PINS = (100.0, 124.0)       # Finne steckt mit 2 Vierkantzapfen im Rücken
+FIN_PIN = 0.9
+
+
 def leg_socket(x, y, z0, z1):
     return box(x - LEG_T / 2 - CL, x + LEG_T / 2 + CL, y - LEG_T / 2 - CL, y + LEG_T / 2 + CL, z0, z1)
 
@@ -128,15 +148,20 @@ def fuselage_full():
         cuts.append(box(CAN_TAB[0] - CL, CAN_TAB[1] + CL, *sorted((sg * (CAN_TAB[2] - CL), sg * 30)), ZW - 1 - CL, ZW + 1 + CL))
     # Bodenplatte: Rumpf unten eben bei z = 14 (ist er schon), Zapfenlöcher + Beine + Ständer
     for x in (40.0, 124.0):
-        cuts.append(Manifold.cylinder(2.4, 1.15, 1.15, 32).translate((x, 0, 13.9)))
+        cuts.append(diamond_z(x, 0.0, 1.65, 13.9, 16.3))
+    # Löcher, die die Teilungsfläche schneiden, als Raute bzw. mit 45°-Dach (Druck ohne Stützen);
+    # die genaue Führung übernimmt die Bodenplatte A3 mit ihren Vierkantlöchern
+    lh = LEG_T / 2 + CL
     for x, y in LEGS:
-        cuts.append(leg_socket(x, y, 13.0, 17.0))
-    cuts.append(box(STAND_X - 2.15, STAND_X + 2.15, -2.15, 2.15, 13.0, 24.0))
-    cuts.append(Manifold.cylinder(3.4, K.DOWEL_HOLE, K.DOWEL_HOLE, 24).rotate((0, 90, 0)).translate((NOSE_X - 0.1, 0, 20.8)))   # Nasen-Passstift
+        cuts.append(diamond_z(x, y, 2 * lh, 13.0, 17.0) if y == 0 else roof_socket(x, y, lh, 13.0, 17.0))
+    cuts.append(diamond_z(STAND_X, 0.0, 2 * 2.15 + 0.1, 13.0, 24.0))
+    cuts.append(diamond_z(0.0, 0.0, 1.65, 0.0, 3.4).rotate((0, 90, 0)).translate((NOSE_X - 0.1, 0, 20.8)))   # Nasen-Passstift (Raute)
     # Kanzel-Auflage, Rückenfinne, Passstifte
     x0, x1, ch, zc = CANOPY
-    cuts.append(box(x0, x1, -ch, ch, zc, 60))
-    cuts.append(box(FIN_SLOT[0] - CL, FIN_SLOT[1] + CL, -FIN_T / 2 - CL, FIN_T / 2 + CL, 26.0 - 0.2, 60))
+    # Kanzel-Auflage mit nach außen geneigten Wänden (45°): flacher Boden bei zc, kein Überhang beim Liegend-Druck
+    cuts.append(Manifold.hull(box(x0, x1, -ch, ch, zc, zc + 0.01) + box(x0, x1, -ch - 20, ch + 20, zc + 20, zc + 20.01)))
+    for x in FIN_PINS:
+        cuts.append(diamond_z(x, 0.0, 2 * (FIN_PIN + CL), z_top(x) - 3.4, 60))
     for x, z in DOWELS:
         cuts.append(K.cyl_y(K.DOWEL_HOLE, 6.2, x, z))
     return b - Manifold.batch_boolean(cuts, OpType.Add)
@@ -182,7 +207,10 @@ def fin():
     f = plate_xz(pts, -FIN_T / 2, FIN_T)
     for x in (112.0, 122.0):
         f = f - box(x - 0.3, x + 0.3, FIN_T / 2 - 0.4, 5, 32, 60)          # Fugen (eine Seite)
-    return f - box(0, 200, -5, 5, -10, 0) - (body() - box(FIN_SLOT[0] - 1, FIN_SLOT[1] + 1, -2, 2, zb - 1, 60))
+    f = f - box(0, 200, -5, 5, -10, 0) - body()                       # Unterkante folgt dem Rücken
+    for x in FIN_PINS:
+        f = f + box(x - FIN_PIN, x + FIN_PIN, -FIN_T / 2, FIN_T / 2, z_top(x) - 3.0, z_top(x) + 0.5)
+    return f
 
 
 def tail_plate():
@@ -213,10 +241,25 @@ def canard_right():
 
 
 # ---------------------------------------------------------------- Waffenkapsel, Gondel (oben/unten geteilt, umschließen den Flügel)
+SQ2 = 2 ** 0.5
+
+
+def keel(b, x0, x1, y, R):
+    """Rundkörper (Achse parallel x bei z = ZW) bekommt unten einen 45°-Kiel mit 2 mm flacher Kante:
+    so liegt das Unterteil beim Druck auf dem Kiel und braucht keine Stützen."""
+    zk = ZW - R * SQ2
+    return Manifold.hull(b + box(x0, x1, y - 0.01, y + 0.01, zk, zk + 0.01)) ^ box(-100, 300, -200, 200, zk + 1.0, 100)
+
+
+def teardrop_x(r, x0, x1, y, z):
+    """Bohrung parallel x mit 45°-Spitze nach oben (Decke ohne Überhang)."""
+    return Manifold.hull(cyl_x(r, x0, x1, y, z) + box(x0, x1, y - 0.01, y + 0.01, z + r * SQ2 - 0.01, z + r * SQ2))
+
+
 def pod_body():
     prof = [(0, 0), (1.8, 0), (POD_R, 7.0), (POD_R, 37.0), (3.6, POD_X[1] - POD_X[0]), (0, POD_X[1] - POD_X[0])]
-    b = revolve_x(prof, POD_X[0], POD_Y, ZW)
-    b = b - cyl_x(1.65 + 0.05, POD_X[0] - 1, POD_X[0] + 8, POD_Y, ZW)          # Laserkanone
+    b = keel(revolve_x(prof, POD_X[0], POD_Y, ZW), POD_X[0] + 0.5, POD_X[1] - 0.5, POD_Y, POD_R)
+    b = b - teardrop_x(1.65 + 0.05, POD_X[0] - 1, POD_X[0] + 8, POD_Y, ZW)      # Laserkanone
     for x in (104.0, 118.0):
         b = b - (revolve_x([(POD_R - 0.4, 0), (POD_R + 1, 0), (POD_R + 1, 0.6), (POD_R - 0.4, 0.6)], x, POD_Y, ZW))
     return b
@@ -224,7 +267,9 @@ def pod_body():
 
 def split_shell(bodym, reg_y):
     """Ober-/Unterteil: Trennung an der Flügel-Oberseite; das Unterteil hat die Tasche für den Flügel (+Spiel)."""
-    pocket = Manifold.extrude(wing_plan(CL), WT + 2 * CL).translate((0, 0, WB - CL)) ^ box(0, 200, reg_y[0], reg_y[1], -10, 60)
+    # Tasche 0.4 mm tiefer als der Flügel (gedruckte Flügel fallen eher dicker aus, Taschenboden eher flacher):
+    # so liegt das Oberteil sicher direkt auf dem Unterteil auf – kein Spalt. Boden zeigt beim Druck nach oben -> keine Stützen.
+    pocket = Manifold.extrude(wing_plan(POCKET_XY), WT + POCKET_Z + 1).translate((0, 0, WB - POCKET_Z)) ^ box(0, 200, reg_y[0], reg_y[1], -10, 60)
     top = bodym ^ box(0, 200, -100, 100, WTOP, 80)
     bot = (bodym ^ box(0, 200, -100, 100, -10, WTOP)) - pocket
     return top, bot
@@ -237,9 +282,9 @@ def pod_halves():
 def nacelle_body():
     L = NAC_X[1] - NAC_X[0]
     prof = [(0, 0), (NAC_R - 1.2, 0), (NAC_R, 1.2), (NAC_R, L - 1.2), (NAC_R - 1.2, L), (0, L)]
-    b = revolve_x(prof, NAC_X[0], NAC_Y, ZW)
-    b = b - cyl_x(8.6, NAC_X[0] - 1, NAC_X[0] + 3.0, NAC_Y, ZW)              # Ansaugöffnung (Lüfterrad)
-    b = b - cyl_x(7.6, NAC_X[1] - 5.0, NAC_X[1] + 1, NAC_Y, ZW)              # Düsenbohrung
+    b = keel(revolve_x(prof, NAC_X[0], NAC_Y, ZW), NAC_X[0] + 1.2, NAC_X[1] - 1.2, NAC_Y, NAC_R)
+    b = b - teardrop_x(8.6, NAC_X[0] - 1, NAC_X[0] + 3.0, NAC_Y, ZW)          # Ansaugöffnung (Lüfterrad)
+    b = b - teardrop_x(7.6, NAC_X[1] - 5.0, NAC_X[1] + 1, NAC_Y, ZW)          # Düsenbohrung
     for x in (86.0, 100.0):                                                  # Ringfugen
         b = b - revolve_x([(NAC_R - 0.4, 0), (NAC_R + 1, 0), (NAC_R + 1, 0.6), (NAC_R - 0.4, 0.6)], x, NAC_Y, ZW)
     b = b - box(NAC_FIN[0] - CL, NAC_FIN[1] + CL, NAC_Y - FIN_T / 2 - CL, NAC_Y + FIN_T / 2 + CL, ZW + NAC_R - 3.0, 60)   # Finnen-Schlitz
@@ -263,11 +308,13 @@ def fan():
 
 
 def nozzle():
-    prof = [(7.45, 0), (7.45, 5.0), (NAC_R - 0.6, 5.0), (NAC_R - 0.6, 6.0), (9.6, 13.0), (8.4, 13.0), (7.0, 6.0), (6.3, 6.0), (6.3, 0)]
+    # gedruckt kopfüber (Mündung unten): innen 45°-Übergang, Rillen als V -> keine Überhänge
+    prof = [(7.45, 0), (7.45, 5.0), (NAC_R - 0.6, 5.0), (NAC_R - 0.6, 6.0), (9.6, 13.0), (8.4, 13.0), (7.0, 6.0), (6.3, 5.3), (6.3, 0)]
     n = Manifold.revolve(poly(prof), 96)
     for k in range(3):
         z = 7.5 + 1.6 * k
-        n = n - Manifold.revolve(poly([(NAC_R - 0.6 - (z - 6) * 0.15 - 0.4, z), (14, z), (14, z + 0.5), (NAC_R - 0.6 - (z - 6) * 0.15 - 0.4, z + 0.5)]), 96)
+        rs = NAC_R - 0.6 - (z + 0.25 - 6) * (NAC_R - 0.6 - 9.6) / 7.0
+        n = n - Manifold.revolve(poly([(rs - 0.4, z + 0.25), (14, z - 0.15 - (14 - rs)), (14, z + 0.65 + (14 - rs))]), 96)
     return n   # z = 0 steckt 5 mm in der Gondel
 
 
@@ -275,8 +322,15 @@ def nozzle_cone():
     return Manifold.revolve(poly([(0, 0), (5.2, 0), (5.2, 1.0), (1.6, 15.0), (0, 15.0)]), 64)
 
 
+def keel_prism(r, h, z0=0.0):
+    """Querschnitt der Gondel mit Kiel (lokal: Kiel zeigt nach +x, wird beim Einbau zu -z), Länge h in z."""
+    m = Manifold.hull(Manifold.cylinder(h, r, r, 96) + box(r * SQ2 - 0.01, r * SQ2, -0.01, 0.01, 0, h))
+    return (m ^ box(-50, r * SQ2 - 1.0 - (r - NAC_R), -50, 50, -1, h + 1)).translate((0, 0, z0))
+
+
 def collar():
-    c = Manifold.cylinder(4.0, NAC_R + 1.4, NAC_R + 1.4, 96) - Manifold.cylinder(6, NAC_R + 0.12, NAC_R + 0.12, 96).translate((0, 0, -1))
+    # Ring mit Kiel-Ausbuchtung, passt über die Gondel mit Kiel
+    c = keel_prism(NAC_R + 1.4, 4.0) - keel_prism(NAC_R + 0.12, 6.0, -1.0)
     for k in range(8):
         c = c - box(NAC_R + 0.9, 14, -0.4, 0.4, -1, 5).rotate((0, 0, 45 * k))
     return c
@@ -418,20 +472,21 @@ def kit(kind):
     if kind == "A":
         cr = canard_right()
         parts = [("A1", P["A1 Rumpf links"].transform(T_LEFT)), ("A2", P["A2 Rumpf rechts"].transform(T_RIGHT)),
-                 ("A3", flipz(belly())), ("A4", nose().rotate((0, 90, 0))), ("A5", fin().rotate(FLAT_XZ)),
-                 ("A6", tail_plate()), ("A7", cr), ("A7", cr)]
+                 ("A3", belly()), ("A4", nose().rotate((0, 90, 0))), ("A5", fin().rotate(FLAT_XZ)),
+                 ("A6", tail_plate()), ("A7", cr), ("A7", mirror_y(cr))]
         parts += [("A8", K.dowel(6.0).rotate((90, 0, 0))) for _ in range(len(DOWELS) + 1)]
     elif kind == "B":
         wr = wing_right()
         pt, pb = pod_halves()
         parts = [("B1", mirror_y(wr)), ("B2", wr)]
-        parts += [("B3", pt), ("B3", pt), ("B4", flipz(pb)), ("B4", flipz(pb)),
+        # linke Seite gespiegelt (nicht kopiert): die Flügeltasche folgt der Pfeilung
+        parts += [("B3", pt), ("B3", mirror_y(pt)), ("B4", pb), ("B4", mirror_y(pb)),
                   ("B5", flipz(missile_pod())), ("B5", flipz(missile_pod())),
                   ("B6", laser().rotate((90, 0, 0))), ("B6", laser().rotate((90, 0, 0))), ("B7", armor()), ("B7", armor())]
     elif kind == "C":
         nt, nb = nacelle_halves()
-        parts = [("C1", nt), ("C1", nt), ("C2", flipz(nb)), ("C2", flipz(nb))]
-        for nr, m in (("C3", intake_ring().rotate((0, 90, 0))), ("C4", fan()), ("C5", nozzle()), ("C6", nozzle_cone()),
+        parts = [("C1", nt), ("C1", mirror_y(nt)), ("C2", nb), ("C2", mirror_y(nb))]   # Unterteil steht auf dem Kiel; links gespiegelt
+        for nr, m in (("C3", intake_ring().rotate((0, 90, 0))), ("C4", fan()), ("C5", nozzle().rotate((180, 0, 0))), ("C6", nozzle_cone()),
                       ("C7", collar()), ("C8", nac_fin().rotate(FLAT_XZ))):
             parts += [(nr, m), (nr, m)]
     else:
@@ -456,6 +511,20 @@ def build_sprue(kind):
             if b1[0] - b0[3] > 10.0:
                 x = (b0[3] + b1[0]) / 2
                 runners.append(((x, 1.5), (x, y_r)))
+    # Teile, deren Standfläche (z. B. schmaler Kiel) zu weit von jedem Läufer weg ist: senkrechter Läufer daneben
+    from shapely.geometry import LineString
+    allfp = [K.footprint(m) for m, _ in placed]
+    ys = sorted([1.5, H - 1.5] + [r[0][1] for r in runners if r[0][1] == r[1][1]])
+    for (m, nr), fp in zip(placed, allfp):
+        lines = [LineString(r) for r in runners] + [LineString([(1.5, 1.5), (W - 1.5, 1.5), (W - 1.5, H - 1.5), (1.5, H - 1.5), (1.5, 1.5)])]
+        if min(fp.distance(ln) for ln in lines) <= 24:
+            continue
+        bb = m.bounding_box()
+        y0 = max(y for y in ys if y < bb[1]); y1 = min(y for y in ys if y > bb[4])
+        for x in (bb[0] - 2.0, bb[3] + 2.0):
+            ln = LineString([(x, y0), (x, y1)])
+            if all(o.distance(ln) > 1.5 for o in allfp):
+                runners.append(((x, y0), (x, y1))); break
     grid, gates, tags = K.sprue(placed, W, H, runners, LABELS[kind])
     grid = grid + DD.extra_tags(placed, W, H, runners, tags)
     SPRUE_TAGS[kind] = tags
