@@ -150,9 +150,11 @@ def clip_plate():
 
 
 ARM_T, ARM_W = 2.4, 24.0         # Federarme im Sockel (Dicke in x, Breite in y)
-STOP_GAP = 0.3                 # Luft zwischen Anschlagrippe und oberem/unterem Rahmenrand
+STOP_GAP = 0.2                 # Luft zwischen Anschlagrippen und Rahmenrand (oben/unten und links/rechts)
 STOP_X = (16.0, 30.0)          # Lage der Anschlagrippen (links/rechts der Mitte, frei vom Abhebel-Schlitz)
 FIN_T = 2.4                    # Rippenstärke
+FORK_PLAY = 0.5                # Luft je Seite zwischen Exzenter-Scheibe und Gabel des Mitnehmers
+LEHRE_CLEAR = 0.10             # Luft im Fenster der Klebelehre um die Mitnehmer-Platte
 ARM_GAP = 0.4                     # Luft zwischen Arm und Rahmenkante
 GRIP = 0.8                        # so tief greift die Nase in die Nut (Nut 1.0 tief)
 
@@ -185,6 +187,14 @@ def base_clip():
             xa, xb = sorted((sx * (xc - FIN_T / 2), sx * (xc + FIN_T / 2)))
             fin = Manifold.batch_hull([box(xa, xb, yi + 1.0, yo, z0 + 0.3, z0 + 1.3), box(xa, xb, yi, yo, z0 + 1.3, zf + 0.01)])
             b = b + fin + fin.mirror((0, 1, 0))
+    # Anschläge links/rechts (zusätzlich zu den Federarmen): Sockel kann seitlich nur STOP_GAP wandern
+    hx = BASE_W / 2
+    xi2, xo2 = FRAME / 2 + STOP_GAP, hx - WALL + 0.01
+    for yc in (26.0, 36.0):
+        ya, yb = yc - FIN_T / 2, yc + FIN_T / 2
+        fin = Manifold.batch_hull([box(xi2 + 1.0, xo2, ya, yb, z0 + 0.3, z0 + 1.3), box(xi2, xo2, ya, yb, z0 + 1.3, zf + 0.01)])
+        for m in (fin, fin.mirror((1, 0, 0))):
+            b = b + m + m.mirror((0, 1, 0))
     # Schlitz zum Abhebeln: unten mittig in der Hinterkante (zur Wand)
     b = b - box(-7, 7, -hy - 1, -hy + WALL + 0.5, z0 - 1, z0 + 2.5)
     return b
@@ -254,20 +264,44 @@ def lever():
 
 
 def follower(h):
-    """Gabel auf der Wippe: zwei Zinkenpaare umfassen die Exzenter-Scheiben links und rechts vom Stab."""
+    """Gabel auf der Wippe: zwei Zinkenpaare umfassen die Exzenter-Scheiben links und rechts vom Stab.
+    FORK_PLAY Luft je Seite + Einführschrägen oben, damit kleine Klebe-Ungenauigkeiten nichts ausmachen."""
     t = 1.8
     w = ECC_X[1] + 2.5
     plate = box(-w, w, -11, 11, h, h + t)
     top = ZA - ECC_E + 0.6
+    y0, y1 = ECC_R + FORK_PLAY, ECC_R + FORK_PLAY + 3.0
     tines = []
     for s in (-1, 1):
-        x0, x1 = (ECC_X[0] + 0.5, ECC_X[1] - 0.4) if s > 0 else (-ECC_X[1] + 0.4, -ECC_X[0] - 0.5)
+        x0, x1 = (ECC_X[0] + 0.8, ECC_X[1] - 0.7) if s > 0 else (-ECC_X[1] + 0.7, -ECC_X[0] - 0.8)
         for sy in (-1, 1):
-            y0, y1 = (ECC_R + 0.2, ECC_R + 3.2) if sy > 0 else (-ECC_R - 3.2, -ECC_R - 0.2)
-            tines.append(box(x0, x1, y0, y1, h + t - 0.01, top))
+            t_ = Manifold.batch_hull([box(x0, x1, y0, y1, h + t - 0.01, top - 1.2), box(x0, x1, y0 + 1.0, y1, h + t - 0.01, top)])
+            tines.append(t_ if sy > 0 else t_.mirror((0, 1, 0)))
         # Steg zwischen den Zinken unten (steifer)
-        tines.append(box(x0, x1, -ECC_R - 3.2, ECC_R + 3.2, h + t - 0.01, h + t + 3.0))
+        tines.append(box(x0, x1, -y1, y1, h + t - 0.01, h + t + 3.0))
     return plate + Manifold.batch_boolean(tines, OpType.Add)
+
+
+def klebelehre():
+    """Klebehilfe: Kappe, die über den Schalterrahmen gesteckt wird. Durch das Fenster (mit Führungskragen bis kurz
+    vor die Wippe) wird der Mitnehmer genau an der richtigen Stelle auf die Wippe geklebt.
+    Dabei ist die Wippe UNTEN eingedrückt (= Hebel oben)."""
+    c, wt = 0.15, 1.6
+    zb, zt, zk = -6.5, 6.0, 5.0                # Wand ab 6.5 mm vor der Wand, Deckel ab 6 mm, Kragen bis 5 mm vor dem Rahmen
+    o = FRAME / 2 + c + wt
+    cap = box(-o, o, -o, o, zb, zt + 2.0) - box(-o + wt, o - wt, -o + wt, o - wt, zb - 1, zt)
+    # Fenster = Umriss der Mitnehmer-Platte in der Stellung „Wippe unten gedrückt“ (+ Luft)
+    dy = -ECC_E * np.sin(np.radians(SWING))
+    beta = np.degrees(np.arctan2(dy, (ZA - ECC_E) - ROCKER_AXIS_Z))
+    fp = box(-ECC_X[1] - 2.5, ECC_X[1] + 2.5, -11, 11, 4.3, 6.1)
+    fp = fp.translate((0, 0, -ROCKER_AXIS_Z)).rotate((-beta, 0, 0)).translate((0, 0, ROCKER_AXIS_Z))
+    bb = fp.bounding_box()
+    wx0, wx1, wy0, wy1 = bb[0] - LEHRE_CLEAR, bb[3] + LEHRE_CLEAR, bb[1] - LEHRE_CLEAR, bb[4] + LEHRE_CLEAR
+    collar = box(wx0 - 1.2, wx1 + 1.2, wy0 - 1.2, wy1 + 1.2, zk, zt + 0.01)
+    cap = cap + collar - box(wx0, wx1, wy0, wy1, zk - 1, zt + 3)
+    # Markierung „oben“: kleine Kerbe in der oberen Kante
+    cap = cap - box(-3, 3, o - wt - 0.5, o + 1, zt + 1.2, zt + 3)
+    return cap
 
 
 def place_lever(lv, alpha):
@@ -323,6 +357,7 @@ def main():
     parts = {"montageplatte": pl, "montageplatte-klebe": pk, "montageplatte-clip": pc, "sockel": bp, "sockel-clip": bc, "stab": sp, "achse": ap}
     for h in ROCKER_H:
         parts[f"mitnehmer-{h:.0f}mm"] = follower(h).translate((0, 0, -h))
+    kl = klebelehre().rotate((180, 0, 0)); parts["klebelehre"] = kl.translate((0, 0, -kl.bounding_box()[2]))   # Fensterseite aufs Bett
     for k, m in parts.items():
         tm = to_tm(m)
         check(tm, k, (180, 180, 180))
