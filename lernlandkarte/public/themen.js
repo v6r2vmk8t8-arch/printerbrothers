@@ -13,7 +13,7 @@
     { id: 'profi', look: 'orbit', name: 'Professionell', text: 'Schlicht und klar, schwarz-weiß, kantige Figuren.',
       bg: '#07080B', bgHell: '#F3F3F0', akzent: '#FF5B37', schrift: "'Space Grotesk','Helvetica Neue',Arial,sans-serif", ecke: '3px' }
   ];
-  var SCHRIFT_PROFI = 'https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap';
+  var SCHRIFT_PROFI = '/fonts/profi.css';
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
   function thema(id) { for (var i = 0; i < THEMEN.length; i++) if (THEMEN[i].id === id) return THEMEN[i]; return THEMEN[0]; }
   function aktuell() { var l = root.dataset.look || ''; for (var i = 0; i < THEMEN.length; i++) if (THEMEN[i].look === l) return THEMEN[i]; return THEMEN[0]; }

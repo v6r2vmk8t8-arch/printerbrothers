@@ -3,7 +3,8 @@
 # Variable LERN_ADMIN_PASSWORT (mind. 8 Zeichen) für /admin/ setzen.
 [build]
   publish = "public"
-  command = "echo 'Keine Build-Schritte nötig'"
+  # Schreibt public/sw.js (Offline-Speicher) mit der Liste aller Dateien und ihrer Version
+  command = "node offline/bauen.mjs"
   # Nur deployen, wenn sich etwas in diesem Ordner ändert (Printer-Brothers-Änderungen lösen hier nichts aus).
   # Beim ersten Build (kein Vergleich möglich) immer bauen, sonst nur bei Änderungen in lernlandkarte/
   ignore = "[ -n \"$CACHED_COMMIT_REF\" ] && [ \"$CACHED_COMMIT_REF\" != \"$COMMIT_REF\" ] && git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- ."
