@@ -274,7 +274,7 @@
     h += '<p>Ins Freundschaftsquiz kannst du deine Freunde direkt einladen. Freunde werdet ihr über deinen Freundes-Link oder eine Anfrage. Das andere Kind muss annehmen.</p>';
     h += fehlerHtml();
     if (fs.hinweis) h += '<p class="small fqok frok" role="status">' + esc(fs.hinweis) + '</p>';
-    if (!r) return h + '<p class="muted">Wird geladen …</p>';
+    if (!r) return h + (fs.err ? '<div class="nextrow"><button class="go ghost" type="button" data-fq="freunde">' + ic('retry') + 'Nochmal versuchen</button></div>' : '<p class="muted">Wird geladen …</p>');
     if (r.anfragen.length) {
       h += '<h3>Anfragen an dich</h3><div class="frlist">' + r.anfragen.map(function (k) {
         return frZeile(k, frKnopf('annehmen', k.id, 'Annehmen', false, 'check') + frKnopf('ablehnen', k.id, 'Nein danke', true), 'möchte mit dir befreundet sein', true);
