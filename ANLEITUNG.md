@@ -143,11 +143,14 @@ speichert das Kind nur die eigene Karte. Fortschritt liegt auf dem Server (Netli
 
 **Freunde (wie bei Stumble Guys):** Auf der Karte kann ein Kind nur seine **Freunde** ins Freundschaftsquiz einladen.
 Freund wird man mit einer **Freundesanfrage**, die das andere Kind annimmt („Meine Freunde“ im Freundschaftsquiz,
-auf der Startseite und unter „Mein Profil“). Andere Kinder findet man auf zwei Wegen (Wahl Matthias 19.12.: „Beides“):
-als Vorschlag, wenn man schon in einem Freundschaftsquiz zusammen war (Funktion `bekannteIds` in `lernen.mjs`), oder mit
-der **Namenssuche**: nur der ganze Name genau richtig (Groß/Klein egal), keine Teil-Treffer, höchstens 20 Suchen am Tag
-je Kind (`FR_SUCHEN_TAG`), höchstens 30 offene Anfragen. Gespeichert in `fr/<id>.json`
-(`freunde`, `an` = geschickte, `von` = erhaltene Anfragen), Schnittstelle `/api/lernen/me/freundesliste`.
+auf der Startseite und unter „Mein Profil“). **Keine Namenssuche** (seit 22.12. entfernt, Wunsch Matthias). Andere Kinder
+findet man auf zwei Wegen: als Vorschlag, wenn man schon in einem Freundschaftsquiz zusammen war (Funktion `bekannteIds` in
+`lernen.mjs`, dann Anfrage + Annehmen), oder mit dem **Freundes-Link / QR-Code** (`/#f=<schlüssel>`): Wer ihn öffnet,
+sieht Name und Figur und tippt „Annehmen“, dann sind beide sofort Freunde. Der Freundes-Link ist ein eigener Schlüssel
+(`fl/<schlüssel>.json` → id), **nicht** der Anmelde-Link: er öffnet keine Karte. Das Kind kann ihn unter „Meine Freunde“
+neu machen, dann gilt der alte nicht mehr. Höchstens 30 offene Anfragen, 200 Freunde. Gespeichert in `fr/<id>.json`
+(`freunde`, `an` = geschickte, `von` = erhaltene Anfragen, `link`), Schnittstellen `/api/lernen/me/freundesliste`
+und `/api/lernen/me/freundeslink` (+ `/qr`).
 Beim Löschen eines Profils verschwindet es aus allen Freundeslisten. In der Admin-Ansicht sieht man weiterhin alle
 Kinder und kann im Namen des Kindes jedes Kind anfragen.
 

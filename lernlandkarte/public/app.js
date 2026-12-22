@@ -317,7 +317,7 @@ function homeHtml(){
      '<li>'+ic('book')+'<span><b>Lernen und üben</b>Lernstoff lesen, Übungen mit Lösungen machen.</span></li>'+
      '<li>'+ic('star')+'<span><b>Quiz schaffen</b>Ab 80 % richtig ist ein Thema geschafft – deine Galaxie leuchtet ein Stück weiter auf.</span></li>'+
      (DATA.some(r=>r.id==='lerntricks')?'<li>'+ic('lerntricks')+'<span><b>Lerntricks und Bewegung</b>In der Galaxie Lerntricks lernst du, wie Lernen leichter geht. Zwischendurch kommt eine kurze Bewegungspause.</span></li>':'')+
-     (window.FQ?'<li>'+ic('users')+'<span><b>Freunde</b>Unter „Meine Freunde“ schickst du eine Freundesanfrage. Nimmt das andere Kind an, könnt ihr euch zum Freundschaftsquiz einladen.</span></li>':'')+
+     (window.FQ?'<li>'+ic('users')+'<span><b>Freunde</b>Unter „Meine Freunde“ ist dein Freundes-Link mit QR-Code. Zeig ihn einem anderen Kind. Nimmt es an, könnt ihr euch zum Freundschaftsquiz einladen.</span></li>':'')+
      '<li>'+ic('palette')+'<span><b>Thema wählen</b>Mit der Farbpalette oben wechselst du zwischen Bunt und Professionell. Dein Fortschritt bleibt gleich.</span></li></ol>'+
      '<button class="linkbtn" type="button" data-intro>'+ic('play')+'Einführung noch einmal ansehen</button>';
   h+=(window.FQ ? FQ.homeBox() : '')+
