@@ -344,20 +344,15 @@ def main():
     slide = [(dy, round((BC.translate((0, dy, 0)) ^ fr).volume(), 1)) for dy in (0.3, 0.5, 1.0)]
     print(f"  Sockel-Clip nach oben verschoben (dy, mm³ am Rahmen) – muss anstoßen: {slide}")
     print(f"  Clip-Platte ∩ Rahmen (mit Nut): {(C ^ fr).volume():.3f} mm³ | Nase in der Nut: {NOSE} von {GROOVE_D} mm | Sockel ∩ Clip-Platte: {(b ^ C).volume():.2f} mm³")
-    # Drucklagen
-    bp = b.rotate((180, 0, 0)); bp = bp.translate((0, 0, -bp.bounding_box()[2]))           # Vorderseite aufs Bett
+    # Drucklagen – nur noch die Clip-Version wird exportiert (Montageplatten/Klebe-Sockel bleiben als Code für Tests)
     sp = stick_part().rotate((0, 90, 0)); sp = sp.translate((0, 0, -sp.bounding_box()[2]))  # Stab liegt auf der Seite, Loch senkrecht
     ap = axle().translate((0, 0, -ZA)).rotate((180, 0, 0)); ap = ap.translate((0, 0, -ap.bounding_box()[2]))  # Exzenter nach oben
-    pl = plate(); pl = pl.translate((0, 0, -pl.bounding_box()[2]))
-    pk = plate(klebe=True); pk = pk.translate((0, 0, -pk.bounding_box()[2]))
-    yk = BASE_H / 2 - WALL - 0.25 - 0.8 - (FRAME / 2 + HOLE_CLEAR + 1.0)
-    print(f"  Klebe-Version: 2 Taschen je {BASE_W - 2 * WALL - 0.5 - 8:.0f} × {yk:.1f} mm, {TAPE_T} mm tief")
-    pc = clip_plate(); pc = pc.translate((0, 0, -pc.bounding_box()[2]))
-    bc = base_clip().rotate((180, 0, 0)); bc = bc.translate((0, 0, -bc.bounding_box()[2]))
-    parts = {"montageplatte": pl, "montageplatte-klebe": pk, "montageplatte-clip": pc, "sockel": bp, "sockel-clip": bc, "stab": sp, "achse": ap}
+    bc = base_clip().rotate((180, 0, 0)); bc = bc.translate((0, 0, -bc.bounding_box()[2]))   # Vorderseite aufs Bett
+    kl = klebelehre().rotate((180, 0, 0)); kl = kl.translate((0, 0, -kl.bounding_box()[2]))  # Fensterseite aufs Bett
+    parts = {"sockel-clip": bc, "stab": sp, "achse": ap}
     for h in ROCKER_H:
         parts[f"mitnehmer-{h:.0f}mm"] = follower(h).translate((0, 0, -h))
-    kl = klebelehre().rotate((180, 0, 0)); parts["klebelehre"] = kl.translate((0, 0, -kl.bounding_box()[2]))   # Fensterseite aufs Bett
+    parts["lehre-zum-mitnehmer-kleben"] = kl
     for k, m in parts.items():
         tm = to_tm(m)
         check(tm, k, (180, 180, 180))

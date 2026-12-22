@@ -99,7 +99,7 @@ def main(clip=False):
         "Stab": (stick.translate((0, 0, -S.ZA)).rotate((-90, 0, 0)).translate((-40, -105, 11)), WOOD),
         "Achse": (axle.translate((0, 0, -S.ZA)).translate((60, -85, 4.5)), AXLE),
         "Mitnehmer": (foll.translate((0, 0, -5)).translate((95, 30, 0) if clip else (110, -40, 0)), FOLL),
-        "Klebelehre": (lehre.rotate((180, 0, 0)).translate((0, 0, 8.0)).translate((105, 100, 0) if clip else (-120, -60, 0)), "#E6E1D6"),
+        "Lehre": (lehre.rotate((180, 0, 0)).translate((0, 0, 8.0)).translate((105, 100, 0) if clip else (-120, -60, 0)), "#E6E1D6"),
     })
     im, px = shot([(m, c, 0.25) for m, c in lay.values()], 38, -70, 0.9, raw=True)
     d = ImageDraw.Draw(im)
@@ -130,7 +130,7 @@ def main(clip=False):
     d = ImageDraw.Draw(im)
     arrow(d, px((0, 0, 125)), px((0, 0, 72)))
     label(d, (30, 30), "Wippe UNTEN eindrücken,")
-    label(d, (30, 78), "Klebelehre aufsetzen (Kerbe oben)", INK, 24)
+    label(d, (30, 78), "Lehre aufsetzen (Kerbe oben)", INK, 24)
     label(d, (30, P - 166), "Mitnehmer mit Klebepad durchs", INK, 22, False)
     label(d, (30, P - 118), "Fenster fest auf die Wippe drücken,", INK, 22, False)
     label(d, (30, P - 70), "Lehre abziehen", INK, 22, False)
@@ -214,5 +214,4 @@ def main(clip=False):
 
 
 if __name__ == "__main__":
-    main(clip=False)
-    main(clip=True)
+    main(clip=True)          # nur noch die Clip-Version (main(clip=False) = alte Klebe-Version)
