@@ -3,8 +3,9 @@
    Freunde bekommen Code oder Link (/#q=CODE), spielen dieselben Fragen, danach gibt es eine Bestenliste.
    Mitmachen kann jedes Kind mit eigenem Lernkarte-Profil; in der Admin-Ansicht (/?p=<id>) im Namen dieses Kindes.
    Freunde: Auf der Lernlandkarte einladen kann man nur Freunde. Freund wird man mit einer Anfrage, die das andere Kind
-   annimmt (Ansicht „Freunde“, auch über „Mein Profil“). Finden: Kinder, mit denen man schon ein Freundschaftsquiz
-   gespielt hat, oder Suche nach dem ganzen, genauen Namen (keine Teil-Treffer, begrenzt am Server). */
+   annimmt (Ansicht „Freunde“, auch über „Mein Profil“). Finden (ohne Namenssuche): Kinder, mit denen man schon ein
+   Freundschaftsquiz gespielt hat, oder der Freundes-Link / QR-Code eines Kindes (/#f=…). Der Freundes-Link ist nicht der
+   Anmelde-Link und öffnet keine Karte; wer ihn öffnet, sieht Name und Figur und kann annehmen. */
 (function () {
   'use strict';
   if (!window.LERN_ZUGANG) return;
@@ -19,7 +20,7 @@
   var BASE = LERN_ZUGANG.admin ? '/api/lernen/profile/' + encodeURIComponent(PROFIL.id) : '/api/lernen/me';
   var API = BASE + '/freunde', EINL = 'lernkarte-einladung';
   var stufen = Object.keys(window.LERN_STUFEN || {}).map(Number).filter(function (n) { return LERN_STUFEN[n].bereit; });
-  var fs = { mode: 'liste', fr: null, frBusy: '', frWeg: '', frSuche: '', frTreffer: null, liste: null, quiz: null, err: '', busy: false, hinweis: '', kinder: null, wahl: {}, filter: '', offen: [],
+  var fs = { mode: 'liste', fr: null, frBusy: '', frWeg: '', flink: null, flQr: '', flOffen: false, flFremd: null, liste: null, quiz: null, err: '', busy: false, hinweis: '', kinder: null, wahl: {}, filter: '', offen: [],
     bau: { stufe: PROFIL.stufe, fach: null, thema: '', n: 10, faecher: null } };
 
   function api(path, opts) {
@@ -270,7 +271,7 @@
   }
   function freundeHtml() {
     var h = kopf('Meine Freunde', 'liste'), r = fs.fr;
-    h += '<p>Ins Freundschaftsquiz kannst du deine Freunde direkt einladen. Freunde werdet ihr, wenn du eine Anfrage schickst und das andere Kind sie annimmt.</p>';
+    h += '<p>Ins Freundschaftsquiz kannst du deine Freunde direkt einladen. Freunde werdet ihr über deinen Freundes-Link oder eine Anfrage. Das andere Kind muss annehmen.</p>';
     h += fehlerHtml();
     if (fs.hinweis) h += '<p class="small fqok frok" role="status">' + esc(fs.hinweis) + '</p>';
     if (!r) return h + '<p class="muted">Wird geladen …</p>';
@@ -288,43 +289,78 @@
       return frZeile(k, knopf);
     }).join('') + '</div>';
     h += '<h3>Freunde finden</h3>';
-    h += '<p class="muted small">Tippe den ganzen Namen genau so ein, wie das Kind auf der Lernlandkarte heißt. Frag es am besten direkt.</p>';
-    h += '<div class="numrow fqcode frsuch"><label class="sr" for="frsuche">Ganzer Name</label><input id="frsuche" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Ganzer Name" value="' + esc(fs.frSuche) + '"><button class="go" type="button" data-fq="frSuchen"' + (fs.frBusy ? ' disabled' : '') + '>Suchen</button></div>';
-    if (fs.frTreffer) {
-      if (!fs.frTreffer.length) h += '<p class="muted small frleer">Kein Kind mit genau diesem Namen. Stimmt die Schreibweise?</p>';
-      else h += '<div class="frlist">' + fs.frTreffer.map(function (k) {
-        var st = k.status === 'freund' ? 'ist schon dein Freund' : k.status === 'gesendet' ? 'Anfrage geschickt' : k.status === 'anfrage' ? 'möchte mit dir befreundet sein' : '';
-        return frZeile(k, st ? '' : frKnopf('anfragen', k.id, 'Anfrage schicken', false, 'users'), st ? esc(stufeName(k.stufe)) + ' · ' + st : '');
-      }).join('') + '</div>';
+    if (!LERN_ZUGANG.admin) {
+      h += '<div class="fqinvite fqhier frlink"><b>Dein Freundes-Link</b><p class="muted small">Zeig deinen QR-Code einem Kind aus deiner Klasse oder schick ihm den Link, zum Beispiel über deine Eltern. Wer ihn öffnet und annimmt, ist sofort dein Freund. Mit diesem Link kann niemand deine Lernlandkarte öffnen.</p>' +
+        '<div class="nextrow"><button class="go" type="button" data-fq="flQr">' + ic('users') + (fs.flOffen ? 'QR-Code ausblenden' : 'QR-Code zeigen') + '</button><button class="go ghost" type="button" data-fq="flTeilen">' + ic('share') + 'Link teilen</button><button class="go ghost" type="button" data-fq="flKopieren">' + ic('copy') + 'Link kopieren</button></div>' +
+        (fs.flOffen ? '<div class="frqr">' + (fs.flQr || '<p class="muted small">QR-Code wird geladen …</p>') + '</div><p class="muted small">Ein anderes Kind scannt den Code mit der Kamera seines Handys oder Tablets.</p>' : '') +
+        (fs.flHinweis ? '<p class="small fqok frok" role="status">' + esc(fs.flHinweis) + '</p>' : '') +
+        '<p class="muted small">Wurde der Link an die falsche Person geschickt? <button class="linkbtn" type="button" data-fq="flNeu">Neuen Link machen</button> – der alte gilt dann nicht mehr.</p></div>';
     }
     if (r.gesendet.length) h += '<div class="frlist">' + r.gesendet.map(function (k) {
       return frZeile(k, frKnopf('zurueckziehen', k.id, 'Zurückziehen', true), 'Anfrage geschickt, wartet auf Antwort');
     }).join('') + '</div>';
-    if (r.vorschlaege.length) h += '<p class="muted small">Kinder, mit denen du schon ein Freundschaftsquiz gespielt hast:</p><div class="frlist">' + r.vorschlaege.map(function (k) {
+    if (r.vorschlaege.length) h += '<p class="muted small">Oder schick eine Anfrage an Kinder, mit denen du schon ein Freundschaftsquiz gespielt hast:</p><div class="frlist">' + r.vorschlaege.map(function (k) {
       return frZeile(k, frKnopf('anfragen', k.id, 'Anfrage schicken', false, 'users'));
     }).join('') + '</div>';
-    else if (!r.gesendet.length) h += '<p class="muted small frleer">Gerade niemand. Spiel ein Freundschaftsquiz mit anderen Kindern, dann erscheinen sie hier.</p>';
+    else if (!r.gesendet.length) h += '<p class="muted small frleer">Kinder, mit denen du ein Freundschaftsquiz spielst, erscheinen hier auch als Vorschlag.</p>';
     h += '<div class="nextrow"><button class="go" type="button" data-fq="neu">' + ic('play') + 'Neues Freundschaftsquiz</button></div>';
     return h;
   }
-  function frSuchen() {
-    var el = document.getElementById('frsuche'); fs.frSuche = el ? el.value : fs.frSuche;
-    if (fs.frBusy) return;
-    if (fs.frSuche.trim().length < 2) { fs.err = 'Bitte den ganzen Namen eingeben.'; redraw(); return; }
-    fs.frBusy = 'suchen'; fs.err = ''; fs.hinweis = ''; redraw();
-    api('', { pfad: BASE + '/freundesliste', method: 'POST', body: { aktion: 'suchen', name: fs.frSuche } }).then(function (r) {
-      fs.frBusy = ''; fs.frTreffer = r.treffer; redraw();
+  /* ---------- Freundes-Link ---------- */
+  function flLink(l) { return location.origin + '/#f=' + l; }
+  function flHolen(neu) {
+    return api('', { pfad: BASE + '/freundeslink', method: neu ? 'POST' : 'GET' }).then(function (r) { fs.flink = r.link; return r.link; });
+  }
+  function flQrLaden() {
+    fs.flQr = '';
+    var hd = Object.assign({}, LERN_ZUGANG.headers);
+    fetch(BASE + '/freundeslink/qr', { headers: hd }).then(function (r) { if (!r.ok) throw 0; return r.text(); })
+      .then(function (svg) { fs.flQr = svg.indexOf('<svg') === 0 || svg.indexOf('<?xml') === 0 ? svg : ''; redraw(); }, function () { fs.flOffen = false; fehler(new Error('Der QR-Code konnte nicht geladen werden.')); });
+  }
+  function flTeilen(kopieren) {
+    fs.flHinweis = '';
+    (fs.flink ? Promise.resolve(fs.flink) : flHolen(false)).then(function (l) {
+      var url = flLink(l), text = PROFIL.name + ' möchte mit dir auf der Lernlandkarte befreundet sein. Öffne den Link und tippe auf „Annehmen“.';
+      if (!kopieren && navigator.share) { navigator.share({ title: 'Freundschaft auf der Lernlandkarte', text: text, url: url }).catch(function () {}); return; }
+      var fertig = function () { fs.flHinweis = 'Link kopiert! Jetzt in eine Nachricht einfügen.'; redraw(); };
+      if (navigator.clipboard) navigator.clipboard.writeText(text + ' ' + url).then(fertig, function () { fs.flHinweis = url; redraw(); });
+      else { fs.flHinweis = url; redraw(); }
+    }, fehler);
+  }
+  /* Freundes-Link eines anderen Kindes geöffnet (#f=…, gemerkt von start.js) */
+  function fremdHtml() {
+    var f = fs.flFremd, h = kopf('Freunde werden?', 'freunde');
+    if (!f) return h + '<p class="muted">Wird geladen …</p>';
+    if (f.fehler) return h + '<div class="fb bad" role="alert"><b class="bad">' + ic('alert') + ' ' + esc(f.fehler) + '</b></div>';
+    h += '<div class="frrow neu frfremd">' + '<span class="frwer">' + av(f.von.avatar, 64) + '<span><b>' + esc(f.von.name) + '</b><small>' + esc(stufeName(f.von.stufe)) + '</small></span></span></div>';
+    if (f.schonFreunde) return h + '<p>Ihr seid schon Freunde.</p><div class="nextrow"><button class="go" type="button" data-fq="freunde">' + ic('users') + 'Meine Freunde</button></div>';
+    h += '<p>' + esc(f.von.name) + ' möchte mit dir befreundet sein. Dann könnt ihr euch gegenseitig zum Freundschaftsquiz einladen.</p>';
+    h += fehlerHtml();
+    h += '<div class="nextrow"><button class="go" type="button" data-fq="flAnnehmen"' + (fs.frBusy ? ' disabled' : '') + ' data-focus>' + ic('check') + (fs.frBusy ? 'Einen Moment …' : 'Annehmen') + '</button><button class="go ghost" type="button" data-fq="flNein">Nein danke</button></div>';
+    h += '<p class="muted small">Nimm nur an, wenn du das Kind kennst.</p>';
+    return h;
+  }
+  function fremdOeffnen(l) {
+    fs.flFremd = null; fs.flFremdLink = l; zeige('fremd');
+    api('', { pfad: BASE + '/freundesliste', method: 'POST', body: { aktion: 'link', link: l, ansehen: true } })
+      .then(function (r) { fs.flFremd = r; redraw(); focusPrimary(); }, function (e) { fs.flFremd = { fehler: e.message }; redraw(); });
+  }
+  function fremdAnnehmen() {
+    if (fs.frBusy || !fs.flFremd || !fs.flFremd.von) return;
+    var name = fs.flFremd.von.name;
+    fs.frBusy = 'link'; fs.err = ''; redraw();
+    api('', { pfad: BASE + '/freundesliste', method: 'POST', body: { aktion: 'link', link: fs.flFremdLink } }).then(function (r) {
+      fs.frBusy = ''; fs.fr = r; fs.kinder = null; badge();
+      zeige('freunde'); fs.hinweis = 'Ihr seid jetzt Freunde! Du kannst ' + name + ' ins Freundschaftsquiz einladen.'; redraw(); sparkle(null, 40, true);
     }, function (e) { fs.frBusy = ''; fehler(e); });
   }
   function frAktion(akt, id) {
     if (fs.frBusy) return;
     var k = null; ['freunde', 'anfragen', 'gesendet', 'vorschlaege'].forEach(function (l) { (fs.fr[l] || []).forEach(function (x) { if (x.id === id) k = x; }); });
-    (fs.frTreffer || []).forEach(function (x) { if (x.id === id) k = x; });
     fs.frBusy = akt + ':' + id; fs.err = ''; fs.hinweis = ''; redraw();
     api('', { pfad: BASE + '/freundesliste', method: 'POST', body: { aktion: akt, id: id } }).then(function (r) {
-      fs.frBusy = ''; fs.frWeg = ''; fs.fr = r; fs.kinder = null; fs.frTreffer = null; badge();
+      fs.frBusy = ''; fs.frWeg = ''; fs.fr = r; fs.kinder = null; badge();
       var name = k ? k.name : 'Das Kind';
-      if (akt === 'anfragen') fs.frSuche = '';
       var jetztFreund = r.freunde.some(function (x) { return x.id === id; });
       if (akt === 'annehmen' || (akt === 'anfragen' && jetztFreund)) { fs.hinweis = 'Ihr seid jetzt Freunde! Du kannst ' + name + ' ins Freundschaftsquiz einladen.'; sparkle(null, 40, true); }
       else if (akt === 'anfragen') fs.hinweis = 'Anfrage an ' + name + ' geschickt. Sobald sie angenommen wird, seid ihr Freunde.';
@@ -432,7 +468,12 @@
     else if (a === 'quiz') { fs.mode = 'quiz'; fs.err = ''; render(); }
     else if (a === 'freunde') zeigeFreunde();
     else if (a === 'frWegNein') { fs.frWeg = ''; redraw(); }
-    else if (a === 'frSuchen') frSuchen();
+    else if (a === 'flQr') { fs.flOffen = !fs.flOffen; if (fs.flOffen && !fs.flQr) flQrLaden(); redraw(); }
+    else if (a === 'flTeilen') flTeilen(false);
+    else if (a === 'flKopieren') flTeilen(true);
+    else if (a === 'flNeu') { fs.flHinweis = ''; flHolen(true).then(function () { fs.flHinweis = 'Neuer Link ist fertig. Der alte Link gilt nicht mehr.'; if (fs.flOffen) flQrLaden(); else redraw(); }, fehler); }
+    else if (a === 'flAnnehmen') fremdAnnehmen();
+    else if (a === 'flNein') { fs.flFremd = null; zeigeFreunde(); }
   });
   $('#panel').addEventListener('change', function (e) { if (e.target.id === 'fqthema') { fs.bau.thema = e.target.value; } });
   $('#panel').addEventListener('input', function (e) {
@@ -440,14 +481,14 @@
     fs.filter = e.target.value; var pos = e.target.selectionStart; redraw();
     var neu = document.getElementById('fqsuche'); if (neu) { neu.focus(); try { neu.setSelectionRange(pos, pos); } catch (x) {} }
   });
-  function zeigeFreunde() { fs.frWeg = ''; fs.frTreffer = null; zeige('freunde'); ladeFreunde(); }
+  function zeigeFreunde() { fs.frWeg = ''; fs.flHinweis = ''; zeige('freunde'); ladeFreunde(); }
   function ladeKinder() { api('', { pfad: BASE + '/kinder' }).then(function (l) { fs.kinder = l; redraw(); }, fehler); }
-  $('#panel').addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'fqcode') { e.preventDefault(); oeffne(e.target.value); } if (e.key === 'Enter' && e.target.id === 'frsuche') { e.preventDefault(); frSuchen(); } });
+  $('#panel').addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'fqcode') { e.preventDefault(); oeffne(e.target.value); } });
 
   window.FQ = {
     homeBox: homeBox,
     einlBox: einlBox,
-    html: function () { return fs.mode === 'neu' ? neuHtml() : fs.mode === 'quiz' ? quizHtml() : fs.mode === 'waehlen' ? waehlenHtml() : fs.mode === 'freunde' ? freundeHtml() : listeHtml(); },
+    html: function () { return fs.mode === 'neu' ? neuHtml() : fs.mode === 'quiz' ? quizHtml() : fs.mode === 'waehlen' ? waehlenHtml() : fs.mode === 'freunde' ? freundeHtml() : fs.mode === 'fremd' ? fremdHtml() : listeHtml(); },
     freunde: zeigeFreunde,
     anfragen: function () { return frAnfragen().length; },
     resultHtml: resultHtml,
@@ -462,7 +503,10 @@
   /* Einladung aus dem Link (#q=CODE) – start.js hat sie gemerkt */
   var code = null;
   try { code = localStorage.getItem(EINL); localStorage.removeItem(EINL); } catch (e) {}
-  if (code) oeffne(code); else if (state.view === 'home') drawPanel(false);
+  var fl = null;
+  try { fl = localStorage.getItem('lernkarte-freund'); localStorage.removeItem('lernkarte-freund'); } catch (e) {}
+  if (fl && !LERN_ZUGANG.admin) fremdOeffnen(fl);
+  else if (code) oeffne(code); else if (state.view === 'home') drawPanel(false);
   // Einladungen anderer Kinder für die Startseite holen
   ladeEinladungen();
   ladeFreunde();

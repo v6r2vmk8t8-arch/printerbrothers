@@ -294,3 +294,8 @@ in main gemergt – **ein** Deploy statt vieler.
 - Ganze Karte offline (Service Worker, wird beim Deploy gebaut), neue Versionen automatisch, Fortschritt mehrerer Geräte wird zusammengeführt.
 - Schriften liegen jetzt auf der eigenen Seite statt bei Google, Datenschutz-Seite angepasst.
 - Nach dem Deploy prüfen: `/sw.js` ist da (Netlify hat gebaut), Karte einmal öffnen, Flugmodus an, neu öffnen. Am echten iPhone testen.
+
+## Vorgemerkt 22.12.2026 (Branch `claude/project-thread-761kgr`, neu von main nach PR #41)
+- Namenssuche für Freunde entfernt (App und Server). Neu: Freundes-Link mit QR-Code unter „Meine Freunde“ (/#f=…, eigener Schlüssel,
+  nicht der Anmelde-Link). Öffnen → „Freunde werden?“ → Annehmen = sofort befreundet. Vorschläge aus gemeinsamen Quizzen bleiben.
+- Texte angepasst: Einführung, So funktioniert's, Vorstellseite, Datenschutz, ANLEITUNG.

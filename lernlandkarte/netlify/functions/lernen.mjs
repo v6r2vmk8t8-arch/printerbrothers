@@ -21,7 +21,11 @@
 //   POST /api/lernen/me/freundesliste           ← { aktion: "anfragen"|"annehmen"|"ablehnen"|"zurueckziehen"|"entfernen", id }
 //   POST /api/lernen/me/online                  → { freundeOnline:[id] }  App meldet sich alle 2 Minuten, solange sie offen ist.
 //                                                Gespeichert wird nur „zuletzt aktiv“ (on/<id>.json), kein Verlauf.
-//   POST /api/lernen/me/freundesliste           ← { aktion: "suchen", name } → { treffer:[…] }  nur genauer ganzer Name, höchstens 20 Suchen am Tag
+//   POST /api/lernen/me/freundesliste           ← { aktion: "link", link, ansehen? }  Freundes-Link eines anderen Kindes:
+//                                                ansehen → { von } (Name, Figur), sonst sofort befreundet (das Kind hat angenommen)
+//   GET  /api/lernen/me/freundeslink            → { link }  eigener Freundes-Link (/#f=…), getrennt vom Anmelde-Link
+//   POST /api/lernen/me/freundeslink            → { link }  neuer Freundes-Link, der alte gilt nicht mehr
+//   GET  /api/lernen/me/freundeslink/qr         → QR-Code (SVG) mit dem Freundes-Link
 //
 // Admin (/admin/, Header "x-admin-password" = Netlify-Variable LERN_ADMIN_PASSWORT, mind. 8 Zeichen):
 //   GET    /api/lernen/profile                  → [ profil + link + zusammenfassung ]
@@ -232,15 +236,37 @@ async function mitRang(kinder) {
 
 /* ---------- Freunde ----------
    fr/<id>.json : { freunde:[id], an:[id] (Anfragen, die ich geschickt habe), von:[id] (Anfragen an mich) }
-   Finden: Kinder, mit denen man schon ein Freundschaftsquiz gespielt hat (Vorschläge), oder Namenssuche (Wunsch Matthias
-   19.12.): nur der ganze Name genau richtig (Groß/Klein egal), keine Teil-Treffer, höchstens 20 Suchen am Tag, damit man
-   nicht einfach Namen durchprobieren kann. Erst nach dem Annehmen sind beide Freunde. */
-const FR_MAX = 200, FR_MAX_OFFEN = 30, FR_SUCHEN_TAG = 20;
-const nameNorm = (v) => String(v ?? "").normalize("NFC").toLowerCase().replace(/\s+/g, " ").trim();
+                  link: eigener Freundes-Link (Schlüssel), Verweis fl/<link>.json → { id }
+   Finden (seit 22.12. ohne Namenssuche, Wunsch Matthias): Vorschläge = Kinder, mit denen man schon ein Freundschaftsquiz
+   gespielt hat (Anfrage, das andere Kind nimmt an), oder der Freundes-Link / QR-Code eines Kindes. Wer den Link öffnet und
+   „Annehmen“ tippt, ist sofort befreundet (das Kind, das den Link gezeigt hat, hat damit schon zugestimmt).
+   Der Freundes-Link ist NICHT der Anmelde-Link: er gibt keinen Zugang zur Karte, nur Name und Figur zum Bestätigen. */
+const FR_MAX = 200, FR_MAX_OFFEN = 30;
 const frKey = (id) => "fr/" + id + ".json";
+const flKey = (l) => "fl/" + l + ".json";
+const FL = /^[A-Za-z0-9_-]{16,40}$/;
 async function frLaden(id) {
   const r = (await store().get(frKey(id), { type: "json" })) || {};
-  return { freunde: r.freunde || [], an: r.an || [], von: r.von || [], ...(r.suche ? { suche: r.suche } : {}) };
+  return { freunde: r.freunde || [], an: r.an || [], von: r.von || [], ...(r.link ? { link: r.link } : {}) };
+}
+async function freundesLink(p, neu) {
+  const ich = await frLaden(p.id);
+  if (ich.link && !neu) return ich.link;
+  if (ich.link) await store().delete(flKey(ich.link));
+  ich.link = randomBytes(15).toString("base64url");
+  await store().setJSON(flKey(ich.link), { id: p.id });
+  await frSpeichern(p.id, ich);
+  return ich.link;
+}
+async function freundeslinkRoute(req, p, sub) {
+  if (sub === "" && req.method === "GET") return json({ link: await freundesLink(p, false) });
+  if (sub === "" && req.method === "POST") return json({ link: await freundesLink(p, true) });
+  if (sub === "/qr" && req.method === "GET") {
+    const url = new URL(req.url).origin + "/#f=" + (await freundesLink(p, false));
+    const svg = await QRCode.toString(url, { type: "svg", errorCorrectionLevel: "M", margin: 2, color: { dark: "#1E1B3A", light: "#FFFFFF" } });
+    return new Response(svg, { headers: { "content-type": "image/svg+xml", "cache-control": "no-store" } });
+  }
+  return json({ error: "Unbekannte Aktion." }, 405);
 }
 const frSpeichern = (id, r) => store().setJSON(frKey(id), r);
 const ohne = (arr, id) => arr.filter((x) => x !== id);
@@ -263,21 +289,16 @@ async function freundesliste(req, p, list, admin) {
   }
   if (req.method !== "POST") return json({ error: "Unbekannte Aktion." }, 405);
   const b = await req.json();
-  if (b.aktion === "suchen") {
-    const name = nameNorm(b.name);
-    if (name.length < 2) return json({ error: "Bitte den ganzen Namen eingeben." }, 400);
-    const tag = new Date().toISOString().slice(0, 10);
-    if (!admin) {
-      const su = ich.suche?.tag === tag ? ich.suche : { tag, n: 0 };
-      if (su.n >= FR_SUCHEN_TAG) return json({ error: "Für heute hast du genug gesucht. Morgen geht es wieder." }, 429);
-      ich.suche = { tag, n: su.n + 1 };
-      await frSpeichern(p.id, ich);
-    }
-    const treffer = list.filter((x) => x.aktiv && x.id !== p.id && nameNorm(x.name) === name).slice(0, 5).map((x) => ({
-      ...pub(x), status: ich.freunde.includes(x.id) ? "freund" : ich.an.includes(x.id) ? "gesendet" : ich.von.includes(x.id) ? "anfrage" : "" }));
-    return json({ treffer });
+  let id = String(b.id || "");
+  if (b.aktion === "link") {
+    const l = String(b.link || "");
+    const ziel = FL.test(l) ? await store().get(flKey(l), { type: "json" }) : null;
+    const k = ziel && list.find((x) => x.id === ziel.id && x.aktiv);
+    if (!k) { await sleep(400); return json({ error: "Dieser Freundes-Link gilt nicht (mehr). Bitte um einen neuen." }, 404); }
+    if (k.id === p.id) return json({ error: "Das ist dein eigener Freundes-Link. Zeig ihn einem anderen Kind." }, 400);
+    if (b.ansehen) return json({ von: pub(k), schonFreunde: ich.freunde.includes(k.id) });
+    id = k.id;
   }
-  const id = String(b.id || "");
   const k = list.find((x) => x.id === id && x.id !== p.id);
   if (!k) return json({ error: "Dieses Kind gibt es nicht." }, 404);
   const du = await frLaden(k.id);
@@ -286,7 +307,12 @@ async function freundesliste(req, p, list, admin) {
     ich.an = ohne(ich.an, k.id); ich.von = ohne(ich.von, k.id); du.an = ohne(du.an, p.id); du.von = ohne(du.von, p.id);
   };
   switch (b.aktion) {
+    case "link":
+      if (ich.freunde.includes(k.id)) break;
+      if (ich.freunde.length >= FR_MAX || du.freunde.length >= FR_MAX) return json({ error: "Einer von euch hat schon sehr viele Freunde." }, 400);
+      freunde(); break;
     case "anfragen": {
+      if (!admin && !ich.von.includes(k.id) && !(await bekannteIds(p)).has(k.id)) return json({ error: "Anfragen gehen nur an Kinder, mit denen du schon ein Freundschaftsquiz gespielt hast. Sonst zeig deinen Freundes-Link." }, 403);
       if (!k.aktiv) return json({ error: "Dieses Kind ist gerade nicht dabei." }, 400);
       if (ich.freunde.includes(k.id)) break;
       if (ich.von.includes(k.id)) { freunde(); break; }                 // hat mich schon angefragt → gleich Freunde
@@ -315,6 +341,7 @@ async function frAufraeumen(id) {
     r.freunde = ohne(r.freunde, id); r.an = ohne(r.an, id); r.von = ohne(r.von, id);
     await frSpeichern(a, r);
   }
+  if (ich.link) await store().delete(flKey(ich.link));
   await store().delete(frKey(id));
 }
 
@@ -351,6 +378,7 @@ async function kid(req, rest) {
     return freunde(req, p, rest.slice(8), fr ? list.filter((x) => fr.has(x.id)) : list);
   }
   if (rest === "/freundesliste") return freundesliste(req, p, list, false);
+  if (rest === "/freundeslink" || rest === "/freundeslink/qr") return freundeslinkRoute(req, p, rest.slice(13));
   if (rest === "/online" && req.method === "POST") {
     await store().setJSON(onKey(p.id), { t: new Date().toISOString() });
     const fr = [...(await freundIds(p))];

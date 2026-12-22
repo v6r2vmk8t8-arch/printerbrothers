@@ -109,14 +109,17 @@
   /* ---------- Kind mit persönlichem Link ---------- */
   // Einladung zu einem Freundschaftsquiz (#q=CODE): merken, freunde.js öffnet sie nach dem Laden
   if (hp.q && /^[A-Za-z0-9]{6}$/.test(hp.q)) ls('lernkarte-einladung', hp.q.toUpperCase());
+  // Freundes-Link eines anderen Kindes (#f=…): merken, freunde.js fragt nach dem Laden „Freunde werden?“
+  if (hp.f && /^[A-Za-z0-9_-]{16,40}$/.test(hp.f)) ls('lernkarte-freund', hp.f);
   var tok = hp.t || ls(TOKEN_LS) || '';
+  if (!tok && hp.f) return gate('Ein Kind möchte mit dir befreundet sein!', 'Öffne zuerst deine eigene Lernlandkarte (deinen persönlichen Link oder QR-Code). Dann kannst du die Freundschaft annehmen.', true);
   if (!tok && hp.q) return gate('Du wurdest eingeladen!', 'Jemand fordert dich zu einem Freundschaftsquiz heraus. Öffne zuerst deine eigene Lernlandkarte (deinen persönlichen Link oder QR-Code), dann geht es direkt mit dem Quiz los. Der Code ist ' + hp.q.toUpperCase() + '.', true);
   // Die Startseite zeigt immer die Vorstellung mit Anmeldung. Direkt zur Karte geht es nur
   // mit persönlichem Link (#t=…), Einladung (#q=…), ?app=1 oder als App vom Home-Bildschirm.
   var alsApp = false;
   try { alsApp = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) {}
   // Ohne Internet gibt es die Vorstellung nicht, dann direkt zur Karte.
-  if (!hp.t && !hp.q && !q.get('app') && !alsApp && !(tok && navigator.onLine === false)) { try { location.replace('/vorstellen/'); return; } catch (e) {} }
+  if (!hp.t && !hp.q && !hp.f && !q.get('app') && !alsApp && !(tok && navigator.onLine === false)) { try { location.replace('/vorstellen/'); return; } catch (e) {} }
   if (!tok) { try { location.replace('/vorstellen/'); return; } catch (e) {} }
   if (!tok) return gate('Willkommen bei der Lernlandkarte', 'Öffne deinen persönlichen Link oder scanne deinen QR-Code, dann geht es los.', true);
   var zugang = { admin: false, url: '/api/lernen/me/fortschritt', headers: { 'x-lern-token': tok } };
