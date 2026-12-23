@@ -123,7 +123,7 @@ speichert das Kind nur die eigene Karte. Fortschritt liegt auf dem Server (Netli
   für den Rang. Der Schalter gilt je Schulstufe. Latein: `stufen/latein-basis.js` und `stufen/<nr>/latein.js`. Alle anderen:
   `stufen/wahl-basis.js` (Bauanleitung im Kopf der Datei), `stufen/zeichnen-basis.js` (Zeichnungen), `stufen/<nr>/<fach>.js` und
   `lernweg-wahl.js` (Bausteine zum Ausprobieren; für Mathematik, Physik und Chemie der Stufen 7 und 8: `lernweg-ms.js`, `lernweg-ms8.js`). Neues Wahlfach: Datei anlegen, in `stufen/stufen.js` bei `WAHLFAECHER` eintragen, Farbe
-  `--c-<fach>` in `index.html` (hell und dunkel), Symbol in `kit/lernkit.js`, Kürzel in `WAHLFACH` in `netlify/functions/lernen.mjs`.
+  `--c-<fach>` in `index.html` (hell und dunkel), Symbol in `kit/lernkit.js`.
 - **Mein Profil:** Ein Klick auf den Avatar oben links (Stift-Symbol) öffnet ein Fenster, in dem das Kind selbst
   Figur, Farbe und Schulstufe ändert (Datei `lernlandkarte/public/profil.js`, Schnittstelle `PATCH /api/lernen/me`). Den Namen
   ändert nur der Admin. Der Fortschritt gehört zur Schulstufe: Beim Wechsel (auch im Admin) wird der bisherige als
@@ -131,7 +131,7 @@ speichert das Kind nur die eigene Karte. Fortschritt liegt auf dem Server (Netli
   `lernkarte:<id>:s<stufe>`.
 - **Ränge:** Der Rang zählt geschaffte Quizze, alle Schulstufen zusammen: Flamme ab 10, Stern ab 50, Komet ab 100, Sonne ab 250,
   Universum ab 500. Wiederholen zählt auch, aber jedes Quiz nur einmal am Tag. Jede richtig gelöste Aufgabe des Tages zählt als ein Quiz. Freundschaftsquiz zählen ab 80 % beim ersten Versuch,
-  höchstens 5 am Tag. Ein erreichter Rang bleibt für immer (auch Ränge von vor der Umstellung). Die Zahlen stehen in `public/app.js`
+  höchstens 5 am Tag. Ein erreichter Rang bleibt für immer. Die Zahlen stehen in `public/app.js`
   (`RAENGE`, `FQ_PRO_TAG`) und gleich in `netlify/functions/lernen.mjs` (`RANG_AB`, `FQ_PRO_TAG`).
 - **Handy-Ansicht:** Die Kopfzeile stapelt sich unter 640 px Breite (Rang, Fortschritt, Knöpfe und Suche linksbündig über die volle Breite, Titel passt sich der Breite an). Die Regeln stehen in `index.html` im Block `@media (max-width:640px)`.
 - **Profi-Aufgaben:** `stufen/<nr>/profi.js` hängt schwierigere Übungen an jedes Thema an und mischt

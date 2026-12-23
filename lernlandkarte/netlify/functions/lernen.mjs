@@ -81,19 +81,6 @@ const RANG_AB = [0, 10, 50, 100, 250, 500];      // wie RAENGE in public/app.js
 const FQ_PRO_TAG = 5;                            // wie in public/app.js
 const quizZahl = (v) => Math.max(v?.passed ? 1 : 0, v?.g || 0);   // wie quizZahl() in public/app.js
 const tagWien = (at) => new Date(at).toLocaleDateString("sv-SE", { timeZone: "Europe/Vienna" });
-const RANG_ALT = [0, 0.15, 0.35, 0.6, 0.85, 1];  // alte Regel (Anteil einer Schulstufe), nur zum einmaligen Übernehmen alter Ränge
-/* Anzahl der Quizze je Schulstufe ohne Wahlfächer (wie quizTotals(true) in der App). Nur für alte Ränge (rangAusDaten), Stand Dezember 2026. */
-const QUIZ_ANZAHL = { 1: 18, 2: 19, 3: 21, 4: 19, 5: 29, 6: 42, 7: 36, 8: 40 };
-const WAHLFACH = /^q\.(latein|franzoesisch|italienisch|spanisch|zeichnen|haushalt|robotik)\./;
-/* Rang nach der alten Regel (bis Dezember 2026) */
-function rangAusDaten(data, stufe) {
-  const t = QUIZ_ANZAHL[stufe]; if (!t) return null;
-  let d = 0;
-  for (const [k, v] of Object.entries(data || {})) if (k.startsWith("q.") && !WAHLFACH.test(k) && v?.passed) d++;
-  d = Math.min(d, t);
-  let i = 0; RANG_ALT.forEach((min, k) => { if (d / t >= min) i = k; });
-  return RAENGE[i];
-}
 /* Stand für den Rang eines Kindes: { stufe, rest, min, rang }
      rest = geschaffte Quizze und Aufgaben des Tages der anderen Schulstufen + Freundschaftsquiz, min = höchster je erreichter Rang (Nummer).
      Die Quizze der aktuellen Stufe zählt die App selbst dazu, damit der Rang sofort steigt. */
@@ -106,7 +93,6 @@ async function rangStand(p) {
     let z = 0;
     for (const [k, v] of Object.entries(rec?.data || {})) { if (k.startsWith("q.")) z += quizZahl(v); else if (k === "t.tag") z += v?.r || 0; }
     if (STUFEN[i] === p.stufe) jetzt = z; else rest += z;
-    if (!rg && rec) min = Math.max(min, RAENGE.indexOf(rec.rang || rangAusDaten(rec.data, STUFEN[i])));   // Rang aus der Zeit der alten Regel behalten
   });
   RANG_AB.forEach((ab, k) => { if (rest + jetzt >= ab) min = Math.max(min, k); });
   if (min !== rg?.min) await s.setJSON(rgKey(p.id), { min });
@@ -208,8 +194,7 @@ async function progress(req, p) {
     const basis = req.headers.get("x-lern-basis"), alt = await store().get(key, { type: "json" });
     if (basis && basis !== (alt?.updatedAt ?? "-")) return json({ data: alt?.data ?? null, updatedAt: alt?.updatedAt ?? null }, 412);
     const updatedAt = new Date().toISOString();
-    // alt.rang = Rang nach der alten Regel, wird beim ersten rangStand() übernommen
-    await store().setJSON(key, alt?.rang ? { data, updatedAt, rang: alt.rang } : { data, updatedAt });
+    await store().setJSON(key, { data, updatedAt });
     return json({ ok: true, updatedAt, rangStand: await rangSicher(p) });
   }
   return json({ error: "Unbekannte Aktion." }, 405);

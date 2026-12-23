@@ -351,7 +351,7 @@ in main gemergt – **ein** Deploy statt vieler.
 ## Vorgemerkt 23.12.2026 (Branch `claude/project-thread-j9ammd`, enthält auch `t0fsif`): Rang über alle Schulstufen
 - Der Rang bleibt beim Wechsel der Schulstufe und zählt geschaffte Quizze: Flamme 10, Stern 50, Komet 100, Sonne 250, Universum 500.
 - Wiederholen zählt mit (jedes Quiz einmal am Tag), jede richtig gelöste Aufgabe des Tages, Freundschaftsquiz ab 80 % beim ersten Versuch (bis zu 5 am Tag).
-- Schon erreichte Ränge behält jedes Kind (`rg/<id>.json`, wird beim ersten Öffnen nach dem Deploy angelegt).
+- Alle Kinder werden nach den neuen Regeln neu eingestuft (Entscheidung Matthias). Ab dann verliert niemand mehr einen Rang (`rg/<id>.json`).
 
 ## Vorgemerkt 23.12.2026 (Branch `claude/project-thread-8w8r2g`, enthält j9ammd, t0fsif und voypw6): Englisch sprechen üben
 - Neu: „Sprechen üben“ bei den Englisch-Themen und „Nachsprechen“ auf den Karten (`sprechen.js`): hören, aufnehmen, beides vergleichen.
