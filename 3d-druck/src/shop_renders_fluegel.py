@@ -1,4 +1,4 @@
-"""Shop-Renderings der Figuren-Flügel „Sturmschwingen“ -> public/images/figuren-fluegel-sturm-<n>.jpg
+"""Shop-Renderings der Figuren-Flügel „Drachenschwingen“ -> public/images/figuren-fluegel-schwinge-<n>.jpg
 
 Bewusst ohne Minifigur im Bild (deren Form ist als Marke geschützt).
 Aufruf:  python3 3d-druck/src/shop_renders_fluegel.py
@@ -19,18 +19,18 @@ OUT = F.ROOT / "public/images"
 
 
 def main():
-    m = F.build("sturm", F.HOLES["mittel"])
+    m = F.build("schwinge", F.HOLES["mittel"])
     lie = F.mesh(m)
     up = F.mesh(m.rotate((90, 0, 0)))
     up.apply_translation([0, 0, -up.bounds[0][2]])
-    S.render([(up, "#2A6FD6", .3)], 14, -68, fill=.9).save(OUT / "figuren-fluegel-sturm-1.jpg", quality=90)
-    S.render([(lie, "#2A6FD6", .3)], 42, -62, fill=.9).save(OUT / "figuren-fluegel-sturm-2.jpg", quality=90)
+    S.render([(up, "#2E9E4F", .3)], 14, -68, fill=.9).save(OUT / "figuren-fluegel-schwinge-1.jpg", quality=90)
+    S.render([(lie, "#2E9E4F", .3)], 42, -62, fill=.9).save(OUT / "figuren-fluegel-schwinge-2.jpg", quality=90)
     row = []
-    for i, c in enumerate(["#D8382B", "#EDEDED", "#2A2C2E"]):
+    for i, c in enumerate(["#D8382B", "#F2B705", "#2A6FD6"]):
         t = lie.copy()
-        t.apply_translation([0, -36 * i, 0])
+        t.apply_translation([0, -44 * i, 0])
         row.append((t, c, .3))
-    S.render(row, 55, -75, fill=.88).save(OUT / "figuren-fluegel-sturm-3.jpg", quality=90)
+    S.render(row, 55, -75, fill=.88).save(OUT / "figuren-fluegel-schwinge-3.jpg", quality=90)
 
 
 if __name__ == "__main__":

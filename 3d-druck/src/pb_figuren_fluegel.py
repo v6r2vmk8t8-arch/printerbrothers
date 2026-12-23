@@ -1,4 +1,4 @@
-"""Flügel zum Aufstecken auf den Hals von Klemmbaustein-Minifiguren (Engel, Drache, Sturmschwingen).
+"""Flügel zum Aufstecken auf den Hals von Klemmbaustein-Minifiguren (Engel, Drache, Sturmschwingen, Drachenschwingen).
 
 Kopf abnehmen -> Kragen über den Halszapfen stecken -> Kopf wieder drauf.
 Gedruckt wird flach: Flügelrückseite auf dem Bett, der Kragen steht senkrecht. Ohne Stützen.
@@ -149,6 +149,43 @@ def wing_sturm():
     return m
 
 
+def arc(a, b, bow, n=22):
+    """Quadratischer Bogen von a nach b, seitlich um bow*Länge ausgebaucht."""
+    a, b = np.array(a, float), np.array(b, float)
+    d = b - a
+    c = (a + b) / 2 + np.array([-d[1], d[0]]) * bow
+    t = np.linspace(0, 1, n)[:, None]
+    return (1 - t) ** 2 * a + 2 * t * (1 - t) * c + t * t * b
+
+
+def tube(pts, r0, r1):
+    r = np.linspace(r0, r1, len(pts))
+    return CrossSection.batch_boolean([bone(a, b, u, v) for a, b, u, v in zip(pts, pts[1:], r, r[1:])], OpType.Add)
+
+
+def wing_schwinge():
+    """Eigener Entwurf „Drachenschwingen“: kurze, hohe Flügel mit Armknochen, Ellbogen, Daumenkralle,
+    vier gebogenen Fingern und tief gebogtem Saum."""
+    root, elbow, wrist = (1.5, -2.5), (9.5, 4.0), (16.5, 14.5)
+    tips = [(33.5, 9.0), (31.0, -4.5), (22.5, -13.5), (11.5, -16.5)]
+    bows = [.20, .17, .10, -.02]
+    end = (0, -9.5)
+    upper, fore = arc(root, elbow, -.10), arc(elbow, wrist, .10)
+    fingers = [arc(wrist, t, b) for t, b in zip(tips, bows)]
+    edge = [upper, fore, fingers[0]]
+    pts = tips + [end]
+    for a, b, h in zip(pts, pts[1:], (-.24, -.24, -.24, -.20)):       # Bögen zwischen den Fingerspitzen
+        edge.append(arc(a, b, h))
+    outline = np.vstack(edge + [np.array([(0, -2.5)])])
+    keep = np.r_[True, np.linalg.norm(np.diff(outline, axis=0), axis=1) > 1e-6]
+    skin = poly(outline[keep])
+    bones = tube(upper, 2.0, 1.6) + tube(fore, 1.7, 1.4) + disc(elbow, 1.9) + disc(wrist, 1.8)
+    for f in fingers:
+        bones = bones + tube(f, 1.15, 0.65)
+    bones = bones + tube(arc(wrist, (14.2, 20.0), -.18), 1.3, 0.6)     # Daumenkralle
+    return ext(skin, T_SKIN + .2) + ext(bones, T)
+
+
 def collar(hole):
     """Rückenplatte + Kragen. Kragen liegt in der X-Z-Ebene (Dicke entlang Y)."""
     plate = CrossSection.square((7.0, 9.2)).translate((-3.5, -8.0)).offset(-1).offset(1)
@@ -161,7 +198,7 @@ def collar(hole):
     return ext(plate, T) + k
 
 
-WINGS = {"engel": wing_engel, "drache": wing_drache, "sturm": wing_sturm}
+WINGS = {"engel": wing_engel, "drache": wing_drache, "sturm": wing_sturm, "schwinge": wing_schwinge}
 
 
 def build(kind, hole):
@@ -198,7 +235,7 @@ def views(m, path):
     R = trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0])   # Figur aufrecht, vorne = -Y
     for s in scene.values():
         s.apply_transform(R)
-    col = {"fluegel": next(c for k, c in {"engel": "#f4f4f4", "drache": "#8a1f1f", "sturm": "#3f7fb5"}.items() if k in Path(path).name), "koerper": "#2a6fd6", "beine": "#33415c",
+    col = {"fluegel": next(c for k, c in {"engel": "#f4f4f4", "drache": "#8a1f1f", "sturm": "#3f7fb5", "schwinge": "#1f8a5b"}.items() if k in Path(path).name), "koerper": "#2a6fd6", "beine": "#33415c",
            "kopf": "#f2c230", "hals": "#f2c230"}
     f, ax = plt.subplots(1, 4, figsize=(20, 5.4), facecolor="#b9c4cc")
     shots = [({"fluegel": mesh(m)}, 40, -60, "Druckausrichtung"), (scene, 12, -65, "vorne"),
