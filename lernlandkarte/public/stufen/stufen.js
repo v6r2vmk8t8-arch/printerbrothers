@@ -105,11 +105,13 @@
     },
     7: {
       nr: 7, titel: '7. Schulstufe', schule: 'Mittelschule / AHS', klasse: '3. Klasse Mittelschule / AHS', bereit: true,
-      dateien: ['../ms-basis.js', 'daten.js', 'lernstoff.js'],
+      dateien: ['../ms-basis.js', 'daten.js', 'lernstoff.js', '../latein-basis.js', 'latein.js'],
       zahlTastatur: 'text',
       info:
         '<h3>Fächer der 3. Klasse</h3>' +
         '<p>Deutsch, Englisch, Mathematik, Geschichte und Politische Bildung, Geografie und wirtschaftliche Bildung, Biologie und Umweltbildung, Physik, Digitale Grundbildung, Musik, Kunst und Gestaltung, Bewegung und Sport, Religion bzw. Ethik sowie Berufsorientierung. Die genauen Wochenstunden legt jede Schule fest (Schulautonomie).</p>' +
+        '<h3>Latein (nur Gymnasium)</h3>' +
+        '<p>Im Gymnasium wählt man ab der 3. Klasse Latein oder eine zweite lebende Fremdsprache. In der 3. Klasse sind es laut Stundentafel 4 Wochenstunden, die Schule kann davon abweichen. In der Lernlandkarte schaltet man Latein auf der Startseite unter „Wahlfach“ ein. Die Latein-Themen folgen dem üblichen Aufbau der Schulbücher. Die Reihenfolge der Grammatik kann in eurem Buch anders sein.</p>' +
         '<h3>Zwei Niveaus</h3>' +
         '<p>In der Mittelschule gibt es in Deutsch, Mathematik und Englisch die Leistungsniveaus „Standard“ und „Standard AHS“. Mit der Prüfungsschule klären, welches Niveau gilt. Für die AHS-Unterstufe gilt seit 2023 derselbe Lehrplan.</p>' +
         EXT +
@@ -121,11 +123,13 @@
     },
     8: {
       nr: 8, titel: '8. Schulstufe', schule: 'Mittelschule / AHS', klasse: '4. Klasse Mittelschule / AHS', bereit: true,
-      dateien: ['../ms-basis.js', 'daten.js', 'lernstoff.js'],
+      dateien: ['../ms-basis.js', 'daten.js', 'lernstoff.js', '../latein-basis.js', 'latein.js'],
       zahlTastatur: 'text',
       info:
         '<h3>Fächer der 4. Klasse</h3>' +
         '<p>Deutsch, Englisch, Mathematik, Geschichte und Politische Bildung, Geografie und wirtschaftliche Bildung, Biologie und Umweltbildung, Physik, Chemie, Digitale Grundbildung, Musik, Kunst und Gestaltung, Bewegung und Sport, Religion bzw. Ethik sowie Berufsorientierung. Die genauen Wochenstunden legt jede Schule fest (Schulautonomie).</p>' +
+        '<h3>Latein (nur Gymnasium)</h3>' +
+        '<p>Im Gymnasium wählt man ab der 3. Klasse Latein oder eine zweite lebende Fremdsprache. In der 4. Klasse sind es laut Stundentafel 3 Wochenstunden, die Schule kann davon abweichen. In der Lernlandkarte schaltet man Latein auf der Startseite unter „Wahlfach“ ein. Die Latein-Themen folgen dem üblichen Aufbau der Schulbücher. Die Reihenfolge der Grammatik kann in eurem Buch anders sein.</p>' +
         '<h3>Zwei Niveaus</h3>' +
         '<p>In der Mittelschule gibt es in Deutsch, Mathematik und Englisch die Leistungsniveaus „Standard“ und „Standard AHS“. Mit der Prüfungsschule klären, welches Niveau gilt. Für die AHS-Unterstufe gilt seit 2023 derselbe Lehrplan.</p>' +
         EXT +

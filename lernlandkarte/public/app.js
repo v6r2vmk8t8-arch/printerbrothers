@@ -40,7 +40,33 @@ function cnt(r){
   });
   return {d:d,t:t};
 }
-function quizTotals(){ let d=0,t=0; DATA.forEach(r => { if(!r.orga){ const c=cnt(r); d+=c.d; t+=c.t; } }); return {d:d,t:t}; }
+function quizTotals(ohneWahl){ let d=0,t=0; DATA.forEach(r => { if(!r.orga && !(ohneWahl && r.wahl)){ const c=cnt(r); d+=c.d; t+=c.t; } }); return {d:d,t:t}; }
+
+/* ---------- Wahlfächer (z. B. Latein, r.wahl): erscheinen erst, wenn man sie einschaltet ----------
+   Gespeichert als done["c.<fach>.wahl.0"] = 1, je Schulstufe. Ausgeschaltet zählen sie nirgends mit
+   (Karte, Rang, „Als Nächstes“, Aufgabe des Tages, Suche); der Fortschritt darin bleibt erhalten. */
+const WAHL = DATA.filter(r => r.wahl);
+const wahlKey = id => "c."+id+".wahl.0";
+function wahlAnwenden(){
+  WAHL.forEach(r => {
+    const i=DATA.indexOf(r), an=!!done[wahlKey(r.id)];
+    if(an && i<0){ const o=DATA.findIndex(x => x.orga); DATA.splice(o<0?DATA.length:o, 0, r); }
+    if(!an && i>=0){ DATA.splice(i,1); if(state.region===r.id){ state.view="home"; state.region=null; state.quiz=null; } }
+  });
+}
+function wahlHtml(){
+  if(!WAHL.length) return "";
+  return '<h3>Wahlfach</h3>'+WAHL.map(r => { const an=!!done[wahlKey(r.id)];
+    return '<div class="wahl" style="--c:var(--c-'+r.id+')"><span class="tile">'+ic(r.id)+'</span><span class="wtxt"><b>'+esc(r.name)+'</b><span>'+
+      (an ? 'Ist auf deiner Karte. Ausblenden löscht nichts.' : 'Lernst du '+esc(r.name)+' in der Schule? Dann hol dir die Galaxie auf deine Karte.')+
+      '</span></span><button type="button" class="go ghost" data-wahl="'+r.id+'">'+(an?'Ausblenden':'Hinzufügen')+'</button></div>'; }).join("");
+}
+function wahlUmschalten(id){
+  const k=wahlKey(id), an=!done[k];
+  if(an) done[k]=1; else delete done[k];
+  wahlAnwenden(); save();
+  if(an){ go(id); sparkle($("#panel .tile"), 30, true); } else render();
+}
 
 /* ---------- Adresse: #t=<schlüssel>&r=<fach> (der Schlüssel bleibt erhalten) ---------- */
 function hashParams(){
@@ -74,10 +100,11 @@ const RAENGE = [
 ];
 const rangIc = id => '<svg viewBox="0 0 24 24" fill="#F6C744" aria-hidden="true">'+RANG_IC[id]+'</svg>';
 function rang(){
-  const t=quizTotals(), f=t.t?t.d/t.t:0;
-  let i=0; RAENGE.forEach((r,k) => { if(f>=r.min && (r.min<1 || t.d===t.t)) i=k; });
-  const next=RAENGE[i+1];
-  const need = next ? Math.max(1, Math.ceil(next.min*t.t) - t.d) : 0;
+  // Ein Wahlfach darf den Rang nur heben, nie senken: mit und ohne rechnen, das Bessere gilt
+  const zs=[quizTotals(), quizTotals(true)];
+  const stufe=t => { let i=0; const f=t.t?t.d/t.t:0; RAENGE.forEach((r,k) => { if(f>=r.min && (r.min<1 || t.d===t.t)) i=k; }); return i; };
+  const i=Math.max.apply(null, zs.map(stufe)), next=RAENGE[i+1];
+  const need = next ? Math.max(1, Math.min.apply(null, zs.map(t => Math.ceil(next.min*t.t) - t.d))) : 0;
   return {i:i, r:RAENGE[i], next:next, need:need};
 }
 
@@ -320,7 +347,7 @@ function homeHtml(){
      (window.FQ?'<li>'+ic('users')+'<span><b>Freunde</b>Unter „Meine Freunde“ ist dein Freundes-Link mit QR-Code. Zeig ihn einem anderen Kind. Nimmt es an, könnt ihr euch zum Freundschaftsquiz einladen.</span></li>':'')+
      '<li>'+ic('palette')+'<span><b>Thema wählen</b>Mit der Farbpalette oben wechselst du zwischen Bunt und Professionell. Dein Fortschritt bleibt gleich.</span></li></ol>'+
      '<button class="linkbtn" type="button" data-intro>'+ic('play')+'Einführung noch einmal ansehen</button>';
-  h+=(window.FQ ? FQ.homeBox() : '')+
+  h+=wahlHtml()+(window.FQ ? FQ.homeBox() : '')+
   '<h3>Deine Ränge</h3>'+
   '<div class="ranks">'+RAENGE.map((r,k) => '<div class="rk'+(k<=rg.i?" on":"")+(k===rg.i?" cur":"")+'">'+rangIc(r.id)+'<b>'+r.n+'</b><span>'+(r.min>=1?"alles":Math.round(r.min*100)+" %")+'</span></div>').join("")+'</div>'+
   '<p class="small muted">Bei jedem Versuch kommen andere Fragen. Du kannst jedes Quiz so oft machen, wie du willst.</p>'+
@@ -490,6 +517,7 @@ $("#panel").addEventListener("click", e => {
   const t=e.target;
   if(t.closest("[data-back]")){ home(); return; }
   const wt=t.closest("[data-weiter]"); if(wt){ go(wt.dataset.weiter, wt.dataset.tb); return; }
+  const wf=t.closest("[data-wahl]"); if(wf){ wahlUmschalten(wf.dataset.wahl); return; }
   if(t.closest("[data-tag]")){ if(window.TAG) TAG.start(); return; }
   if(t.closest("[data-intro]")){ if(window.LK_INTRO) LK_INTRO.open(); return; }
   if(t.closest("[data-quit]")){ if(state.quiz && state.quiz.fq){ FQ.back(); return; } if(state.quiz && state.quiz.tag){ home(); return; } go(state.quiz?state.quiz.rid:state.region); return; }
@@ -523,7 +551,8 @@ let resetTimer=null;
 $("#reset").addEventListener("click", e => {
   const b=e.currentTarget;
   if(b.dataset.armed){
-    done={}; save(); clearTimeout(resetTimer);
+    const wahl=WAHL.map(r => wahlKey(r.id)).filter(k => done[k]);
+    done={}; wahl.forEach(k => { done[k]=1; }); save(); clearTimeout(resetTimer);
     b.textContent="Fortschritt zurücksetzen"; b.classList.remove("warn"); delete b.dataset.armed;
     if(state.view==="quiz"){ state.view="region"; state.quiz=null; }
     render();
@@ -587,6 +616,7 @@ $("#reset").addEventListener("click", e => {
 let lastW=0;
 if(window.ResizeObserver){ new ResizeObserver(() => { const w=$("#mapwrap").clientWidth; if(w && Math.abs(w-lastW)>1){ lastW=w; drawMap(); } }).observe($("#mapwrap")); }
 (function init(){
+  wahlAnwenden();
   const h=hashParams().r;
   if(h && byId(h)){ state.view="region"; state.region=h; }
   render();

@@ -300,12 +300,19 @@ in main gemergt – **ein** Deploy statt vieler.
   nicht der Anmelde-Link). Öffnen → „Freunde werden?“ → Annehmen = sofort befreundet. Vorschläge aus gemeinsamen Quizzen bleiben.
 - Texte angepasst: Einführung, So funktioniert's, Vorstellseite, Datenschutz, ANLEITUNG.
 
+
 ## Lernweg und Inhaltscheck (23.12., Branch `claude/project-thread-nvbonu`)
 
 - Neuer Aufbau je Thema: **Verstehen** (kleine Schritte mit etwas zum Ausprobieren), **Ausprobieren** (mit Tipps,
   ohne Punkte), **Zeigen** (das Quiz wie bisher). Entscheidung von Matthias: „Ja, Fach für Fach“.
   Technik: `lernweg.js`, `lernweg-mathe.js`, Inhalte in `stufen/<n>/lernweg*.js`. Themen ohne Lernweg bleiben unverändert.
-- Fertig: 5. Schulstufe, alle 29 Themen in allen Fächern. Bausteine für Text- und Sachfächer in `lernweg-text.js`.
+- Fertig: 3. Schulstufe (21 Themen), 5. Schulstufe (29) und 6. Schulstufe (alle Fächer). Bausteine für Mathe in der Volksschule (Uhr,
+  Geld, Zahlenstrahl, schriftlich rechnen, Einmaleins, Teilen mit Rest) in `lernweg-mathe.js`. Danach dran: 7, 8, 1, 2, 4. Bausteine für Text- und Sachfächer in `lernweg-text.js`.
 - Ernährungspyramide (Stufen 5 und 7) mit größerer Schrift fürs Handy; Lebensraum Wald mit 16 eigenen Quizfragen.
 - Inhalte der Stufen 1–8 gelesen, rund 80 Fehler und Unklarheiten ausgebessert.
 - Zum Gegenprüfen: Alter beim Radfahrausweis, Dauer der BMS und der Polizei-Grundausbildung, Englisch bei der Externistenprüfung.
+
+## Vorgemerkt 23.12.2026 (Branch `claude/project-thread-cpysyk`, von main nach PR #42): Latein
+- Neues Wahlfach Latein für Stufe 7 (9 Themen) und Stufe 8 (10 Themen) mit Lernstoff, Übungen und Quiz. Einschalten auf der Startseite unter „Wahlfach“.
+- Offen: Text des Lehrplans konnte nicht gelesen werden (RIS-Dokument zu lang). Aufbau folgt den üblichen Schulbüchern, bitte gegenprüfen (lassen).
+
