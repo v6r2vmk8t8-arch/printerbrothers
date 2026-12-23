@@ -128,6 +128,7 @@
          '<li><a href="https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20007850" target="_blank" rel="noopener">Lehrpläne der Mittelschulen (RIS)</a></li>' +
          '<li><a href="https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10008568" target="_blank" rel="noopener">Lehrpläne der AHS (RIS)</a></li>' +
          '<li><a href="https://www.ages.at/mensch/ernaehrung-lebensmittel/ernaehrungsempfehlungen/oesterreichische-ernaehrungsempfehlungen" target="_blank" rel="noopener">Österreichische Ernährungsempfehlungen (AGES)</a></li>' +
+         '<li>Französische Aufnahmen: Stimme aus dem <a href="https://datashare.ed.ac.uk/handle/10283/2353" target="_blank" rel="noopener">SIWIS-Datensatz</a> (CC BY 4.0)</li>' +
         '</ul>'
     },
     8: {
@@ -149,6 +150,7 @@
          '<li><a href="https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20007850" target="_blank" rel="noopener">Lehrpläne der Mittelschulen (RIS)</a></li>' +
          '<li><a href="https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10008568" target="_blank" rel="noopener">Lehrpläne der AHS (RIS)</a></li>' +
          '<li><a href="https://www.ages.at/mensch/ernaehrung-lebensmittel/ernaehrungsempfehlungen/oesterreichische-ernaehrungsempfehlungen" target="_blank" rel="noopener">Österreichische Ernährungsempfehlungen (AGES)</a></li>' +
+         '<li>Französische Aufnahmen: Stimme aus dem <a href="https://datashare.ed.ac.uk/handle/10283/2353" target="_blank" rel="noopener">SIWIS-Datensatz</a> (CC BY 4.0)</li>' +
         '</ul>'
     }
   };

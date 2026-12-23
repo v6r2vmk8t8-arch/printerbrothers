@@ -323,4 +323,12 @@ in main gemergt – **ein** Deploy statt vieler.
 - Startseite: Bereich „Wahlfächer“, neue Fächer unter „Wahlfach hinzufügen“. Ausgeschaltete Fächer zählen nirgends.
 - Technik: `stufen/wahl-basis.js`, `stufen/zeichnen-basis.js`, `lernweg-wahl.js` (geladen über `bausteine` in `stufen/stufen.js`).
 - Zum Gegenprüfen: Sprachinhalte (nicht von Muttersprachlern gelesen), Zahlen zum virtuellen Wasser, Rechtsthemen im Haushalt.
-- Nach dem Deploy am echten iPhone testen: Vorlesen in Französisch, Italienisch, Spanisch (Stimme kommt vom Gerät).
+- Anhören: feste Aufnahmen `public/stimme/<fr|it|es>-<7|8>.json`, Werkzeug `sprache/aufnehmen_wahlfach.py`. Einzelne sehr kurze Wörter haben keine
+  (dort liest das Gerät, falls es eine passende Stimme hat). Nach dem Deploy am echten iPhone anhören.
+
+## Vorgemerkt 23.12.2026 (Branch `claude/project-thread-cpysyk`, von main nach PR #43)
+- Lernstoff-Tabellen (alle Stufen): Der Rahmen ist jetzt so breit wie die Tabelle, rechts bleibt keine leere Fläche mehr (`kit/lernkit.js`).
+
+## Vorgemerkt 23.12.2026 (Branch `claude/project-thread-nvbonu`, nach PR #43): Englisch anhören
+- Englische Wörter, Sätze und Uhrzeiten (Stufen 3, 5, 6) kommen jetzt als feste Aufnahmen mit britischer Stimme (`public/stimme/`),
+  statt von der Stimme des Geräts, die ohne englische Sprachausgabe mit fremdem Akzent liest. Neue Karteikarten: `sprache/aufnehmen.py`.

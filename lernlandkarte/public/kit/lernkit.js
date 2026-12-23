@@ -143,7 +143,7 @@ function ic(name, cls) {
     '.lern .bsp .lbl{color:var(--muted)}',
     '.lern .tipp{background:var(--surface-2);border:1px solid transparent}',
     '.lern .tipp .lbl{color:var(--ink)}',
-    '.lern table{border-collapse:separate;border-spacing:0;margin:12px 0;font-size:.95rem;max-width:100%;display:block;overflow-x:auto;border:1px solid var(--line);border-radius:10px}',
+    '.lern table{border-collapse:separate;border-spacing:0;margin:12px 0;font-size:.95rem;width:fit-content;max-width:100%;display:block;overflow-x:auto;border:1px solid var(--line);border-radius:10px}',
     '.lern th,.lern td{padding:7px 11px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}',
     '.lern tr:last-child>*{border-bottom:0}',
     '.lern td+td,.lern th+th,.lern th+td,.lern td+th{border-left:1px solid var(--line)}',

@@ -8,7 +8,7 @@
      zeit      { l, w: [[Ereignis, Jahr (vor Christus negativ), Satz], …] } – zwei Ereignisse vergleichen, Abstand ausrechnen
      roboter   Roboter mit drei Befehlen zum Stern steuern (ohne Inhalte)
      uhr       englische Uhrzeit einstellen (ohne Inhalte)
-   Vorlesen macht das Gerät selbst (speechSynthesis), es wird nichts gespeichert. */
+   Vorgelesen wird mit festen Aufnahmen aus stimme/ (siehe unten), es wird nichts gespeichert. */
 (function () {
   'use strict';
   var T = WEG.teile, chips = WEG.h.chips;
@@ -41,16 +41,36 @@
     return '<p class="wklein">' + d.l + '</p><p class="wtext">' + t + '</p><p class="wsatz" role="status">' + (er || 'Tippe auf eine unterstrichene Stelle.') + '</p>';
   } };
 
-  /* ---------- Vorlesen ---------- */
-  function hoeren(text, s) {
-    return s && window.speechSynthesis ? '<button type="button" class="go ghost whoer" data-sprache="' + s + '" data-text="' + esc(text) + '">' + ic('lautsprecher') + 'Anhören</button>' : '';
+  /* ---------- Vorlesen ----------
+     Feste Aufnahmen: stimme/<Stufe>.json und stimme/uhr.json (britisch), stimme/<fr|it|es>-<Stufe>.json (Wahlfächer), { Text: MP3 } (neu aufnehmen: sprache/aufnehmen.py).
+     Nur wo eine Aufnahme fehlt, liest das Gerät vor, und nur mit einer Stimme für genau diese Sprache (sonst klingt es nach Akzent). */
+  var STIMME = {}, ton = null;
+  function stimme(datei) {
+    if (!STIMME[datei]) STIMME[datei] = fetch('/stimme/' + datei + '.json').then(function (r) { if (!r.ok) throw r; return r.json(); })
+      .then(function (j) { return (STIMME[datei].da = j); }).catch(function () { delete STIMME[datei]; return null; });
+    return STIMME[datei];
+  }
+  function hoeren(text, s, datei) {
+    if (!s) return '';
+    stimme(datei);   // schon beim Anzeigen laden, damit der Ton beim Antippen sofort kommt
+    return '<button type="button" class="go ghost whoer" data-datei="' + datei + '" data-sprache="' + s + '" data-text="' + esc(text) + '">' + ic('lautsprecher') + 'Anhören</button>';
+  }
+  function geraet(text, s) {
+    var v = !window.speechSynthesis ? [] : speechSynthesis.getVoices().filter(function (x) { return x.lang.slice(0, 2) === s.slice(0, 2); });
+    v.sort(function (a, b) { return (b.lang.replace('_', '-') === s) - (a.lang.replace('_', '-') === s); });
+    if (!v[0]) return false;
+    var u = new SpeechSynthesisUtterance(text); u.lang = v[0].lang; u.rate = .85; u.voice = v[0];
+    speechSynthesis.cancel(); speechSynthesis.speak(u); return true;
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('.whoer'); if (!b) return;
-    var u = new SpeechSynthesisUtterance(b.dataset.text), s = b.dataset.sprache;
-    var v = speechSynthesis.getVoices().filter(function (x) { return x.lang.replace('_', '-') === s; });
-    u.lang = s; u.rate = .85; u.voice = v.filter(function (x) { return x.localService; })[0] || v[0] || null;
-    speechSynthesis.cancel(); speechSynthesis.speak(u);
+    var d = b.dataset, p = stimme(d.datei);
+    function los(j) {
+      if (ton) ton.pause();
+      if (j && j[d.text]) { ton = new Audio('data:audio/mpeg;base64,' + j[d.text]); ton.play().catch(function () {}); }
+      else if (!geraet(d.text, d.sprache)) b.lastChild.textContent = j ? 'Hier leider kein Ton' : 'Geht nur mit Internet';
+    }
+    if (p.da) los(p.da); else p.then(los);
   });
 
   T.karten = { start: { i: 0, d: 0, alt: 0 }, html: function (s, d) {
@@ -58,7 +78,7 @@
     var n = d.w.length, w = d.w[s.i];
     return '<p class="wklein">' + d.l + ' <span class="wzahl">' + (s.i + 1) + ' von ' + n + '</span></p>' +
       '<button type="button" class="wkarte" data-w="wid" data-k="d" data-v="' + (s.d ? 0 : 1) + '"><b' + (d.s ? ' lang="' + d.s + '"' : '') + '>' + w[0] + '</b><span role="status">' + (s.d ? w[1] : 'Überleg zuerst, dann umdrehen') + '</span></button>' +
-      '<div class="nextrow">' + hoeren(w[0], d.s) + '<button type="button" class="go ghost" data-w="wid" data-k="i" data-v="' + (s.i + 1) % n + '">Nächste' + ic('arrow-right') + '</button></div>';
+      '<div class="nextrow">' + hoeren(w[0], d.s, (!d.s || d.s === 'en-GB' ? '' : d.s.slice(0, 2) + '-') + window.LERN_PROFIL.stufe) + '<button type="button" class="go ghost" data-w="wid" data-k="i" data-v="' + (s.i + 1) % n + '">Nächste' + ic('arrow-right') + '</button></div>';
   } };
 
   T.ordne = { start: { t: -1, n: 0, f: -1 }, html: function (s, d) {
@@ -116,7 +136,7 @@
     b += zeiger(s.h * 30 + m / 2, 28, 'g-l wzgr') + zeiger(m * 6, 41, 'g-c wzgr') + '<circle class="g-dot" cx="70" cy="70" r="4"/>';
     return WEG.h.svg(140, 140, b, s.h + ':' + (m < 10 ? '0' : '') + m) + '<p class="wwort" role="status" lang="en">It’s ' + en + '.</p>' +
       WEG.h.regler('Stunde', 'h', s.h, 0, 13) + WEG.h.regler('Minuten', 'm', s.m, -1, 12, (m < 10 ? '0' : '') + m) +
-      '<div class="nextrow">' + hoeren('It’s ' + en + '.', 'en-GB') + '</div>';
+      '<div class="nextrow">' + hoeren('It’s ' + en + '.', 'en-GB', 'uhr') + '</div>';
   } };
 
   var css = document.createElement('style');
