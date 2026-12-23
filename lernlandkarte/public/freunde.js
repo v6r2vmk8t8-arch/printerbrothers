@@ -377,7 +377,7 @@
     if (qz.senden === 'laeuft') h += '<p class="muted">Ergebnis wird gespeichert …</p>';
     else if (qz.senden === 'fehler') h += '<div class="fb bad" role="alert"><b class="bad">' + esc(qz.fehler) + '</b><div class="nextrow"><button class="go" type="button" data-fq="nochmalSenden">' + ic('retry') + 'Nochmal senden</button></div></div>';
     else if (qz.uebung) h += '<div class="fb ok"><b class="ok">Übungsrunde</b><p>Das war eine Übung – in der Bestenliste zählt dein erster Versuch.</p></div>';
-    else if (q && q.platz) h += '<div class="fb ok" role="status"><b class="ok">' + ic('trophy') + ' Platz ' + q.platz + ' von ' + q.mitspieler + '</b><p>' + (q.platz === 1 ? 'Du führst die Bestenliste an!' : 'Schau, wer vor dir liegt – und lade noch mehr Freunde ein.') + '</p></div>';
+    else if (q && q.platz) h += '<div class="fb ok" role="status"><b class="ok">' + ic('trophy') + ' Platz ' + q.platz + ' von ' + q.mitspieler + '</b><p>' + (q.platz === 1 ? 'Du führst die Bestenliste an!' : 'Schau, wer vor dir liegt – und lade noch mehr Freunde ein.') + '</p>' + (qz.score >= passFor(N) && rangStand.extra <= RANG_EXTRA ? '<p>Geschafft! Dieses Quiz zählt für deinen Rang.</p>' : '') + (qz.newRank ? '<p><b>Neuer Rang: ' + esc(qz.newRank.n) + '!</b></p>' : '') + '</div>';
     if (q && !qz.senden) h += '<h3>Bestenliste</h3>' + rangHtml(q);
     var falsch = qz.res.filter(function (x) { return !x.ok; });
     if (falsch.length) {
@@ -417,6 +417,9 @@
   function senden(qz) {
     qz.senden = 'laeuft'; redraw();
     api('/' + qz.fq.code + '/ergebnis', { method: 'POST', body: { richtig: qz.score, ms: qz.ms } }).then(function (q) {
+      var vorher = rang().i;
+      setRangStand(q.rangStand);
+      if (rang().i > vorher) { qz.newRank = rang().r; sparkle(null, 90, true); }
       fs.quiz = q; fs.liste = null; qz.senden = null; redraw();
       if (q.platz === 1 && q.mitspieler > 1) sparkle(null, 90, true);
     }, function (e) { qz.senden = 'fehler'; qz.fehler = e.message; redraw(); });

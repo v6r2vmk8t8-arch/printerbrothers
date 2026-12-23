@@ -347,3 +347,8 @@ in main gemergt – **ein** Deploy statt vieler.
 - Seite „Ein Kind möchte mit dir befreundet sein!“ (und Quiz-Einladung) erklärt den Weg in drei Schritten.
 - Einführung legt sich beim ersten Öffnen nicht mehr über die Anfrage, sie kommt beim nächsten Öffnen.
 - Verbindungs-Code: klarer, dass er nur nötig ist, wenn das Kind nicht in der Liste steht.
+
+## Vorgemerkt 23.12.2026 (Branch `claude/project-thread-j9ammd`, enthält auch `t0fsif`): Rang über alle Schulstufen
+- Der Rang bleibt beim Wechsel der Schulstufe und ist schwerer: Universum erst ab zwei ganzen Schulstufen (Flamme ¼, Stern ½, Komet 1, Sonne 1½).
+- Geschaffte Freundschaftsquiz (ab 80 %) und Wahlfächer zählen mit, zusammen höchstens eine halbe Schulstufe.
+- Schon erreichte Ränge behält jedes Kind (`rg/<id>.json`, wird beim ersten Öffnen nach dem Deploy angelegt).

@@ -44,7 +44,7 @@ function quizTotals(ohneWahl){ let d=0,t=0; DATA.forEach(r => { if(!r.orga && !(
 
 /* ---------- Wahlfächer (Latein, Französisch, Geometrisches Zeichnen …, r.wahl): erscheinen erst, wenn man sie einschaltet ----------
    Gespeichert als done["c.<fach>.wahl.0"] = 1, je Schulstufe. Ausgeschaltet zählen sie nirgends mit
-   (Karte, Rang, „Als Nächstes“, Aufgabe des Tages, Suche); der Fortschritt darin bleibt erhalten. */
+   (Karte, „Als Nächstes“, Aufgabe des Tages, Suche); der Fortschritt darin bleibt erhalten und zählt weiter für den Rang. */
 const WAHL = DATA.filter(r => r.wahl);
 const wahlKey = id => "c."+id+".wahl.0";
 function wahlAnwenden(){
@@ -94,22 +94,41 @@ const RANG_IC = {
   sonne:'<circle cx="12" cy="12" r="5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
   galaxie:'<path d="M12 12m-1.6 0a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0M12 4.5c4.6 0 7.5 3 7.5 6.6S16.6 17 13.4 17 8.6 14.8 8.6 12.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 19.5c-4.6 0-7.5-3-7.5-6.6S7.4 7 10.6 7s4.8 2.2 4.8 4.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
 };
+/* Der Rang gilt über alle Schulstufen. ab = so viele ganze Schulstufen braucht man (wie RANG_AB in lernen.mjs):
+   Ein Quiz einer Stufe mit 20 Quizzen zählt 1/20. Wahlfächer und geschaffte Freundschaftsquiz zählen auch,
+   zusammen aber höchstens RANG_EXTRA. Ein erreichter Rang bleibt für immer. */
+const RANG_EXTRA = 0.5;
 const RAENGE = [
-  {id:"funke",  n:"Funke",   min:0},
-  {id:"flamme", n:"Flamme",  min:.15},
-  {id:"stern",  n:"Stern",   min:.35},
-  {id:"komet",  n:"Komet",   min:.6},
-  {id:"sonne",  n:"Sonne",   min:.85},
-  {id:"galaxie",n:"Universum", min:1}
+  {id:"funke",  n:"Funke",   ab:0,   txt:"Start"},
+  {id:"flamme", n:"Flamme",  ab:.25, txt:"¼ Schulstufe"},
+  {id:"stern",  n:"Stern",   ab:.5,  txt:"½ Schulstufe"},
+  {id:"komet",  n:"Komet",   ab:1,   txt:"1 Schulstufe"},
+  {id:"sonne",  n:"Sonne",   ab:1.5, txt:"1½ Schulstufen"},
+  {id:"galaxie",n:"Universum", ab:2, txt:"2 Schulstufen"}
 ];
 const rangIc = id => '<svg viewBox="0 0 24 24" fill="#F6C744" aria-hidden="true">'+RANG_IC[id]+'</svg>';
+/* Was außerhalb dieser Schulstufe schon geschafft ist, weiß der Server (rangStand in lernen.mjs):
+   { stufe, rest, extra, min }. Im Gerät gemerkt, damit der Rang auch ohne Internet stimmt. */
+const RANG_LS = "lernkarte:" + PROFIL.id + ":rang";
+let rangStand = null;
+try { rangStand = JSON.parse(localStorage.getItem(RANG_LS) || "null"); } catch (e) {}
+if(!rangStand || typeof rangStand!=="object") rangStand = {rest:0, extra:0, min:0};
+if(rangStand.stufe!==STUFE.nr) rangStand = {stufe:STUFE.nr, rest:0, extra:0, min:rangStand.min||0};   // Stufe gewechselt: der Server schickt gleich den neuen Stand
+function setRangStand(neu){
+  if(!neu || neu.stufe!==STUFE.nr) return;
+  const alt=JSON.stringify(rangStand);
+  rangStand={stufe:neu.stufe, rest:neu.rest, extra:neu.extra, min:Math.max(neu.min, rangStand.min)};
+  if(JSON.stringify(rangStand)===alt) return;
+  try{ localStorage.setItem(RANG_LS, JSON.stringify(rangStand)); }catch(e){}
+  updateTop(); if(state.view==="home") drawPanel(false);
+}
 function rang(){
-  // Ein Wahlfach darf den Rang nur heben, nie senken: mit und ohne rechnen, das Bessere gilt
-  const zs=[quizTotals(), quizTotals(true)];
-  const stufe=t => { let i=0; const f=t.t?t.d/t.t:0; RAENGE.forEach((r,k) => { if(f>=r.min && (r.min<1 || t.d===t.t)) i=k; }); return i; };
-  const i=Math.max.apply(null, zs.map(stufe)), next=RAENGE[i+1];
-  const need = next ? Math.max(1, Math.min.apply(null, zs.map(t => Math.ceil(next.min*t.t) - t.d))) : 0;
-  return {i:i, r:RAENGE[i], next:next, need:need};
+  const t=quizTotals(true), q=Math.max(1,t.t);
+  const w=WAHL.reduce((s,r) => s+cnt(r).d, 0);   // auch ausgeblendete Wahlfächer, sonst würde Ausblenden etwas wegnehmen
+  const summe=rangStand.rest + t.d/q + Math.min(RANG_EXTRA, rangStand.extra + w/q);
+  let i=rangStand.min; RAENGE.forEach((r,k) => { if(summe>=r.ab-1e-9) i=Math.max(i,k); });
+  const next=RAENGE[i+1], need=next ? Math.max(1, Math.ceil((next.ab-summe)*q-1e-6)) : 0;
+  return {i:i, r:RAENGE[i], next:next, need:need, summe:summe};
 }
 
 /* ---------- Funkenregen ---------- */
@@ -319,7 +338,7 @@ function updateTop(){
   const t=quizTotals(), rg=rang();
   $("#pt").textContent = t.d+" von "+t.t+" Quizzen geschafft";
   $("#pb").style.width = (t.t ? t.d/t.t*100 : 0)+"%";
-  $("#rank").innerHTML = rangIc(rg.r.id)+'<span>Rang: '+rg.r.n+(rg.next?' · noch '+rg.need+' bis '+rg.next.n:' · alles geschafft!')+'</span>';
+  $("#rank").innerHTML = rangIc(rg.r.id)+'<span>Rang: '+rg.r.n+(rg.next?' · noch '+rg.need+' bis '+rg.next.n:' · höchster Rang!')+'</span>';
 }
 
 /* ---------- Panel ---------- */
@@ -341,7 +360,7 @@ function homeHtml(){
     const sub = w.rec ? 'Dein bestes Ergebnis: '+w.rec.best+' von '+(w.rec.n||10)+' – noch ein Versuch?' : 'Lernstoff lesen, üben, dann das Quiz.';
     h+='<button class="weiter" type="button" data-weiter="'+w.r.id+'" data-tb="'+w.b.id+'" style="--c:var(--c-'+w.r.id+')"><span class="tile">'+ic(w.r.id)+'</span>'+
        '<span class="wtxt"><small>Als Nächstes</small><b>'+esc(w.r.name)+' · '+esc(w.b.title)+'</b><span>'+esc(sub)+'</span></span>'+ic('arrow-right')+'</button>';
-  } else h+='<div class="weiter fertig"><span class="tile">'+ic('star')+'</span><span class="wtxt"><b>Alle Quizze geschafft!</b><span>Du bist ein Universum. Wiederholen hält das Wissen frisch.</span></span></div>';
+  } else h+='<div class="weiter fertig"><span class="tile">'+ic('star')+'</span><span class="wtxt"><b>Alle Quizze geschafft!</b><span>'+(rg.next ? 'Für den Rang '+rg.next.n+' mach in einer anderen Schulstufe weiter. Tippe dazu oben auf deine Figur. Dein Rang bleibt.' : 'Du bist ein Universum. Wiederholen hält das Wissen frisch.')+'</span></span></div>';
   if(window.BEWEGUNG) h+=BEWEGUNG.chip();
   h+='<h3>So funktioniert’s</h3><ol class="steps">'+
      '<li>'+ic('target')+'<span><b>Galaxie wählen</b>Jedes Fach ist eine Galaxie – die Reihenfolge bestimmst du.</span></li>'+
@@ -353,7 +372,9 @@ function homeHtml(){
      '<button class="linkbtn" type="button" data-intro>'+ic('play')+'Einführung noch einmal ansehen</button>';
   h+=wahlHtml()+(window.FQ ? FQ.homeBox() : '')+
   '<h3>Deine Ränge</h3>'+
-  '<div class="ranks">'+RAENGE.map((r,k) => '<div class="rk'+(k<=rg.i?" on":"")+(k===rg.i?" cur":"")+'">'+rangIc(r.id)+'<b>'+r.n+'</b><span>'+(r.min>=1?"alles":Math.round(r.min*100)+" %")+'</span></div>').join("")+'</div>'+
+  '<div class="ranks">'+RAENGE.map((r,k) => '<div class="rk'+(k<=rg.i?" on":"")+(k===rg.i?" cur":"")+'">'+rangIc(r.id)+'<b>'+r.n+'</b><span>'+r.txt+'</span></div>').join("")+'</div>'+
+  '<p>Dein Rang gilt für <b>alle Schulstufen zusammen</b>, und du verlierst ihn nie. Bis jetzt hast du <b>'+String(Math.floor(rg.summe*10+1e-6)/10).replace(".",",")+'</b> Schulstufen geschafft.</p>'+
+  '<p class="small muted">Auch geschaffte '+(WAHL.length?'Wahlfach-Quizze und ':'')+'Freundschaftsquiz (ab 80 % richtig, dein erster Versuch) zählen mit, zusammen höchstens so viel wie eine halbe Schulstufe.</p>'+
   '<p class="small muted">Bei jedem Versuch kommen andere Fragen. Du kannst jedes Quiz so oft machen, wie du willst.</p>'+
   ((STUFE.info || window.BEWEGUNG) ? '<details class="fold"><summary>Für Eltern: Prüfung, Schulbücher und Quellen</summary>'+(STUFE.info||'')+(window.BEWEGUNG ? BEWEGUNG.eltern() : '')+'<p class="small muted"><a href="/datenschutz/" target="_blank">Datenschutz und Impressum</a></p></details>' : '')+
   beitragHtml();

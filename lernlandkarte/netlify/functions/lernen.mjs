@@ -2,7 +2,7 @@
 //
 // Kinder (persönlicher Link /#t=<Schlüssel>, Header "x-lern-token"):
 //   GET  /api/lernen/me              → { profil }
-//   GET  /api/lernen/me/fortschritt  → { data, updatedAt }
+//   GET  /api/lernen/me/fortschritt  → { data, updatedAt, rangStand }   (rangStand siehe rangStand() unten)
 //   PUT  /api/lernen/me/fortschritt  ← { ...Fortschritt }  Header x-lern-basis: Zeitpunkt des letzten Abgleichs („-“ = keiner);
 //        412 + { data, updatedAt }, wenn inzwischen ein anderes Gerät gespeichert hat. ?stufe=<n> = Ablage einer früheren Schulstufe
 //   PATCH /api/lernen/me             ← { stufe?, avatar? }  → { profil }  (Kind ändert Figur, Farbe, Schulstufe)
@@ -13,7 +13,7 @@
 //   GET  /api/lernen/me/freunde/<code>          → Quiz mit Fragen und Bestenliste
 //   POST /api/lernen/me/freunde/<code>/ergebnis ← { richtig, ms }  (nur der erste Versuch zählt)
 //   POST /api/lernen/me/freunde/<code>/einladen ← { an:[id,…] }  lädt andere Kinder direkt auf der Plattform ein
-//   GET  /api/lernen/me/kinder                  → [ {id,name,stufe,avatar,rang} ] meine Freunde (nur sie kann man einladen), rang aus p/<id>.json
+//   GET  /api/lernen/me/kinder                  → [ {id,name,stufe,avatar,rang} ] meine Freunde (nur sie kann man einladen), rang aus rg/<id>.json
 //
 // Freunde (wie bei Spielen: Anfrage schicken, das andere Kind nimmt an):
 //   GET  /api/lernen/me/freundesliste           → { freunde:[…], anfragen:[…] (an mich), gesendet:[…], vorschlaege:[…] }
@@ -74,19 +74,49 @@ const KEY = /^[a-z]\.[A-Za-z0-9._-]{1,80}$/;
 const ID = /^[a-z0-9-]{2,40}$/;
 const STUFEN = [1, 2, 3, 4, 5, 6, 7, 8];                      // Schulstufen mit fertigen Inhalten (siehe public/lernen/stufen/stufen.js)
 const RAENGE = ["funke", "flamme", "stern", "komet", "sonne", "galaxie"];
-const RANG_AB = [0, 0.15, 0.35, 0.6, 0.85, 1];   // wie RAENGE in public/app.js
-/* Anzahl der Quizze je Schulstufe (wie quizTotals() in der App, Stand 17.12.2026).
-   Nur für Kinder, deren App den Rang noch nicht mitgeschickt hat. Bei neuen Themen/Quizzen hier nachziehen. */
+/* Rang seit 23.12.2026: gilt über alle Schulstufen. Gerechnet wird in „Schulstufen“: ein geschafftes Quiz einer Stufe mit 20 Quizzen
+   zählt 1/20, eine ganze Schulstufe zählt 1. Wahlfächer und geschaffte Freundschaftsquiz (ab 80 %) zählen genauso, zusammen
+   aber höchstens RANG_EXTRA. Universum = 2 Schulstufen. Ein erreichter Rang bleibt für immer (rg/<id>.json). */
+const RANG_AB = [0, 0.25, 0.5, 1, 1.5, 2];       // wie RAENGE in public/app.js
+const RANG_EXTRA = 0.5;                          // wie in public/app.js
+const RANG_ALT = [0, 0.15, 0.35, 0.6, 0.85, 1];  // alte Regel (Anteil einer Schulstufe), nur zum einmaligen Übernehmen alter Ränge
+/* Anzahl der Quizze je Schulstufe ohne Wahlfächer (wie quizTotals(true) in der App). Bei neuen Themen/Quizzen hier nachziehen. */
 const QUIZ_ANZAHL = { 1: 18, 2: 19, 3: 21, 4: 19, 5: 29, 6: 42, 7: 36, 8: 40 };
 const WAHLFACH = /^q\.(latein|franzoesisch|italienisch|spanisch|zeichnen|haushalt|robotik)\./;
+/* Rang nach der alten Regel (bis Dezember 2026) */
 function rangAusDaten(data, stufe) {
   const t = QUIZ_ANZAHL[stufe]; if (!t) return null;
   let d = 0;
-  for (const [k, v] of Object.entries(data || {})) if (k.startsWith("q.") && !WAHLFACH.test(k) && v?.passed) d++;   // Wahlfach zählt hier nicht
+  for (const [k, v] of Object.entries(data || {})) if (k.startsWith("q.") && !WAHLFACH.test(k) && v?.passed) d++;
   d = Math.min(d, t);
-  let i = 0; RANG_AB.forEach((min, k) => { if (d / t >= min && (min < 1 || d === t)) i = k; });
+  let i = 0; RANG_ALT.forEach((min, k) => { if (d / t >= min) i = k; });
   return RAENGE[i];
 }
+/* Stand für den Rang eines Kindes: { stufe, rest, extra, min, rang }
+     rest  = Pflichtfächer aller anderen Schulstufen (in Schulstufen), extra = Wahlfächer der anderen Stufen + Freundschaftsquiz (ungekappt),
+     min   = höchster je erreichter Rang (Nummer). Die aktuelle Stufe rechnet die App selbst dazu, damit der Rang sofort steigt. */
+async function rangStand(p) {
+  const s = store(), lies = (k) => s.get(k, { type: "json" });
+  const [rg, gut, ...recs] = await Promise.all([lies(rgKey(p.id)), fqGut(p.id),
+    ...STUFEN.map((n) => lies("p/" + p.id + (n === p.stufe ? "" : ".s" + n) + ".json"))]);
+  let rest = 0, extra = 0, jetzt = 0, extraJetzt = 0, min = rg?.min ?? 0;
+  recs.forEach((rec, i) => {
+    const n = STUFEN[i], t = QUIZ_ANZAHL[n];
+    let kern = 0, wahl = 0;
+    for (const [k, v] of Object.entries(rec?.data || {})) if (k.startsWith("q.") && v?.passed) { if (WAHLFACH.test(k)) wahl++; else kern++; }
+    kern = Math.min(kern, t) / t; wahl /= t;
+    if (n === p.stufe) { jetzt = kern; extraJetzt = wahl; } else { rest += kern; extra += wahl; }
+    if (!rg && rec) min = Math.max(min, RAENGE.indexOf(rec.rang || rangAusDaten(rec.data, n)));   // Rang aus der Zeit der alten Regel behalten
+  });
+  for (const [n, z] of Object.entries(gut)) if (QUIZ_ANZAHL[n]) extra += z / QUIZ_ANZAHL[n];
+  const summe = rest + jetzt + Math.min(RANG_EXTRA, extra + extraJetzt);
+  RANG_AB.forEach((ab, k) => { if (summe >= ab - 1e-9) min = Math.max(min, k); });
+  if (min !== rg?.min) await s.setJSON(rgKey(p.id), { min });
+  return { stufe: p.stufe, rest, extra, min, rang: RAENGE[min] };
+}
+const rgKey = (id) => "rg/" + id + ".json";
+/* Der Rang ist nur Beiwerk: geht dabei etwas schief, muss das Speichern trotzdem klappen */
+const rangSicher = (p) => rangStand(p).catch((e) => { console.error("Rang:", e); return null; });
 const FIGUREN = ["eule", "drache", "fuchs", "katze", "einhorn", "hase", "stern", "feuervogel", "loewe", "pinguin"];
 const FARBEN = ["violett", "blau", "tuerkis", "gruen", "gold", "orange", "rot", "rosa", "schwarz"];
 const PROFILE_KEY = "profile.json";
@@ -165,7 +195,7 @@ async function progress(req, p) {
   const key = "p/" + p.id + (alte === p.stufe ? "" : ".s" + alte) + ".json";
   if (req.method === "GET") {
     const rec = await store().get(key, { type: "json" });
-    return json({ data: rec?.data ?? null, updatedAt: rec?.updatedAt ?? null, rang: rec?.rang ?? null });
+    return json({ data: rec?.data ?? null, updatedAt: rec?.updatedAt ?? null, rangStand: await rangSicher(p) });
   }
   if (req.method === "PUT") {
     // Eine noch offene Seite der vorigen Schulstufe darf den Fortschritt der neuen nicht überschreiben
@@ -179,10 +209,9 @@ async function progress(req, p) {
     const basis = req.headers.get("x-lern-basis"), alt = await store().get(key, { type: "json" });
     if (basis && basis !== (alt?.updatedAt ?? "-")) return json({ data: alt?.data ?? null, updatedAt: alt?.updatedAt ?? null }, 412);
     const updatedAt = new Date().toISOString();
-    // Rang (rechnet die App aus, weil nur sie die Zahl der Quizze kennt) – für die Einladeliste im Freundschaftsquiz
-    const rang = RAENGE.includes(req.headers.get("x-lern-rang")) ? req.headers.get("x-lern-rang") : alt?.rang;
-    await store().setJSON(key, rang ? { data, updatedAt, rang } : { data, updatedAt });
-    return json({ ok: true, updatedAt });
+    // alt.rang = Rang nach der alten Regel, wird beim ersten rangStand() übernommen
+    await store().setJSON(key, alt?.rang ? { data, updatedAt, rang: alt.rang } : { data, updatedAt });
+    return json({ ok: true, updatedAt, rangStand: await rangSicher(p) });
   }
   return json({ error: "Unbekannte Aktion." }, 405);
 }
@@ -230,10 +259,10 @@ const ONLINE_MS = 3 * 60e3;
 const onKey = (id) => "on/" + id + ".json";
 const zuletzt = (id) => store().get(onKey(id), { type: "json" }).then((r) => r?.t || null, () => null);
 const istOnline = (t) => !!t && Date.now() - Date.parse(t) < ONLINE_MS;
-// Rang: wie ihn die App zuletzt geschickt hat; sonst aus dem gespeicherten Fortschritt geschätzt; ohne Fortschritt „Funke“
+// Rang: aus rg/<id>.json, beim ersten Mal ausgerechnet
 async function mitRang(kinder) {
-  const raenge = await Promise.all(kinder.map((x) => store().get("p/" + x.id + ".json", { type: "json" })
-    .then((r) => r ? (r.rang || rangAusDaten(r.data, x.stufe)) : "funke", () => null)));
+  const raenge = await Promise.all(kinder.map((x) => store().get(rgKey(x.id), { type: "json" })
+    .then((r) => r ? RAENGE[r.min] : rangStand(x).then((y) => y.rang)).catch(() => null)));
   const on = await Promise.all(kinder.map((x) => zuletzt(x.id)));
   return kinder.map((x, i) => ({ ...pub(x), rang: raenge[i], online: istOnline(on[i]) }));
 }
@@ -396,7 +425,8 @@ async function kid(req, rest) {
 /* ---------- Freundschaftsquiz ----------
    fq/<CODE>.json : { code, titel, stufe, fach, thema, von:{id,name,avatar}, createdAt, fragen:[…], erg:[{id,name,avatar,richtig,n,ms,at}],
                       eingeladen:[{id,von,at}] (direkt auf der Plattform eingeladene Kinder, von = Name) }
-   fq-p/<id>.json : { codes:[…] }  (die Quizze, die ein Kind erstellt oder mitgespielt hat) */
+   fq-p/<id>.json : { codes:[…], gut:{<stufe>:anzahl} }  (die Quizze, die ein Kind erstellt oder mitgespielt hat;
+                    gut = geschaffte Freundschaftsquiz je Schulstufe des Quiz, zählen zum Rang) */
 const FQ_ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const FQ_CODE = /^[A-Z0-9]{6}$/;
 const FQ_TAGE = 60;
@@ -427,6 +457,18 @@ async function fqMerk(id, code) {
   const rec = (await store().get(fqListKey(id), { type: "json" })) || { codes: [] };
   rec.codes = [code, ...rec.codes.filter((c) => c !== code)].slice(0, 30);
   await store().setJSON(fqListKey(id), rec);
+}
+const fqGeschafft = (e) => e.richtig >= Math.ceil(e.n * 0.8);   // wie passFor() in der App
+/* Geschaffte Freundschaftsquiz je Schulstufe. Beim ersten Mal aus den gespeicherten Quizzen gezählt. */
+async function fqGut(id) {
+  const rec = await store().get(fqListKey(id), { type: "json" });
+  if (!rec) return {};
+  if (rec.gut) return rec.gut;
+  const gut = {};
+  for (const q of await Promise.all(rec.codes.map((c) => store().get(fqKey(c), { type: "json" }))))
+    if (q?.erg?.some((e) => e.id === id && fqGeschafft(e))) gut[q.stufe] = (gut[q.stufe] || 0) + 1;
+  await store().setJSON(fqListKey(id), { ...rec, gut });
+  return gut;
 }
 function fqAbgelaufen(q) { return Date.now() - Date.parse(q.createdAt) > FQ_TAGE * 864e5; }
 /* Reihenfolge: mehr richtig, dann schneller (auf ganze Sekunden, wie angezeigt). Gleich viele richtig und gleiche Zeit = gleicher Platz. */
@@ -507,11 +549,17 @@ async function freunde(req, p, rest, alle) {
     const ms = Math.max(0, Math.min(24 * 3600e3, Math.floor(Number(b.ms) || 0)));
     if (!q.erg.some((e) => e.id === p.id)) {
       if (q.erg.length >= 100) return json({ error: "Bei diesem Quiz machen schon sehr viele mit." }, 400);
-      q.erg.push({ id: p.id, name: p.name, avatar: p.avatar, richtig, n, ms, at: new Date().toISOString() });
+      const gut = await fqGut(p.id);   // vor dem Eintragen, sonst zählt dieses Quiz beim ersten Mal doppelt
+      const e = { id: p.id, name: p.name, avatar: p.avatar, richtig, n, ms, at: new Date().toISOString() };
+      q.erg.push(e);
       await store().setJSON(fqKey(code), q);
+      if (fqGeschafft(e)) {
+        const rec = (await store().get(fqListKey(p.id), { type: "json" })) || { codes: [] };
+        await store().setJSON(fqListKey(p.id), { ...rec, gut: { ...gut, [q.stufe]: (gut[q.stufe] || 0) + 1 } });
+      }
     }
     await fqMerk(p.id, code);
-    return json(antwort());
+    return json({ ...antwort(), rangStand: await rangSicher(p) });
   }
   return json({ error: "Unbekannte Aktion." }, 405);
 }
@@ -574,6 +622,7 @@ async function loescheKind(list, p) {
   await s.delete("p/" + p.id + ".json");
   for (const n of STUFEN) await s.delete("p/" + p.id + ".s" + n + ".json");
   await s.delete(fqListKey(p.id));
+  await s.delete(rgKey(p.id));
   await frAufraeumen(p.id);
   await s.delete(onKey(p.id));
   return rest;
@@ -656,6 +705,7 @@ async function eltern(req, rest) {
       const fortschritt = {};
       for (const n of STUFEN) { const r = await s.get("p/" + p.id + ".s" + n + ".json", { type: "json" }); if (r) fortschritt["stufe" + n] = r; }
       fortschritt.aktuell = await s.get("p/" + p.id + ".json", { type: "json" });
+      fortschritt.rang = (await rangSicher(p))?.rang;
       kinder.push({ profil: { ...pub(p), aktiv: p.aktiv, createdAt: p.createdAt }, fortschritt });
     }
     return json({ erstellt: new Date().toISOString(), konto: { email: fam.email, createdAt: fam.createdAt, lastLogin: fam.lastLogin, einwilligung: fam.einwilligung }, kinder },

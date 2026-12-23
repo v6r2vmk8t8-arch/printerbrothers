@@ -119,8 +119,8 @@ speichert das Kind nur die eigene Karte. Fortschritt liegt auf dem Server (Netli
   Ordner anlegen, in `stufen/stufen.js` eintragen (`bereit: true`) und in `lernlandkarte/netlify/functions/lernen.mjs` bei `STUFEN` ergänzen.
 - **Wahlfächer (7. und 8. Schulstufe):** Latein, Französisch, Italienisch, Spanisch, Geometrisches Zeichnen, Ernährung und Haushalt,
   Informatik und Robotik. Auf der Startseite der Karte gibt es unter „Wahlfächer“ den Knopf „Hinzufügen“. Erst dann erscheint die Galaxie,
-  „Ausblenden“ nimmt sie wieder weg (Fortschritt bleibt). Ausgeblendet zählt ein Wahlfach nirgends mit, eingeblendet kann es den Rang nur
-  heben, nie senken. Der Schalter gilt je Schulstufe. Latein: `stufen/latein-basis.js` und `stufen/<nr>/latein.js`. Alle anderen:
+  „Ausblenden“ nimmt sie wieder weg (Fortschritt bleibt). Ausgeblendet erscheint ein Wahlfach nirgends, Geschafftes zählt aber weiter
+  für den Rang. Der Schalter gilt je Schulstufe. Latein: `stufen/latein-basis.js` und `stufen/<nr>/latein.js`. Alle anderen:
   `stufen/wahl-basis.js` (Bauanleitung im Kopf der Datei), `stufen/zeichnen-basis.js` (Zeichnungen), `stufen/<nr>/<fach>.js` und
   `lernweg-wahl.js` (Bausteine zum Ausprobieren; für Mathematik, Physik und Chemie der Stufen 7 und 8: `lernweg-ms.js`, `lernweg-ms8.js`). Neues Wahlfach: Datei anlegen, in `stufen/stufen.js` bei `WAHLFAECHER` eintragen, Farbe
   `--c-<fach>` in `index.html` (hell und dunkel), Symbol in `kit/lernkit.js`, Kürzel in `WAHLFACH` in `netlify/functions/lernen.mjs`.
@@ -129,6 +129,10 @@ speichert das Kind nur die eigene Karte. Fortschritt liegt auf dem Server (Netli
   ändert nur der Admin. Der Fortschritt gehört zur Schulstufe: Beim Wechsel (auch im Admin) wird der bisherige als
   `p/<id>.s<alte Stufe>.json` abgelegt und beim Zurückwechseln wiederhergestellt. Im Gerät liegt er je Stufe unter
   `lernkarte:<id>:s<stufe>`.
+- **Ränge:** Der Rang gilt über alle Schulstufen zusammen: Flamme ab ¼, Stern ab ½, Komet ab 1, Sonne ab 1½, Universum ab 2 ganzen
+  Schulstufen. Geschaffte Freundschaftsquiz (ab 80 %, erster Versuch) und Wahlfächer zählen mit, zusammen höchstens ½ Schulstufe. Ein
+  erreichter Rang bleibt für immer (auch Ränge von vor der Umstellung). Die Zahlen stehen in `public/app.js` (`RAENGE`, `RANG_EXTRA`)
+  und gleich in `netlify/functions/lernen.mjs` (`RANG_AB`, `RANG_EXTRA`). Kommen Quizze dazu, dort auch `QUIZ_ANZAHL` anpassen.
 - **Handy-Ansicht:** Die Kopfzeile stapelt sich unter 640 px Breite (Rang, Fortschritt, Knöpfe und Suche linksbündig über die volle Breite, Titel passt sich der Breite an). Die Regeln stehen in `index.html` im Block `@media (max-width:640px)`.
 - **Profi-Aufgaben:** `stufen/<nr>/profi.js` hängt schwierigere Übungen an jedes Thema an und mischt
   schwerere Mathe-Quizfragen in die Quizze.
