@@ -1,0 +1,101 @@
+/* Lernwege Musik und Kunst für die 1. und 2. Schulstufe, wenig Text (Aufbau siehe stufen/5/lernweg.js) */
+window.LERN_WEG = Object.assign(window.LERN_WEG || {}, {
+
+"musik.musik-t": {
+  schritte: [
+    { t: "Instrumente",
+      html: `<p>Schlagen, blasen, zupfen: Jedes Instrument <b>klingt anders</b>.</p>`,
+      wid: ["sortier", { l: "Wie spielst du es?", k: ["schlagen", "blasen", "Saiten"], w: [["Trommel", 0, "bumm bumm"], ["Flöte", 1, "Du bläst hinein."], ["Gitarre", 2, "Du zupfst die Saiten."], ["Triangel", 0, "pling!"], ["Trompete", 1, "tröt!"], ["Geige", 2, "Du streichst mit dem Bogen."]] }],
+      merk: "<b>Schlagen:</b> Trommel. <b>Blasen:</b> Flöte. <b>Saiten:</b> Geige, Gitarre. <b>Tasten:</b> Klavier.",
+      kurz: "Klavier: Tasten. Trommel und Triangel: schlagen. Flöte und Trompete: blasen (die Trompete ist aus Blech). Gitarre: zupfen. Geige: mit dem Bogen streichen.",
+      frage: { q: "Welches Instrument hat Tasten?",
+        o: ["das Klavier", "die Trommel", "die Flöte"],
+        f: [, "Die schlägst du.", "In die bläst du hinein."],
+        e: "Klavier: schwarze und weiße Tasten" } },
+    { t: "Laut, leise, hoch, tief",
+      html: `<p>Sing einmal wie eine <b>Maus</b>: ganz hoch. Und jetzt wie ein <b>Bär</b>: ganz tief!</p>`,
+      wid: ["sortier", { l: "Klingt es hoch oder tief?", k: ["hoch", "tief"], w: [["Maus", 0, "piep!"], ["Bär", 1, "brumm!"], ["kleine Pfeife", 0, "Kleines klingt hoch."], ["große Trommel", 1, "Großes klingt tief."], ["Vogel", 0, "zwitscher!"]] }],
+      merk: "<b>forte</b> = laut, <b>piano</b> = leise. Klein klingt hoch, groß klingt tief.",
+      kurz: "forte heißt laut, piano heißt leise. Kleine Instrumente klingen hoch (Piccoloflöte), große tief.",
+      frage: { q: "Das Baby schläft. Wie singst du?",
+        o: ["leise", "laut", "ganz schnell"],
+        f: [, "Dann wacht es auf!", "Das macht munter."],
+        e: "leise = piano" } },
+    { t: "Klatsch den Rhythmus!",
+      html: `<p>Klatsch deinen Namen: <b>Ma-ri-a</b>, das sind 3 Klatscher. <b>Tom</b> ist nur einer.</p>`,
+      wid: ["sortier", { l: "Wie oft klatschst du?", k: ["1-mal", "2-mal", "3-mal"], w: [["Tom", 0, "Tom"], ["Le-na", 1, "Le-na"], ["Ma-ri-a", 2, "Ma-ri-a"], ["Ball", 0, "Ball"], ["Ba-na-ne", 2, "Ba-na-ne"], ["Son-ne", 1, "Son-ne"]] }],
+      merk: "Lange und kurze Töne machen den <b>Rhythmus</b>. Noten stehen auf <b>5 Linien</b>.",
+      kurz: "Rhythmus: lange und kurze Töne. Noten schreibt man auf 5 Linien. Die ganze Note dauert am längsten. In eine ganze Note passen 4 Viertelnoten.",
+      frage: { q: "Wie oft klatschst du bei „Scho-ko-la-de“?",
+        o: ["4-mal", "2-mal", "3-mal"],
+        f: [, "Klatsch noch einmal langsam mit.", "Eine Silbe fehlt noch."],
+        e: "Scho-ko-la-de" } },
+    { t: "Zusammen Musik machen",
+      html: `<p>Viele Kinder <b>singen</b>: ein Chor. Viele Leute <b>spielen</b> Instrumente: ein Orchester.</p>`,
+      wid: ["karten", { l: "Was ist das?", w: [["Chor", "Viele singen zusammen."], ["Orchester", "Viele spielen zusammen."], ["Dirigent, Dirigentin", "zeigt allen, wann es losgeht"], ["Kanon", "Alle singen dasselbe, aber nacheinander."], ["Mozart", "schrieb schon als Kind Musik, geboren in Salzburg"], ["Johann Strauss", "schrieb Walzer zum Tanzen in Wien"]] }],
+      merk: "<b>Chor</b> singt. <b>Orchester</b> spielt. <b>Mozart</b> kommt aus Salzburg.",
+      kurz: "Chor: viele singen. Orchester: viele spielen, der Dirigent leitet. Kanon: nacheinander einsetzen. Mozart wurde in Salzburg geboren. Johann Strauss ist der Walzerkönig. Beim Singen gerade stehen und gut atmen.",
+      frage: { q: "Alle Kinder der Klasse singen zusammen. Was seid ihr?",
+        o: ["ein Chor", "ein Orchester", "ein Dirigent"],
+        f: [, "Dafür braucht ihr Instrumente.", "Das ist nur eine Person."],
+        e: "Ein Chor singt." } }
+  ],
+  ueben: [
+    { s:0, q:"Welches Instrument schlägst du?", o:["die Trommel","die Flöte","die Geige"], f:[,"In die Flöte bläst du.","Die Geige streichst du."], tipp:["bumm bumm!"], e:"die Trommel" },
+    { s:1, q:"Welches Tier brummt ganz tief?", o:["der Bär","die Maus","der Vogel"], f:[,"Sie piepst hoch.","Er zwitschert hoch."], tipp:["Es ist groß."], e:"Großes klingt tief." },
+    { s:1, q:"Was heißt „forte“?", o:["laut","leise","langsam"], f:[,"Das heißt piano.","Hier geht es um laut und leise."], tipp:["Es ist das Gegenteil von piano."], e:"forte = laut" },
+    { s:2, q:"Wie oft klatschst du bei „E-le-fant“?", n:3, tipp:["Sprich langsam und klatsch mit."], e:"E-le-fant: 3" },
+    { s:3, q:"Wer zeigt dem Orchester, wann es losgeht?", o:["die Dirigentin oder der Dirigent","das Publikum","der Kellner"], f:[,"Das hört nur zu.","Der bringt den Saft."], tipp:["Die Person hat einen kleinen Stab."], e:"mit dem Taktstock" }
+  ],
+  zu: [0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 3, 3, 3, 3, 3, 2, 3, 0, 2, 3]
+},
+
+"musik.kunst-t": {
+  schritte: [
+    { t: "Farben mischen",
+      html: `<p>Mit <b>Rot, Gelb und Blau</b> kannst du viele Farben selber zaubern!</p><div class="fig" data-g="farbmischen">Wo sich zwei Farben treffen, entsteht eine neue.</div>`,
+      wid: ["karten", { l: "Was kommt heraus?", w: [["Gelb + Blau", "Grün"], ["Rot + Gelb", "Orange"], ["Rot + Blau", "Lila (Violett)"], ["Rot + Weiß", "Rosa"]] }],
+      merk: "Gelb + Blau = <b>Grün</b> · Rot + Gelb = <b>Orange</b> · Rot + Blau = <b>Lila</b>",
+      kurz: "Grundfarben: Rot, Gelb, Blau. Gelb + Blau = Grün. Rot + Gelb = Orange. Rot + Blau = Lila (Violett). Rot + Weiß = Rosa.",
+      frage: { q: "Du brauchst Grün für die Wiese. Was mischst du?",
+        o: ["Gelb und Blau", "Rot und Gelb", "Rot und Blau"],
+        f: [, "Das wird Orange.", "Das wird Lila."],
+        e: "Gelb + Blau = Grün" } },
+    { t: "Hell und dunkel, warm und kalt",
+      html: `<p>Feuer ist <b>warm</b>: rot, orange, gelb. Eis ist <b>kalt</b>: blau.</p><div class="fig" data-g="warm-kalt">Links warm, rechts kalt.</div>`,
+      wid: ["sortier", { l: "Warm oder kalt?", k: ["warm", "kalt"], w: [["Rot", 0, "wie Feuer"], ["Blau", 1, "wie Eis und Wasser"], ["Orange", 0, "wie die Abendsonne"], ["Türkis", 1, "wie das Meer"], ["Gelb", 0, "wie die Sonne"]] }],
+      merk: "<b>Weiß</b> macht heller, <b>Schwarz</b> macht dunkler.",
+      kurz: "Warme Farben: Rot, Orange, Gelb. Kalte Farben: Blau, Türkis. Schwarz macht dunkler, Weiß heller. Hell und dunkel nebeneinander wirkt stark.",
+      frage: { q: "Dein Blau ist zu dunkel. Was mischst du dazu?",
+        o: ["Weiß", "Schwarz", "Rot"],
+        f: [, "Dann wird es noch dunkler.", "Dann wird es Lila."],
+        e: "Weiß macht heller." } },
+    { t: "Malen, kleben, drucken, formen",
+      html: `<p>Kunst geht auf viele Arten. Was magst du am liebsten?</p><div class="fig" data-g="techniken">Vier Techniken.</div>`,
+      wid: ["karten", { l: "Was ist das?", w: [["Collage", "ein Bild aus aufgeklebten Papierstücken"], ["Kartoffeldruck", "stempeln mit einer Kartoffel"], ["Skulptur", "eine Figur, um die du herumgehen kannst"], ["Ton", "weiche Erde zum Formen"], ["Muster", "Formen, die sich immer wiederholen"]] }],
+      merk: "Danach: <b>Pinsel auswaschen, aufräumen!</b>",
+      kurz: "Collage: kleben. Kartoffeldruck: stempeln. Skulptur: Figur, oft aus Ton. Muster: wiederholt sich. Wasserfarben brauchen Wasser und Pinsel. Zum Schluss auswaschen und aufräumen.",
+      frage: { q: "Wie geht das Muster weiter? Stern, Kreis, Stern, Kreis, …",
+        o: ["Stern", "Kreis", "Herz"],
+        f: [, "Der war gerade dran.", "Das kommt im Muster nicht vor."],
+        e: "immer abwechselnd" } },
+    { t: "Bilder anschauen",
+      html: `<p>Hundertwasser malte bunte Häuser <b>ohne gerade Linien</b>. Mal auch so eines!</p><div class="fig" data-g="hundertwasser">Ein Haus wie von Hundertwasser.</div>`,
+      wid: ["sortier", { l: "Was siehst du auf dem Bild?", k: ["Porträt", "Stillleben"], w: [["das Gesicht von Oma", 0, "Ein Porträt zeigt einen Menschen."], ["Äpfel in einer Schale", 1, "Sie liegen still."], ["Blumen in der Vase", 1, "Sie stehen still."], ["du selbst im Spiegel", 0, "ein Selbstporträt"]] }],
+      merk: "<b>Porträt:</b> ein Mensch. <b>Stillleben:</b> Obst, Blumen. Weit weg malst du <b>kleiner</b>.",
+      kurz: "Porträt: Bild von einem Menschen. Stillleben: Obst oder Blumen. Hundertwasser: bunte Häuser ohne gerade Linien. Klimt malte mit viel Gold („Der Kuss“). Weit weg malst du kleiner.",
+      frage: { q: "Du malst ein Haus, das weit weg ist. Wie malst du es?",
+        o: ["klein", "riesengroß", "gar nicht"],
+        f: [, "Dann schaut es ganz nah aus.", "Doch, man sieht es ja!"],
+        e: "Weit weg schaut alles klein aus." } }
+  ],
+  ueben: [
+    { s:0, q:"Rot und Gelb gemischt: Was kommt heraus?", o:["Orange","Grün","Lila"], f:[,"Dafür brauchst du Gelb und Blau.","Dafür brauchst du Rot und Blau."], tipp:["Die Farbe heißt wie eine Frucht."], e:"Rot + Gelb = Orange" },
+    { s:1, q:"Welche Farbe ist eine kalte Farbe?", o:["Blau","Rot","Orange"], f:[,"Rot ist wie Feuer.","Orange ist wie die Abendsonne."], tipp:["Denk an Eis."], e:"Blau wirkt kalt." },
+    { s:2, q:"Du klebst Papierstücke zu einem Bild. Wie heißt das?", o:["Collage","Skulptur","Porträt"], f:[,"Das ist eine Figur.","Das ist ein Bild von einem Menschen."], tipp:["Es beginnt mit C."], e:"Collage" },
+    { s:3, q:"Was mochte Hundertwasser NICHT?", o:["gerade Linien","bunte Farben","Bäume"], f:[,"Er malte sehr bunt!","Er ließ Bäume auf Häusern wachsen."], tipp:["Seine Häuser sind krumm und wellig."], e:"Er mochte keine geraden Linien." }
+  ],
+  zu: [0, 0, 0, 0, 0, 1, 1, 1, 2, 2, 3, 2, 2, 2, 3, 2, 2, 3, 3, 1, 3]
+}
+
+});

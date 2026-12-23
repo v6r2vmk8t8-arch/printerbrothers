@@ -33,11 +33,34 @@ SPRICH = {
     "Yes, please. / No, thank you.": "Yes, please. No, thank you.",
     "PE": "P. E.",
     # allein gesprochen undeutlich
-    "pig": "A pig.",
-    "bird": "A bird.",
     "dog": "A dog.",
     "ear": "An ear.",
     "maths": "Maths?",
+    "duck": "The duck can swim.",
+    "baby": "This is a baby.",
+    "rubber": "This is a rubber.",
+    "bread": "I like bread.",
+    "book": "This is a book.",
+    "bird": "This is a bird.",
+    "pig": "This is a pig.",
+    "fish": "This is a fish.",
+    "chair": "This is a chair.",
+    "door": "This is a door.",
+    "dress": "This is a dress.",
+    "scarf": "This is a scarf.",
+    "leg": "This is my leg.",
+    "banana": "This is a banana.",
+    "bedroom": "This is my bedroom.",
+    "head": "My head.",
+    "egg": "An egg.",
+    "cap": "A cap.",
+    "garden": "The garden.",
+    "bed": "My bed.",
+    "hair": "My hair.",
+    "arm": "My arm.",
+    "desk": "A desk.",
+    "jump": "I jump.",
+    "Jump!": "Jump, jump!",
     # deutsches Wort im englischen Satz: Lautschrift, damit es deutsch klingt
     "What’s “Lineal” in English?": "What's [[lineˈɑːl]] in English?",
 }
@@ -95,7 +118,7 @@ def mp3(ton):
 
 texte = json.loads(subprocess.run(["node", str(HIER / "texte.mjs")], stdout=subprocess.PIPE, check=True).stdout)
 ZIEL.mkdir(exist_ok=True)
-for name in sys.argv[2:] or texte:
+for name in sys.argv[2:] or [n for n in texte if "-" not in n]:   # Wahlfächer: aufnehmen_wahlfach.py
     datei = ZIEL / f"{name}.json"
     alt = json.loads(datei.read_text("utf8")) if datei.exists() else {}
     neu = {}

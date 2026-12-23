@@ -1,12 +1,14 @@
-"""Printer Brothers Kaffeebeutel-Klipp (Variante 2 mit angelenkter Hülse: --angelenkt) mit Schraub-Ausgießer und Logo-Deckel.
+"""Printer Brothers Kaffeebeutel-Klipp mit angelenkter Hülse, Schraub-Ausgießer und Logo-Deckel.
 
 Eigenentwurf (Funktionsprinzip: Klemme + Ausgießer + Schraubdeckel).
 Optimiert für Bambu Lab A1 mini (180 mm Bett), kurze Druckzeit:
   - Klipp 12 mm hoch, print-in-place Gelenk + Schnappverschluss, keine Stützen
   - Deckel kopfüber gedruckt, Logo als bündiges Inlay nur in den ersten 3 Schichten
+  - v3 Verschluss: Fangnase 2.8 mm mit 15°-Hinterschnitt (Haken), Finger 3.2 mm.
+    Öffnen: Arm B leicht zudrücken und den Knopf am Finger nach außen schieben.
 
-Aufruf:  python3 3d-druck/src/pb_kaffeeklipp.py              (Version 1: lose Hülse)
-         python3 3d-druck/src/pb_kaffeeklipp.py --angelenkt (Version 2: angelenkte Hülse)
+Aufruf:  python3 3d-druck/src/pb_kaffeeklipp.py
+(Die frühere Variante mit loser Hülse wurde eingestellt.)
 """
 import re
 import sys
@@ -37,11 +39,16 @@ Z_A1 = 2.0        # Oberkante untere A-Scheibe (bei R_K)
 Z_B2 = 11.2       # Oberkante B-Scheibe (bei R_K)
 
 # Schnappverschluss (am Ende hinter dem Ausgießer, eingerahmt von massivem Endblock)
-FINGER_T = 2.6    # Federfinger, freie Länge ~21 mm -> Dehnung < 0.9 %
-BARB = 1.7        # Fangnase ragt 1.7 mm über die Spitze von Arm B (v2: +0.5 mm, hält sicherer)
-BARB_RAMP = 2.7   # Höhe der Einlaufschräge (proportional zur Fangnase)
-BULGE = 6.0       # Verstärkungsbalken unter dem Finger (6 x 14 mm)
-END_L = 14.0      # Länge Endblock hinter Arm B
+# v3: Fangnase länger + dicker und mit Hinterschnitt (Haken). Vorher war die Fangfläche
+# waagrecht, die Last griff aber außermittig an -> der Finger bog sich nach außen und gab nach.
+FINGER_T = 3.2    # Federfinger (v2: 2.6), freie Länge ~25 mm
+FINGER_DEEP = 4.0 # Finger-Wurzel so weit in den Verstärkungsbalken versenkt (längerer Hebel)
+BARB = 2.8        # Fangnase greift 2.8 mm über Arm B (v2: 1.7)
+BARB_TIP = 1.4    # Dicke der Fangnase an der Spitze (v2: spitz zulaufend, 0 mm)
+BARB_RAMP = 4.0   # Höhe der Einlaufschräge (~40° zur Schließrichtung)
+HOOK_DEG = 15.0   # Hinterschnitt: Fangfläche fällt zur Spitze hin ab -> Zug zieht die Nase hinein
+BULGE = 9.0       # Verstärkungsbalken unter dem Finger (9 x 14 mm, v2: 6)
+END_L = 4.0       # Breite der Endwand (Anschlag + Schutz für den Federfinger, v3a: 11 -> 4 mm)
 
 # Klemmring + Hülse (Folie wird rundum zwischen Hülse und Ring eingespannt)
 R_SL_IN = 15.0    # Hülse innen (Ø 30 mm Öffnung)
@@ -51,18 +58,15 @@ R_CUP = R_TUBE + FILM   # Ring innen
 R_RING = 24.0     # Ring außen
 RIDGE_H = 0.9     # Halterippen auf der Hülse
 RIDGE_Z = (4.5, 9.5)
-SL_TOP = H + 12.0 # Oberkante Hülse
 XR = 165.0        # Mitte Ring (Beutelecke) – Klemmlänge bis zur Ecke ~ 160 mm
 XB = XR + 34.0    # Spitze Arm B (hinter dem Ring)
 
-# Variante 2: angelenkte Hülse (python3 ... --angelenkt)
-HINGED = "--angelenkt" in sys.argv
+# Angelenkte Hülse (einzige Variante; die lose Hülse wurde eingestellt)
 PIV = (XR - 34.0, -7.0)   # Drehachse auf Arm A (vor dem Ring)
 R_PIV = 3.0               # Bolzen
 LINK_Z0 = H + 1.0         # Steg 1 mm über dem Klipp (Arm B klappt darunter durch)
 LINK_T = 2.8
-if HINGED:
-    SL_TOP = H + 15.0     # Gewinde beginnt oberhalb vom Steg
+SL_TOP = H + 15.0         # Gewinde beginnt oberhalb vom Steg
 
 # Gewinde (2-gängig, Steigung 10 mm -> ca. halbe Umdrehung zum Schließen)
 TH_DEPTH = 1.2
@@ -193,23 +197,30 @@ def build_clip():
     # --- Arm A (y<0): Arm + halber Ausgießer-Ring + Verstärkung + Endblock
     y_out = y_a - BULGE
     xf0, xf1 = XB + 0.6, XB + 0.6 + FINGER_T
-    x_blk = xf1 + 2.0   # Ausweichraum für den Federfinger
-    x_end = XB + END_L
+    x_blk = xf1 + BARB + 0.6   # Ausweichraum für den Federfinger
+    x_end = x_blk + END_L
     base = rect(0, y_a, x_end, -G / 2)
     base = base + (circle(R_RING, XR) ^ half_a)
     base = base + poly([(XB - 16, y_a), (XB - 4, y_out), (x_end, y_out), (x_end, y_a)])
     base = base + rect(x_blk, y_out, x_end, y_b - 2.0)
     base = base.offset(3.0, JoinType.Round).offset(-3.0, JoinType.Round)   # Hohlkehlen
     base = rounded(base, 1.5) ^ (half_a + rect(x_blk - 1, -100, 400, 100))
-    # Tasche für den Federfinger (Finger hängt nur am 6-mm-Balken)
-    base = base - rect(XB, y_a, x_blk, 100)
-    yc = y_b + 0.15                                # Fangkante
-    y_tip = yc + BARB_RAMP + 3.0
-    finger = rect(xf0, y_a - 0.05, xf1, y_tip)
-    barb = poly([(xf0 + 0.01, yc), (XB - BARB, yc), (xf0 + 0.01, yc + BARB_RAMP)])
+    # Tasche für den Federfinger (Finger hängt am Verstärkungsbalken, Wurzel FINGER_DEEP tief versenkt)
+    y_root = y_a - FINGER_DEEP
+    pocket = rect(XB, y_root, x_blk, 100)
+    pocket = pocket + circle((x_blk - xf1) / 2, (xf1 + x_blk) / 2, y_root)   # runder Taschengrund (Kerbwirkung)
+    pocket = pocket + circle(0.9, xf0 - 0.9, y_root)                          # innen ebenso
+    base = base - pocket
+    tn = np.tan(np.radians(HOOK_DEG))
+    yc = y_b + 0.15                                # Fangkante an der Finger-Wurzel der Nase
+    x_t = XB - BARB                                # Spitze der Fangnase
+    y_t = yc - (xf0 - x_t) * tn                    # Hinterschnitt: Spitze tiefer als die Wurzel
+    y_r = y_t + BARB_TIP + BARB_RAMP
+    y_tip = y_r + 3.0
+    finger = rect(xf0, y_root - 0.05, xf1, y_tip)
+    barb = poly([(xf0 + 0.01, yc), (x_t, y_t), (x_t, y_t + BARB_TIP), (xf0 + 0.01, y_r)])
     knob = rounded(rect(xf0, y_tip - 3.0, xf1 + 1.2, y_tip), 0.5)
-    fillets = poly([(xf0, y_a + 1.6), (xf0, y_a + 0.01), (XB + 0.05, y_a + 0.01)]) + \
-        poly([(xf1, y_a + 1.4), (xf1, y_a + 0.01), (xf1 + 1.4, y_a + 0.01)])
+    fillets = CrossSection()
     a_2d = base + finger + barb + knob + fillets - spout_hole
     a_arm = ext(a_2d - hole, H)
     a_band2d = (rect(0, y_a, R_K + CL + 1, -G / 2) - circle(R_K - 0.05)) ^ circle(R_K + CL + 1)
@@ -222,23 +233,29 @@ def build_clip():
     bb2 = rounded(bb2, 1.5) ^ rect(-50, G / 2, XB, 100)
     # Spitze außen scharfkantig (Fangfläche), nur 0.3 mm Fase
     bb2 = bb2 + (rect(XB - 6, G / 2 + 1.5, XB, y_b) - poly([(XB - 0.3, y_b + 1), (XB + 1, y_b + 1), (XB + 1, y_b - 0.3 - 1.3), (XB, y_b - 0.3)]))
+    # Hakensitz: schräge Kerbe passend zum Hinterschnitt der Fangnase (0.15 mm Luft)
+    tn = np.tan(np.radians(HOOK_DEG))
+    yc = y_b + 0.15
+    x_n = XB - BARB - 0.6
+    seat = poly([(x_n, yc - 0.15 - (XB + 0.6 - x_n) * tn), (XB + 1, yc - 0.15 - (XB + 0.6 - XB - 1) * tn),
+                 (XB + 1, y_b + 1), (x_n - 1.5, y_b + 1), (x_n - 0.3, y_b)])
+    bb2 = bb2 - seat
     b_2d = bb2 - spout_hole
     b_full = ext(b_2d - hole, H)
     b_band2d = (b_2d ^ circle(R_K + CL + 0.5)) - circle(R_K - 0.05)
     b_band = ext(b_band2d, Z_B2 - zb1, zb1)
     B = b_full + b_band + b_hinge
 
-    if HINGED:
-        ear = CrossSection.hull(circle(8.5, *PIV) + rect(PIV[0] - 16, y_a, PIV[0] + 16, -G / 2)) ^ half_a
-        ear = ear.offset(2.5, JoinType.Round).offset(-2.5, JoinType.Round) ^ half_a
-        A = A + ext(ear, H)
-        bore = revolve_profile([(0, -0.01), (R_PIV + 2.0 + 0.55, -0.01), (R_PIV + 0.4, 2.0 + 0.55 - 0.4 + 0.01),
-                                (R_PIV + 0.4, H + 0.01), (0, H + 0.01)])
-        A = A - bore.translate((PIV[0], PIV[1], 0))
-        # Einlauffase an der Ringkante (Hülse dreht hier leicht nach -x aus)
-        xe = XR - R_CUP
-        lead = poly([(xe + 0.6, -G / 2 - 2.6), (xe - 2.2, -G / 2 + 0.01), (xe + 0.6, -G / 2 + 0.01)])
-        A = A - ext(lead, H + 2, -1)
+    ear = CrossSection.hull(circle(8.5, *PIV) + rect(PIV[0] - 16, y_a, PIV[0] + 16, -G / 2)) ^ half_a
+    ear = ear.offset(2.5, JoinType.Round).offset(-2.5, JoinType.Round) ^ half_a
+    A = A + ext(ear, H)
+    bore = revolve_profile([(0, -0.01), (R_PIV + 2.0 + 0.55, -0.01), (R_PIV + 0.4, 2.0 + 0.55 - 0.4 + 0.01),
+                            (R_PIV + 0.4, H + 0.01), (0, H + 0.01)])
+    A = A - bore.translate((PIV[0], PIV[1], 0))
+    # Einlauffase an der Ringkante (Hülse dreht hier leicht nach -x aus)
+    xe = XR - R_CUP
+    lead = poly([(xe + 0.6, -G / 2 - 2.6), (xe - 2.2, -G / 2 + 0.01), (xe + 0.6, -G / 2 + 0.01)])
+    A = A - ext(lead, H + 2, -1)
 
     # --- Klemmprofil: V-Nut in A, V-Rippe an B (nicht im Ausgießer-Loch)
     zc = H / 2
@@ -272,16 +289,15 @@ def build_sleeve():
                           (R_SL_IN, 0.8), (R_SL_IN + 0.8, 0)][::-1])
     for zr in RIDGE_Z:
         sl = sl + revolve_profile([(R_TUBE - 0.2, zr - RIDGE_H - 0.2), (R_TUBE + RIDGE_H, zr), (R_TUBE - 0.2, zr + RIDGE_H + 0.2)])
-    th_z0 = (LINK_Z0 + LINK_T + 2.4) if HINGED else H + 2.6
+    th_z0 = LINK_Z0 + LINK_T + 2.4
     sl = sl + thread(R_TUBE, TH_DEPTH, th_z0, SL_TOP - 2.6)
-    if HINGED:
-        px, py = PIV[0] - XR, PIV[1]
-        pin = revolve_profile([(0, 0), (R_PIV + 2.0, 0), (R_PIV, 2.0), (R_PIV, LINK_Z0 + LINK_T), (0, LINK_Z0 + LINK_T)])
-        u = np.array([px, py]) / np.hypot(px, py)
-        link = CrossSection.hull(circle(5.0, px, py) + circle(7.0, *(u * (R_TUBE - 3.0))))
-        link = rounded(link, 1.0) - circle(R_SL_IN)
-        sl = sl + pin.translate((px, py, 0)) + ext(link, LINK_T, LINK_Z0)
-        sl = elephant_foot(sl)
+    px, py = PIV[0] - XR, PIV[1]
+    pin = revolve_profile([(0, 0), (R_PIV + 2.0, 0), (R_PIV, 2.0), (R_PIV, LINK_Z0 + LINK_T), (0, LINK_Z0 + LINK_T)])
+    u = np.array([px, py]) / np.hypot(px, py)
+    link = CrossSection.hull(circle(5.0, px, py) + circle(7.0, *(u * (R_TUBE - 3.0))))
+    link = rounded(link, 1.0) - circle(R_SL_IN)
+    sl = sl + pin.translate((px, py, 0)) + ext(link, LINK_T, LINK_Z0)
+    sl = elephant_foot(sl)
     return sl
 
 
@@ -384,7 +400,7 @@ def checks(A, B, sleeve, base, g, w):
     for ang in [0, 2, 4, 10, 20, 30]:
         Bt = B.rotate((0, 0, ang))
         # Verschlussbereich separat: dort überdeckt der Schnapper beim Einrasten absichtlich
-        rest = A.trim_by_plane((-1, 0, 0), -(XB - 3))
+        rest = A.trim_by_plane((-1, 0, 0), -(XB - BARB - 2.5))
         inter = (rest ^ Bt).volume() + (sl ^ Bt).volume()
         gap = min(rest.min_gap(Bt, 2.0), sl.min_gap(Bt, 2.0))
         latch = (A ^ Bt).volume() - (rest ^ Bt).volume()
@@ -395,20 +411,19 @@ def checks(A, B, sleeve, base, g, w):
     v = (sl ^ A).volume()
     gap_sl = min(sl.min_gap(A, 2.0), sl.min_gap(B, 2.0))
     print(f"  Hülse im Ring: Überschneidung {v:.4f} mm³, Folienspalt {gap_sl:.2f} mm  {'OK' if v < 1e-3 and gap_sl >= 0.3 else '!!'}")
-    if HINGED:
-        Bopen = B.rotate((0, 0, 40))
-        worst = None
-        for ang in range(0, 121, 5):
-            st = sl.translate((-PIV[0], -PIV[1], 0)).rotate((0, 0, ang)).translate((PIV[0], PIV[1], 0))
-            v = (st ^ A).volume() + (st ^ Bopen).volume()
-            gp = min(st.min_gap(A, 2.0), st.min_gap(Bopen, 2.0))
-            if worst is None or (v, -gp) > (worst[0], -worst[1]):
-                worst = (v, gp, ang)
-            if v > 1e-3:
-                print(f"    Schwenk {ang}°: Überschneidung {v:.2f} mm³")
-        print(f"  Hülse ausschwenken 0–120° (Arm B offen): max. Überschneidung {worst[0]:.4f} mm³, "
-              f"min. Spalt {worst[1]:.2f} mm (bei {worst[2]}°)  {'OK' if worst[0] < 1e-3 else '!!'}")
-        ok &= worst[0] < 1e-3
+    Bopen = B.rotate((0, 0, 40))
+    worst = None
+    for ang in range(0, 121, 5):
+        st = sl.translate((-PIV[0], -PIV[1], 0)).rotate((0, 0, ang)).translate((PIV[0], PIV[1], 0))
+        v = (st ^ A).volume() + (st ^ Bopen).volume()
+        gp = min(st.min_gap(A, 2.0), st.min_gap(Bopen, 2.0))
+        if worst is None or (v, -gp) > (worst[0], -worst[1]):
+            worst = (v, gp, ang)
+        if v > 1e-3:
+            print(f"    Schwenk {ang}°: Überschneidung {v:.2f} mm³")
+    print(f"  Hülse ausschwenken 0–120° (Arm B offen): max. Überschneidung {worst[0]:.4f} mm³, "
+          f"min. Spalt {worst[1]:.2f} mm (bei {worst[2]}°)  {'OK' if worst[0] < 1e-3 else '!!'}")
+    ok &= worst[0] < 1e-3
     cap = base + g + w
     z_off = SL_TOP - CAP_SKIRT_H
     lip = seal_lip()
@@ -425,6 +440,78 @@ def checks(A, B, sleeve, base, g, w):
     print(f"  Dichtlippe: Presssitz {press:.1f} mm³ (≈ {LIP_INTERF} mm Übermaß auf {press / ring_area:.1f} mm Höhe)  "
           f"{'OK' if 0 < press < 60 else '!!'}")
     return ok and best[0] < 1e-3
+
+
+def latch_report(A, B, path):
+    """Verschluss im Schnitt (z = H/2): geschlossen, beim Einrasten und Federfinger-Dehnung."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    tn = np.tan(np.radians(HOOK_DEG))
+    xf0 = XB + 0.6
+    free = (G / 2 + W + 0.15) - (-G / 2 - W - FINGER_DEEP)
+    strain = 1.5 * FINGER_T * BARB / free ** 2 * 100
+    print("\n== Verschluss ==")
+    print(f"  Fangnase: {BARB} mm Überdeckung, Spitze {BARB_TIP} mm dick, Hinterschnitt {HOOK_DEG:.0f}° "
+          f"(Arm B muss zum Öffnen {BARB * tn:.2f} mm nachgeben)")
+    print(f"  Federfinger: {FINGER_T} mm dick, frei ~{free:.1f} mm, Dehnung beim Einrasten ~{strain:.1f} %  "
+          f"{'OK' if strain < 2.5 else '!!'}")
+    # Halten: Arm B von innen aufdrücken -> erst Spalt, dann liegt Arm B auf der Fangfläche
+    first = None
+    for a10 in range(0, 40):
+        ang = a10 / 100
+        if (A ^ B.rotate((0, 0, ang))).volume() > 1e-3:
+            first = ang
+            break
+    gap = (first or 0) * np.pi / 180 * XB
+    pg = A.min_gap(B.rotate((0, 0, OPEN_DEG)), 2.0)
+    print(f"  Druckstellung ({OPEN_DEG:.0f}° offen): Abstand Arm B zur Fangnase {pg:.2f} mm  {'OK' if pg >= 0.3 else '!!'}")
+    print(f"  Geschlossen: Spiel an der Fangfläche ~{gap:.2f} mm (Arm B liegt dann formschlüssig am Haken)")
+    fig, axs = plt.subplots(1, 3, figsize=(15, 5.4), dpi=110)
+    titles = ["geschlossen (Schnitt Mitte)", "beim Zuklappen: Arm B gleitet über die Schräge", "Arm B zieht: Haken zieht Nase hinein"]
+    for ax, ang, t in zip(axs, [0.0, 1.6, None], titles):
+        for m, col in [(A, "#2f7d3a"), (B.rotate((0, 0, ang or 0.0)), "#e0742c")]:
+            for poly_ in m.slice(H / 2).to_polygons():
+                pts = np.vstack([poly_, poly_[:1]])
+                ax.fill(pts[:, 0], pts[:, 1], color=col, alpha=0.85, lw=0)
+                ax.plot(pts[:, 0], pts[:, 1], color="k", lw=0.5)
+        if ang is None:
+            x_t = XB - BARB
+            ax.annotate("", xy=(x_t + 1.2, G / 2 + W + 2.6), xytext=(x_t + 1.2, G / 2 + W - 2.5),
+                        arrowprops=dict(arrowstyle="-|>", color="k", lw=2))
+            ax.annotate("", xy=(xf0 - 0.4, G / 2 + W + 3.2), xytext=(xf0 + 3.5, G / 2 + W + 3.2),
+                        arrowprops=dict(arrowstyle="-|>", color="#c00", lw=2))
+            ax.text(x_t - 11, G / 2 + W - 5.5, "Beutel drückt\nArm B auf", fontsize=9)
+            ax.text(xf0 + 4.6, G / 2 + W + 2.6, "Nase wird\nhineingezogen", fontsize=9, color="#c00")
+        ax.set_xlim(XB - 14, XB + 20)
+        ax.set_ylim(-G / 2 - W - BULGE - 1, G / 2 + W + 12)
+        ax.set_aspect("equal"); ax.set_title(t, fontsize=10); ax.axis("off")
+    fig.suptitle(f"Verschluss v3: Fangnase {BARB} mm, Spitze {BARB_TIP} mm, Hinterschnitt {HOOK_DEG:.0f}°, Finger {FINGER_T} mm",
+                 fontsize=11)
+    fig.savefig(path, bbox_inches="tight", facecolor="white"); plt.close(fig)
+    print(f"Vorschau: {path}")
+
+
+def detail_steps(A, B, sleeve, path):
+    """Bedienung in 3 Schritten: Ausschnitt Ring + Verschluss, Arm A grün, Arm B orange, Hülse grau."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from stl_tools import _render
+    box = Manifold.cube((XB + END_L + 30 - (XR - 60), 120, 80)).translate((XR - 60, -60, -5))
+    sl = sleeve.translate((XR, 0, 0))
+    swing = lambda m, ang: m.translate((-PIV[0], -PIV[1], 0)).rotate((0, 0, ang)).translate((PIV[0], PIV[1], 0))
+    lift = (0, 48, 30)
+    steps = [("1. Arm B auf, Hülse ausschwenken, Folie drüber", B.translate(lift), swing(sl, 70)),
+             ("2. Hülse zurück in die Ringhälfte", B.translate(lift), sl),
+             ("3. Zuklappen – Haken rastet ein, Folie rundum eingespannt", B, sl)]
+    cols = {"a": "#2b9348", "b": "#f07c2c", "s": "#8c8c8c"}
+    fig, axs = plt.subplots(1, 3, figsize=(16, 5.6), dpi=110)
+    for ax, (t, b, s_) in zip(axs, steps):
+        meshes = {"a": to_tm(A ^ box), "b": to_tm(b ^ box.translate(lift if b is not B else (0, 0, 0))), "s": to_tm(s_)}
+        ax.imshow(_render(meshes, cols, 800, 32, -60)); ax.set_title(t, fontsize=11); ax.axis("off")
+    fig.savefig(path, bbox_inches="tight", facecolor="white"); plt.close(fig)
+    print(f"Vorschau: {path}")
 
 
 def place_free(clip, r, taken=()):
@@ -447,38 +534,29 @@ def main():
     sleeve = build_sleeve()
     base, g, w, engraved = build_cap()
     checks(A, B, sleeve, base, g, w)
+    pre = "pb-kaffeeklipp-1kg-angelenkt"
+    latch_report(A, B, out / f"{pre}_verschluss.png")
+    detail_steps(A, B, sleeve, out / f"{pre}_detail.png")
 
-    # Druckanordnung (A1 mini, 180 x 180): Klipp diagonal, Deckel + Hülse in die freien Ecken
-    if HINGED:
-        A = A + sleeve.translate((XR, 0, 0))     # Hülse wird in der Ringhälfte mitgedruckt
+    # Druckanordnung (A1 mini, 180 x 180): Klipp diagonal, Deckel in die freie Ecke
+    A = A + sleeve.translate((XR, 0, 0))     # Hülse wird in der Ringhälfte mitgedruckt
     clip = (A + B.rotate((0, 0, OPEN_DEG))).rotate((0, 0, 45))
     bb = clip.bounding_box()
     clip = clip.translate((90 - (bb[0] + bb[3]) / 2, 90 - (bb[1] + bb[4]) / 2, 0))
     bb = clip.bounding_box()
     print(f"\nKlipp diagonal: {bb[3]-bb[0]:.1f} x {bb[4]-bb[1]:.1f} x {bb[5]-bb[2]:.1f} mm (Bett 180 x 180)")
     cx, cy = place_free(clip, CAP_PLATE_R)
-    if not HINGED:
-        r_sl = R_TUBE + TH_DEPTH + RIDGE_H
-        sx, sy = place_free(clip, r_sl, taken=[(cx, cy, CAP_PLATE_R)])
-        print(f"Deckel bei ({cx:.0f}, {cy:.0f}), Hülse bei ({sx:.0f}, {sy:.0f})")
 
     capparts = {k: flip_for_print(v) for k, v in {"schwarz": base, "gruen": g, "weiss": w}.items()}
     zmin = min(v.bounding_box()[2] for v in capparts.values())
     capparts = {k: v.translate((cx, cy, -zmin)) for k, v in capparts.items()}
     eng = flip_for_print(engraved)
     eng = eng.translate((cx, cy, -eng.bounding_box()[2]))
-    pre = "pb-kaffeeklipp-1kg-angelenkt" if HINGED else "pb-kaffeeklipp-1kg"
-    for f in out.glob(pre + "_*"):
+    for f in out.glob(pre + "_*.stl"):
         f.unlink()
     clip_tm = to_tm(clip)
     plate = {"schwarz": clip_tm}
-    if HINGED:
-        export_parts({"einfarbig": clip_tm}, out / f"{pre}_klipp-mit-huelse_225mm", bed=(180, 180, 180), write_preview=False)
-    else:
-        sl_tm = to_tm(sleeve.translate((sx, sy, 0)))
-        export_parts({"einfarbig": clip_tm}, out / f"{pre}_klipp_225mm", bed=(180, 180, 180), write_preview=False)
-        export_parts({"einfarbig": sl_tm}, out / f"{pre}_huelse_37mm", bed=(180, 180, 180), write_preview=False)
-        plate["huelse"] = sl_tm
+    export_parts({"einfarbig": clip_tm}, out / f"{pre}_klipp-mit-huelse_225mm", bed=(180, 180, 180), write_preview=False)
     export_parts({k: to_tm(v) for k, v in capparts.items()}, out / f"{pre}_deckel_56mm",
                  write_combined=False, write_preview=False, bed=(180, 180, 180))
     eng_tm = to_tm(eng)
@@ -492,7 +570,7 @@ def main():
     preview(plate, out / f"{pre}_vorschau.png",
             colors={"schwarz": "#2b2b2b", "huelse": "#2b2b2b", "deckel": "#2b2b2b", "gruen": "#39ff14", "weiss": "#ededed"})
 
-    asm = {"klipp": to_tm(A + B)} if HINGED else {"klipp": to_tm(A + B), "huelse": to_tm(sleeve.translate((XR, 0, 0)))}
+    asm = {"klipp": to_tm(A + B)}
     for k, v in {"deckel": base, "gruen": g, "weiss": w}.items():
         asm[k] = to_tm(v.translate((XR, 0, SL_TOP - CAP_SKIRT_H)))
     preview(asm, out / f"{pre}_montiert.png",

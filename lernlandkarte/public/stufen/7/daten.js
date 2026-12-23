@@ -132,6 +132,22 @@ const E7_W = [["Umwelt","environment"],["Verschmutzung","pollution"],["erneuerba
 const gE7De = () => { const w=pick(E7_W); return MCL("Was heißt „"+w[0]+"“ auf Englisch?", w[1], E7_W.map(x => x[1]), w[0]+" = "+w[1]+"."); };
 const gE7En = () => { const w=pick(E7_W); return MCL("Was heißt „"+w[1]+"“ auf Deutsch?", w[0], E7_W.map(x => x[0]), w[1]+" = "+w[0]+"."); };
 const gE7G = () => { const x=pick(E7_G); return MC(x[0],x[1],x[2],x[3]); };
+/* Sprechen und Schreiben: Meinung, E-Mail, Erlebnisse, Pläne */
+const E7_K = [
+ ["Welche Wendung leitet deine Meinung ein?","In my opinion …",["Once upon a time …","Best wishes, …","How much is …?"],"In my opinion … = Meiner Meinung nach …"],
+ ["Du bist nicht einverstanden. Was sagst du höflich?","I'm afraid I disagree.",["You are stupid.","I agree with you.","Never mind."],"I disagree = Ich bin anderer Meinung."],
+ ["Welches Wort leitet einen Grund ein?","because",["but","then","although"],"because = weil."],
+ ["„On the one hand …“ Wie geht es weiter?","on the other hand …",["in the other hand …","on the second hand …","on other side …"],"einerseits … andererseits."],
+ ["Wie beginnt eine E-Mail an einen Freund?","Hi Tom,",["Dear Sir or Madam,","To whom it may concern","Good evening Tom!!"],"Informell: Hi … oder Dear + Vorname."],
+ ["Wie endet eine E-Mail an eine Freundin?","Best wishes, Lena",["Yours faithfully, Lena","The end","Over and out"],"Yours faithfully ist für sehr förmliche Briefe."],
+ ["Was schreibst du, wenn du eine Antwort möchtest?","Write back soon!",["Write behind!","Come back write!","Answer me now!"],"Write back soon! = Schreib bald zurück!"],
+ ["„I'm looking forward to ___ you.“","seeing",["see","saw","seen"],"looking forward to + -ing."],
+ ["Du erzählst von deinem letzten Urlaub. Welche Zeit verwendest du?","past simple",["present simple","will-future","present progressive"],"Abgeschlossen: We went, we saw, we swam."],
+ ["Welche Reihenfolge passt für eine Geschichte?","First …, then …, after that …, finally …",["Finally …, first …, then …","Then …, finally …, first …","After that …, first …, finally …"],"Zuerst, dann, danach, schließlich."],
+ ["„Next summer I ___ visit my cousin. I've already bought the ticket.“","am going to",["will to","going","visited"],"Fester Plan: going to."],
+ ["Du hast nicht verstanden. Was sagst du?","Sorry, could you say that again, please?",["What?!","I don't care.","You're welcome."],"Höflich nachfragen mit could you …, please."],
+ ["„What did you do at the weekend?“ Welche Antwort passt?","I went swimming with my friends.",["I go swimming tomorrow.","I'm swimming.","Yes, I did."],"did → Antwort im past simple."],
+ ["Jemand sagt: „I've failed my test.“ Was antwortest du?","Oh, I'm sorry to hear that.",["Congratulations!","You're welcome.","Nice to meet you."],"Mitgefühl zeigen: I'm sorry to hear that."]];
 const E7_IRR = [["go","went","gone"],["see","saw","seen"],["take","took","taken"],["write","wrote","written"],["buy","bought","bought"],["think","thought","thought"],["bring","brought","brought"],["eat","ate","eaten"],["speak","spoke","spoken"],["swim","swam","swum"],["catch","caught","caught"],["fly","flew","flown"]];
 const gE7Irr = () => { const v=pick(E7_IRR), k=ri(1,2); return MCL((k===1?"Past simple":"Past participle")+" von „"+v[0]+"“?", v[k], E7_IRR.map(x => x[k]).concat([v[0]+"ed"]), v.join(" – ")+"."); };
 
@@ -290,6 +306,8 @@ const g7Speed = () => { const k=ri(0,2);
 const g7Gewicht = () => { const m=ri(2,90); return NUM("Welche Gewichtskraft hat ein Körper mit "+m+" kg auf der Erde (g ≈ 10 N/kg)?", m*10, "F = m · g.", "N"); };
 const g7Hebel = () => { const F1=pick([10,20,30,40,50]), a1=pick([2,3,4,6]), a2=pick([1,2,3].filter(x => (F1*a1)%x===0 && x<a1)); return NUM("Hebel: "+F1+" N wirken "+a1+" m vom Drehpunkt. Welche Kraft muss "+a2+" m auf der anderen Seite wirken, damit Gleichgewicht herrscht?", F1*a1/a2, "Hebelgesetz: F₁ · a₁ = F₂ · a₂.", "N"); };
 const g7Druck = () => { const F=pick([100,200,400,600,800,1000]), A=pick([2,4,5,10]); return NUM("Eine Kraft von "+F+" N wirkt auf "+A+" cm². Wie groß ist der Druck in N/cm²?", F/A, "p = {F/A}.", "N/cm²"); };
+const g7Weg = () => { const v=pick([4,5,15,20,50,60,80,100]), t=ri(2,6), km=v>=50; return Math.random()<.5 ? NUM("Du fährst "+t+(km?" h":" s")+" lang mit "+v+(km?" km/h":" m/s")+". Wie weit kommst du?", v*t, "s = v · t = "+v+" · "+t+".", km?"km":"m") : NUM("Wie lange braucht man für "+v*t+(km?" km":" m")+" bei "+v+(km?" km/h":" m/s")+"?", t, "t = {s/v} = "+v*t+" : "+v+".", km?"h":"s"); };
+const g7Arbeit = () => { const F=ri(2,30)*10, s=ri(2,9); return NUM("Du hebst eine Kiste mit "+F+" N "+s+" m hoch. Wie viel Arbeit verrichtest du?", F*s, "W = F · s = "+F+" · "+s+".", "J"); };
 const g7Leistung = () => { const W=pick([600,1200,1800,3000,6000]), t=pick([2,3,5,10,60]); return NUM("Eine Arbeit von "+W+" J wird in "+t+" s verrichtet. Wie groß ist die Leistung?", W/t, "P = {W/t}.", "W"); };
 const P7_KRAFT = [
  ["In welcher Einheit misst man Kraft?","Newton (N)",["Kilogramm (kg)","Joule (J)","Watt (W)"]],
@@ -458,7 +476,7 @@ const DATA = [
  tb:[
   T("grammatik-e", "Grammar", ["Past simple und past progressive","Present perfect (since, for, ever, never, yet)","Future: will und going to","If-clauses type 1","Comparison, some/any, much/many, modals"], "Jede Zeitform mit Signalwörtern auf eine Karteikarte schreiben.", E7_G, [gE7Irr]),
   {id:"wortschatz", title:"Vocabulary", items:["Environment and travel","Health and feelings","Media and news","Irregular verbs"], tip:"Täglich 10 Vokabeln in einer App oder mit Karteikarten wiederholen.", pool:[gE7De, gE7En, gE7Irr, gE7G]},
-  {id:"kommunikation", title:"Speaking and Writing", items:["Über Erlebnisse in der Vergangenheit erzählen","Pläne und Vorhersagen ausdrücken","Eine E-Mail oder einen Blogeintrag schreiben","Meinungen äußern (I think …, In my opinion …)"], tip:"Eine Serie oder ein YouTube-Video auf Englisch mit englischen Untertiteln schauen.", pool:[gE7Irr, gE7De, gE7En, gE7G]}
+  {id:"kommunikation", title:"Speaking and Writing", items:["Über Erlebnisse in der Vergangenheit erzählen","Pläne und Vorhersagen ausdrücken","Eine E-Mail oder einen Blogeintrag schreiben","Meinungen äußern (I think …, In my opinion …)"], tip:"Eine Serie oder ein YouTube-Video auf Englisch mit englischen Untertiteln schauen.", pool:L2Q(E7_K), qn:10}
  ]},
 {id:"geschichte", name:"Geschichte und Politische Bildung", short:["Geschichte"], hours:"2 Wochenstunden", note:NOTE, books:[],
  tb:[
@@ -483,7 +501,7 @@ const DATA = [
 {id:"physik", name:"Physik", short:["Physik"], hours:"1–2 Wochenstunden", note:NOTE, books:[],
  tb:[
   T("kraft", "Kräfte und Druck", ["Kraft, Masse, Gewichtskraft","Trägheit und Reibung","Hebel und schiefe Ebene","Druck und Auftrieb"], "Mit einem Lineal und Münzen das Hebelgesetz ausprobieren.", P7_KRAFT, [g7Gewicht, g7Hebel, g7Druck]),
-  {id:"bewegung", title:"Bewegung und Leistung", items:["Geschwindigkeit v = {s/t}","Umrechnen m/s und km/h","Arbeit und Leistung"], tip:"Mit Handy-Stoppuhr die eigene Laufgeschwindigkeit messen.", pool:[g7Speed, g7Gewicht, g7Hebel, g7Druck, g7Leistung]},
+  {id:"bewegung", title:"Bewegung und Leistung", items:["Geschwindigkeit v = {s/t}","Umrechnen m/s und km/h","Arbeit und Leistung"], tip:"Mit Handy-Stoppuhr die eigene Laufgeschwindigkeit messen.", pool:[g7Speed, g7Weg, g7Arbeit, g7Leistung]},
   T("energie", "Energie und Wärme", ["Energieformen und Umwandlung","Energieerhaltung","Erneuerbare Energie","Wärmeleitung, Strömung, Strahlung"], "Zu Hause Geräte nach ihrer Leistung (Watt) ordnen.", P7_ENERGIE, [g7Leistung])
  ]},
 {id:"digital", name:"Digitale Grundbildung", short:["Digitale","Grundbildung"], hours:"1 Wochenstunde", note:NOTE, books:[],

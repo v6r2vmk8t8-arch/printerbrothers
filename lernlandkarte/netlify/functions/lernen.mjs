@@ -78,10 +78,11 @@ const RANG_AB = [0, 0.15, 0.35, 0.6, 0.85, 1];   // wie RAENGE in public/app.js
 /* Anzahl der Quizze je Schulstufe (wie quizTotals() in der App, Stand 17.12.2026).
    Nur für Kinder, deren App den Rang noch nicht mitgeschickt hat. Bei neuen Themen/Quizzen hier nachziehen. */
 const QUIZ_ANZAHL = { 1: 18, 2: 19, 3: 21, 4: 19, 5: 29, 6: 42, 7: 36, 8: 40 };
+const WAHLFACH = /^q\.(latein|franzoesisch|italienisch|spanisch|zeichnen|haushalt|robotik)\./;
 function rangAusDaten(data, stufe) {
   const t = QUIZ_ANZAHL[stufe]; if (!t) return null;
   let d = 0;
-  for (const [k, v] of Object.entries(data || {})) if (k.startsWith("q.") && !k.startsWith("q.latein.") && v?.passed) d++;   // Wahlfach zählt hier nicht
+  for (const [k, v] of Object.entries(data || {})) if (k.startsWith("q.") && !WAHLFACH.test(k) && v?.passed) d++;   // Wahlfach zählt hier nicht
   d = Math.min(d, t);
   let i = 0; RANG_AB.forEach((min, k) => { if (d / t >= min && (min < 1 || d === t)) i = k; });
   return RAENGE[i];
@@ -204,11 +205,14 @@ async function bekannteIds(p) {
   const rec = (await store().get(fqListKey(p.id), { type: "json" })) || { codes: [] };
   const ids = new Set();
   const quizze = await Promise.all(rec.codes.map((c) => store().get(fqKey(c), { type: "json" }).catch(() => null)));
+  // Nur Quizze, die p selbst erstellt oder wirklich gespielt hat, und daraus nur Kinder, die erstellt oder gespielt haben.
+  // Nur eingeladene Kinder zählen nicht (früher konnte man alle Kinder einladen, dann sah jeder Eingeladene alle anderen).
   for (const q of quizze) {
     if (!q) continue;
+    const dabei = q.von?.id === p.id || (q.erg || []).some((e) => e.id === p.id);
+    if (!dabei) continue;
     if (q.von?.id) ids.add(q.von.id);
     for (const e of q.erg || []) ids.add(e.id);
-    for (const e of q.eingeladen || []) ids.add(e.id);
   }
   ids.delete(p.id);
   return ids;
@@ -277,7 +281,7 @@ async function freundesliste(req, p, list, admin) {
   const ich = await frLaden(p.id);
   const aktiv = (id) => list.find((x) => x.id === id && x.aktiv && x.id !== p.id);
   if (req.method === "GET") {
-    const kennt = admin ? new Set(list.map((x) => x.id)) : await bekannteIds(p);
+    const kennt = await bekannteIds(p);   // auch in der Admin-Ansicht nur echte Mitspieler, wie beim Kind
     const vergeben = new Set([...ich.freunde, ...ich.an, ...ich.von, p.id]);
     const nimm = (ids) => ids.map(aktiv).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name, "de"));
     return json({
