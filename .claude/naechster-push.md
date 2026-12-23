@@ -304,7 +304,8 @@ in main gemergt – **ein** Deploy statt vieler.
 
 - Neuer Aufbau je Thema: **Verstehen** (kleine Schritte mit etwas zum Ausprobieren), **Ausprobieren** (mit Tipps,
   ohne Punkte), **Zeigen** (das Quiz wie bisher). Entscheidung von Matthias: „Ja, Fach für Fach“.
-  Technik: `lernweg.js`, `lernweg-mathe.js`, Inhalte in `stufen/<n>/lernweg.js`. Themen ohne Lernweg bleiben unverändert.
-- Fertig: Mathematik 5. Schulstufe (7 Themen).
+  Technik: `lernweg.js`, `lernweg-mathe.js`, Inhalte in `stufen/<n>/lernweg*.js`. Themen ohne Lernweg bleiben unverändert.
+- Fertig: 5. Schulstufe, alle 29 Themen in allen Fächern. Bausteine für Text- und Sachfächer in `lernweg-text.js`.
+- Ernährungspyramide (Stufen 5 und 7) mit größerer Schrift fürs Handy; Lebensraum Wald mit 16 eigenen Quizfragen.
 - Inhalte der Stufen 1–8 gelesen, rund 80 Fehler und Unklarheiten ausgebessert.
 - Zum Gegenprüfen: Alter beim Radfahrausweis, Dauer der BMS und der Polizei-Grundausbildung, Englisch bei der Externistenprüfung.

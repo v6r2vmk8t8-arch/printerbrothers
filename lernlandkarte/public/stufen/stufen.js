@@ -60,7 +60,7 @@
     },
     5: {
       nr: 5, titel: '5. Schulstufe', schule: 'AHS / Mittelschule', klasse: '1. Klasse AHS (Gymnasium)', bereit: true,
-      dateien: ['daten.js', 'lernstoff.js', 'lernweg.js', 'lernweg-deutsch.js', 'lernweg-englisch.js', 'lernweg-geografie.js', 'lernweg-biologie.js'],
+      dateien: ['daten.js', 'lernstoff.js', 'lernweg.js', 'lernweg-deutsch.js', 'lernweg-englisch.js', 'lernweg-geografie.js', 'lernweg-biologie.js', 'lernweg-digital.js', 'lernweg-kreativ.js'],
       zahlTastatur: 'text',
       info:
         '<h3>Stundentafel der 1. Klasse (Richtwerte)</h3>' +

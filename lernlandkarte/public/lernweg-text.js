@@ -5,6 +5,7 @@
      markier   { l: Überschrift, t: "Text mit [[Stelle|Erklärung]]" }    Stellen im Text antippen
      karten    { l: Überschrift, w: [[vorne, hinten], …], s: 'en-GB' }   Karteikarten zum Umdrehen; mit s: vorne anhören
      ordne     { l: Frage, w: [Teile in der richtigen Reihenfolge], e: Satz am Ende }   der Reihe nach antippen
+     roboter   Roboter mit drei Befehlen zum Stern steuern (ohne Inhalte)
      uhr       englische Uhrzeit einstellen (ohne Inhalte)
    Vorlesen macht das Gerät selbst (speechSynthesis), es wird nichts gespeichert. */
 (function () {
@@ -68,6 +69,28 @@
       '<div class="wchips">' + s.o.filter(function (i) { return i >= s.n; }).map(function (i) { return '<button type="button" data-w="wid" data-k="t" data-v="' + i + '">' + d.w[i] + '</button>'; }).join('') + '</div>' +
       '<p class="wsatz" role="status">' + (fertig ? '<b>Genau!</b> ' + d.e : s.f >= 0 ? '„' + d.w[s.f] + '“ kommt erst später.' : s.n ? 'Was kommt danach?' : 'Tippe zuerst auf den Anfang.') + '</p>' +
       (fertig ? '<div class="nextrow"><button type="button" class="go ghost" data-w="wid" data-k="t" data-v="-2">' + ic('retry') + 'Noch einmal</button></div>' : '');
+  } };
+
+  /* Feld 5 × 5, Start links unten nach oben; x = Spalte, y = Zeile von oben, r = Richtung in Vierteldrehungen */
+  T.roboter = { start: { b: -1 }, html: function (s) {
+    var STEIN = ['1,3', '1,2', '3,1', '3,2'], ZIEL = '4,0', NAME = ['vor', 'links', 'rechts'], G = 40;
+    if (!s.l || s.b === 9) { s.l = []; }
+    if (s.b >= 0 && s.b < 3 && s.l.length < 30) s.l.push(s.b);
+    s.b = -1;
+    var x = 0, y = 4, r = 0, weg = 'M' + (x + .5) * G + ',' + (y + .5) * G, stoss = false, da = false;
+    s.l.forEach(function (b) {
+      stoss = false; if (b === 1) r = (r + 3) % 4; else if (b === 2) r = (r + 1) % 4;
+      else { var nx = x + [0, 1, 0, -1][r], ny = y + [-1, 0, 1, 0][r]; if (nx < 0 || ny < 0 || nx > 4 || ny > 4 || STEIN.indexOf(nx + ',' + ny) >= 0) stoss = true; else { x = nx; y = ny; weg += 'L' + (x + .5) * G + ',' + (y + .5) * G; } }
+    });
+    if (stoss) s.l.pop();
+    da = x + ',' + y === ZIEL;
+    var o = '';
+    for (var i = 0; i < 25; i++) { var k = i % 5, z = Math.floor(i / 5), st = STEIN.indexOf(k + ',' + z) >= 0; o += '<rect class="' + (st ? 'g-f' : 'g-w') + '" x="' + (k * G + 2) + '" y="' + (z * G + 2) + '" width="' + (G - 4) + '" height="' + (G - 4) + '" rx="6" style="stroke:var(--line)"/>'; }
+    o += '<path class="g-weg" d="' + weg + '"/><text x="180" y="28" text-anchor="middle" style="font-size:24px">⭐</text>' +
+      '<g transform="translate(' + (x + .5) * G + ',' + (y + .5) * G + ') rotate(' + r * 90 + ')"><rect class="g-dot2" x="-12" y="-10" width="24" height="22" rx="6"/><path class="g-dot2" d="M-8,-9L0,-18L8,-9Z"/></g>';
+    return WEG.h.svg(200, 200, o, 'Spielfeld mit Roboter, Hindernissen und Stern') +
+      '<div class="wchips wmitte">' + NAME.map(function (n, i) { return '<button type="button" data-w="wid" data-k="b" data-v="' + i + '"' + (da ? ' disabled' : '') + '>' + n + '</button>'; }).join('') + '<button type="button" data-w="wid" data-k="b" data-v="9">von vorne</button></div>' +
+      '<p class="wsatz" role="status">' + (da ? '<b>Geschafft</b> mit ' + s.l.length + ' Befehlen! Geht es noch kürzer?' : stoss ? 'Autsch, da geht es nicht weiter. Dieser Befehl zählt nicht.' : s.l.length ? 'Dein Programm: ' + s.l.map(function (b) { return NAME[b]; }).join(', ') : 'Bring den Roboter zum Stern. Er schaut am Anfang nach oben.') + '</p>';
   } };
 
   var ZAHL = 'twelve one two three four five six seven eight nine ten eleven twelve'.split(' ');
