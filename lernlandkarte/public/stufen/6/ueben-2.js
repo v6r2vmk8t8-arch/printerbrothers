@@ -150,7 +150,7 @@ window.LERN_UEB = Object.assign(window.LERN_UEB || {}, {
 <li class="plus">Was ist eine Sicherungskopie, und warum brauchst du sie? || Eine zusätzliche Kopie an einem <b>zweiten Ort</b> (USB-Stick, Festplatte, Cloud). Wenn das Gerät kaputtgeht oder verloren wird, sind die Dateien nicht weg.</li>`,
 
 "digital.sicherheit": `
-<li>Welches Passwort ist am sichersten? „hallo123“ · „Nathan2014“ · „Blauer-Hund!isst7Kekse“ || <b>„Blauer-Hund!isst7Kekse“</b> – lang, mit Zeichen und Zahlen, nichts Persönliches.</li>
+<li>Welches Passwort ist am sichersten? „hallo123“ · „Sommer2014“ · „Blauer-Hund!isst7Kekse“ || <b>„Blauer-Hund!isst7Kekse“</b> – lang, mit Zeichen und Zahlen, nichts Persönliches.</li>
 <li>Welche Daten gibst du online nie an Fremde weiter? || Adresse, Telefonnummer, Passwörter, Schule, Fotos von dir – alles, womit man dich finden kann</li>
 <li>Jemand in deinem Klassenchat wird ständig ausgelacht. Was kannst du tun? || Nicht mitmachen, <b>Screenshots</b> sichern, der betroffenen Person beistehen, einer erwachsenen Vertrauensperson erzählen. Hilfe auch bei Rat auf Draht (147).</li>
 <li>Woran erkennst du eine verlässliche Quelle im Internet? || Impressum, wer schreibt; Datum; sachliche Sprache; die Information steht auch in anderen seriösen Quellen</li>

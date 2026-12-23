@@ -37,7 +37,7 @@ const g5Schriftlich = () => { const k=ri(0,2);
   if(k===0){ const a=ri(102,987), b=ri(12,89); return NUM(a+" · "+b+" = ?", a*b, a+" · "+(b-b%10)+" + "+a+" · "+(b%10)+" = "+(a*(b-b%10))+" + "+(a*(b%10))+"."); }
   if(k===1){ const d=ri(12,25), q=ri(21,199); return NUM(fmt(d*q)+" : "+d+" = ?", q, "Probe: "+q+" · "+d+" = "+fmt(d*q)+"."); }
   const a=ri(100000,900000), b=ri(10000,a-1000); return NUM(fmt(a)+" − "+fmt(b)+" = ?", a-b, "Probe: "+fmt(a-b)+" + "+fmt(b)+" = "+fmt(a)+"."); };
-const g5Fachwort = () => { const t=pick([["Summe","Ergebnis einer Addition"],["Differenz","Ergebnis einer Subtraktion"],["Produkt","Ergebnis einer Multiplikation"],["Quotient","Ergebnis einer Division"]]); return MCL("Was ist die "+t[0]+"?", t[1], ["Ergebnis einer Addition","Ergebnis einer Subtraktion","Ergebnis einer Multiplikation","Ergebnis einer Division"], t[0]+" = "+t[1]+"."); };
+const g5Fachwort = () => { const t=pick([["Summe","Ergebnis einer Addition"],["Differenz","Ergebnis einer Subtraktion"],["Produkt","Ergebnis einer Multiplikation"],["Quotient","Ergebnis einer Division"]]); return MCL("Was ist "+({Produkt:"das",Quotient:"der"}[t[0]]||"die")+" "+t[0]+"?", t[1], ["Ergebnis einer Addition","Ergebnis einer Subtraktion","Ergebnis einer Multiplikation","Ergebnis einer Division"], t[0]+" = "+t[1]+"."); };
 const g5Potenz = () => { const b=ri(2,10), e=b<=5?ri(2,4):2; return NUM(b+"^"+e+" (also "+Array(e).fill(b).join(" · ")+") = ?", Math.pow(b,e), "Potenz: "+e+"-mal die "+b+" multiplizieren."); };
 const g5Variable = () => { const x=ri(2,20), a=ri(2,9), k=ri(0,2);
   if(k===0) return NUM("x + "+a+" = "+(x+a)+". Wie groß ist x?", x, "x = "+(x+a)+" − "+a+".");
@@ -56,7 +56,7 @@ const g5Vielfache = () => { const a=ri(3,12), k=ri(3,9); return NUM("Wie heißt 
 /* Dezimalzahlen */
 const g5DezPlus = () => { const a=ri(105,999)/100, b=ri(11,99)/10; return DEC(dz(a,2)+" + "+dz(b,1)+" = ?", dz(a+b,2), "Komma unter Komma schreiben, fehlende Stellen mit 0 auffüllen."); };
 const g5DezMinus = () => { const a=ri(500,999)/100, b=ri(105,a*100-50)/100; return DEC(dz(a,2)+" − "+dz(b,2)+" = ?", dz(a-b,2), "Komma unter Komma."); };
-const g5Dez10 = () => { const a=ri(101,9999)/100, z=pick([10,100,1000]), m=Math.random()<.5; const r=m?a*z:a/z; return DEC(dz(a,2)+(m?" · ":" : ")+fmt(z)+" = ?", String(Math.round(r*100000)/100000).replace(".",","), "Komma um "+(String(z).length-1)+(m?" Stellen nach rechts":" Stellen nach links")+" verschieben."); };
+const g5Dez10 = () => { const a=ri(101,9999)/100, z=pick([10,100,1000]), m=Math.random()<.5; const r=m?a*z:a/z; return DEC(dz(a,2)+(m?" · ":" : ")+fmt(z)+" = ?", String(Math.round(r*100000)/100000).replace(".",","), "Komma um "+(String(z).length-1)+(z===10?" Stelle":" Stellen")+(m?" nach rechts":" nach links")+" verschieben."); };
 const g5DezVergl = () => { const p=pick([["0,5","0,45"],["2,3","2,29"],["0,7","0,65"],["1,05","1,005"],["3,1","3,09"],["0,8","0,75"]]); return MC("Welche Zahl ist größer?", p[0], [p[1]], "Stelle für Stelle nach dem Komma vergleichen: "+p[0]+" > "+p[1]+"."); };
 const g5DezMal = () => { const a=ri(11,99)/10, b=ri(2,9); return DEC(dz(a,1)+" · "+b+" = ?", dz(a*b,1), "Ohne Komma rechnen ("+Math.round(a*10)+" · "+b+" = "+Math.round(a*10*b)+"), dann 1 Stelle Komma setzen."); };
 const g5DezRunden = () => { const a=ri(1001,9999)/1000; return DEC("Runde "+dz(a,3)+" auf Zehntel.", dz(a,1), "Hundertstelziffer ansehen: 0–4 abrunden, 5–9 aufrunden."); };
@@ -109,9 +109,9 @@ const g5Sach = () => { const k=ri(0,3), N=pick(["Lena","Jonas","Mira","Elias","S
   const g=ri(4,9)*100, a=ri(3,g/100-1)*100; return NUM("Von "+g+" Sitzplätzen eines Theaters sind "+a+" besetzt. Wie viele sind frei?", g-a, g+" − "+a+" = "+(g-a)+"."); };
 
 /* ================= DEUTSCH ================= */
-const WA5 = [["Fröhlichkeit","Nomen (Namenwort)"],["Wien","Nomen (Namenwort)"],["rennen","Verb (Zeitwort)"],["überlegen","Verb (Zeitwort)"],["freundlich","Adjektiv (Eigenschaftswort)"],["blau","Adjektiv (Eigenschaftswort)"],
- ["euch","Pronomen (Fürwort)"],["dieser","Pronomen (Fürwort)"],["während","Präposition (Vorwort)"],["zwischen","Präposition (Vorwort)"],["obwohl","Konjunktion (Bindewort)"],["oder","Konjunktion (Bindewort)"],["dort","Adverb (Umstandswort)"],["gestern","Adverb (Umstandswort)"],["die","Artikel (Begleiter)"],["ein","Artikel (Begleiter)"],["drei","Numerale (Zahlwort)"],["autsch","Interjektion (Ausrufewort)"]];
-const gWa5 = () => { const w=pick(WA5); return MCL("Welche Wortart ist „"+w[0]+"“?", w[1], uniq(WA5.map(x => x[1])), "„"+w[0]+"“: "+w[1]+"."); };
+const WA5 = [["Fröhlichkeit","Nomen (Namenwort)"],["Wien","Nomen (Namenwort)"],["rennen","Verb (Zeitwort)"],["singen","Verb (Zeitwort)"],["freundlich","Adjektiv (Eigenschaftswort)"],["blau","Adjektiv (Eigenschaftswort)"],
+ ["euch","Pronomen (Fürwort)"],["dieser","Pronomen (Fürwort)"],["unter","Präposition (Vorwort)"],["zwischen","Präposition (Vorwort)"],["obwohl","Konjunktion (Bindewort)"],["oder","Konjunktion (Bindewort)"],["dort","Adverb (Umstandswort)"],["gestern","Adverb (Umstandswort)"],["der","Artikel (Begleiter)","der Hund"],["eine","Artikel (Begleiter)","eine Blume"],["drei","Numerale (Zahlwort)"],["autsch","Interjektion (Ausrufewort)"]];
+const gWa5 = () => { const w=pick(WA5); return MCL("Welche Wortart ist „"+w[0]+"“"+(w[2]?" in „"+w[2]+"“":"")+"?", w[1], uniq(WA5.map(x => x[1])), "„"+w[0]+"“: "+w[1]+"."); };
 const ZF5 = [["Ich laufe.","Präsens (Gegenwart)"],["Ich lief.","Präteritum (Mitvergangenheit)"],["Ich bin gelaufen.","Perfekt (Vergangenheit)"],["Ich war gelaufen.","Plusquamperfekt (Vorvergangenheit)"],["Ich werde laufen.","Futur I (Zukunft)"],
  ["Sie hatte gegessen.","Plusquamperfekt (Vorvergangenheit)"],["Wir schrieben.","Präteritum (Mitvergangenheit)"],["Ihr habt gelacht.","Perfekt (Vergangenheit)"],["Du wirst staunen.","Futur I (Zukunft)"],["Er denkt.","Präsens (Gegenwart)"],["Wir waren gekommen.","Plusquamperfekt (Vorvergangenheit)"],["Sie dachte.","Präteritum (Mitvergangenheit)"]];
 const gZf5 = () => { const z=pick(ZF5); return MCL("„"+z[0]+"“ – Welche Zeitform?", z[1], uniq(ZF5.map(x => x[1])), z[0]+" = "+z[1]+"."); };
@@ -272,7 +272,7 @@ const BIO = [
  ["Wie heißt der weibliche Teil der Blüte?","Stempel (mit Narbe und Fruchtknoten)",["Staubblatt","Kronblatt","Stängel"]],
  ["Was ist Bestäubung?","Blütenstaub kommt auf die Narbe",["Die Pflanze wird gegossen","Die Blätter fallen ab","Die Wurzeln wachsen"]],
  ["Was ist ein Frühblüher?","z. B. Schneeglöckchen, blüht früh mit Speicher in der Zwiebel",["eine Pflanze, die nur im Sommer blüht","ein Nadelbaum","ein Pilz"]],
- ["Wie heißt das grüne Blattfarbstoff?","Chlorophyll",["Hämoglobin","Melanin","Koffein"]],
+ ["Wie heißt der grüne Blattfarbstoff?","Chlorophyll",["Hämoglobin","Melanin","Koffein"]],
  ["Wie heißen die Stockwerke des Waldes von unten nach oben?","Moos-, Kraut-, Strauch-, Baumschicht",["Baum-, Strauch-, Kraut-, Moosschicht","Wurzel-, Blatt-, Ast-, Kronenschicht","Erde, Gras, Laub, Himmel"]]];
 const MENSCH5 = [
  ["Wie viele Knochen hat ein erwachsener Mensch ungefähr?","206",["106","306","50"]],
@@ -450,7 +450,7 @@ const DATA = [
       MC("Wie sah der Basilisk aus?","halb Hahn, halb Kröte, mit Krone",["wie ein Drache mit Flügeln","wie eine riesige Schlange","wie ein Löwe"],"Halb Hahn, halb Kröte, mit einer Krone."),
       MC("Wie wurde der Basilisk besiegt?","mit einem Spiegel",["mit einem Schwert","mit Feuer","mit Wasser"],"Er sah sein Spiegelbild."),
       MC("Woran erinnert heute noch etwas?","ein Steinbild am Haus Schönlaterngasse 7",["ein Denkmal im Prater","ein Brunnen am Stephansplatz","ein Museum in Graz"],"Steinbild am Haus Nr. 7.")]},
-    {txt:"Plastik im Meer: Jedes Jahr gelangen Millionen Tonnen Plastik in die Ozeane. Ein großer Teil kommt über Flüsse ins Meer. Plastik zerfällt sehr langsam – eine Plastikflasche braucht etwa 450 Jahre. Dabei zerbricht es in winzige Teilchen, das Mikroplastik. Fische, Schildkröten und Seevögel halten Plastikteile oft für Nahrung. Sie können daran sterben. Über die Nahrungskette kann Mikroplastik sogar wieder bei uns Menschen landen. Jede und jeder kann helfen: Mehrwegflaschen benutzen, Stoffsackerl verwenden und Müll richtig trennen.",
+    {txt:"Plastik im Meer: Jedes Jahr gelangen Millionen Tonnen Plastik in die Ozeane. Ein großer Teil kommt über Flüsse ins Meer. Plastik zerfällt sehr langsam – eine Plastikflasche braucht etwa 450 Jahre. Dabei zerbricht sie in winzige Teilchen, das Mikroplastik. Fische, Schildkröten und Seevögel halten Plastikteile oft für Nahrung. Sie können daran sterben. Über die Nahrungskette kann Mikroplastik sogar wieder bei uns Menschen landen. Jede und jeder kann helfen: Mehrwegflaschen benutzen, Stoffsackerl verwenden und Müll richtig trennen.",
      qs:[MC("Wie kommt viel Plastik ins Meer?","über Flüsse",["durch Regen aus den Wolken","durch Fische","durch Vulkane"],"Ein großer Teil kommt über Flüsse."),
       MC("Wie lange braucht eine Plastikflasche ungefähr, um zu zerfallen?","etwa 450 Jahre",["etwa 4 Jahre","etwa 45 Jahre","etwa 4 500 Jahre"],"Etwa 450 Jahre."),
       MC("Was ist Mikroplastik?","winzige Plastikteilchen",["eine Plastikart für Mikrowellen","ein Mikroskop aus Plastik","Plastik aus Pflanzen"],"Winzige Teilchen, in die Plastik zerbricht."),

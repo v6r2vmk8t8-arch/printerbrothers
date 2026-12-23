@@ -537,7 +537,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <p>1 one · 2 two · 3 three · 4 four · 5 five · 6 six · 7 seven · 8 eight · 9 nine · 10 ten · 11 eleven · 12 twelve · 13 thirteen · 14 fourteen · 15 fifteen · 20 twenty</p>
 
 <h4>Animals – Tiere</h4>
-<p>dog (Hund), cat (Katze), mouse (Maus), horse (Pferd), cow (Kuh), pig (Schwein), bird (Vogel), fish (Fisch), rabbit (Hase), lion (Löwe), elephant (Elefant), monkey (Affe)</p>
+<p>dog (Hund), cat (Katze), mouse (Maus), horse (Pferd), cow (Kuh), pig (Schwein), bird (Vogel), fish (Fisch), rabbit (Kaninchen), lion (Löwe), elephant (Elefant), monkey (Affe)</p>
 
 <h4>Family and body – Familie und Körper</h4>
 <p>mum, dad, brother, sister, grandma, grandpa, baby · head (Kopf), eyes (Augen), ears (Ohren), nose (Nase), mouth (Mund), hand, arm, leg (Bein), foot (Fuß)</p>

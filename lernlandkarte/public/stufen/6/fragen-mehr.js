@@ -20,7 +20,7 @@
     MC('In einer Diskussion sagt jemand etwas Falsches. Wie reagierst du fair?', 'Ich widerspreche sachlich und begründe.', ['Ich lache ihn aus.', 'Ich unterbreche laut.', 'Ich beleidige ihn.'], ''),
     MC('Was ist beim Telefonieren mit einer Firma höflich?', 'Mich mit Namen melden und mein Anliegen kurz sagen', ['Gleich losreden ohne Gruß', 'Einfach auflegen', 'Schreien'], ''),
     MC('Was bedeutet „aktiv zuhören“?', 'Zuhören, nachfragen und das Gehörte mit eigenen Worten wiederholen', ['Laut Musik hören', 'Nebenbei etwas anderes tun', 'Möglichst viel selbst reden'], ''),
-    MC('Welcher Einstieg macht ein Referat über Bienen spannend?', 'Wusstet ihr, dass eine Biene für ein Glas Honig fast dreimal um die Erde fliegt?', ['Ich rede jetzt über Bienen.', 'Ähm, also …', 'Bienen sind Tiere.'], 'Eine überraschende Frage oder Zahl weckt Interesse.'),
+    MC('Welcher Einstieg macht ein Referat über Bienen spannend?', 'Wusstet ihr, dass Bienen für ein Glas Honig zusammen so weit fliegen wie mehrmals um die Erde?', ['Ich rede jetzt über Bienen.', 'Ähm, also …', 'Bienen sind Tiere.'], 'Eine überraschende Frage oder Zahl weckt Interesse.'),
     MC('Was ist ein Gegenargument?', 'Ein Grund, der gegen eine Meinung spricht', ['Ein Argument für dieselbe Meinung', 'Ein Streit', 'Eine Zusammenfassung'], ''),
     MC('Was hilft gegen Lampenfieber beim Vortrag?', 'Gut vorbereiten und vorher laut üben', ['Gar nicht üben', 'Schneller sprechen', 'Auf den Boden schauen'], ''),
     MC('Was ist beim Erzählen eines Erlebnisses wichtig?', 'Die richtige Reihenfolge und anschauliche Einzelheiten', ['Möglichst viele „und dann“', 'Den Schluss zuerst', 'Nur Stichwörter'], '')

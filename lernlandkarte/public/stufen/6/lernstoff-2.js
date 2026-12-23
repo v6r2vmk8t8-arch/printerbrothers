@@ -162,7 +162,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <tr><td>Steiermark</td><td>Graz</td></tr>
 <tr><td>Burgenland</td><td>Eisenstadt</td></tr>
 </table>
-<div class="tipp">Von West nach Ost: Vorarlberg – Tirol – Salzburg – Kärnten – Steiermark – Oberösterreich – Niederösterreich – Wien – Burgenland.</div>
+<div class="tipp">Ungefähr von West nach Ost: Vorarlberg – Tirol – Salzburg – Kärnten – Oberösterreich – Steiermark – Niederösterreich – Wien – Burgenland.</div>
 
 <h4>Landschaftsräume</h4>
 <ul><li><b>Alpen</b>: bedecken rund zwei Drittel Österreichs. Höchster Berg: <b>Großglockner (3798 m)</b>.</li>
@@ -499,7 +499,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <ul><li><b>Lang</b> – mindestens 12 Zeichen. Länge ist wichtiger als komplizierte Zeichen.</li>
 <li>Kein Name, kein Geburtstag, nicht „123456“ oder „passwort“.</li>
 <li>Für <b>jeden Dienst ein eigenes</b> Passwort. Nie weitergeben – auch nicht an Freund:innen.</li></ul>
-<div class="bsp"><b>Satzmethode:</b> „Mein Hund Bello frisst jeden Tag 2 Würste!“ → MHBfjT2W!<br>Oder vier zufällige Wörter: Kaktus-Wolke-Trompete-Igel</div>
+<div class="bsp"><b>Satzmethode:</b> „Mein Hund Bello frisst jeden Tag 2 Würste und 1 Apfel mit Senf!“ → MHBfjT2Wu1AmS!<br>Oder vier zufällige Wörter: Kaktus-Wolke-Trompete-Igel</div>
 
 <h4>Persönliche Daten schützen</h4>
 <p>Nicht öffentlich teilen: vollen Namen, Adresse, Schule, Telefonnummer, Standort, Fotos in Badekleidung oder von zu Hause. Profile auf <b>privat</b> stellen. Nur Kontakte annehmen, die man wirklich kennt.</p>
@@ -646,7 +646,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <ul><li>Werkzeug nur für seinen Zweck benutzen, nach der Arbeit aufräumen.</li>
 <li>Mit Messer und Säge immer <b>vom Körper weg</b> arbeiten, das Werkstück einspannen.</li>
 <li><b>Schutzbrille</b> beim Bohren, Sägen, Schleifen; lange Haare zusammenbinden.</li>
-<li>Heißklebepistole und Lötkolben nur ablegen, nicht hinlegen – Verbrennungsgefahr!</li></ul>
+<li>Heißklebepistole und Lötkolben immer in den Ständer stellen, nie auf den Tisch legen – Verbrennungsgefahr!</li></ul>
 
 <h4>Materialien und ihre Eigenschaften</h4>
 <table>

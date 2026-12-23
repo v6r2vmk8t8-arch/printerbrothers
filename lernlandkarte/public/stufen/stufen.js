@@ -40,7 +40,7 @@
       dateien: ['fragen.js', 'daten.js', 'lernstoff.js', 'ueben.js', 'profi.js', 'fragen-mehr.js'],
       zahlTastatur: 'numeric',
       info: EXT +
-        '<div class="note">Das Merkblatt stammt von der Bildungsdirektion Steiermark. Bitte an der Prüfungsschule bestätigen lassen. Das gilt besonders für Englisch, das in der Volksschule in der Regel eine verbindliche Übung ist. Die Quizfragen sind eine Übung, sie ersetzen nicht die Prüfung.</div>' +
+        '<div class="note">Das Merkblatt stammt von der Bildungsdirektion Steiermark. Bitte an der Prüfungsschule bestätigen lassen. Das gilt besonders für Englisch: Es ist in der 3. und 4. Schulstufe inzwischen ein Pflichtgegenstand. Die Quizfragen sind eine Übung, sie ersetzen nicht die Prüfung.</div>' +
         '<h3>Schulbücher (Beispiel)</h3>' +
         '<div class="hr">' +
          '<div class="row"><span>Deutsch</span><b>federleicht 3</b></div>' +

@@ -42,7 +42,7 @@ const VS_VERBEN = [
 const VS_ADJ = [["groß","klein"],["laut","leise"],["warm","kalt"],["schnell","langsam"],["hell","dunkel"],["alt","jung"],["dick","dünn"],
  ["nass","trocken"],["hart","weich"],["leicht","schwer"],["voll","leer"],["lang","kurz"],["süß","sauer"],["fröhlich","traurig"],["sauber","schmutzig"],["hoch","tief"]];
 const VS_REIME = [["Haus","Maus","Laus"],["Hose","Rose","Dose"],["Hand","Sand","Band"],["Tisch","Fisch","frisch"],["Kanne","Tanne","Pfanne"],
- ["Kuchen","suchen","Buchen"],["Ball","Stall","Knall"],["Nase","Hase","Vase"],["Bein","Stein","Schwein"],["Bär","Meer","schwer"],["Topf","Kopf","Zopf"]];
+ ["Kuchen","suchen","Buchen"],["Ball","Stall","Knall"],["Nase","Hase","Vase"],["Bein","Stein","Schwein"],["Meer","leer","schwer"],["Topf","Kopf","Zopf"]];
 /* zusammengesetzte Nomen: [1. Wort, 2. Wort, ganzes Wort mit Begleiter] */
 const VS_ZUSAMMEN = [["Haus","Tür","die Haustür"],["Schnee","Mann","der Schneemann"],["Apfel","Baum","der Apfelbaum"],["Sonne","Brille","die Sonnenbrille"],
  ["Fuß","Ball","der Fußball"],["Hand","Schuh","der Handschuh"],["Kinder","Zimmer","das Kinderzimmer"],["Zahn","Bürste","die Zahnbürste"],
@@ -51,7 +51,7 @@ const VS_SATZZEICHEN = [["Wie heißt du","?"],["Wo wohnst du","?"],["Kommst du m
  ["Ich gehe in die Schule","."],["Der Hund bellt laut","."],["Heute scheint die Sonne","."],["Was machst du da","?"],["Hör auf damit","!"],["Wir spielen im Garten","."]];
 
 /* ---------- Deutsch: Fragen-Bausteine ---------- */
-const gAnlaut = () => { const n=pick(VS_NOMEN); return MCL("Mit welchem Buchstaben beginnt das Wort „"+n[0]+"“?", n[0][0], ["A","B","D","E","F","H","K","L","M","N","P","R","S","T","Z"], "Sprich das Wort langsam: der erste Laut ist "+n[0][0]+"."); };
+const gAnlaut = () => { const n=pick(VS_NOMEN.filter(x => !/^(Sch|St|Ei|Pf|Au)/.test(x[0]))); return MCL("Mit welchem Buchstaben beginnt das Wort „"+n[0]+"“?", n[0][0], ["A","B","D","E","F","H","K","L","M","N","P","R","S","T","Z"], "Sprich das Wort langsam: der erste Laut ist "+n[0][0]+"."); };
 const gSilben = () => { const n=pick(VS_NOMEN); const s=n[3].split("-").length; return NUM("Wie viele Silben hat das Wort „"+n[0]+"“? Klatsche mit!", s, n[3]+" – "+s+(s===1?" Silbe":" Silben")+"."); };
 const gArtikel = () => { const n=pick(VS_NOMEN); return MC("Welcher Begleiter passt zu „"+n[0]+"“?", n[1], ["der","die","das"].filter(x => x!==n[1]), n[1]+" "+n[0]+"."); };
 const gMehrzahl = () => { const n=pick(VS_NOMEN.filter(x => x[2]!==x[0])); const w=uniq([n[0]+"s",n[0]+"en",n[0]+"e",n[0]+"er",n[0]+"n"]).filter(x => x!==n[2]); return MC("Wie heißt die Mehrzahl von „"+n[1]+" "+n[0]+"“?", "die "+n[2], shuf(w).slice(0,3).map(x => "die "+x), "ein"+(n[1]==="die"?"e":"")+" "+n[0]+" – viele "+n[2]+"."); };
@@ -72,7 +72,7 @@ const gZusammen = () => { const z=pick(VS_ZUSAMMEN); return MCL("„"+z[0]+"“ 
 const VS_EN = {
  farben:[["rot","red"],["blau","blue"],["gelb","yellow"],["grün","green"],["schwarz","black"],["weiß","white"],["orange","orange"],["rosa","pink"],["braun","brown"],["lila","purple"]],
  zahlen:[["eins","one"],["zwei","two"],["drei","three"],["vier","four"],["fünf","five"],["sechs","six"],["sieben","seven"],["acht","eight"],["neun","nine"],["zehn","ten"],["elf","eleven"],["zwölf","twelve"],["zwanzig","twenty"]],
- tiere:[["Hund","dog"],["Katze","cat"],["Maus","mouse"],["Pferd","horse"],["Vogel","bird"],["Fisch","fish"],["Kuh","cow"],["Schwein","pig"],["Hase","rabbit"],["Ente","duck"],["Löwe","lion"],["Elefant","elephant"]],
+ tiere:[["Hund","dog"],["Katze","cat"],["Maus","mouse"],["Pferd","horse"],["Vogel","bird"],["Fisch","fish"],["Kuh","cow"],["Schwein","pig"],["Kaninchen","rabbit"],["Ente","duck"],["Löwe","lion"],["Elefant","elephant"]],
  essen:[["Apfel","apple"],["Banane","banana"],["Brot","bread"],["Milch","milk"],["Wasser","water"],["Käse","cheese"],["Ei","egg"],["Kuchen","cake"],["Saft","juice"],["Tomate","tomato"]],
  koerper:[["Kopf","head"],["Nase","nose"],["Mund","mouth"],["Auge","eye"],["Ohr","ear"],["Hand","hand"],["Fuß","foot"],["Bein","leg"],["Arm","arm"],["Haar","hair"]],
  familie:[["Mutter","mother"],["Vater","father"],["Schwester","sister"],["Bruder","brother"],["Oma","grandma"],["Opa","grandpa"],["Baby","baby"],["Freund","friend"]],
@@ -80,7 +80,7 @@ const VS_EN = {
  kleidung:[["Hose","trousers"],["T-Shirt","T-shirt"],["Kleid","dress"],["Mütze","cap"],["Schuhe","shoes"],["Socken","socks"],["Jacke","jacket"],["Pullover","jumper"]],
  wetter:[["sonnig","sunny"],["regnerisch","rainy"],["windig","windy"],["bewölkt","cloudy"],["schneereich","snowy"],["heiß","hot"],["kalt","cold"]],
  tage:[["Montag","Monday"],["Dienstag","Tuesday"],["Mittwoch","Wednesday"],["Donnerstag","Thursday"],["Freitag","Friday"],["Samstag","Saturday"],["Sonntag","Sunday"]],
- monate:[["Januar","January"],["Februar","February"],["März","March"],["April","April"],["Mai","May"],["Juni","June"],["Juli","July"],["August","August"],["September","September"],["Oktober","October"],["November","November"],["Dezember","December"]],
+ monate:[["Jänner","January"],["Februar","February"],["März","March"],["April","April"],["Mai","May"],["Juni","June"],["Juli","July"],["August","August"],["September","September"],["Oktober","October"],["November","November"],["Dezember","December"]],
  haus:[["Küche","kitchen"],["Badezimmer","bathroom"],["Schlafzimmer","bedroom"],["Wohnzimmer","living room"],["Garten","garden"],["Tür","door"],["Fenster","window"],["Bett","bed"]],
  tun:[["laufen","run"],["springen","jump"],["schwimmen","swim"],["singen","sing"],["tanzen","dance"],["lesen","read"],["schreiben","write"],["spielen","play"],["essen","eat"],["trinken","drink"],["schlafen","sleep"],["fliegen","fly"]]
 };
@@ -119,7 +119,7 @@ const gEnSatz = () => { const s=pick(VS_EN_SAETZE); return MC("Wie sagt man auf 
 const gEnSatzRueck = () => { const s=pick(VS_EN_SAETZE.filter(x => x[0].indexOf("(")<0)); return MCL("Was bedeutet „"+s[1]+"“?", s[0], VS_EN_SAETZE.map(x => x[0]).filter(x => x.indexOf("(")<0), s[1]+" = "+s[0]); };
 const gEnKategorie = () => { const ks=Object.keys(VS_EN).filter(k => ["tage","monate","zahlen"].indexOf(k)<0); const k=pick(ks); const w=pick(VS_EN[k])[1]; return MCL("Zu welcher Gruppe gehört das Wort „"+w+"“?", VS_EN_NAMEN[k], ks.map(x => VS_EN_NAMEN[x]), w+" gehört zu: "+VS_EN_NAMEN[k]+"."); };
 
-/* ---------- Musik und Bildnerische Erziehung (für alle Volksschulstufen) ---------- */
+/* ---------- Musik und Kunst und Gestaltung (für alle Volksschulstufen) ---------- */
 const VS_MUSIK = [
  MC("Welches Instrument hat schwarze und weiße Tasten?","Klavier",["Gitarre","Flöte","Trommel"],"Das Klavier ist ein Tasteninstrument."),
  MC("Wie macht man auf einer Trommel Musik?","Man schlägt darauf.",["Man bläst hinein.","Man streicht mit dem Bogen.","Man drückt Tasten."],"Die Trommel ist ein Schlaginstrument."),

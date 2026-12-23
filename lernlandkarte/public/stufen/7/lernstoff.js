@@ -33,7 +33,7 @@ Probe: 5 · 5 − 7 = 18 ✔</pre>`,
 <tr><td>Prozentsatz</td><td>p = {W/G} · 100</td></tr>
 <tr><td>Grundwert</td><td>G = {W/p} · 100</td></tr></table>
 <h4>Rabatt und Steuer</h4>
-<p>20 % Rabatt → man zahlt 80 % = Preis · 0,8. In Österreich beträgt die Umsatzsteuer meist <b>20 %</b> (Lebensmittel 10 %): Nettopreis · 1,2 = Bruttopreis.</p>
+<p>20 % Rabatt → man zahlt 80 % = Preis · 0,8. In Österreich beträgt die Umsatzsteuer meist <b>20 %</b> (die meisten Lebensmittel 10 %, einige Grundnahrungsmittel seit Juli 2026 nur 4,9 %): Nettopreis · 1,2 = Bruttopreis.</p>
 <h4>Zinsen</h4>
 <p>Zinsen für ein Jahr: Z = {K · p/100}. 500 € mit 3 % → 15 € Zinsen.</p>`,
 

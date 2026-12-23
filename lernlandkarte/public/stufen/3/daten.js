@@ -241,7 +241,7 @@ const DATA = [
     MC("Was verrätst du im Internet nicht?","Dein Passwort und deine Adresse",["Deine Lieblingsfarbe","Dein Lieblingstier","Dein Lieblingsessen"],"Persönliche Daten bleiben privat.")]}
  ]},
 {id:"englisch", name:"Englisch", short:["Englisch"],
- note:"Englisch ist in der Volksschule in der Regel eine verbindliche Übung. Laut Merkblatt werden verbindliche Übungen nicht geprüft. Bitte an der Volksschule bestätigen, ob Englisch Teil der Prüfung ist. Die Quizfragen beruhen auf Grundwortschatz, nicht auf den Kapiteln des Buchs.",
+ note:"Englisch ist seit dem neuen Lehrplan in der 3. und 4. Schulstufe ein Pflichtgegenstand. Bitte an der Prüfungsschule bestätigen lassen, ob und wie Englisch geprüft wird. Die Quizfragen beruhen auf Grundwortschatz, nicht auf den Kapiteln des Buchs.",
  books:[
   {t:"Lasso Englisch 3, Pupil's Book", d:"öbv"},
   {t:"Lasso Englisch 3, Let's check", d:"öbv"}],
@@ -289,7 +289,7 @@ const DATA = [
     MC("Wie heißt die Mehrzahl von „cat“?","cats",["cates","cat's","caten"],"Meist hängt man ein s an."),
     MC("Welcher Satz hat die richtige Wortreihenfolge?","My name is Anna.",["Name my is Anna.","Is my name Anna.","Anna name is my."],"Englische Sätze: Subjekt, Verb, Rest.")]}
  ]},
-{id:"musik", name:"Musik und Bildnerische Erziehung", short:["Musik &","Kunst"],
+{id:"musik", name:"Musik und Kunst und Gestaltung", short:["Musik &","Kunst"],
  note:"Musik gehört laut Merkblatt zu den Gegenständen mit mündlicher und praktischer Prüfung. Bewegung und Sport sowie Werken werden in der Regel nicht geprüft. Bitte an der Volksschule bestätigen. Singen und Gestalten lassen sich nicht per Quiz prüfen.",
  books:[],
  tb:[
@@ -309,7 +309,7 @@ const DATA = [
     MC("Was bedeutet „piano“ in der Musik?","leise",["laut","schnell","langsam"],"piano = leise, forte = laut."),
     MC("Wie heißen die fünf Linien, auf denen Noten stehen?","Notenlinien",["Taktstriche","Wellenlinien","Zeilen"],"Zusammen heißen sie Notensystem."),
     MC("Was macht man mit einer Trommel?","Man schlägt darauf.",["Man bläst hinein.","Man streicht darüber.","Man zupft daran."],"Die Trommel ist ein Schlaginstrument.")]},
-  {id:"kunst-t", title:"Bildnerische Erziehung", items:[
+  {id:"kunst-t", title:"Kunst und Gestaltung", items:[
     "Farben mischen und gezielt einsetzen",
     "Mit Stift, Pinsel und Papier verschiedene Techniken ausprobieren",
     "Ein Bild planen und gestalten",

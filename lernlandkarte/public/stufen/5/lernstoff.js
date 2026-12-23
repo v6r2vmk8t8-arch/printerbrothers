@@ -261,7 +261,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <div class="fig" data-g="bluete">Eine Blüte im Längsschnitt.</div>
 <h4>Fotosynthese</h4>
 <div class="wgl"><span>Wasser + Kohlenstoffdioxid</span><span class="pf"><small>Licht, Blattgrün (Chlorophyll)</small><i>⟶</i></span><span>Traubenzucker + Sauerstoff</span></div>
-<div class="merk">Ohne Pflanzen gäbe es keinen Sauerstoff zum Atmen!</div>
+<div class="merk">Ohne Pflanzen und Algen gäbe es keinen Sauerstoff zum Atmen!</div>
 <div class="fig" data-g="fotosynthese">Mit Sonnenlicht stellt das Blatt Traubenzucker her und gibt Sauerstoff ab.</div>`,
 
 "biologie.mensch": `
@@ -295,14 +295,14 @@ window.LERN = Object.assign(window.LERN || {}, {
 <p><b>Hardware</b> kann man anfassen: Bildschirm, Tastatur, Prozessor, Speicher. <b>Software</b> sind Programme: Betriebssystem (Windows, macOS, iOS, Android) und Apps.</p>
 <p><b>Eingabe</b>: Tastatur, Maus, Mikrofon, Kamera. <b>Ausgabe</b>: Bildschirm, Drucker, Lautsprecher.</p>
 <h4>Dateien und Ordner</h4>
-<p>Dateiendungen: .docx (Text), .jpg/.png (Bild), .mp3 (Musik), .pdf (Dokument). Speichergrößen: 1 KB (Kilobyte) < 1 MB (Megabyte) < 1 GB (Gigabyte) < 1 TB (Terabyte).</p>
+<p>Dateiendungen: .docx (Text), .jpg/.png (Bild), .mp3 (Musik), .pdf (Dokument). Speichergrößen: 1 KB (Kilobyte) &lt; 1 MB (Megabyte) < 1 GB (Gigabyte) < 1 TB (Terabyte).</p>
 <h4>Tastenkürzel</h4>
 <p>Strg + C kopieren · Strg + X ausschneiden · Strg + V einfügen · Strg + Z rückgängig · Strg + S speichern.</p>`,
 
 "digital.sicherheit": `
 <h4>Sichere Passwörter</h4>
 <p>Lang (mindestens 12 Zeichen), mit Groß- und Kleinbuchstaben, Zahlen und Sonderzeichen. Für jeden Dienst ein eigenes. <b>Niemandem verraten!</b></p>
-<div class="tipp">Merksatz-Trick: „Mein Hund Bello frisst 2 Knochen am Tag!“ → MHBf2KaT!</div>
+<div class="tipp">Merksatz-Trick: „Mein Hund Bello frisst 2 Knochen am Tag und schläft bis 7 Uhr!“ → MHBf2KaTusb7U!</div>
 <h4>Gefahren erkennen</h4>
 <ul><li><b>Phishing</b>: falsche Nachrichten, die Passwörter oder Daten wollen – nicht klicken.</li>
 <li><b>Fake News</b>: Quelle prüfen, bei mehreren seriösen Seiten nachsehen.</li>
@@ -500,7 +500,7 @@ window.LERN_UEB = Object.assign(window.LERN_UEB || {}, {
 <li class="plus">Warum braucht der Körper beim Sport mehr Sauerstoff? || Die Muskeln verbrauchen mehr Energie – dafür wird Sauerstoff benötigt.</li>`,
 "biologie.lebensraum": `
 <li>Nenne die Stockwerke des Waldes von unten. || Moos-, Kraut-, Strauch-, Baumschicht</li>
-<li>Bilde eine Nahrungskette mit vier Gliedern. || zum Beispiel Gras → Maus → Fuchs → Uhu</li>
+<li>Bilde eine Nahrungskette mit vier Gliedern. || zum Beispiel Gras → Heuschrecke → Frosch → Storch</li>
 <li>Was machen Zersetzer? || Sie bauen Laub und tote Tiere zu Humus ab.</li>
 <li class="plus">Was passiert, wenn in einer Nahrungskette ein Glied ausfällt? || Andere Arten haben zu wenig Nahrung oder vermehren sich zu stark.</li>`,
 "digital.geraete": `
