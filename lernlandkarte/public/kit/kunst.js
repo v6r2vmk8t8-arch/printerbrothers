@@ -321,10 +321,13 @@
     s += L(62, 52, 130, 98, st('none', '#F59F00', 1.5, 'stroke-dasharray:6 5'));
     s += E(226, 214, 70, 15, st('rgba(33,37,41,.32)'));
     s += C(170, 160, 58, 'fill:url(#' + g + ')');
-    s += labD(96, 128, 152, 140, 'Glanzlicht', 'end') + labD(120, 256, 204, 196, 'Eigenschatten', 'end') + labD(250, 256, 262, 220, 'Schlagschatten', 'start');
+    s += labD(96, 128, 152, 140, 'Glanzlicht', 'end') + labD(120, 256, 204, 196, 'Eigenschatten', 'end') + labD(228, 256, 250, 220, 'Schlagschatten', 'start');
     var kugel = teil(350, 280, bild(5, 5, 340, 270, s, '#F8F9FA'), 'Kugel mit Licht und Schatten');
     var x = 20, y = 14, a = 50, w = '';
-    w += PG([[x + a, y + 2.16 * a], [x + a + 90, y + 2.4 * a + 24], [x + 2 * a + 70, y + 1.58 * a + 10], [x + 2 * a, y + 1.58 * a]], st('rgba(33,37,41,.3)'));
+    /* Schlagschatten: alle Ecken der Deckfläche um denselben Vektor (vx, vy) auf den Boden verschoben,
+       dadurch laufen die Schattenkanten parallel zu den Würfelkanten. Der Würfel verdeckt den hinteren Teil. */
+    var vx = 1.3 * a, vy = 0.2 * a;
+    w += PG([[x + a, y + 2.16 * a], [x + a + vx, y + 2.16 * a + vy], [x + 2 * a + vx, y + 1.58 * a + vy], [x + a + vx, y + a + vy], [x + a, y + a]], st('rgba(33,37,41,.3)'));
     w += PG([[x, y + 0.58 * a], [x + a, y], [x + 2 * a, y + 0.58 * a], [x + a, y + 1.16 * a]], st('#F1F3F5', '#495057', 1.2));
     w += PG([[x, y + 0.58 * a], [x + a, y + 1.16 * a], [x + a, y + 2.16 * a], [x, y + 1.58 * a]], st('#CED4DA', '#495057', 1.2));
     w += PG([[x + a, y + 1.16 * a], [x + 2 * a, y + 0.58 * a], [x + 2 * a, y + 1.58 * a], [x + a, y + 2.16 * a]], st('#868E96', '#495057', 1.2));
