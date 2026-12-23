@@ -138,6 +138,14 @@ const latLernstoff = () => Object.keys(LERN).filter(k => k.indexOf("latein.")===
   LERN[k] = '<div class="lat">'+LERN[k].replace(/(^|[\s(>])-(?=[a-zāēīōū])/g, "$1\u2011")+'</div>';
 });
 
+/* Lernwege Latein eintragen (stufen/<n>/lernweg-latein.js): gleiche Regeln für Strich und Abteilen wie oben */
+const latWeg = o => {
+  Object.keys(o).forEach(k => o[k].schritte.forEach(s => { ["html","merk","kurz"].forEach(f => { s[f] = s[f].replace(/(^|[\s(>])-(?=[a-zāēīōū])/g, "$1\u2011"); }); s.html = '<div class="lat">'+s.html+'</div>'; }));
+  window.LERN_WEG = Object.assign(window.LERN_WEG || {}, o);
+};
+/* Tabelle für den Baustein „wahl“ */
+const latW = h => '<div class="lat">'+h+'</div>';
+
 (function () {
   var LG = window.LG; if (!LG) return;
   function R(x,y,w,h,c,rx){ return '<rect class="'+c+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"'+(rx?' rx="'+rx+'"':'')+'/>'; }

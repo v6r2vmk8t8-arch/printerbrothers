@@ -42,7 +42,7 @@ function cnt(r){
 }
 function quizTotals(ohneWahl){ let d=0,t=0; DATA.forEach(r => { if(!r.orga && !(ohneWahl && r.wahl)){ const c=cnt(r); d+=c.d; t+=c.t; } }); return {d:d,t:t}; }
 
-/* ---------- Wahlfächer (z. B. Latein, r.wahl): erscheinen erst, wenn man sie einschaltet ----------
+/* ---------- Wahlfächer (Latein, Französisch, Geometrisches Zeichnen …, r.wahl): erscheinen erst, wenn man sie einschaltet ----------
    Gespeichert als done["c.<fach>.wahl.0"] = 1, je Schulstufe. Ausgeschaltet zählen sie nirgends mit
    (Karte, Rang, „Als Nächstes“, Aufgabe des Tages, Suche); der Fortschritt darin bleibt erhalten. */
 const WAHL = DATA.filter(r => r.wahl);
@@ -56,11 +56,15 @@ function wahlAnwenden(){
 }
 function wahlHtml(){
   if(!WAHL.length) return "";
-  return '<h3>Wahlfach</h3>'+WAHL.map(r => { const an=!!done[wahlKey(r.id)];
-    return '<div class="wahl" style="--c:var(--c-'+r.id+')"><span class="tile">'+ic(r.id)+'</span><span class="wtxt"><b>'+esc(r.name)+'</b><span>'+
-      (an ? 'Ist auf deiner Karte. Ausblenden löscht nichts.' : 'Lernst du '+esc(r.name)+' in der Schule? Dann hol dir die Galaxie auf deine Karte.')+
-      '</span></span><button type="button" class="go ghost" data-wahl="'+r.id+'">'+(an?'Ausblenden':'Hinzufügen')+'</button></div>'; }).join("");
+  const an=WAHL.filter(r => done[wahlKey(r.id)]), aus=WAHL.filter(r => !done[wahlKey(r.id)]);
+  const zeile=(r,ein) => '<div class="wahl" style="--c:var(--c-'+r.id+')"><span class="tile">'+ic(r.id)+'</span><span class="wtxt"><b>'+esc(r.name)+'</b><span>'+
+    (ein ? 'Ist auf deiner Karte. Ausblenden löscht nichts.' : esc(r.wozu || 'Lernst du '+r.name+' in der Schule? Dann hol dir die Galaxie auf deine Karte.'))+
+    '</span></span><button type="button" class="go ghost" data-wahl="'+r.id+'" aria-label="'+esc(r.name)+(ein?' ausblenden':' hinzufügen')+'">'+(ein?'Ausblenden':'Hinzufügen')+'</button></div>';
+  return '<h3>Wahlfächer</h3>'+(an.length ? '' : '<p class="muted small">Hast du in der Schule ein Wahlfach? Dann hol dir die Galaxie dazu auf deine Karte.</p>')+an.map(r => zeile(r,true)).join("")+
+    (aus.length ? '<details class="can wahlmehr"'+(wahlOffen?' open':'')+'><summary>Wahlfach hinzufügen ('+aus.length+')</summary>'+aus.map(r => zeile(r,false)).join("")+'</details>' : '');
 }
+let wahlOffen=false;   // aufgeklappt lassen, wenn die Startseite neu gezeichnet wird
+document.addEventListener("toggle", e => { if(e.target.classList && e.target.classList.contains("wahlmehr")) wahlOffen=e.target.open; }, true);
 function wahlUmschalten(id){
   const k=wahlKey(id), an=!done[k];
   if(an) done[k]=1; else delete done[k];

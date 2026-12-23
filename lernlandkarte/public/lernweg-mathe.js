@@ -43,6 +43,23 @@
       satz('<b>' + n + '</b> = ' + s.h * 100 + ' + ' + s.z * 10 + ' + ' + s.e + (!s.z && s.h ? '<br>Die <b>0</b> in der Mitte hält den Platz frei.' : ''));
   } };
 
+  /* Zehnerstangen und Einerwürfel (Volksschule, Zahlen bis 100) */
+  B.zehner = { start: { z: 3, e: 4 }, html: function (s) {
+    var o = '', i;
+    for (i = 0; i < s.z; i++) { o += rect(4 + i * 20, 4, 13, 90, 'g-f2 g-l'); for (var k = 1; k < 10; k++) o += linie(4 + i * 20, 4 + k * 9, 17 + i * 20, 4 + k * 9); }
+    for (i = 0; i < s.e; i++) o += rect(200 + (i % 3) * 24, 4 + Math.floor(i / 3) * 24, 17, 17, 'g-f g-l');
+    return svg(280, 98, o, s.z + ' Zehnerstangen und ' + s.e + ' Einerwürfel') + '<p class="wgross">' + (s.z * 10 + s.e) + '</p>' + regler('Zehner', 'z', s.z, 0, 9) + regler('Einer', 'e', s.e, 0, 9) +
+      satz(s.z * 10 + ' + ' + s.e + ' = <b>' + (s.z * 10 + s.e) + '</b>');
+  } };
+
+  /* Zwanzigerfeld: zwei Farben, oben 10, unten 10 (1. Schulstufe) */
+  B.zwanzig = { start: { a: 8, b: 5 }, html: function (s) {
+    var o = '', n = s.a + s.b;
+    for (var i = 0; i < 20; i++) o += '<circle class="' + (i < s.a ? 'g-f g-l' : i < n ? 'g-f2 g-l' : 'g-w g-l') + '" cx="' + (15 + (i % 10) * 28 + (i % 10 > 4 ? 8 : 0)) + '" cy="' + (16 + Math.floor(i / 10) * 32) + '" r="11"/>';
+    return svg(292, 64, o, s.a + ' und ' + s.b + ' Plättchen') + '<p class="wgross">' + s.a + ' + ' + s.b + ' = ' + n + '</p>' + regler('Erste Farbe', 'a', s.a, 0, 10) + regler('Zweite Farbe', 'b', s.b, 0, 10) +
+      satz(s.a < 10 && n > 10 ? 'Oben ist voll: ' + s.a + ' + ' + (10 - s.a) + ' = 10.<br>Unten liegen noch ' + (n - 10) + '. Also <b>' + n + '</b>.' : n === 10 ? 'Genau <b>10</b>! ' + s.a + ' und ' + s.b + ' sind Zehnerfreunde.' : 'Zusammen: <b>' + n + '</b>');
+  } };
+
   /* Am leeren Zahlenstrahl springen: d.w = [[Start, Schritt, Schritt], …] */
   B.sprung = { start: { a: 0, i: 0, alt: 0 }, html: function (s, d) {
     if (s.a !== s.alt) { s.alt = s.a; s.i = 0; }
@@ -73,6 +90,34 @@
       satz(!s.i ? 'Wir beginnen <b>rechts</b>, bei den Einern.' : T[s.i - 1] + (s.i > 2 ? '<br>Ergebnis: <b>' + (p ? o + u : o - u) + '</b>' : ''));
   } };
 
+  /* Schriftlich multiplizieren und dividieren, Ziffer für Ziffer: d.w = [['·'|':', Zahl, einstellige Zahl], …] */
+  B.maldurch = { start: { a: 0, i: 0, alt: 0 }, html: function (s, d) {
+    if (s.a !== s.alt) { s.alt = s.a; s.i = 0; }
+    var w = d.w[s.a], mal = w[0] === '·', n = String(w[1]), b = w[2], L = [], T = [], i, u = 0, erg = '';
+    if (mal) {
+      for (i = n.length - 1; i >= 0; i--) {
+        var v = n[i] * b + u, q = i ? v % 10 : v;
+        T.push(b + ' · ' + n[i] + ' = ' + n[i] * b + (u ? ', plus ' + u + ' gemerkt = ' + v : '') + '. Schreib <b>' + q + '</b>' + (i && v > 9 ? ', merk dir <b>' + Math.floor(v / 10) + '</b>.' : '.'));
+        u = Math.floor(v / 10); erg = q + erg; L.push(erg);
+      }
+    } else {
+      var r = 0, k = 0, z = [];
+      for (i = 0; i < n.length; i++) {
+        r = r * 10 + +n[i]; if (r < b && !erg) { k++; continue; }
+        q = Math.floor(r / b); erg += q;
+        T.push('Wie oft passt ' + b + ' in ' + r + '? <b>' + q + '-mal</b>. ' + q + ' · ' + b + ' = ' + q * b + ', es bleibt ' + (r - q * b) + '.' + (i < n.length - 1 ? ' Hol die <b>' + n[i + 1] + '</b> herunter.' : ''));
+        r -= q * b; z.push(' '.repeat(i + 1 - String(r).length) + r + (i < n.length - 1 ? n[i + 1] : ''));
+        L.push([erg, z.slice()]);
+      }
+    }
+    var m = T.length, st = Math.min(s.i, m), kopf = n + ' ' + w[0] + ' ' + b, tafel;
+    if (mal) { var W = Math.max(kopf.length, erg.length); tafel = ' '.repeat(W - kopf.length) + kopf + '\n<i></i>' + (st ? ' '.repeat(W - L[st - 1].length) + L[st - 1] : ' '); }
+    else tafel = kopf + ' = ' + (st ? L[st - 1][0] : '') + '\n' + (st ? L[st - 1][1].join('\n') : ' ');
+    var wert = mal ? w[1] * b : Math.floor(w[1] / b), rest = w[1] % b;
+    return chips('a', d.w, s.a, function (v) { return fmt(v[1]) + ' ' + v[0] + ' ' + v[2]; }) + '<pre class="wrech">' + tafel + '</pre><div class="nextrow">' + knopf('i', st + 1, st < m ? 'Nächster Schritt' : 'Fertig', st >= m) + knopf('i', 0, 'Von vorne', !st) + '</div>' +
+      satz(!st ? (mal ? 'Beim Malnehmen beginnen wir <b>rechts</b>.' : 'Beim Teilen beginnen wir <b>links</b>.') : T[st - 1] + (st === m ? '<br>Ergebnis: <b>' + fmt(wert) + (!mal && rest ? ' Rest ' + rest : '') + '</b>' + (mal ? '' : '. Probe: ' + fmt(wert) + ' · ' + b + (rest ? ' + ' + rest : '') + ' = ' + fmt(w[1])) : ''));
+  } };
+
   /* Malreihen im Punktefeld, die ersten 5 Reihen in einer anderen Farbe */
   B.malfeld = { start: { r: 6, c: 7 }, html: function (s) {
     var d = 17, o = ''; for (var y = 0; y < s.r; y++) for (var x = 0; x < s.c; x++) o += '<circle class="' + (y < 5 ? 'g-f' : 'g-f2') + ' g-l" cx="' + (10 + x * d) + '" cy="' + (10 + y * d + (y > 4 ? 6 : 0)) + '" r="6"/>';
@@ -99,7 +144,8 @@
   } };
 
   /* Uhr auf Deutsch: 5-Minuten-Schritte, mit Tageszeit */
-  B.uhrzeit = { start: { h: 7, m: 3 }, html: function (s) {
+  B.uhrzeit = { start: { h: 7, m: 3 }, html: function (s, d) {
+    if (d.halb && s.m % 6) s.m = 0;
     if (s.m > 11) { s.m = 0; s.h++; } if (s.m < 0) { s.m = 11; s.h--; } s.h = (s.h + 24) % 24;
     var W = ['zwölf', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf'], m = s.m * 5, h = s.h % 12, a = W[h], n = W[(h + 1) % 12];
     var t = !m ? (h === 1 ? 'ein' : a) + ' Uhr' : { 5: 'fünf nach ' + a, 10: 'zehn nach ' + a, 15: 'viertel ' + n, 20: 'zwanzig nach ' + a, 25: 'fünf vor halb ' + n, 30: 'halb ' + n, 35: 'fünf nach halb ' + n, 40: 'zwanzig vor ' + n, 45: 'dreiviertel ' + n, 50: 'zehn vor ' + n, 55: 'fünf vor ' + n }[m];
@@ -107,8 +153,8 @@
     var b = '<circle class="g-w g-l" cx="70" cy="70" r="64"/>'; for (var i = 1; i <= 12; i++) b += text((70 + Math.sin(i * Math.PI / 6) * 51).toFixed(1), (75 - Math.cos(i * Math.PI / 6) * 51).toFixed(1), i);
     b += zeiger(h * 30 + m / 2, 28, 'g-l wzgr') + zeiger(m * 6, 41, 'g-c wzgr') + '<circle class="g-dot" cx="70" cy="70" r="4"/>';
     var dig = s.h + ':' + (m < 10 ? '0' : '') + m;
-    return svg(140, 140, b, 'Uhr zeigt ' + dig) + '<p class="wgross">' + dig + ' Uhr</p>' + regler('Stunde', 'h', s.h, -1, 24) + regler('Minuten', 'm', s.m, -1, 12, (m < 10 ? '0' : '') + m) +
-      satz('Man sagt: <b>' + t + '</b>.' + (m === 15 ? ' Oder: Viertel nach ' + a + '.' : m === 45 ? ' Oder: Viertel vor ' + n + '.' : '') + '<br>Der lange Zeiger zeigt die Minuten, der kurze die Stunden.');
+    return svg(140, 140, b, 'Uhr zeigt ' + dig) + '<p class="wgross">' + dig + ' Uhr</p>' + regler('Stunde', 'h', s.h, -1, 24) + (d.halb ? '<div class="nextrow">' + knopf('m', 0, 'volle Stunde', !m) + knopf('m', 6, 'halbe Stunde', !!m) + '</div>' : regler('Minuten', 'm', s.m, -1, 12, (m < 10 ? '0' : '') + m)) +
+      satz('Man sagt: <b>' + t + '</b>.' + (m === 15 ? ' Oder: Viertel nach ' + a + '.' : m === 45 ? ' Oder: Viertel vor ' + n + '.' : '') + (d.halb ? '<br>Der kleine Zeiger zeigt die Stunde.' : '<br>Der lange Zeiger zeigt die Minuten, der kurze die Stunden.'));
   } };
 
   /* Waage: auf beiden Seiten gleich viel wegnehmen */
@@ -287,6 +333,7 @@
 
   var css = document.createElement('style');
   css.textContent = [
+    '#wid .wrech{display:table;margin:10px auto;padding:10px 16px;background:none;border:0;color:var(--ink);font:700 1.4rem/1.35 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:visible}#wid .wrech i{display:block;border-top:2.5px solid var(--ink)}',
     '#wid .wschr{width:auto;margin:10px auto;border-collapse:collapse;font:700 1.5rem/1.25 var(--display);font-variant-numeric:tabular-nums}#wid .wschr td,#wid .wschr th{width:44px;padding:4px 0;text-align:center;border:0;background:none;color:var(--ink)}#wid .wschr th{font-size:.85rem;color:var(--muted)}#wid .wschr .ueb td{font-size:.95rem;color:var(--muted);padding:0}#wid .wschr .erg td{border-top:2.5px solid var(--ink)}',
     '.wstell{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}.wstell button{all:unset;box-sizing:border-box;cursor:pointer;min-width:0;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1.5px solid var(--line);border-radius:10px;background:var(--surface)}',
     '.wstell small,.wkom small{font-size:.78rem;color:var(--muted)}.wstell b,.wkom b{font:700 1.4rem/1.2 var(--display)}.wstell button[aria-pressed=true]{border-color:var(--c);background:color-mix(in oklab,var(--c) 22%,var(--surface));box-shadow:0 0 0 1px var(--c)}.wstell button:focus-visible{outline:3px solid var(--c);outline-offset:2px}',

@@ -317,9 +317,27 @@ in main gemergt – **ein** Deploy statt vieler.
 - Offen: Text des Lehrplans konnte nicht gelesen werden (RIS-Dokument zu lang). Aufbau folgt den üblichen Schulbüchern, bitte gegenprüfen (lassen).
 
 
+## Vorgemerkt 23.12.2026 (Branch `claude/project-thread-u96b7c`): Wahlfächer
+- Sechs neue Wahlfächer für Stufe 7 und 8, gleich im Lernweg-Aufbau: Französisch, Italienisch, Spanisch (je 5 Themen pro Stufe),
+  Geometrisches Zeichnen, Ernährung und Haushalt, Informatik und Robotik (je 4 Themen pro Stufe). Zusammen 54 Themen.
+- Startseite: Bereich „Wahlfächer“, neue Fächer unter „Wahlfach hinzufügen“. Ausgeschaltete Fächer zählen nirgends.
+- Technik: `stufen/wahl-basis.js`, `stufen/zeichnen-basis.js`, `lernweg-wahl.js` (geladen über `bausteine` in `stufen/stufen.js`).
+- Zum Gegenprüfen: Sprachinhalte (nicht von Muttersprachlern gelesen), Zahlen zum virtuellen Wasser, Rechtsthemen im Haushalt.
+- Anhören: feste Aufnahmen `public/stimme/<fr|it|es>-<7|8>.json`, Werkzeug `sprache/aufnehmen_wahlfach.py`. Einzelne sehr kurze Wörter haben keine
+  (dort liest das Gerät, falls es eine passende Stimme hat). Nach dem Deploy am echten iPhone anhören.
+
 ## Vorgemerkt 23.12.2026 (Branch `claude/project-thread-cpysyk`, von main nach PR #43)
 - Lernstoff-Tabellen (alle Stufen): Der Rahmen ist jetzt so breit wie die Tabelle, rechts bleibt keine leere Fläche mehr (`kit/lernkit.js`).
 
 ## Vorgemerkt 23.12.2026 (Branch `claude/project-thread-nvbonu`, nach PR #43): Englisch anhören
 - Englische Wörter, Sätze und Uhrzeiten (Stufen 3, 5, 6) kommen jetzt als feste Aufnahmen mit britischer Stimme (`public/stimme/`),
   statt von der Stimme des Geräts, die ohne englische Sprachausgabe mit fremdem Akzent liest. Neue Karteikarten: `sprache/aufnehmen.py`.
+
+## Vorgemerkt 23.12.2026 (Branch `claude/project-thread-761kgr`, von main nach PR #44)
+- Fehler behoben: Unter „Freunde finden“ standen Kinder, mit denen man nie gespielt hat (bloße Einladungen zählten, Admin-Ansicht zeigte alle). Jetzt nur echte Mitspieler, auch im Admin.
+
+## Vorgemerkt 23.12.2026 (Branch `claude/project-thread-nvbonu`): Lernweg für alle Schulstufen
+- Alle 297 Themen der Stufen 1 bis 8 (samt Latein und Wahlfächern) haben jetzt „Verstehen, Ausprobieren, Zeigen“. Neu: Stufen 1, 2, 4, 7, 8.
+- Neue Bausteine: `lernweg-ms.js` (Stufen 7 und 8) und `lernweg-ms8.js` (Stufe 8: Gerade, Binom, Kreis, Zinsen, Ohm, Schaltung, Halbwertszeit, Atomhülle, pH …).
+- Feste englische Aufnahmen für alle Stufen. „Speaking and Writing“ in Stufe 7 und 8 hat eigene Quizfragen statt Grammatikfragen.
+- Zum Gegenprüfen: Alter beim Radfahrausweis, Dauer der BMS und der Polizei-Grundausbildung, Englisch an der Prüfungsschule, Reihenfolge der Latein-Grammatik.
