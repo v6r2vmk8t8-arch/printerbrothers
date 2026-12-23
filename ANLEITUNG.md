@@ -129,10 +129,10 @@ speichert das Kind nur die eigene Karte. Fortschritt liegt auf dem Server (Netli
   ändert nur der Admin. Der Fortschritt gehört zur Schulstufe: Beim Wechsel (auch im Admin) wird der bisherige als
   `p/<id>.s<alte Stufe>.json` abgelegt und beim Zurückwechseln wiederhergestellt. Im Gerät liegt er je Stufe unter
   `lernkarte:<id>:s<stufe>`.
-- **Ränge:** Der Rang gilt über alle Schulstufen zusammen: Flamme ab ¼, Stern ab ½, Komet ab 1, Sonne ab 1½, Universum ab 2 ganzen
-  Schulstufen. Geschaffte Freundschaftsquiz (ab 80 %, erster Versuch) und Wahlfächer zählen mit, zusammen höchstens ½ Schulstufe. Ein
-  erreichter Rang bleibt für immer (auch Ränge von vor der Umstellung). Die Zahlen stehen in `public/app.js` (`RAENGE`, `RANG_EXTRA`)
-  und gleich in `netlify/functions/lernen.mjs` (`RANG_AB`, `RANG_EXTRA`). Kommen Quizze dazu, dort auch `QUIZ_ANZAHL` anpassen.
+- **Ränge:** Der Rang zählt geschaffte Quizze, alle Schulstufen zusammen: Flamme ab 10, Stern ab 50, Komet ab 100, Sonne ab 250,
+  Universum ab 500. Wiederholen zählt auch, aber jedes Quiz nur einmal am Tag. Freundschaftsquiz zählen ab 80 % beim ersten Versuch,
+  höchstens 5 am Tag. Ein erreichter Rang bleibt für immer (auch Ränge von vor der Umstellung). Die Zahlen stehen in `public/app.js`
+  (`RAENGE`, `FQ_PRO_TAG`) und gleich in `netlify/functions/lernen.mjs` (`RANG_AB`, `FQ_PRO_TAG`).
 - **Handy-Ansicht:** Die Kopfzeile stapelt sich unter 640 px Breite (Rang, Fortschritt, Knöpfe und Suche linksbündig über die volle Breite, Titel passt sich der Breite an). Die Regeln stehen in `index.html` im Block `@media (max-width:640px)`.
 - **Profi-Aufgaben:** `stufen/<nr>/profi.js` hängt schwierigere Übungen an jedes Thema an und mischt
   schwerere Mathe-Quizfragen in die Quizze.

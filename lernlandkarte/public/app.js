@@ -94,41 +94,40 @@ const RANG_IC = {
   sonne:'<circle cx="12" cy="12" r="5"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
   galaxie:'<path d="M12 12m-1.6 0a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0M12 4.5c4.6 0 7.5 3 7.5 6.6S16.6 17 13.4 17 8.6 14.8 8.6 12.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 19.5c-4.6 0-7.5-3-7.5-6.6S7.4 7 10.6 7s4.8 2.2 4.8 4.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
 };
-/* Der Rang gilt über alle Schulstufen. ab = so viele ganze Schulstufen braucht man (wie RANG_AB in lernen.mjs):
-   Ein Quiz einer Stufe mit 20 Quizzen zählt 1/20. Wahlfächer und geschaffte Freundschaftsquiz zählen auch,
-   zusammen aber höchstens RANG_EXTRA. Ein erreichter Rang bleibt für immer. */
-const RANG_EXTRA = 0.5;
+/* Der Rang zählt geschaffte Quizze, alle Schulstufen zusammen (ab wie RANG_AB in lernen.mjs). Wiederholen zählt auch,
+   aber jedes Quiz nur einmal am Tag. Dazu geschaffte Freundschaftsquiz, höchstens FQ_PRO_TAG am Tag. Ein erreichter Rang bleibt für immer. */
+const FQ_PRO_TAG = 5;
 const RAENGE = [
-  {id:"funke",  n:"Funke",   ab:0,   txt:"Start"},
-  {id:"flamme", n:"Flamme",  ab:.25, txt:"¼ Schulstufe"},
-  {id:"stern",  n:"Stern",   ab:.5,  txt:"½ Schulstufe"},
-  {id:"komet",  n:"Komet",   ab:1,   txt:"1 Schulstufe"},
-  {id:"sonne",  n:"Sonne",   ab:1.5, txt:"1½ Schulstufen"},
-  {id:"galaxie",n:"Universum", ab:2, txt:"2 Schulstufen"}
+  {id:"funke",  n:"Funke",   ab:0},
+  {id:"flamme", n:"Flamme",  ab:10},
+  {id:"stern",  n:"Stern",   ab:50},
+  {id:"komet",  n:"Komet",   ab:100},
+  {id:"sonne",  n:"Sonne",   ab:250},
+  {id:"galaxie",n:"Universum", ab:500}
 ];
+const quizZahl = rec => Math.max(rec && rec.passed ? 1 : 0, rec && rec.g || 0);   // wie oft geschafft (für den Rang)
+const heuteTag = () => { const d=new Date(), z=n => String(n).padStart(2,"0"); return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate()); };
 const rangIc = id => '<svg viewBox="0 0 24 24" fill="#F6C744" aria-hidden="true">'+RANG_IC[id]+'</svg>';
 /* Was außerhalb dieser Schulstufe schon geschafft ist, weiß der Server (rangStand in lernen.mjs):
-   { stufe, rest, extra, min }. Im Gerät gemerkt, damit der Rang auch ohne Internet stimmt. */
+   { stufe, rest, min }. Im Gerät gemerkt, damit der Rang auch ohne Internet stimmt. */
 const RANG_LS = "lernkarte:" + PROFIL.id + ":rang";
 let rangStand = null;
 try { rangStand = JSON.parse(localStorage.getItem(RANG_LS) || "null"); } catch (e) {}
-if(!rangStand || typeof rangStand!=="object") rangStand = {rest:0, extra:0, min:0};
-if(rangStand.stufe!==STUFE.nr) rangStand = {stufe:STUFE.nr, rest:0, extra:0, min:rangStand.min||0};   // Stufe gewechselt: der Server schickt gleich den neuen Stand
+if(!rangStand || typeof rangStand!=="object") rangStand = {rest:0, min:0};
+if(rangStand.stufe!==STUFE.nr) rangStand = {stufe:STUFE.nr, rest:0, min:rangStand.min||0};   // Stufe gewechselt: der Server schickt gleich den neuen Stand
 function setRangStand(neu){
   if(!neu || neu.stufe!==STUFE.nr) return;
   const alt=JSON.stringify(rangStand);
-  rangStand={stufe:neu.stufe, rest:neu.rest, extra:neu.extra, min:Math.max(neu.min, rangStand.min)};
+  rangStand={stufe:neu.stufe, rest:neu.rest, min:Math.max(neu.min, rangStand.min)};
   if(JSON.stringify(rangStand)===alt) return;
   try{ localStorage.setItem(RANG_LS, JSON.stringify(rangStand)); }catch(e){}
   updateTop(); if(state.view==="home") drawPanel(false);
 }
 function rang(){
-  const t=quizTotals(true), q=Math.max(1,t.t);
-  const w=WAHL.reduce((s,r) => s+cnt(r).d, 0);   // auch ausgeblendete Wahlfächer, sonst würde Ausblenden etwas wegnehmen
-  const summe=rangStand.rest + t.d/q + Math.min(RANG_EXTRA, rangStand.extra + w/q);
-  let i=rangStand.min; RAENGE.forEach((r,k) => { if(summe>=r.ab-1e-9) i=Math.max(i,k); });
-  const next=RAENGE[i+1], need=next ? Math.max(1, Math.ceil((next.ab-summe)*q-1e-6)) : 0;
-  return {i:i, r:RAENGE[i], next:next, need:need, summe:summe};
+  let summe=rangStand.rest; for(const k in done) if(k.startsWith("q.")) summe+=quizZahl(done[k]);
+  let i=rangStand.min; RAENGE.forEach((r,k) => { if(summe>=r.ab) i=Math.max(i,k); });
+  const next=RAENGE[i+1];
+  return {i:i, r:RAENGE[i], next:next, need:next ? next.ab-summe : 0, summe:summe};
 }
 
 /* ---------- Funkenregen ---------- */
@@ -208,7 +207,13 @@ function finishQuiz(){
   const before=rang().i, wasPassed=rec.passed;
   const n=qz.qs.length, pass=passFor(n);
   if(rec.n!==n){ rec.best = rec.n ? Math.round(rec.best/rec.n*n) : (n===QN_KURZ ? rec.best : Math.round(rec.best/QN_KURZ*n)); rec.n=n; }
-  rec.tries++; rec.best=Math.max(rec.best,qz.score); if(qz.score>=pass) rec.passed=true;
+  rec.tries++; rec.best=Math.max(rec.best,qz.score);
+  if(qz.score>=pass){
+    const tag=heuteTag();
+    qz.zaehlt = rec.gd!==tag;
+    if(qz.zaehlt){ rec.g=quizZahl(rec)+1; rec.gd=tag; }
+    rec.passed=true;
+  }
   done[k]=rec; save(); drawMap(); updateTop();
   qz.newRank = rang().i>before ? rang().r : null;
   qz.islandFull = !wasPassed && rec.passed && (c => c.d===c.t)(cnt(r));
@@ -360,7 +365,7 @@ function homeHtml(){
     const sub = w.rec ? 'Dein bestes Ergebnis: '+w.rec.best+' von '+(w.rec.n||10)+' – noch ein Versuch?' : 'Lernstoff lesen, üben, dann das Quiz.';
     h+='<button class="weiter" type="button" data-weiter="'+w.r.id+'" data-tb="'+w.b.id+'" style="--c:var(--c-'+w.r.id+')"><span class="tile">'+ic(w.r.id)+'</span>'+
        '<span class="wtxt"><small>Als Nächstes</small><b>'+esc(w.r.name)+' · '+esc(w.b.title)+'</b><span>'+esc(sub)+'</span></span>'+ic('arrow-right')+'</button>';
-  } else h+='<div class="weiter fertig"><span class="tile">'+ic('star')+'</span><span class="wtxt"><b>Alle Quizze geschafft!</b><span>'+(rg.next ? 'Für den Rang '+rg.next.n+' mach in einer anderen Schulstufe weiter. Tippe dazu oben auf deine Figur. Dein Rang bleibt.' : 'Du bist ein Universum. Wiederholen hält das Wissen frisch.')+'</span></span></div>';
+  } else h+='<div class="weiter fertig"><span class="tile">'+ic('star')+'</span><span class="wtxt"><b>Alle Quizze geschafft!</b><span>'+(rg.next ? 'Bis zum Rang '+rg.next.n+' fehlen noch '+rg.need+'. Wiederhole Quizze, spiel Freundschaftsquiz oder tippe oben auf deine Figur und mach in einer anderen Schulstufe weiter.' : 'Du bist ein Universum. Wiederholen hält das Wissen frisch.')+'</span></span></div>';
   if(window.BEWEGUNG) h+=BEWEGUNG.chip();
   h+='<h3>So funktioniert’s</h3><ol class="steps">'+
      '<li>'+ic('target')+'<span><b>Galaxie wählen</b>Jedes Fach ist eine Galaxie – die Reihenfolge bestimmst du.</span></li>'+
@@ -372,9 +377,9 @@ function homeHtml(){
      '<button class="linkbtn" type="button" data-intro>'+ic('play')+'Einführung noch einmal ansehen</button>';
   h+=wahlHtml()+(window.FQ ? FQ.homeBox() : '')+
   '<h3>Deine Ränge</h3>'+
-  '<div class="ranks">'+RAENGE.map((r,k) => '<div class="rk'+(k<=rg.i?" on":"")+(k===rg.i?" cur":"")+'">'+rangIc(r.id)+'<b>'+r.n+'</b><span>'+r.txt+'</span></div>').join("")+'</div>'+
-  '<p>Dein Rang gilt für <b>alle Schulstufen zusammen</b>, und du verlierst ihn nie. Bis jetzt hast du <b>'+String(Math.floor(rg.summe*10+1e-6)/10).replace(".",",")+'</b> Schulstufen geschafft.</p>'+
-  '<p class="small muted">Auch geschaffte '+(WAHL.length?'Wahlfach-Quizze und ':'')+'Freundschaftsquiz (ab 80 % richtig, dein erster Versuch) zählen mit, zusammen höchstens so viel wie eine halbe Schulstufe.</p>'+
+  '<div class="ranks">'+RAENGE.map((r,k) => '<div class="rk'+(k<=rg.i?" on":"")+(k===rg.i?" cur":"")+'">'+rangIc(r.id)+'<b>'+r.n+'</b><span>'+(r.ab ? r.ab+' Quizze' : 'Start')+'</span></div>').join("")+'</div>'+
+  '<p>Du hast schon <b>'+rg.summe+(rg.summe===1?' Quiz':' Quizze')+'</b> geschafft. Es zählen alle Schulstufen zusammen, und deinen Rang verlierst du nie.</p>'+
+  '<p class="small muted">Auch Wiederholen zählt: jedes Quiz einmal am Tag, ab 80 % richtig. Dazu kommen geschaffte Freundschaftsquiz (dein erster Versuch, bis zu '+FQ_PRO_TAG+' am Tag).</p>'+
   '<p class="small muted">Bei jedem Versuch kommen andere Fragen. Du kannst jedes Quiz so oft machen, wie du willst.</p>'+
   ((STUFE.info || window.BEWEGUNG) ? '<details class="fold"><summary>Für Eltern: Prüfung, Schulbücher und Quellen</summary>'+(STUFE.info||'')+(window.BEWEGUNG ? BEWEGUNG.eltern() : '')+'<p class="small muted"><a href="/datenschutz/" target="_blank">Datenschutz und Impressum</a></p></details>' : '')+
   beitragHtml();
@@ -464,6 +469,7 @@ function resultHtml(qz,r,b){
   h+='<p class="score">'+qz.score+' von '+qz.qs.length+'</p>'+starsHtml(qz.score,N);
   h+='<div class="fb '+(ok?"ok":"bad")+'" role="status"><b class="'+(ok?"ok":"bad")+'">'+(ok?ic('check-circle')+"Geschafft!":ic('retry')+"Noch nicht ganz.")+'</b><p>'+(ok?"Dieser Teilbereich zählt jetzt als geschafft. Dein bester Versuch: "+rec.best+" von "+N+".":"Ab "+PASS+" richtigen Antworten ist der Teilbereich geschafft. Schau dir die Fehler an und versuch es gleich noch einmal.")+'</p>'+
     (qz.islandFull?'<p><b>Die Galaxie '+esc(r.name)+' leuchtet jetzt!</b> Alle Teilbereiche sind geschafft.</p>':'')+
+    (ok?'<p>'+(qz.zaehlt?'+1 Quiz für deinen Rang.':'Für deinen Rang hat dieses Quiz heute schon gezählt. Morgen zählt es wieder.')+'</p>':'')+
     (qz.newRank?'<p><b>Neuer Rang: '+esc(qz.newRank.n)+'!</b></p>':'')+'</div>';
   const wrong=qz.res.filter(x => !x.ok);
   if(wrong.length){

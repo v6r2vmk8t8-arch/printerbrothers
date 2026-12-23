@@ -65,7 +65,7 @@
         p: 'In jedem Thema liest du zuerst den <b>Lernstoff</b>, dann machst du <b>Übungen</b> (die Lösungen kannst du aufklappen). Wenn du dich sicher fühlst, startest du das <b>Quiz</b>.' },
       { kick: 'Schritt 3', t: 'Galaxien erhellen, Ränge sammeln',
         bild: '<div class="irang">' + RAENGE.map(function (r) { return '<span>' + rangIc(r.id) + e(r.n) + '</span>'; }).join('') + '</div>',
-        p: 'Ab <b>80 %</b> richtigen Antworten ist ein Thema geschafft und die Galaxie leuchtet vom Kern aus ein Stück weiter auf. Mit jedem geschafften Quiz kommst du dem nächsten Rang näher. Der Rang bleibt dir in jeder Schulstufe. Für das <b>Universum</b> brauchst du zwei ganze Schulstufen, Freundschaftsquiz helfen dabei. Du kannst jedes Quiz so oft machen, wie du willst.' },
+        p: 'Ab <b>80 %</b> richtigen Antworten ist ein Thema geschafft und die Galaxie leuchtet vom Kern aus ein Stück weiter auf. Mit jedem geschafften Quiz kommst du dem nächsten Rang näher. Es zählen alle Schulstufen zusammen, auch Wiederholen und Freundschaftsquiz. Für das <b>Universum</b> brauchst du 500 geschaffte Quizze. Du kannst jedes Quiz so oft machen, wie du willst.' },
       { kick: 'Schritt 4', t: 'Lerntricks und Bewegungspausen',
         bild: '<div class="igal"><span style="--c:var(--c-lerntricks)" title="Lerntricks">' + ic('lerntricks') + '</span><span style="--c:var(--c-sachunterricht)" title="Bewegung">' + ic('bewegung') + '</span></div>',
         p: 'In der Galaxie <b>Lerntricks</b> findest du Tipps, wie du dir Sachen leichter merkst und besser lernst – ohne Quiz, zum Ausprobieren und Abhaken. Wenn du eine Weile gelernt hast, kommt eine kurze <b>Bewegungspause</b>: aufstehen, hüpfen, durchatmen.' },
