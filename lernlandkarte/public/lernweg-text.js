@@ -26,7 +26,7 @@
       '<div class="nextrow"><button type="button" class="go ghost" data-w="wid" data-k="i" data-v="0">' + ic('retry') + 'Noch einmal</button></div>';
     var w = d.w[s.i], da = s.v >= 0;
     if (da && s.fest !== s.i) { s.fest = s.i; if (s.v === w[1]) s.r++; }
-    return '<p class="wklein">' + d.l + ' <span class="wzahl">' + (s.i + 1) + ' von ' + n + '</span></p><p class="wwort">' + w[0] + '</p>' +
+    return '<p class="wklein">' + d.l + ' <span class="wzahl">' + (s.i + 1) + ' von ' + n + '</span></p><p class="wwort">' + w[0].replace(/\{(\d+)\/(\d+)\}/g, '<span class="frac"><span>$1</span><span>$2</span></span>') + '</p>' +
       '<div class="wchips wmitte">' + d.k.map(function (k, i) { return '<button type="button" data-w="wid" data-k="v" data-v="' + i + '" class="' + (da ? (i === w[1] ? 'gut' : i === s.v ? 'weg' : '') : '') + '"' + (da ? ' disabled' : '') + '>' + k + '</button>'; }).join('') + '</div>' +
       '<p class="wsatz" role="status">' + (da ? (s.v === w[1] ? '<b>Stimmt.</b> ' : '<b>Richtig wäre: ' + d.k[w[1]] + '.</b> ') + w[2] : 'Tippe auf die passende Gruppe.') + '</p>' +
       (da ? '<div class="nextrow"><button type="button" class="go ghost" data-w="wid" data-k="i" data-v="' + (s.i + 1) + '">' + (s.i + 1 < n ? 'Nächstes' : 'Fertig') + ic('arrow-right') + '</button></div>' : '');

@@ -73,6 +73,34 @@
       satz(!s.i ? 'Wir beginnen <b>rechts</b>, bei den Einern.' : T[s.i - 1] + (s.i > 2 ? '<br>Ergebnis: <b>' + (p ? o + u : o - u) + '</b>' : ''));
   } };
 
+  /* Schriftlich multiplizieren und dividieren, Ziffer für Ziffer: d.w = [['·'|':', Zahl, einstellige Zahl], …] */
+  B.maldurch = { start: { a: 0, i: 0, alt: 0 }, html: function (s, d) {
+    if (s.a !== s.alt) { s.alt = s.a; s.i = 0; }
+    var w = d.w[s.a], mal = w[0] === '·', n = String(w[1]), b = w[2], L = [], T = [], i, u = 0, erg = '';
+    if (mal) {
+      for (i = n.length - 1; i >= 0; i--) {
+        var v = n[i] * b + u, q = i ? v % 10 : v;
+        T.push(b + ' · ' + n[i] + ' = ' + n[i] * b + (u ? ', plus ' + u + ' gemerkt = ' + v : '') + '. Schreib <b>' + q + '</b>' + (i && v > 9 ? ', merk dir <b>' + Math.floor(v / 10) + '</b>.' : '.'));
+        u = Math.floor(v / 10); erg = q + erg; L.push(erg);
+      }
+    } else {
+      var r = 0, k = 0, z = [];
+      for (i = 0; i < n.length; i++) {
+        r = r * 10 + +n[i]; if (r < b && !erg) { k++; continue; }
+        q = Math.floor(r / b); erg += q;
+        T.push('Wie oft passt ' + b + ' in ' + r + '? <b>' + q + '-mal</b>. ' + q + ' · ' + b + ' = ' + q * b + ', es bleibt ' + (r - q * b) + '.' + (i < n.length - 1 ? ' Hol die <b>' + n[i + 1] + '</b> herunter.' : ''));
+        r -= q * b; z.push(' '.repeat(i + 1 - String(r).length) + r + (i < n.length - 1 ? n[i + 1] : ''));
+        L.push([erg, z.slice()]);
+      }
+    }
+    var m = T.length, st = Math.min(s.i, m), kopf = n + ' ' + w[0] + ' ' + b, tafel;
+    if (mal) { var W = Math.max(kopf.length, erg.length); tafel = ' '.repeat(W - kopf.length) + kopf + '\n<i></i>' + (st ? ' '.repeat(W - L[st - 1].length) + L[st - 1] : ' '); }
+    else tafel = kopf + ' = ' + (st ? L[st - 1][0] : '') + '\n' + (st ? L[st - 1][1].join('\n') : ' ');
+    var wert = mal ? w[1] * b : Math.floor(w[1] / b), rest = w[1] % b;
+    return chips('a', d.w, s.a, function (v) { return fmt(v[1]) + ' ' + v[0] + ' ' + v[2]; }) + '<pre class="wrech">' + tafel + '</pre><div class="nextrow">' + knopf('i', st + 1, st < m ? 'Nächster Schritt' : 'Fertig', st >= m) + knopf('i', 0, 'Von vorne', !st) + '</div>' +
+      satz(!st ? (mal ? 'Beim Malnehmen beginnen wir <b>rechts</b>.' : 'Beim Teilen beginnen wir <b>links</b>.') : T[st - 1] + (st === m ? '<br>Ergebnis: <b>' + fmt(wert) + (!mal && rest ? ' Rest ' + rest : '') + '</b>' + (mal ? '' : '. Probe: ' + fmt(wert) + ' · ' + b + (rest ? ' + ' + rest : '') + ' = ' + fmt(w[1])) : ''));
+  } };
+
   /* Malreihen im Punktefeld, die ersten 5 Reihen in einer anderen Farbe */
   B.malfeld = { start: { r: 6, c: 7 }, html: function (s) {
     var d = 17, o = ''; for (var y = 0; y < s.r; y++) for (var x = 0; x < s.c; x++) o += '<circle class="' + (y < 5 ? 'g-f' : 'g-f2') + ' g-l" cx="' + (10 + x * d) + '" cy="' + (10 + y * d + (y > 4 ? 6 : 0)) + '" r="6"/>';
@@ -287,6 +315,7 @@
 
   var css = document.createElement('style');
   css.textContent = [
+    '#wid .wrech{display:table;margin:10px auto;padding:10px 16px;background:none;border:0;color:var(--ink);font:700 1.4rem/1.35 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:visible}#wid .wrech i{display:block;border-top:2.5px solid var(--ink)}',
     '#wid .wschr{width:auto;margin:10px auto;border-collapse:collapse;font:700 1.5rem/1.25 var(--display);font-variant-numeric:tabular-nums}#wid .wschr td,#wid .wschr th{width:44px;padding:4px 0;text-align:center;border:0;background:none;color:var(--ink)}#wid .wschr th{font-size:.85rem;color:var(--muted)}#wid .wschr .ueb td{font-size:.95rem;color:var(--muted);padding:0}#wid .wschr .erg td{border-top:2.5px solid var(--ink)}',
     '.wstell{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}.wstell button{all:unset;box-sizing:border-box;cursor:pointer;min-width:0;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1.5px solid var(--line);border-radius:10px;background:var(--surface)}',
     '.wstell small,.wkom small{font-size:.78rem;color:var(--muted)}.wstell b,.wkom b{font:700 1.4rem/1.2 var(--display)}.wstell button[aria-pressed=true]{border-color:var(--c);background:color-mix(in oklab,var(--c) 22%,var(--surface));box-shadow:0 0 0 1px var(--c)}.wstell button:focus-visible{outline:3px solid var(--c);outline-offset:2px}',
