@@ -20,6 +20,12 @@
     var nh = h.n || 5, nd = d.n || 5, besser = z(h.best) / nh >= z(d.best) / nd ? h : d;
     var out = { best: z(besser.best), tries: summe(b ? b.tries : undefined, h.tries, d.tries), passed: !!(h.passed || d.passed) };
     if (besser.n) out.n = besser.n;
+    if (h.gd || d.gd) {   // wie oft geschafft (für den Rang), jeder Tag zählt nur einmal
+      var alt = function (v) { return Math.max(v && v.passed ? 1 : 0, z(v && v.g)); };
+      var doppelt = b && h.gd && h.gd === d.gd && b.gd !== h.gd ? 1 : 0;
+      out.g = Math.max(alt(h), alt(d), summe(b ? alt(b) : undefined, alt(h), alt(d)) - doppelt);
+      out.gd = (h.gd || '') >= (d.gd || '') ? h.gd : d.gd;
+    }
     return out;
   }
   function tag(b, h, d) {

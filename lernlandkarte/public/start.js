@@ -54,6 +54,8 @@
   }
   window.LK_MERKE = function (profil) { merke(ls(TOKEN_LS), profil); };   // nach Änderungen in „Mein Profil“
   function gate(title, text, mitAnfrage) {
+    // Wird auf dieser Seite der eigene Link in die Adresszeile eingefügt, ändert sich nur der Teil nach #: dann neu laden
+    window.addEventListener('hashchange', function () { location.reload(); });
     document.getElementById('loading').hidden = true;
     document.getElementById('gate').hidden = false;
     document.getElementById('gateT').textContent = title;
@@ -65,6 +67,13 @@
     var f = document.getElementById('anfrage');
     if (!f || !f.hidden) return;
     f.hidden = false;
+  }
+  /* Freundes-Link oder Quiz-Einladung ohne eigene Karte auf diesem Gerät: Schritt für Schritt zeigen, wie es weitergeht.
+     Die Einladung ist im Gerät gemerkt und erscheint von selbst, sobald hier eine Karte geöffnet wird. */
+  function gateSchritte(title, text, ziel) {
+    gate(title, text);
+    document.getElementById('gateZiel').textContent = ziel;
+    document.getElementById('gateSchritte').hidden = false;
   }
   function loadScripts(list, done) {
     var i = 0;
@@ -84,7 +93,7 @@
     window.LERN_PROFIL = profil;
     window.LERN_STUFE = st;
     window.LERN_ZUGANG = zugang;
-    var files = ['kit/lernkit.js', 'kit/lerngrafik.js', 'kit/chemie.js', 'kit/bilder.js', 'kit/kunst.js'].concat(st.dateien.map(function (f) { return 'stufen/' + st.nr + '/' + f; }), ['stufen/lerntricks.js', 'unterstuetzen.js', 'tagesaufgabe.js', 'app.js', 'lernweg.js', 'lernweg-mathe.js', 'lernweg-text.js'].concat(st.bausteine || [], ['abgleich.js', 'sync.js', 'freunde.js', 'bewegung.js', 'profil.js', 'intro.js']));
+    var files = ['kit/lernkit.js', 'kit/lerngrafik.js', 'kit/chemie.js', 'kit/bilder.js', 'kit/kunst.js'].concat(st.dateien.map(function (f) { return 'stufen/' + st.nr + '/' + f; }), ['stufen/lerntricks.js', 'unterstuetzen.js', 'tagesaufgabe.js', 'app.js', 'lernweg.js', 'lernweg-mathe.js', 'lernweg-text.js', 'sprechen.js'].concat(st.bausteine || [], ['abgleich.js', 'sync.js', 'freunde.js', 'bewegung.js', 'profil.js', 'intro.js']));
     document.getElementById('loading').hidden = true;
     document.getElementById('app').hidden = false;
     loadScripts(files, function () {});
@@ -112,8 +121,8 @@
   // Freundes-Link eines anderen Kindes (#f=…): merken, freunde.js fragt nach dem Laden „Freunde werden?“
   if (hp.f && /^[A-Za-z0-9_-]{16,40}$/.test(hp.f)) ls('lernkarte-freund', hp.f);
   var tok = hp.t || ls(TOKEN_LS) || '';
-  if (!tok && hp.f) return gate('Ein Kind möchte mit dir befreundet sein!', 'Öffne zuerst deine eigene Lernlandkarte (deinen persönlichen Link oder QR-Code). Dann kannst du die Freundschaft annehmen.', true);
-  if (!tok && hp.q) return gate('Du wurdest eingeladen!', 'Jemand fordert dich zu einem Freundschaftsquiz heraus. Öffne zuerst deine eigene Lernlandkarte (deinen persönlichen Link oder QR-Code), dann geht es direkt mit dem Quiz los. Der Code ist ' + hp.q.toUpperCase() + '.', true);
+  if (!tok && hp.f) return gateSchritte('Ein Kind möchte mit dir befreundet sein!', 'Zum Annehmen brauchst du deine eigene Lernlandkarte. So geht es weiter:', 'Die Anfrage erscheint von selbst. Tippe auf „Annehmen“.');
+  if (!tok && hp.q) return gateSchritte('Du wurdest eingeladen!', 'Jemand fordert dich zu einem Freundschaftsquiz heraus (Code ' + hp.q.toUpperCase() + '). Zum Mitspielen brauchst du deine eigene Lernlandkarte. So geht es weiter:', 'Das Quiz erscheint von selbst. Tippe auf „Jetzt spielen“.');
   // Die Startseite zeigt immer die Vorstellung mit Anmeldung. Direkt zur Karte geht es nur
   // mit persönlichem Link (#t=…), Einladung (#q=…), ?app=1 oder als App vom Home-Bildschirm.
   var alsApp = false;

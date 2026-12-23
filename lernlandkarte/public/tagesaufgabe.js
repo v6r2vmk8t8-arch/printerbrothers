@@ -3,7 +3,7 @@
    seine Serie („5 Tage am Stück“). Wird ein Tag ausgelassen, beginnt die Serie von vorne.
    Die Frage hängt vom Datum und vom Kind ab: am selben Tag ist es auf jedem Gerät dieselbe Frage.
    Gespeichert wird nur in done["t.tag"] (wird wie der übrige Fortschritt synchronisiert):
-     { d: letzter Tag "JJJJ-MM-TT", ok: an diesem Tag richtig?, s: Serie, b: längste Serie, n: Tage gesamt, r: davon richtig }
+     { d: letzter Tag "JJJJ-MM-TT", ok: an diesem Tag richtig?, s: Serie, b: längste Serie, n: Tage gesamt, r: davon richtig (zählt für den Rang) }
    Wird VOR app.js geladen; nutzt dessen done, state, render usw. erst beim Aufruf. */
 (function () {
   'use strict';
@@ -55,10 +55,11 @@
   /* Gleich beim Beantworten speichern (nicht erst beim Ergebnis), damit nichts verloren geht */
   function beantwortet(qz, ok) {
     if (erledigt()) return;
-    var r = rec() || { s: 0, b: 0, n: 0, r: 0 }, vorher = serie();
+    var r = rec() || { s: 0, b: 0, n: 0, r: 0 }, vorher = serie(), rangVorher = rang().i;
     r.s = vorher + 1; r.b = Math.max(r.b || 0, r.s); r.n = (r.n || 0) + 1; if (ok) r.r = (r.r || 0) + 1;
     r.d = heute(); r.ok = !!ok;
-    done[K] = r; save();
+    done[K] = r; save(); updateTop();
+    if (rang().i > rangVorher) qz.newRank = rang().r;
     qz.serie = r.s; qz.meilen = MEILEN.indexOf(r.s) >= 0;
   }
 
@@ -102,7 +103,7 @@
     var lob = qz.meilen ? 'Wow, ' + tage(s) + ' am Stück! Das ist eine echte Serie.' : '';
     h += '<div class="fb ' + (q.ok ? 'ok' : 'bad') + '" role="status"><b class="' + (q.ok ? 'ok' : 'bad') + '">' + (q.ok ? ic('check-circle') + 'Richtig beantwortet' : ic('retry') + 'Diesmal nicht ganz') + '</b>' +
       (q.ok ? '' : '<p>Richtig ist: <b>' + nb(esc(q.right)) + '</b></p>') + (q.e && gleich(q.e) !== gleich(q.right) ? '<p>' + nb(esc(q.e)) + '</p>' : '') +
-      '</div>';
+      (q.ok ? '<p>+1 Quiz für deinen Rang.</p>' : '') + (qz.newRank ? '<p><b>Neuer Rang: ' + esc(qz.newRank.n) + '!</b></p>' : '') + '</div>';
     if (lob) h += '<p class="tagmeilen">' + ic('star') + esc(lob) + '</p>';
     h += '<p class="small muted">Deine Serie zählt jeden Tag, an dem du die Aufgabe machst, auch wenn die Antwort einmal falsch ist. Morgen gibt es eine neue Frage.</p>';
     var reg = byId(qz.rid);
@@ -113,7 +114,7 @@
   }
   function gleich(t) { return String(t).toLowerCase().replace(/[\s.!]+/g, ''); }
   function fertig(qz) {
-    var gross = qz.meilen;
+    var gross = qz.meilen || qz.newRank;
     setTimeout(function () { sparkle(null, gross ? 90 : 40, true); }, 120);
     if (window.LK_TON) LK_TON.signal(gross || (qz.res[0] && qz.res[0].ok) ? 'geschafft' : 'fertig');
   }

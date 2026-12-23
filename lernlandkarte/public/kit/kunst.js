@@ -321,10 +321,13 @@
     s += L(62, 52, 130, 98, st('none', '#F59F00', 1.5, 'stroke-dasharray:6 5'));
     s += E(226, 214, 70, 15, st('rgba(33,37,41,.32)'));
     s += C(170, 160, 58, 'fill:url(#' + g + ')');
-    s += labD(96, 128, 152, 140, 'Glanzlicht', 'end') + labD(120, 256, 204, 196, 'Eigenschatten', 'end') + labD(250, 256, 262, 220, 'Schlagschatten', 'start');
+    s += labD(96, 128, 152, 140, 'Glanzlicht', 'end') + labD(120, 256, 204, 196, 'Eigenschatten', 'end') + labD(228, 256, 250, 220, 'Schlagschatten', 'start');
     var kugel = teil(350, 280, bild(5, 5, 340, 270, s, '#F8F9FA'), 'Kugel mit Licht und Schatten');
     var x = 20, y = 14, a = 50, w = '';
-    w += PG([[x + a, y + 2.16 * a], [x + a + 90, y + 2.4 * a + 24], [x + 2 * a + 70, y + 1.58 * a + 10], [x + 2 * a, y + 1.58 * a]], st('rgba(33,37,41,.3)'));
+    /* Schlagschatten: alle Ecken der Deckfläche um denselben Vektor (vx, vy) auf den Boden verschoben,
+       dadurch laufen die Schattenkanten parallel zu den Würfelkanten. Der Würfel verdeckt den hinteren Teil. */
+    var vx = 1.3 * a, vy = 0.2 * a;
+    w += PG([[x + a, y + 2.16 * a], [x + a + vx, y + 2.16 * a + vy], [x + 2 * a + vx, y + 1.58 * a + vy], [x + a + vx, y + a + vy], [x + a, y + a]], st('rgba(33,37,41,.3)'));
     w += PG([[x, y + 0.58 * a], [x + a, y], [x + 2 * a, y + 0.58 * a], [x + a, y + 1.16 * a]], st('#F1F3F5', '#495057', 1.2));
     w += PG([[x, y + 0.58 * a], [x + a, y + 1.16 * a], [x + a, y + 2.16 * a], [x, y + 1.58 * a]], st('#CED4DA', '#495057', 1.2));
     w += PG([[x + a, y + 1.16 * a], [x + 2 * a, y + 0.58 * a], [x + 2 * a, y + 1.58 * a], [x + a, y + 2.16 * a]], st('#868E96', '#495057', 1.2));
@@ -332,10 +335,11 @@
     var wuerfel = teil(260, 206, w, 'Würfel mit drei Helligkeiten');
     var h = T(0, 18, 'Schraffur: je dichter, desto dunkler', 'g-x g-b', 'start'), c = id('s');
     [12, 7, 4, -7, -4].forEach(function (d, i) {
-      var bx = i * 62, by = 34, inner = '', step = Math.abs(d), j;
+      var bx = i * 62, by = 34, inner = R(bx, by, 48, 42, st('#F8F9FA')),   // immer heller Grund, sonst wirkt dicht im dunklen Design hell
+        step = Math.abs(d), j;
       h += '<defs><clipPath id="' + c + i + '"><rect x="' + bx + '" y="' + by + '" width="48" height="42"/></clipPath></defs><g clip-path="url(#' + c + i + ')">';
-      for (j = -50; j < 100; j += step) inner += L(bx + j, by + 42, bx + j + 42, by, st('none', INK, 1.1));
-      if (d < 0) for (j = -50; j < 100; j += step) inner += L(bx + j, by, bx + j + 42, by + 42, st('none', INK, 1.1));
+      for (j = -50; j < 100; j += step) inner += L(bx + j, by + 42, bx + j + 42, by, st('none', '#212529', 1.1));
+      if (d < 0) for (j = -50; j < 100; j += step) inner += L(bx + j, by, bx + j + 42, by + 42, st('none', '#212529', 1.1));
       h += inner + '</g>' + R(bx, by, 48, 42, st('none', MUT, 1));
     });
     h += T(0, 96, 'hell', 'g-x g-m g-s13', 'start') + T(296, 96, 'dunkel', 'g-x g-m g-s13', 'end');

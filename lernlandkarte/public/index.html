@@ -441,6 +441,11 @@ details.tb summary .n{font:600 .82rem var(--body);color:var(--muted);font-varian
 .gate{position:relative;z-index:1;max-width:520px;margin:12vh auto 0;text-align:center}
 .gate .panel{padding:32px 26px}
 .gate p{color:var(--muted)}
+.gateschritte ol{list-style:none;counter-reset:gs;margin:18px 0;padding:0;display:grid;gap:12px;text-align:left}
+.gateschritte li{counter-increment:gs;position:relative;padding:3px 0 0 42px;min-height:30px}
+.gateschritte li::before{content:counter(gs);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;border:2px solid var(--accent)}
+.gateschritte .send{display:flex;align-items:center;justify-content:center;font:700 1rem var(--body);color:var(--on-c);background:var(--accent);border-radius:12px;padding:12px;min-height:48px;text-decoration:none}
+.gateschritte .klein{font-size:.9rem;margin:14px 0 0}
 .anfrage{margin-top:22px;padding-top:20px;border-top:1px solid var(--line);text-align:left}
 .anfrage h3{margin:0 0 4px;font:700 1.08rem var(--display);text-align:center}
 .anfrage>p{margin:0 0 14px;text-align:center;font-size:.95rem}
@@ -469,6 +474,15 @@ details.tb summary .n{font:600 .82rem var(--body);color:var(--muted);font-varian
   <div class="panel">
     <h2 id="gateT">Willkommen bei der Lernlandkarte</h2>
     <p id="gateP">Öffne deinen persönlichen Link oder scanne deinen QR-Code, dann geht es los.</p>
+    <div class="gateschritte" id="gateSchritte" hidden>
+      <ol>
+        <li>Geh zur Eltern-Seite, am besten gemeinsam mit deinen Eltern.</li>
+        <li>Tippt bei deinem Namen auf <b>„Lernlandkarte öffnen“</b>. Dein Name ist noch nicht da? Dann zuerst auf <b>„+ Kind hinzufügen“</b>.</li>
+        <li id="gateZiel"></li>
+      </ol>
+      <a class="send" href="/eltern/">Weiter zur Eltern-Seite</a>
+      <p class="klein">Du hast deinen eigenen Link oder QR-Code? Öffne ihn auf diesem Gerät, das geht auch.</p>
+    </div>
     <div class="anfrage" id="anfrage" hidden>
       <h3>Noch keine Lernlandkarte?</h3>
       <p>Frag deine Eltern! Sie können dir auf der Eltern-Seite in ein paar Minuten eine eigene Lernlandkarte anlegen.</p>

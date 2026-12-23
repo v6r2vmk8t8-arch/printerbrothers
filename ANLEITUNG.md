@@ -119,16 +119,20 @@ speichert das Kind nur die eigene Karte. Fortschritt liegt auf dem Server (Netli
   Ordner anlegen, in `stufen/stufen.js` eintragen (`bereit: true`) und in `lernlandkarte/netlify/functions/lernen.mjs` bei `STUFEN` ergänzen.
 - **Wahlfächer (7. und 8. Schulstufe):** Latein, Französisch, Italienisch, Spanisch, Geometrisches Zeichnen, Ernährung und Haushalt,
   Informatik und Robotik. Auf der Startseite der Karte gibt es unter „Wahlfächer“ den Knopf „Hinzufügen“. Erst dann erscheint die Galaxie,
-  „Ausblenden“ nimmt sie wieder weg (Fortschritt bleibt). Ausgeblendet zählt ein Wahlfach nirgends mit, eingeblendet kann es den Rang nur
-  heben, nie senken. Der Schalter gilt je Schulstufe. Latein: `stufen/latein-basis.js` und `stufen/<nr>/latein.js`. Alle anderen:
+  „Ausblenden“ nimmt sie wieder weg (Fortschritt bleibt). Ausgeblendet erscheint ein Wahlfach nirgends, Geschafftes zählt aber weiter
+  für den Rang. Der Schalter gilt je Schulstufe. Latein: `stufen/latein-basis.js` und `stufen/<nr>/latein.js`. Alle anderen:
   `stufen/wahl-basis.js` (Bauanleitung im Kopf der Datei), `stufen/zeichnen-basis.js` (Zeichnungen), `stufen/<nr>/<fach>.js` und
   `lernweg-wahl.js` (Bausteine zum Ausprobieren; für Mathematik, Physik und Chemie der Stufen 7 und 8: `lernweg-ms.js`, `lernweg-ms8.js`). Neues Wahlfach: Datei anlegen, in `stufen/stufen.js` bei `WAHLFAECHER` eintragen, Farbe
-  `--c-<fach>` in `index.html` (hell und dunkel), Symbol in `kit/lernkit.js`, Kürzel in `WAHLFACH` in `netlify/functions/lernen.mjs`.
+  `--c-<fach>` in `index.html` (hell und dunkel), Symbol in `kit/lernkit.js`.
 - **Mein Profil:** Ein Klick auf den Avatar oben links (Stift-Symbol) öffnet ein Fenster, in dem das Kind selbst
   Figur, Farbe und Schulstufe ändert (Datei `lernlandkarte/public/profil.js`, Schnittstelle `PATCH /api/lernen/me`). Den Namen
   ändert nur der Admin. Der Fortschritt gehört zur Schulstufe: Beim Wechsel (auch im Admin) wird der bisherige als
   `p/<id>.s<alte Stufe>.json` abgelegt und beim Zurückwechseln wiederhergestellt. Im Gerät liegt er je Stufe unter
   `lernkarte:<id>:s<stufe>`.
+- **Ränge:** Der Rang zählt geschaffte Quizze, alle Schulstufen zusammen: Flamme ab 10, Stern ab 50, Komet ab 100, Sonne ab 250,
+  Universum ab 500. Wiederholen zählt auch, aber jedes Quiz nur einmal am Tag. Jede richtig gelöste Aufgabe des Tages zählt als ein Quiz. Freundschaftsquiz zählen ab 80 % beim ersten Versuch,
+  höchstens 5 am Tag. Ein erreichter Rang bleibt für immer. Die Zahlen stehen in `public/app.js`
+  (`RAENGE`, `FQ_PRO_TAG`) und gleich in `netlify/functions/lernen.mjs` (`RANG_AB`, `FQ_PRO_TAG`).
 - **Handy-Ansicht:** Die Kopfzeile stapelt sich unter 640 px Breite (Rang, Fortschritt, Knöpfe und Suche linksbündig über die volle Breite, Titel passt sich der Breite an). Die Regeln stehen in `index.html` im Block `@media (max-width:640px)`.
 - **Profi-Aufgaben:** `stufen/<nr>/profi.js` hängt schwierigere Übungen an jedes Thema an und mischt
   schwerere Mathe-Quizfragen in die Quizze.
@@ -167,6 +171,9 @@ sieht Name und Figur und tippt „Annehmen“, dann sind beide sofort Freunde. D
 neu machen, dann gilt der alte nicht mehr. Höchstens 30 offene Anfragen, 200 Freunde. Gespeichert in `fr/<id>.json`
 (`freunde`, `an` = geschickte, `von` = erhaltene Anfragen, `link`), Schnittstellen `/api/lernen/me/freundesliste`
 und `/api/lernen/me/freundeslink` (+ `/qr`).
+Wer den Freundes-Link (oder eine Quiz-Einladung `/#q=…`) auf einem Gerät ohne eigene Karte öffnet, sieht drei Schritte und kommt zur
+Eltern-Seite. Dort steht oben ein Hinweis, und beim Kind gibt es den Knopf **„Lernlandkarte öffnen“**. Danach erscheint die Anfrage von
+selbst (gemerkt im Browser unter `lernkarte-freund` / `lernkarte-einladung`, also nur im selben Browser).
 Beim Löschen eines Profils verschwindet es aus allen Freundeslisten. In der Admin-Ansicht sieht man weiterhin alle
 Kinder und kann im Namen des Kindes jedes Kind anfragen.
 
@@ -187,7 +194,7 @@ beim Klick auf den Link. Dateien: `lernlandkarte/public/eltern/index.html`, Serv
 - **Im Admin:** Kinder aus Familien-Konten haben das Schild „Familien-Konto“. Unten steht die Liste „Familien-Konten“ (Sperren, Löschen).
   Sperren heißt: Eltern können sich nicht anmelden und die Links ihrer Kinder sind gesperrt.
 - **Bestehende Kinder ins Familien-Konto holen:** Im Admin beim Kind „Verbindungs-Code“ → Text an die Eltern schicken (Code gilt 7 Tage).
-  Die Eltern geben ihn unter „Euer Kind hat schon eine Lernlandkarte?“ ein; Link und Fortschritt bleiben gleich.
+  Die Eltern geben ihn unter „Euer Kind hat schon eine Lernlandkarte, fehlt hier aber?“ ein; Link und Fortschritt bleiben gleich.
 - Die Vorstellseite und die Startseite ohne Link zeigen statt des Anfrage-Formulars den Weg zur Eltern-Seite. Absender ist das Postfach
 `lernlandkarte@beimir.at` (bei world4you). Die Server-Funktion verschickt die Anmelde-Mails direkt über dieses Postfach (SMTP),
 ein eigener Mail-Dienst ist für den Anfang nicht nötig. Einmalig in Netlify (Seite lernlandkarte-at) unter
@@ -210,6 +217,11 @@ Eselsbrücken, Gedächtnispalast, Vokabeln, Rechentricks, Konzentration (Lerntom
 Bewegung beim Lernen. Kein Quiz: Jedes Thema hat Lernstoff zum Lesen (teils mit Übungen) und Punkte zum Abhaken.
 Welche Themen erscheinen, steht bei `ab:` (ab welcher Schulstufe); Texte für Volksschule und Mittelschule wählt `w(vs, ms)`.
 Farbe `--c-lerntricks` in `index.html`, Symbol in `kit/lernkit.js`. Sie zählt nicht zu den Quizzen und Rängen.
+
+**Englisch sprechen üben:** Datei `lernlandkarte/public/sprechen.js`. Bei jedem Englisch-Thema mit Anhör-Karten gibt es „Sprechen üben“
+(8 zufällige Sätze), auf jeder Karte „Nachsprechen“. Das Kind hört den Satz, nimmt sich auf (höchstens 10 Sekunden) und hört dann
+Original und eigene Aufnahme nacheinander. Keine automatische Bewertung. Die Aufnahme bleibt im Arbeitsspeicher des Geräts und ist beim
+nächsten Satz oder beim Schließen weg. Der Browser fragt beim ersten Mal nach dem Mikrofon; ohne Erlaubnis bleibt Anhören und laut Nachsprechen.
 
 **Bewegungspausen:** Datei `lernlandkarte/public/bewegung.js`. Nach 15 Minuten aktiver Lernzeit (Volksschule) bzw. 20 Minuten
 (ab der 5. Schulstufe) erscheint eine kurze Bewegungsaufgabe mit Countdown und dem Avatar des Kindes. Gezählt wird nur,

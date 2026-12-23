@@ -3,7 +3,7 @@
      wahl      { l: Überschrift, w: [[Knopf, HTML], …] }                 antippen und die Erklärung dazu sehen
      sortier   { l: Frage, k: [Gruppe, …], w: [[Wort, Nr. der Gruppe, Begründung], …] }   Wort für Wort zuordnen
      markier   { l: Überschrift, t: "Text mit [[Stelle|Erklärung]]" }    Stellen im Text antippen
-     karten    { l: Überschrift, w: [[vorne, hinten], …], s: 'en-GB' }   Karteikarten zum Umdrehen; mit s: vorne anhören
+     karten    { l: Überschrift, w: [[vorne, hinten], …], s: 'en-GB' }   Karteikarten zum Umdrehen; mit s: vorne anhören, bei 'en-GB' auch nachsprechen (sprechen.js)
      ordne     { l: Frage, w: [Teile in der richtigen Reihenfolge], e: Satz am Ende }   der Reihe nach antippen
      zeit      { l, w: [[Ereignis, Jahr (vor Christus negativ), Satz], …] } – zwei Ereignisse vergleichen, Abstand ausrechnen
      roboter   Roboter mit drei Befehlen zum Stern steuern (ohne Inhalte)
@@ -50,6 +50,7 @@
       .then(function (j) { return (STIMME[datei].da = j); }).catch(function () { delete STIMME[datei]; return null; });
     return STIMME[datei];
   }
+  WEG.h.stimme = stimme;   // auch für sprechen.js
   function hoeren(text, s, datei) {
     if (!s) return '';
     stimme(datei);   // schon beim Anzeigen laden, damit der Ton beim Antippen sofort kommt
@@ -78,7 +79,7 @@
     var n = d.w.length, w = d.w[s.i];
     return '<p class="wklein">' + d.l + ' <span class="wzahl">' + (s.i + 1) + ' von ' + n + '</span></p>' +
       '<button type="button" class="wkarte" data-w="wid" data-k="d" data-v="' + (s.d ? 0 : 1) + '"><b' + (d.s ? ' lang="' + d.s + '"' : '') + '>' + w[0] + '</b><span role="status">' + (s.d ? w[1] : 'Überleg zuerst, dann umdrehen') + '</span></button>' +
-      '<div class="nextrow">' + hoeren(w[0], d.s, (!d.s || d.s === 'en-GB' ? '' : d.s.slice(0, 2) + '-') + window.LERN_PROFIL.stufe) + '<button type="button" class="go ghost" data-w="wid" data-k="i" data-v="' + (s.i + 1) % n + '">Nächste' + ic('arrow-right') + '</button></div>';
+      '<div class="nextrow">' + hoeren(w[0], d.s, (!d.s || d.s === 'en-GB' ? '' : d.s.slice(0, 2) + '-') + window.LERN_PROFIL.stufe) + (d.s === 'en-GB' ? '<button type="button" class="go ghost" data-sprechen data-ab="' + s.i + '">' + ic('mikro') + 'Nachsprechen</button>' : '') + '<button type="button" class="go ghost" data-w="wid" data-k="i" data-v="' + (s.i + 1) % n + '">Nächste' + ic('arrow-right') + '</button></div>';
   } };
 
   T.ordne = { start: { t: -1, n: 0, f: -1 }, html: function (s, d) {

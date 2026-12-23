@@ -51,10 +51,7 @@
     var h = { 'content-type': 'application/json' }, stufe = opt.stufe || window.LERN_STUFE.nr;
     for (var k in Z.headers) h[k] = Z.headers[k];
     h['x-lern-stufe'] = String(stufe);
-    if (method === 'PUT') {
-      h['x-lern-basis'] = opt.basis || '-';
-      if (!opt.stufe) { try { h['x-lern-rang'] = rang().r.id; } catch (e) {} }   // Rang für die Einladeliste der anderen Kinder
-    }
+    if (method === 'PUT') h['x-lern-basis'] = opt.basis || '-';
     var ab = window.AbortController ? new AbortController() : null, w = setTimeout(function () { if (ab) ab.abort(); }, 20000);
     return fetch(Z.url + (opt.stufe ? '?stufe=' + stufe : ''), { method: method, keepalive: !!opt.keepalive, headers: h, body: body, signal: ab ? ab.signal : undefined }).then(function (r) {
       if (r.status === 401 || r.status === 403) { blocked = true; throw { auth: r.status }; }
@@ -62,7 +59,7 @@
       if (r.status === 412) return r.json().then(function (j) { throw { neuer: j }; });
       if (!r.ok) throw new Error('Fehler ' + r.status);
       return r.json();
-    }).then(function (j) { clearTimeout(w); return j; }, function (x) { clearTimeout(w); throw x; });
+    }).then(function (j) { clearTimeout(w); if (j) setRangStand(j.rangStand); return j; }, function (x) { clearTimeout(w); throw x; });
   }
   function fail(ex) {
     clearTimeout(nochmal);
@@ -161,9 +158,6 @@
     }
     setBasis(BASIS, res.updatedAt, JSON.stringify(res.data));
     uebernehmen(res.data);
-    // Rang noch nicht oder veraltet gespeichert (z. B. nach neuen Quizzen in der Stufe): einmal nachtragen
-    var r = null; try { r = rang().r.id; } catch (e) {}
-    if (r && res.rang !== r && !Z.admin) return speichern().catch(nichts);
     status('ok', 'Gespeichert');
   }).catch(fail);
 })();
