@@ -335,10 +335,11 @@
     var wuerfel = teil(260, 206, w, 'Würfel mit drei Helligkeiten');
     var h = T(0, 18, 'Schraffur: je dichter, desto dunkler', 'g-x g-b', 'start'), c = id('s');
     [12, 7, 4, -7, -4].forEach(function (d, i) {
-      var bx = i * 62, by = 34, inner = '', step = Math.abs(d), j;
+      var bx = i * 62, by = 34, inner = R(bx, by, 48, 42, st('#F8F9FA')),   // immer heller Grund, sonst wirkt dicht im dunklen Design hell
+        step = Math.abs(d), j;
       h += '<defs><clipPath id="' + c + i + '"><rect x="' + bx + '" y="' + by + '" width="48" height="42"/></clipPath></defs><g clip-path="url(#' + c + i + ')">';
-      for (j = -50; j < 100; j += step) inner += L(bx + j, by + 42, bx + j + 42, by, st('none', INK, 1.1));
-      if (d < 0) for (j = -50; j < 100; j += step) inner += L(bx + j, by, bx + j + 42, by + 42, st('none', INK, 1.1));
+      for (j = -50; j < 100; j += step) inner += L(bx + j, by + 42, bx + j + 42, by, st('none', '#212529', 1.1));
+      if (d < 0) for (j = -50; j < 100; j += step) inner += L(bx + j, by, bx + j + 42, by + 42, st('none', '#212529', 1.1));
       h += inner + '</g>' + R(bx, by, 48, 42, st('none', MUT, 1));
     });
     h += T(0, 96, 'hell', 'g-x g-m g-s13', 'start') + T(296, 96, 'dunkel', 'g-x g-m g-s13', 'end');
