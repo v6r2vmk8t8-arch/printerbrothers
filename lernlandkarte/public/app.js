@@ -100,13 +100,13 @@ function sparkle(el, n, big){
 /* ---------- Quiz-Logik ---------- */
 function mat(item){
   const it = typeof item==="function" ? item() : item;
-  if(it.n!==undefined) return {q:it.q, n:it.n, dec:it.dec, e:it.e, u:it.u};
-  return {q:it.q, e:it.e, opts:shuf(it.o.map((t,i) => ({t:t, ok:i===0})))};
+  if(it.n!==undefined) return {q:it.q, n:it.n, dec:it.dec, e:it.e, u:it.u, s:it.s};   // s = passender Schritt im Lernweg
+  return {q:it.q, e:it.e, s:it.s, opts:shuf(it.o.map((t,i) => ({t:t, ok:i===0})))};
 }
 /* n Fragen ziehen, ohne dass dieselbe Frage zweimal kommt: Zufallsaufgaben werden so oft neu erzeugt,
    bis eine neue Frage dabei ist. Nur wenn ein Thema wirklich zu wenige verschiedene Fragen hat, darf sich eine wiederholen. */
-// Gleiche Frage = gleicher Text UND gleiche Antworten (z. B. „Welches Wort ist richtig?“ mit anderen Wörtern zählt als neue Frage)
-function frageKey(q){ return String(q.q).replace(/\s+/g," ").trim()+"|"+(q.opts ? q.opts.map(o => o.t).sort().join("¦") : String(q.n)); }
+// Gleiche Frage = gleicher Text UND gleiche richtige Antwort (z. B. „Welches Wort ist richtig?“ mit anderen Wörtern zählt als neue Frage)
+function frageKey(q){ return String(q.q).replace(/\s+/g," ").trim()+"|"+(q.opts ? q.opts.find(o => o.ok).t : String(q.n)); }
 function ziehe(pool, n){
   const gens=pool.filter(x => typeof x==="function"), out=[], seen=new Set();
   const nimm=q => { const k=frageKey(q); if(seen.has(k)) return false; seen.add(k); out.push(q); return true; };
@@ -364,7 +364,7 @@ function regionHtml(r){
     const rec=done[qkey(r,b)];
     const badge = rec ? (rec.passed ? '<span class="badge ok">'+ic('star')+'Geschafft · beste '+rec.best+'/'+(rec.n||QN_KURZ)+'</span>' : '<span class="badge">Beste '+rec.best+'/'+(rec.n||QN_KURZ)+'</span>') : '<span class="badge">Noch offen</span>';
     h+='<div class="tbcard'+(rec&&rec.passed?" ok":"")+'" data-tb="'+b.id+'"><div class="tbtop"><h3>'+esc(b.title)+'</h3>'+badge+'</div>';
-    h+='<div class="btnrow"><button class="go" type="button" data-start="'+b.id+'">'+(rec?ic('retry')+"Quiz wiederholen":ic('play')+"Quiz starten")+'</button>'+lernBtn(r,b)+'</div>';
+    h+=window.WEG && WEG.hat(r,b) ? WEG.karte(r,b) : '<div class="btnrow"><button class="go" type="button" data-start="'+b.id+'">'+(rec?ic('retry')+"Quiz wiederholen":ic('play')+"Quiz starten")+'</button>'+lernBtn(r,b)+'</div>';
     h+='<details class="can"'+(state.focusTb===b.id?" open":"")+'><summary>Das solltest du können</summary><ul>'+b.items.map(it => '<li>'+nb(esc(it))+'</li>').join("")+'</ul>'+(b.tip?'<p class="tip"><b>Tipp:</b> '+esc(b.tip)+'</p>':'')+'</details></div>';
   });
   return h+'</div>';
@@ -395,6 +395,7 @@ function quizHtml(){
   if(fb){
     const last = qz.i===qz.qs.length-1;
     h+='<div class="fb '+(qz.ok?"ok":"bad")+'" role="status"><b class="'+(qz.ok?"ok":"bad")+'">'+(qz.ok?ic('check-circle')+"Richtig!":ic('cross-circle')+"Leider falsch.")+'</b>'+(qz.ok?'':'<p>Richtig ist: <b>'+nb(esc(rightText(q)))+'</b></p>')+(q.e?'<p>'+nb(esc(q.e))+'</p>':'')+'</div>';
+    if(!qz.ok && window.WEG) h+=WEG.hilfe(qz,q);
     h+='<div class="nextrow"><button type="button" class="go" data-next data-focus>'+(last?(qz.tag?"Zu deiner Serie":"Ergebnis ansehen"):"Weiter")+'</button></div>';
   }
   return h;
@@ -415,9 +416,10 @@ function resultHtml(qz,r,b){
   const wrong=qz.res.filter(x => !x.ok);
   if(wrong.length){
     h+='<h3>Das schauen wir uns noch einmal an</h3><ul class="review">';
-    wrong.forEach(x => { h+='<li><b>'+esc(x.q)+'</b><small>Deine Antwort: '+esc(x.shown)+'</small><small>Richtig: '+esc(x.right)+(x.e?' · '+esc(x.e):'')+'</small></li>'; });
+    wrong.forEach(x => { h+='<li><b>'+nb(esc(x.q))+'</b><small>Deine Antwort: '+nb(esc(x.shown))+'</small><small>Richtig: '+nb(esc(x.right))+(x.e?' · '+nb(esc(x.e)):'')+'</small></li>'; });
     h+='</ul>';
   }
+  if(window.WEG) h+=WEG.nachQuiz(qz,r,b);
   h+='<div class="nextrow"><button type="button" class="go" data-again data-focus>'+ic('retry')+'Nochmal versuchen</button><button type="button" class="go ghost" data-quit>Zurück zum Fach</button>'+lernBtn(r,b)+'</div>';
   return h;
 }
@@ -442,6 +444,7 @@ function drawPanel(anim){
   else if(state.view==="freund" && window.FQ){ p.style.setProperty("--c","var(--accent)"); p.innerHTML=FQ.html(); }
   else if(state.view==="region"){ p.style.setProperty("--c","var(--c-"+state.region+")"); p.innerHTML=regionHtml(byId(state.region)); }
   else if(state.view==="lern"){ p.style.setProperty("--c","var(--c-"+state.region+")"); const r=byId(state.region); p.innerHTML=lernHtml(r, r.tb.find(x => x.id===state.lernTb)); }
+  else if(state.view==="weg"){ p.style.setProperty("--c","var(--c-"+state.region+")"); p.innerHTML=WEG.html(); }
   else if(state.view==="search"){ p.style.setProperty("--c","var(--accent)"); p.innerHTML=searchHtml(state.q); }
   else { p.style.setProperty("--c","var(--accent)"); p.innerHTML=homeHtml(); }
   if(window.LK_BEITRAG && LK_BEITRAG.mount) LK_BEITRAG.mount(p);
@@ -451,7 +454,7 @@ function drawPanel(anim){
   p.classList.toggle("tagmode", tg);
   if(tg) p.style.setProperty("--c","var(--tg)");
   if(fq) p.style.setProperty("--c","var(--fq)");
-  const key=state.view+"|"+state.region+"|"+(state.lernTb||"")+"|"+(state.quiz?state.quiz.i:"")+"|"+(window.FQ?FQ.key():"");
+  const key=state.view+"|"+state.region+"|"+(state.lernTb||"")+"|"+(state.quiz?state.quiz.i:"")+"|"+(window.FQ?FQ.key():"")+"|"+(window.WEG?WEG.key():"");
   if(anim!==false && key!==lastPanelKey){ p.classList.remove("enter"); void p.offsetWidth; p.classList.add("enter"); }
   lastPanelKey=key;
 }

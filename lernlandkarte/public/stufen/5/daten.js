@@ -62,7 +62,7 @@ const g5DezMal = () => { const a=ri(11,99)/10, b=ri(2,9); return DEC(dz(a,1)+" �
 const g5DezRunden = () => { const a=ri(1001,9999)/1000; return DEC("Runde "+dz(a,3)+" auf Zehntel.", dz(a,1), "Hundertstelziffer ansehen: 0–4 abrunden, 5–9 aufrunden."); };
 
 /* Brüche (Einstieg) */
-const g5BruchVon = () => { const n=pick([2,3,4,5,6,8,10]), z=ri(1,n-1), g=n*ri(3,15); return NUM("Wie viel sind "+z+"/"+n+" von "+g+"?", g/n*z, g+" : "+n+" = "+(g/n)+", · "+z+" = "+(g/n*z)+"."); };
+const g5BruchVon = () => { const n=pick([2,3,4,5,6,8,10]), z=ri(1,n-1), g=n*ri(3,15); return NUM("Wie viel sind "+z+"/"+n+" von "+g+"?", g/n*z, g+" : "+n+" = "+(g/n)+(z>1 ? " und "+(g/n)+" · "+z+" = "+(g/n*z) : "")+"."); };
 const g5BruchDez = () => { const t=pick([["1/2","0,5"],["1/4","0,25"],["3/4","0,75"],["1/10","0,1"],["1/5","0,2"],["2/5","0,4"],["3/10","0,3"],["1/100","0,01"]]); return MCL("Welche Dezimalzahl ist gleich "+t[0]+"?", t[1], ["0,5","0,25","0,75","0,1","0,2","0,4","0,3","0,01","1,4","0,12"], t[0]+" = "+t[1]+"."); };
 const g5BruchKuerz = () => { const d=pick([4,6,8,10,12]), z=ri(1,d-1), k=pick([2,3,5]); const g=gcd(z,d); return MCL("Kürze so weit wie möglich: "+(z*k)+"/"+(d*k), (z/g)+"/"+(d/g), [z+"/"+d, (z*k/ (k))+"/"+(d), (z+1)+"/"+(d), (z/g)+"/"+(d/g+1), "1/"+d].filter(x => x!==(z/g)+"/"+(d/g)), "Zähler und Nenner durch "+(k*g)+" dividieren."); };
 const g5BruchProzent = () => { const t=pick([["1/2",50],["1/4",25],["3/4",75],["1/10",10],["1/5",20],["1/100",1]]); return NUM(t[0]+" sind wie viel Prozent?", t[1], t[0]+" = "+t[1]+" %.", "%"); };
