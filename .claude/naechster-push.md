@@ -299,3 +299,7 @@ in main gemergt – **ein** Deploy statt vieler.
 - Namenssuche für Freunde entfernt (App und Server). Neu: Freundes-Link mit QR-Code unter „Meine Freunde“ (/#f=…, eigener Schlüssel,
   nicht der Anmelde-Link). Öffnen → „Freunde werden?“ → Annehmen = sofort befreundet. Vorschläge aus gemeinsamen Quizzen bleiben.
 - Texte angepasst: Einführung, So funktioniert's, Vorstellseite, Datenschutz, ANLEITUNG.
+
+## Vorgemerkt 23.12.2026 (Branch `claude/project-thread-cpysyk`, von main nach PR #42): Latein
+- Neues Wahlfach Latein für Stufe 7 (9 Themen) und Stufe 8 (10 Themen) mit Lernstoff, Übungen und Quiz. Einschalten auf der Startseite unter „Wahlfach“.
+- Offen: Text des Lehrplans konnte nicht gelesen werden (RIS-Dokument zu lang). Aufbau folgt den üblichen Schulbüchern, bitte gegenprüfen (lassen).
