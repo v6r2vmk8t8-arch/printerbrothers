@@ -112,9 +112,9 @@ latWeg({
   ],
   ueben: [
     { s:0, q:"„villa domini“: In welchem Fall steht domini?", o:["Genitiv","Dativ","Akkusativ"], f:[,"Der Dativ wäre domino.","Der Akkusativ wäre dominum."], tipp:["Wessen Landhaus?","das Landhaus des Herrn"], e:"Wessen? → Genitiv" },
-    latUeb(1, gLatForm(LAT_A), ["Sag den Reim auf: a, ae, ae, am, a …","Plural: ae, arum, is, as, is"]),
-    latUeb(2, gLatForm(LAT_O.slice(0,6)), ["Singular: us, i, o, um, o","Plural: i, orum, is, os, is"]),
-    latUeb(3, gLatForm(LAT_O.slice(7)), ["Nominativ und Akkusativ sind gleich.","Plural: a, orum, is, a, is"]),
+    uebG(1, gLatForm(LAT_A), ["Sag den Reim auf: a, ae, ae, am, a …","Plural: ae, arum, is, as, is"]),
+    uebG(2, gLatForm(LAT_O.slice(0,6)), ["Singular: us, i, o, um, o","Plural: i, orum, is, os, is"]),
+    uebG(3, gLatForm(LAT_O.slice(7)), ["Nominativ und Akkusativ sind gleich.","Plural: a, orum, is, a, is"]),
     aus(4, [["Übersetze: „Pueri magistrum vident.“",["Die Buben sehen den Lehrer.","Der Lehrer sieht die Buben.","Der Bub sieht den Lehrer."],[,"magistrum ist Akkusativ.","vident ist Plural."],["vident: -nt → mehrere","Wer ist Akkusativ?"],"pueri = wer?, magistrum = wen?"],["Übersetze: „Amicae donum portat.“ (Subjekt steckt im Verb)",["Er trägt der Freundin ein Geschenk.","Die Freundinnen tragen ein Geschenk.","Er trägt die Freundin."],[,"Bei mehreren stünde portant.","Der Akkusativ ist hier donum."],["portat ist Singular. Können die Freundinnen das Subjekt sein?","amicae = wem?"],"amicae ist hier Dativ."]])
   ],
   zu: [0,0,0,0, 2,2, 3,3, 2, 4,4,4,4, 0, 3],
@@ -170,8 +170,8 @@ latWeg({
         e: "-s = du" } }
   ],
   ueben: [
-    latUeb(0, gLatDe(["pr"]), ["Schau auf den letzten Buchstaben.","-o ich, -s du, -t er, -mus wir, -tis ihr, -nt sie"]),
-    latUeb(1, gDeLat(["pr"]), ["Welche Endung gehört zur Person?","-o, -s, -t, -mus, -tis, -nt"]),
+    uebG(0, gLatDe(["pr"]), ["Schau auf den letzten Buchstaben.","-o ich, -s du, -t er, -mus wir, -tis ihr, -nt sie"]),
+    uebG(1, gDeLat(["pr"]), ["Welche Endung gehört zur Person?","-o, -s, -t, -mus, -tis, -nt"]),
     { s:2, q:"„Discipuli estis.“ (discipulus = Schüler)", o:["Ihr seid Schüler.","Sie sind Schüler.","Du bist ein Schüler."], f:[,"Sie sind = sunt.","Du bist = es."], tipp:["sum, es, est, sumus, …","-tis = ihr"], e:"estis = ihr seid" },
     { s:3, q:"Befehl an eine Person: Arbeite! (laborare)", o:["Labora!","Laborate!","Laborat!"], f:[,"So sagst du es zu mehreren.","Das heißt „er arbeitet“."], tipp:["Nennform ohne -re"], e:"laborare → Labora!" },
     { s:4, q:"„Servi … “ Welches Verb passt? (die Sklaven arbeiten)", o:["laborant","laborat","laboro"], f:[,"Das ist nur einer.","Das heißt „ich arbeite“."], tipp:["servi ist Mehrzahl.","-nt"], e:"Servi laborant." }
@@ -269,8 +269,8 @@ latWeg({
   ],
   ueben: [
     { s:0, q:"pater, patris: Wie heißt „den Vater“?", o:["patrem","paterem","patris"], f:[,"Der Stamm ist patr-.","Das ist der Genitiv."], tipp:["Stamm = Genitiv ohne -is","Akkusativ: -em"], e:"patr- + em" },
-    latUeb(1, gLatForm(LAT_K.slice(0,8)), ["Singular: –, is, i, em, e","Plural: es, um, ibus, es, ibus"]),
-    latUeb(2, gLatForm(LAT_K.slice(9)), ["Nominativ und Akkusativ sind gleich.","Plural: a, um, ibus, a, ibus"]),
+    uebG(1, gLatForm(LAT_K.slice(0,8)), ["Singular: –, is, i, em, e","Plural: es, um, ibus, es, ibus"]),
+    uebG(2, gLatForm(LAT_K.slice(9)), ["Nominativ und Akkusativ sind gleich.","Plural: a, um, ibus, a, ibus"]),
     aus(3, [["Welche Form passt: … miles (der tapfere, gute Soldat)?",["bonus","bones","bona"],[,"bonus hat die Endungen von amicus.","miles ist männlich."],["männlich, Nominativ Singular"],"bonus miles"],["Welche Form passt: … flumina (große Flüsse, sächlich)?",["magna","magnae","magni"],[,"Das wäre weiblich.","Das wäre männlich."],["Neutrum Plural","wie templa"],"magna flumina"],["Was gehört zusammen? regis …",["boni","bonis","bonus"],[,"Das ist Dativ oder Ablativ Plural.","Das ist Nominativ."],["regis ist Genitiv Singular.","us, i, …"],"regis boni = des guten Königs"]])
   ],
   zu: [0,0, 2, 3,3,3,3,3, 1,1,1, 2],
@@ -326,8 +326,8 @@ latWeg({
         e: "täglich = Gewohnheit" } }
   ],
   ueben: [
-    latUeb(0, gLatDe(["im"]), ["-ba- zeigt die Vergangenheit.","Der letzte Teil zeigt die Person."]),
-    latUeb(1, gLatDe(["pf"]), ["-i ich, -isti du, -it er","-imus wir, -istis ihr, -erunt sie"]),
+    uebG(0, gLatDe(["im"]), ["-ba- zeigt die Vergangenheit.","Der letzte Teil zeigt die Person."]),
+    uebG(1, gLatDe(["pf"]), ["-i ich, -isti du, -it er","-imus wir, -istis ihr, -erunt sie"]),
     aus(2, [["Was heißt „misimus“?",["wir haben geschickt","wir schicken","ihr habt geschickt"],[,"Das wäre mittimus.","ihr = -istis"],["mittere, mitto, misi","-imus = wir"],"misi + mus"],["Wie heißt „er hat geschrieben“?",["scripsit","scribit","scripsi"],[,"Das heißt „er schreibt“.","Das heißt „ich habe geschrieben“."],["Perfekt: scripsi","er = -it"],"scripsit"]]),
     { s:3, q:"„Ubi eras?“", o:["Wo warst du?","Wo bist du?","Wo war er?"], f:[,"Das wäre: Ubi es?","Das wäre: Ubi erat?"], tipp:["ubi = wo","-s = du"], e:"eras = du warst" },
     { s:4, q:"„Puella dormiebat. Subito vocem … (hörte sie).“", o:["audivit","audiebat","audit"], f:[,"subito = plötzlich: ein Ereignis!","Das ist Gegenwart."], tipp:["subito = plötzlich","Ereignis → Perfekt"], e:"Ereignis: audivit" }
@@ -394,11 +394,11 @@ latWeg({
         e: "navigare = zur See fahren" } }
   ],
   ueben: [
-    latUeb(0, gVok(LV7_N), ["Kennst du ein ähnliches deutsches oder englisches Wort?","Schau dir noch einmal die Karten im 1. Schritt an."]),
-    latUeb(1, gVok(LV7_K), ["Such ein Fremdwort mit diesem Anfang.","Schau dir noch einmal die Karten im 2. Schritt an."]),
-    latUeb(2, gVok(LV7_V), ["Steckt das Verb in einem Fremdwort?","Schau dir noch einmal die Karten im 3. Schritt an."]),
+    uebG(0, gVok(LV7_N), ["Kennst du ein ähnliches deutsches oder englisches Wort?","Schau dir noch einmal die Karten im 1. Schritt an."]),
+    uebG(1, gVok(LV7_K), ["Such ein Fremdwort mit diesem Anfang.","Schau dir noch einmal die Karten im 2. Schritt an."]),
+    uebG(2, gVok(LV7_V), ["Steckt das Verb in einem Fremdwort?","Schau dir noch einmal die Karten im 3. Schritt an."]),
     { s:3, q:"Was ist das Gegenteil von bonus?", o:["malus","parvus","novus"], f:[,"Das ist das Gegenteil von magnus.","Das heißt neu."], tipp:["gut – …","schlecht"], e:"bonus – malus" },
-    latUeb(4, gVok(LV7_K2), ["Es ändert sich nie.","Schau dir noch einmal die Karten im 5. Schritt an."]),
+    uebG(4, gVok(LV7_K2), ["Es ändert sich nie.","Schau dir noch einmal die Karten im 5. Schritt an."]),
     { s:5, q:"Die „Audienz“ beim König: Was tut er dort eigentlich?", o:["zuhören","schlafen","kämpfen"], f:[,"schlafen = dormire","kämpfen = pugnare"], tipp:["Such das Verb darin.","audire"], e:"audire = hören" }
   ],
   zu: [5,5,5,5,5,5],

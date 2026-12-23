@@ -135,8 +135,8 @@
     },
     8: {
       nr: 8, titel: '8. Schulstufe', schule: 'Mittelschule / AHS', klasse: '4. Klasse Mittelschule / AHS', bereit: true,
-      dateien: ['../ms-basis.js', 'daten.js', 'lernstoff.js', '../latein-basis.js', 'latein.js'].concat(LERNWEG_MS, WAHLFAECHER),
-      bausteine: ['lernweg-ms.js', 'lernweg-wahl.js'],
+      dateien: ['../ms-basis.js', 'daten.js', 'lernstoff.js', '../latein-basis.js', 'latein.js', 'lernweg-chemie.js'].concat(LERNWEG_MS, WAHLFAECHER),
+      bausteine: ['lernweg-ms.js', 'lernweg-ms8.js', 'lernweg-wahl.js'],
       zahlTastatur: 'text',
       info:
         '<h3>Fächer der 4. Klasse</h3>' +

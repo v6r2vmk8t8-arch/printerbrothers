@@ -47,3 +47,5 @@ const MS_ORGA = (klasse, buecher) => ({id:"orga", name:"Prüfung und Organisatio
     "Einen Wiederholungsblock vor der Prüfung einplanen"],
    tip:"Lerneinheiten von 45 Minuten mit kurzen Pausen; schwierige Fächer am Vormittag."}
  ]});
+/* Übung aus einem Fragen-Generator des Quiz: s = Schritt im Lernweg, tipp = [Hinweise] */
+const uebG = (s, gen, tipp) => () => Object.assign({}, gen(), {s:s, tipp:tipp});

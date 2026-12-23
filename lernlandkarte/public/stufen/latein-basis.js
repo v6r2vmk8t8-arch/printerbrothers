@@ -145,8 +145,6 @@ const latWeg = o => {
 };
 /* Tabelle für den Baustein „wahl“ */
 const latW = h => '<div class="lat">'+h+'</div>';
-/* Übungssatz: Form eines Wortes bilden bzw. Endung erkennen (Schritt s, Wortliste L) */
-const latUeb = (s, gen, tipp) => () => { const q=gen(); return {s:s, q:q.q, o:q.o, tipp:tipp, e:q.e}; };
 
 (function () {
   var LG = window.LG; if (!LG) return;
