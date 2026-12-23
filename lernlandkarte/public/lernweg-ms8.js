@@ -94,7 +94,7 @@
     var o = '', n = 64 / Math.pow(2, s.t), i, k, V = [];
     for (i = 0; i < 64; i++) V.push((i * 37 + 11) % 64);
     for (i = 0; i < 64; i++) { k = V[i]; o += '<circle class="' + (i < n ? 'g-f g-l' : 'g-w g-git') + '" cx="' + (18 + k % 8 * 27) + '" cy="' + (16 + Math.floor(k / 8) * 21) + '" r="8"/>'; }
-    return svg(225, 180, o, n + ' von 64 Kernen sind noch nicht zerfallen') + regler('Halbwertszeiten', 't', s.t, 0, 6) + gross(n + ' von 64') + satz(s.t ? s.t + '-mal halbiert. Welcher Kern als nächster zerfällt, weiß niemand. Wie viele es ungefähr sind, schon.' : 'Noch ist kein Kern zerfallen. Lass die Zeit laufen!');
+    return svg(225, 180, o, n + ' von 64 Kernen sind noch nicht zerfallen') + regler('Halbiert', 't', s.t, 0, 6) + gross(n + ' von 64') + satz(s.t ? s.t + '-mal halbiert. Welcher Kern als nächster zerfällt, weiß niemand. Wie viele es ungefähr sind, schon.' : 'Noch ist kein Kern zerfallen. Lass die Zeit laufen!');
   } };
 
   /* Schalenmodell der Elemente 1 bis 20 */
@@ -104,7 +104,7 @@
     S.forEach(function (n, i) { var R = 38 + i * 24, j; o += '<circle class="g-l" style="fill:none;opacity:.6" cx="' + c + '" cy="' + c + '" r="' + R + '"/>'; for (j = 0; j < n; j++) { var w = -Math.PI / 2 + j * 2 * Math.PI / n; o += '<circle class="' + (i === S.length - 1 ? 'g-f' : 'g-f2') + ' g-l" cx="' + (c + R * Math.cos(w)).toFixed(1) + '" cy="' + (c + R * Math.sin(w)).toFixed(1) + '" r="6"/>'; } });
     o += '<circle class="g-w g-l" cx="' + c + '" cy="' + c + '" r="21"/>' + text(c, c + 6, E[1], 'g-x g-b');
     var a = S[S.length - 1], voll = s.z === 2 || (a === 8);
-    return svg(230, 230, o, 'Schalenmodell von ' + E[0]) + regler('Ordnungszahl', 'z', s.z, 1, 20) + gross(E[0] + ': ' + S.join(' · ')) +
+    return svg(230, 230, o, 'Schalenmodell von ' + E[0]) + regler('Protonen', 'z', s.z, 1, 20) + gross(E[0] + ': ' + S.join(' · ')) +
       satz(s.z + (s.z === 1 ? ' Proton und 1 Elektron' : ' Protonen und ' + s.z + ' Elektronen') + ' auf ' + S.length + (S.length === 1 ? ' Schale' : ' Schalen') + '. Außen: <b>' + a + '</b>. ' + (voll ? 'Voll besetzt! Ein Edelgas reagiert kaum.' : s.z > 1 && a <= 3 && [5].indexOf(s.z) < 0 ? 'Diese gibt es gern ab (Metall).' : a >= 5 ? 'Bis zur vollen Schale fehlen ' + (8 - a) + '.' : ''));
   } };
 
