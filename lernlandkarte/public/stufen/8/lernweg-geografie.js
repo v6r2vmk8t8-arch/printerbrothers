@@ -129,7 +129,7 @@ window.LERN_WEG = Object.assign(window.LERN_WEG || {}, {
         f: [, "Ohne ihn könnten wir nicht leben.", "Er wärmt."],
         e: "Die Decke wird zu dick." } },
     { t: "Was sich bei uns ändert",
-      html: `<p>In den Alpen ist es schon rund <b>3 °C wärmer</b> als vor 1900, mehr als im weltweiten Schnitt. Die Pasterze am Großglockner verliert jedes Jahr viele Meter.</p>`,
+      html: `<p>In Österreich ist es schon rund <b>3 °C wärmer</b> als um 1900, viel mehr als im weltweiten Schnitt. Die Pasterze am Großglockner verliert jedes Jahr viele Meter.</p>`,
       wid: ["wahl", { l: "Wähle einen Ort", w: [["Gletscher", "<p>Sie <b>schmelzen</b>. Forschende rechnen damit, dass Österreich in einigen Jahrzehnten fast eisfrei ist.</p>"], ["Berg", "<p><b>Permafrost</b> ist gefrorener Boden, der Felsen zusammenhält wie Klebstoff. Taut er, werden Hänge instabil: <b>Felsstürze</b>.</p>"], ["Stadt", "<p><b>Hitzeinsel</b>: Beton und Asphalt speichern Wärme. Nachts kühlt es kaum ab. Bäume helfen!</p>"], ["Feld", "<p>Trockenheit, dann wieder <b>Starkregen</b>: schwierig für die Landwirtschaft.</p>"]] }],
       merk: "Österreich: <b>Gletscherschmelze</b>, Hitzetage, Trockenheit, Starkregen, <b>Felsstürze</b>. <b>Hitzeinsel</b>: Stadt heißer als Umland.",
       kurz: "In Österreich schmelzen die Gletscher. Taut der Permafrost, werden Hänge instabil und Felsstürze häufiger. Eine Hitzeinsel ist eine Stadt, die sich stärker aufheizt als das Umland.",

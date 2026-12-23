@@ -122,7 +122,7 @@ speichert das Kind nur die eigene Karte. Fortschritt liegt auf dem Server (Netli
   „Ausblenden“ nimmt sie wieder weg (Fortschritt bleibt). Ausgeblendet zählt ein Wahlfach nirgends mit, eingeblendet kann es den Rang nur
   heben, nie senken. Der Schalter gilt je Schulstufe. Latein: `stufen/latein-basis.js` und `stufen/<nr>/latein.js`. Alle anderen:
   `stufen/wahl-basis.js` (Bauanleitung im Kopf der Datei), `stufen/zeichnen-basis.js` (Zeichnungen), `stufen/<nr>/<fach>.js` und
-  `lernweg-wahl.js` (Bausteine zum Ausprobieren). Neues Wahlfach: Datei anlegen, in `stufen/stufen.js` bei `WAHLFAECHER` eintragen, Farbe
+  `lernweg-wahl.js` (Bausteine zum Ausprobieren; für Mathematik, Physik und Chemie der Stufen 7 und 8: `lernweg-ms.js`, `lernweg-ms8.js`). Neues Wahlfach: Datei anlegen, in `stufen/stufen.js` bei `WAHLFAECHER` eintragen, Farbe
   `--c-<fach>` in `index.html` (hell und dunkel), Symbol in `kit/lernkit.js`, Kürzel in `WAHLFACH` in `netlify/functions/lernen.mjs`.
 - **Mein Profil:** Ein Klick auf den Avatar oben links (Stift-Symbol) öffnet ein Fenster, in dem das Kind selbst
   Figur, Farbe und Schulstufe ändert (Datei `lernlandkarte/public/profil.js`, Schnittstelle `PATCH /api/lernen/me`). Den Namen

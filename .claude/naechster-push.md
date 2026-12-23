@@ -335,3 +335,9 @@ in main gemergt – **ein** Deploy statt vieler.
 
 ## Vorgemerkt 23.12.2026 (Branch `claude/project-thread-761kgr`, von main nach PR #44)
 - Fehler behoben: Unter „Freunde finden“ standen Kinder, mit denen man nie gespielt hat (bloße Einladungen zählten, Admin-Ansicht zeigte alle). Jetzt nur echte Mitspieler, auch im Admin.
+
+## Vorgemerkt 23.12.2026 (Branch `claude/project-thread-nvbonu`): Lernweg für alle Schulstufen
+- Alle 297 Themen der Stufen 1 bis 8 (samt Latein und Wahlfächern) haben jetzt „Verstehen, Ausprobieren, Zeigen“. Neu: Stufen 1, 2, 4, 7, 8.
+- Neue Bausteine: `lernweg-ms.js` (Stufen 7 und 8) und `lernweg-ms8.js` (Stufe 8: Gerade, Binom, Kreis, Zinsen, Ohm, Schaltung, Halbwertszeit, Atomhülle, pH …).
+- Feste englische Aufnahmen für alle Stufen. „Speaking and Writing“ in Stufe 7 und 8 hat eigene Quizfragen statt Grammatikfragen.
+- Zum Gegenprüfen: Alter beim Radfahrausweis, Dauer der BMS und der Polizei-Grundausbildung, Englisch an der Prüfungsschule, Reihenfolge der Latein-Grammatik.

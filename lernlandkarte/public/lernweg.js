@@ -174,7 +174,7 @@ window.WEG = (function () {
   function schrittHtml(W, w) {
     var s = w.schritte[W.i], h = punkte(w.schritte.length, W.i, 'Schritt') + '<h3 class="wh">' + esc(s.t) + '</h3><div class="lern wlern">' + lernPrep(s.html).html + '</div>';
     if (s.wid) h += '<section class="wwerk"><p class="wlab">' + ic('hand') + 'Probier es aus</p><div id="wid">' + widHtml(s, W) + '</div></section>';
-    if (s.vor) h += '<section class="wvor"><p class="wlab">' + ic('pencil') + 'Gemeinsam rechnen</p><p><b>' + nb(esc(s.vor.q)) + '</b></p><ol>' + s.vor.z.slice(0, W.vor).map(function (z) { return '<li>' + lernPrep(z).html + '</li>'; }).join('') + '</ol>' +
+    if (s.vor) h += '<section class="wvor"><p class="wlab">' + ic('pencil') + (/^(mathe|physik|chemie)/.test(state.region) ? 'Gemeinsam rechnen' : 'Schritt für Schritt') + '</p><p><b>' + nb(esc(s.vor.q)) + '</b></p><ol>' + s.vor.z.slice(0, W.vor).map(function (z) { return '<li>' + lernPrep(z).html + '</li>'; }).join('') + '</ol>' +
       (W.vor < s.vor.z.length ? '<button type="button" class="go ghost" data-w="vor">' + (W.vor ? 'Nächster Schritt' : 'Ersten Schritt zeigen') + ic('chevron-down') + '</button>' : '') + '</section>';
     if (s.merk) h += '<div class="lern wlern">' + lernPrep('<div class="merk">' + s.merk + '</div>').html + '</div>';
     h += '<section class="wfrage"><p class="wlab">' + ic('target') + 'Kurz nachgedacht</p>' + frageHtml(W.f) + '</section>';
