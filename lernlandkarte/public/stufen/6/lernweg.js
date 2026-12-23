@@ -3,6 +3,7 @@
 const aus = (s, L) => () => { const a = pick(L); return { s:s, q:a[0], o:a[1], f:a[2], tipp:a[3], e:a[4] }; };
 const wz = x => String(Math.round(x*1000)/1000).replace(".", ",");   /* Dezimalzahl ohne überflüssige Nullen */
 const gt = (a, b) => b ? gt(b, a % b) : a;
+const fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");   /* 12000 → 12 000 */
 
 window.LERN_WEG = Object.assign(window.LERN_WEG || {}, {
 
