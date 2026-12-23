@@ -10,9 +10,10 @@ for (let n = 1; n <= 8; n++) {
   if (!existsSync(datei)) continue;
   const src = readFileSync(datei, "utf8"), texte = new Set();
   let gefunden = 0;
-  // Der Fachinhalt wird nur geladen, nicht ausgeführt: „aus“ (Hilfsfunktion der Stufe) reicht als Platzhalter.
+  // Der Fachinhalt wird nur geladen, nicht ausgeführt: Für die Hilfsfunktionen der Stufe reichen Platzhalter.
   const window = {};
-  new Function("window", "aus", src)(window, () => () => ({}));
+  const helfer = [...new Set(["aus", "uebG", ...(src.match(/\bgE\d\w+/g) || [])])];
+  new Function("window", ...helfer, src)(window, ...helfer.map(() => () => () => ({})));
   for (const thema of Object.values(window.LERN_WEG || {})) for (const { wid } of thema.schritte) {
     if (wid && wid[0] === "karten" && wid[1].s === "en-GB") { gefunden++; wid[1].w.forEach((k) => texte.add(k[0])); }
   }

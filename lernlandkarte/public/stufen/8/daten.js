@@ -161,9 +161,23 @@ const E8_W = [["Bewerbung","application"],["Lebenslauf","CV"],["Vorstellungsgesp
  ["überzeugen","convince"],["verbessern","improve"],["vermeiden","avoid"],["verantwortlich","responsible"],["unabhängig","independent"],["selbstbewusst","confident"],["Gerechtigkeit","justice"],["Umweltschutz","environmental protection"]];
 const gE8De = () => { const w=pick(E8_W); return MCL("Was heißt „"+w[0]+"“ auf Englisch?", w[1], E8_W.map(x => x[1]), w[0]+" = "+w[1]+"."); };
 const gE8En = () => { const w=pick(E8_W); return MCL("Was heißt „"+w[1]+"“ auf Deutsch?", w[0], E8_W.map(x => x[0]), w[1]+" = "+w[0]+"."); };
+const E8_K = [
+ ["Du schreibst an eine Firma und kennst keinen Namen. Wie beginnst du?","Dear Sir or Madam,",["Hi guys,","Hello company!","Dear friend,"],"Förmliche Anrede ohne Namen."],
+ ["Dein Brief beginnt mit „Dear Ms Smith“. Wie endet er?","Yours sincerely,",["See you!","Lots of love,","Yours truly friend,"],"Name bekannt: Yours sincerely."],
+ ["Wie sagst du, wofür du dich bewirbst?","I am writing to apply for the job as …",["I want this job now.","Give me the job as …","I write because job."],"to apply for = sich bewerben um."],
+ ["„I look forward to ___ from you.“","hearing",["hear","heard","be heard"],"look forward to + -ing."],
+ ["Was heißt „however“?","jedoch",["deshalb","zum Beispiel","immer"],"however zeigt einen Gegensatz."],
+ ["Du widersprichst höflich. Was sagst du?","I see your point, but I don't agree.",["You're wrong, full stop.","That's stupid.","Whatever."],"Zuerst zeigen, dass du zugehört hast."],
+ ["Mit welcher Wendung beginnst du den Schluss?","In conclusion, …",["First of all, …","For example, …","Once upon a time, …"],"In conclusion = zusammenfassend."],
+ ["Welches Wort passt? „It was raining. ___, we stayed at home.“","Therefore",["However","Although","For example"],"therefore = deshalb."],
+ ["Was heißt „apprenticeship“?","Lehre",["Schnupperkurs im Tanzen","Freundschaft","Bewerbung"],"to do an apprenticeship = eine Lehre machen."],
+ ["„I might study medicine.“ Was bedeutet das?","Vielleicht studiere ich Medizin.",["Ich muss Medizin studieren.","Ich habe Medizin studiert.","Ich studiere sicher Medizin."],"might = vielleicht."],
+ ["„I'm thinking about ___ abroad.“","working",["work","to work","worked"],"about + -ing."],
+ ["Wie sagst du, worum es in einem Film geht?","The film is about two friends.",["The film goes over two friends.","The film handles of two friends.","The film has two friends in theme."],"to be about = handeln von."],
+ ["In welcher Zeit erzählst du in einer Rezension den Inhalt?","present simple",["past perfect","will-future","past progressive"],"The hero finds a map and …"],
+ ["Wie empfiehlst du ein Buch?","I would recommend this book to everyone who likes crime stories.",["I would command this book.","You must buy, okay?","This book is recommend."],"to recommend = empfehlen."]];
 const E8_IRR = [["begin","began","begun"],["break","broke","broken"],["choose","chose","chosen"],["drive","drove","driven"],["fall","fell","fallen"],["forget","forgot","forgotten"],["give","gave","given"],["know","knew","known"],["lose","lost","lost"],["ride","rode","ridden"],["steal","stole","stolen"],["teach","taught","taught"],["throw","threw","thrown"],["wear","wore","worn"],["win","won","won"]];
 const gE8Irr = () => { const v=pick(E8_IRR), k=ri(1,2); return MCL((k===1?"Past simple":"Past participle")+" von „"+v[0]+"“?", v[k], E8_IRR.map(x => x[k]).concat([v[0]+"ed"]), v.join(" – ")+"."); };
-const gE8G = () => { const x=pick(E8_G); return MC(x[0], x[1], x[2], x[3]||x[1]+"."); };
 const E8_PASS = [["write","wrote","written","The letter"],["build","built","built","The house"],["steal","stole","stolen","The bike"],["break","broke","broken","The window"],["sell","sold","sold","The car"],["make","made","made","The cake"],["give","gave","given","The prize"],["choose","chose","chosen","The winner"],["throw","threw","thrown","The ball"],["forget","forgot","forgotten","The key"],["find","found","found","The wallet"]];
 const gE8Pass = () => { const v=pick(E8_PASS), past=Math.random()<.5; return MCL("Passive ("+(past?"past simple":"present simple")+"): "+v[3]+" ___ ("+v[0]+").", (past?"was ":"is ")+v[2], [(past?"was ":"is ")+v[0]+"ed", (past?"is ":"was ")+v[2], (past?"were ":"are ")+v[0], "has "+v[2]], "Passiv: be + past participle ("+v[2]+")."); };
 
@@ -565,7 +579,7 @@ const DATA = [
  tb:[
   T("grammatik-e", "Grammar", ["Passive (present, past)","If-clauses type 2","Reported speech","Relative clauses (who, which, whose, where)","Present perfect progressive, past perfect, question tags"], "Zu jeder Grammatik eine Regel und drei eigene Beispielsätze notieren.", E8_G, [gE8Pass]),
   {id:"wortschatz", title:"Vocabulary", items:["Work and jobs","Society and politics","Environment and science","Irregular verbs"], tip:"Täglich 10 Vokabeln wiederholen – ältere öfter als neue.", pool:[gE8De, gE8En, gE8Irr, gE8Pass]},
-  {id:"kommunikation", title:"Speaking and Writing", items:["Eine formelle E-Mail oder Bewerbung schreiben","Argumentieren und diskutieren","Über Zukunftspläne sprechen","Einen Artikel oder eine Rezension schreiben"], tip:"Einen englischsprachigen Podcast oder Nachrichten für Jugendliche hören.", pool:[gE8G, gE8De, gE8Irr, gE8Pass]}
+  {id:"kommunikation", title:"Speaking and Writing", items:["Eine formelle E-Mail oder Bewerbung schreiben","Argumentieren und diskutieren","Über Zukunftspläne sprechen","Einen Artikel oder eine Rezension schreiben"], tip:"Einen englischsprachigen Podcast oder Nachrichten für Jugendliche hören.", pool:L2Q(E8_K), qn:10}
  ]},
 {id:"geschichte", name:"Geschichte und Politische Bildung", short:["Geschichte"], hours:"2 Wochenstunden", note:NOTE, books:[],
  tb:[
