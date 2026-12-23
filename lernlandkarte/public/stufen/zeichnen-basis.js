@@ -102,7 +102,7 @@ const GZ = (function () {
   function zentralriss(fx, fy) {
     const F=[fx,fy], q=zentral(70,F,.42), k=ecken(...quader(1.5,1.6,1.1),q), f=[fx*70,-fy*70]; let s="";
     [[0,0,0],[1.5,0,0],[1.5,0,1.1],[0,0,1.1]].forEach(p => { s+=weg([q(p),f],"g-ray",1); });
-    return bild('<path class="g-l g-thin" d="M-96,'+f[1]+'H170"/>'+text(-94,f[1]-6,"Horizont","g-m","start").replace("<text","<text style=\"font-size:14px\"")+s+k.b+'<circle class="g-dot2" cx="'+f[0]+'" cy="'+f[1]+'" r="5"/>'+text(f[0]+(fx>1.5?-10:10),f[1]-10,"F","g-b"), [[-96,Math.min(-90,f[1]-26)],[170,Math.max(8,f[1]+8)]], "Quader im Zentralriss mit Fluchtpunkt", 4);
+    return bild('<path class="g-l g-thin" d="M-96,'+f[1]+'H170"/>'+text(-94,f[1]-6,"Horizont","g-m","start")+s+k.b+'<circle class="g-dot2" cx="'+f[0]+'" cy="'+f[1]+'" r="5"/>'+text(f[0]+(fx>1.5?-10:10),f[1]-10,"F","g-b"), [[-96,Math.min(-90,f[1]-26)],[170,Math.max(8,f[1]+8)]], "Quader im Zentralriss mit Fluchtpunkt", 4);
   }
   /* Punkt im Raum: x nach vorne, y nach rechts, z nach oben (so ist es in Österreich üblich) */
   function punkt(x, y, z) {
