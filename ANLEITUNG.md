@@ -157,7 +157,8 @@ speichert das Kind nur die eigene Karte. Fortschritt liegt auf dem Server (Netli
 Freund wird man mit einer **Freundesanfrage**, die das andere Kind annimmt („Meine Freunde“ im Freundschaftsquiz,
 auf der Startseite und unter „Mein Profil“). **Keine Namenssuche** (seit 22.12. entfernt, Wunsch Matthias). Andere Kinder
 findet man auf zwei Wegen: als Vorschlag, wenn man schon in einem Freundschaftsquiz zusammen war (Funktion `bekannteIds` in
-`lernen.mjs`, dann Anfrage + Annehmen), oder mit dem **Freundes-Link / QR-Code** (`/#f=<schlüssel>`): Wer ihn öffnet,
+`lernen.mjs`: nur Quizze, die das Kind erstellt oder gespielt hat, und daraus nur Ersteller und Mitspieler, nicht bloß
+Eingeladene; gilt auch in der Admin-Ansicht; dann Anfrage + Annehmen), oder mit dem **Freundes-Link / QR-Code** (`/#f=<schlüssel>`): Wer ihn öffnet,
 sieht Name und Figur und tippt „Annehmen“, dann sind beide sofort Freunde. Der Freundes-Link ist ein eigener Schlüssel
 (`fl/<schlüssel>.json` → id), **nicht** der Anmelde-Link: er öffnet keine Karte. Das Kind kann ihn unter „Meine Freunde“
 neu machen, dann gilt der alte nicht mehr. Höchstens 30 offene Anfragen, 200 Freunde. Gespeichert in `fr/<id>.json`

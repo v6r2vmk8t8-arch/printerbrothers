@@ -204,11 +204,14 @@ async function bekannteIds(p) {
   const rec = (await store().get(fqListKey(p.id), { type: "json" })) || { codes: [] };
   const ids = new Set();
   const quizze = await Promise.all(rec.codes.map((c) => store().get(fqKey(c), { type: "json" }).catch(() => null)));
+  // Nur Quizze, die p selbst erstellt oder wirklich gespielt hat, und daraus nur Kinder, die erstellt oder gespielt haben.
+  // Nur eingeladene Kinder zählen nicht (früher konnte man alle Kinder einladen, dann sah jeder Eingeladene alle anderen).
   for (const q of quizze) {
     if (!q) continue;
+    const dabei = q.von?.id === p.id || (q.erg || []).some((e) => e.id === p.id);
+    if (!dabei) continue;
     if (q.von?.id) ids.add(q.von.id);
     for (const e of q.erg || []) ids.add(e.id);
-    for (const e of q.eingeladen || []) ids.add(e.id);
   }
   ids.delete(p.id);
   return ids;
@@ -277,7 +280,7 @@ async function freundesliste(req, p, list, admin) {
   const ich = await frLaden(p.id);
   const aktiv = (id) => list.find((x) => x.id === id && x.aktiv && x.id !== p.id);
   if (req.method === "GET") {
-    const kennt = admin ? new Set(list.map((x) => x.id)) : await bekannteIds(p);
+    const kennt = await bekannteIds(p);   // auch in der Admin-Ansicht nur echte Mitspieler, wie beim Kind
     const vergeben = new Set([...ich.freunde, ...ich.an, ...ich.von, p.id]);
     const nimm = (ids) => ids.map(aktiv).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name, "de"));
     return json({
