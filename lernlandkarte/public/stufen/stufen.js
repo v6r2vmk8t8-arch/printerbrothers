@@ -83,7 +83,7 @@
     },
     6: {
       nr: 6, titel: '6. Schulstufe', schule: 'Mittelschule', klasse: '2. Klasse Mittelschule', bereit: true,
-      dateien: ['fragen.js', 'daten.js', 'lernstoff.js', 'lernstoff-2.js', 'ueben.js', 'ueben-2.js', 'profi.js', 'fragen-mehr.js', 'fragen-mehr-2.js', 'lernweg.js', 'lernweg-deutsch.js', 'lernweg-englisch.js', 'lernweg-geschichte.js', 'lernweg-geografie.js', 'lernweg-biologie.js', 'lernweg-physik.js'],
+      dateien: ['fragen.js', 'daten.js', 'lernstoff.js', 'lernstoff-2.js', 'ueben.js', 'ueben-2.js', 'profi.js', 'fragen-mehr.js', 'fragen-mehr-2.js', 'lernweg.js', 'lernweg-deutsch.js', 'lernweg-englisch.js', 'lernweg-geschichte.js', 'lernweg-geografie.js', 'lernweg-biologie.js', 'lernweg-physik.js', 'lernweg-digital.js', 'lernweg-kreativ.js'],
       zahlTastatur: 'text',
       info:
         '<h3>Stundentafel der 2. Klasse</h3>' +
