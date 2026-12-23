@@ -9,11 +9,13 @@ for (let n = 1; n <= 8; n++) {
   if (!existsSync(datei)) continue;
   const src = readFileSync(datei, "utf8"), texte = new Set();
   let gefunden = 0;
-  for (const m of src.matchAll(/wid:\s*(\["karten",\s*\{[\s\S]*?\]\s*\]\s*,?\s*\}\s*\])/g)) {
-    const w = (0, eval)(m[1])[1];
-    if (w.s === "en-GB") { gefunden++; w.w.forEach((k) => texte.add(k[0])); }
+  // Der Fachinhalt wird nur geladen, nicht ausgeführt: „aus“ (Hilfsfunktion der Stufe) reicht als Platzhalter.
+  const window = {};
+  new Function("window", "aus", src)(window, () => () => ({}));
+  for (const thema of Object.values(window.LERN_WEG)) for (const { wid } of thema.schritte) {
+    if (wid && wid[0] === "karten" && wid[1].s === "en-GB") { gefunden++; wid[1].w.forEach((k) => texte.add(k[0])); }
   }
-  const soll = (src.match(/\bs:\s*['"]en-GB/g) || []).length;
+  const soll = (src.replace(/\/\*[\s\S]*?\*\//g, "").match(/\bs:\s*['"]en-GB/g) || []).length;
   if (gefunden !== soll) throw new Error(`Stufe ${n}: ${gefunden} von ${soll} Kartensätzen gelesen`);
   aus[n] = [...texte];
 }

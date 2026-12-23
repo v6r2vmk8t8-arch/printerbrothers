@@ -21,7 +21,7 @@
   window.LERN_STUFEN = {
     1: {
       nr: 1, titel: '1. Schulstufe', schule: 'Volksschule', klasse: '1. Klasse Volksschule', bereit: true,
-      dateien: ['../vs-basis.js', 'daten.js', 'lernstoff.js'],
+      dateien: ['../vs-basis.js', 'daten.js', 'lernstoff.js', 'lernweg.js', 'lernweg-deutsch.js', 'lernweg-englisch.js', 'lernweg-sachunterricht.js', '../vs-lernweg-musik.js'],
       zahlTastatur: 'numeric',
       info: EXT +
         '<div class="note">Das Merkblatt stammt von der Bildungsdirektion Steiermark. Bitte an der Prüfungsschule bestätigen lassen. In der 1. Klasse hängt viel vom Leselehrgang (Fibel) der Schule ab – unbedingt nachfragen, welcher verwendet wird. Die Quizfragen sind eine Übung, sie ersetzen nicht die Prüfung.</div>' +
@@ -29,7 +29,7 @@
     },
     2: {
       nr: 2, titel: '2. Schulstufe', schule: 'Volksschule', klasse: '2. Klasse Volksschule', bereit: true,
-      dateien: ['../vs-basis.js', 'daten.js', 'lernstoff.js'],
+      dateien: ['../vs-basis.js', 'daten.js', 'lernstoff.js', 'lernweg.js', 'lernweg-deutsch.js', 'lernweg-englisch.js', 'lernweg-sachunterricht.js', '../vs-lernweg-musik.js'],
       zahlTastatur: 'numeric',
       info: EXT +
         '<div class="note">Das Merkblatt stammt von der Bildungsdirektion Steiermark. Bitte an der Prüfungsschule bestätigen lassen, welche Schulbücher und welcher Stoffumfang gelten. Die Quizfragen sind eine Übung, sie ersetzen nicht die Prüfung.</div>' +

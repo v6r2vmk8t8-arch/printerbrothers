@@ -43,6 +43,23 @@
       satz('<b>' + n + '</b> = ' + s.h * 100 + ' + ' + s.z * 10 + ' + ' + s.e + (!s.z && s.h ? '<br>Die <b>0</b> in der Mitte hält den Platz frei.' : ''));
   } };
 
+  /* Zehnerstangen und Einerwürfel (Volksschule, Zahlen bis 100) */
+  B.zehner = { start: { z: 3, e: 4 }, html: function (s) {
+    var o = '', i;
+    for (i = 0; i < s.z; i++) { o += rect(4 + i * 20, 4, 13, 90, 'g-f2 g-l'); for (var k = 1; k < 10; k++) o += linie(4 + i * 20, 4 + k * 9, 17 + i * 20, 4 + k * 9); }
+    for (i = 0; i < s.e; i++) o += rect(200 + (i % 3) * 24, 4 + Math.floor(i / 3) * 24, 17, 17, 'g-f g-l');
+    return svg(280, 98, o, s.z + ' Zehnerstangen und ' + s.e + ' Einerwürfel') + '<p class="wgross">' + (s.z * 10 + s.e) + '</p>' + regler('Zehner', 'z', s.z, 0, 9) + regler('Einer', 'e', s.e, 0, 9) +
+      satz(s.z * 10 + ' + ' + s.e + ' = <b>' + (s.z * 10 + s.e) + '</b>');
+  } };
+
+  /* Zwanzigerfeld: zwei Farben, oben 10, unten 10 (1. Schulstufe) */
+  B.zwanzig = { start: { a: 8, b: 5 }, html: function (s) {
+    var o = '', n = s.a + s.b;
+    for (var i = 0; i < 20; i++) o += '<circle class="' + (i < s.a ? 'g-f g-l' : i < n ? 'g-f2 g-l' : 'g-w g-l') + '" cx="' + (15 + (i % 10) * 28 + (i % 10 > 4 ? 8 : 0)) + '" cy="' + (16 + Math.floor(i / 10) * 32) + '" r="11"/>';
+    return svg(292, 64, o, s.a + ' und ' + s.b + ' Plättchen') + '<p class="wgross">' + s.a + ' + ' + s.b + ' = ' + n + '</p>' + regler('Erste Farbe', 'a', s.a, 0, 10) + regler('Zweite Farbe', 'b', s.b, 0, 10) +
+      satz(s.a < 10 && n > 10 ? 'Oben ist voll: ' + s.a + ' + ' + (10 - s.a) + ' = 10.<br>Unten liegen noch ' + (n - 10) + '. Also <b>' + n + '</b>.' : n === 10 ? 'Genau <b>10</b>! ' + s.a + ' und ' + s.b + ' sind Zehnerfreunde.' : 'Zusammen: <b>' + n + '</b>');
+  } };
+
   /* Am leeren Zahlenstrahl springen: d.w = [[Start, Schritt, Schritt], …] */
   B.sprung = { start: { a: 0, i: 0, alt: 0 }, html: function (s, d) {
     if (s.a !== s.alt) { s.alt = s.a; s.i = 0; }
@@ -127,7 +144,8 @@
   } };
 
   /* Uhr auf Deutsch: 5-Minuten-Schritte, mit Tageszeit */
-  B.uhrzeit = { start: { h: 7, m: 3 }, html: function (s) {
+  B.uhrzeit = { start: { h: 7, m: 3 }, html: function (s, d) {
+    if (d.halb && s.m % 6) s.m = 0;
     if (s.m > 11) { s.m = 0; s.h++; } if (s.m < 0) { s.m = 11; s.h--; } s.h = (s.h + 24) % 24;
     var W = ['zwölf', 'eins', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun', 'zehn', 'elf'], m = s.m * 5, h = s.h % 12, a = W[h], n = W[(h + 1) % 12];
     var t = !m ? (h === 1 ? 'ein' : a) + ' Uhr' : { 5: 'fünf nach ' + a, 10: 'zehn nach ' + a, 15: 'viertel ' + n, 20: 'zwanzig nach ' + a, 25: 'fünf vor halb ' + n, 30: 'halb ' + n, 35: 'fünf nach halb ' + n, 40: 'zwanzig vor ' + n, 45: 'dreiviertel ' + n, 50: 'zehn vor ' + n, 55: 'fünf vor ' + n }[m];
@@ -135,8 +153,8 @@
     var b = '<circle class="g-w g-l" cx="70" cy="70" r="64"/>'; for (var i = 1; i <= 12; i++) b += text((70 + Math.sin(i * Math.PI / 6) * 51).toFixed(1), (75 - Math.cos(i * Math.PI / 6) * 51).toFixed(1), i);
     b += zeiger(h * 30 + m / 2, 28, 'g-l wzgr') + zeiger(m * 6, 41, 'g-c wzgr') + '<circle class="g-dot" cx="70" cy="70" r="4"/>';
     var dig = s.h + ':' + (m < 10 ? '0' : '') + m;
-    return svg(140, 140, b, 'Uhr zeigt ' + dig) + '<p class="wgross">' + dig + ' Uhr</p>' + regler('Stunde', 'h', s.h, -1, 24) + regler('Minuten', 'm', s.m, -1, 12, (m < 10 ? '0' : '') + m) +
-      satz('Man sagt: <b>' + t + '</b>.' + (m === 15 ? ' Oder: Viertel nach ' + a + '.' : m === 45 ? ' Oder: Viertel vor ' + n + '.' : '') + '<br>Der lange Zeiger zeigt die Minuten, der kurze die Stunden.');
+    return svg(140, 140, b, 'Uhr zeigt ' + dig) + '<p class="wgross">' + dig + ' Uhr</p>' + regler('Stunde', 'h', s.h, -1, 24) + (d.halb ? '<div class="nextrow">' + knopf('m', 0, 'volle Stunde', !m) + knopf('m', 6, 'halbe Stunde', !!m) + '</div>' : regler('Minuten', 'm', s.m, -1, 12, (m < 10 ? '0' : '') + m)) +
+      satz('Man sagt: <b>' + t + '</b>.' + (m === 15 ? ' Oder: Viertel nach ' + a + '.' : m === 45 ? ' Oder: Viertel vor ' + n + '.' : '') + (d.halb ? '<br>Der kleine Zeiger zeigt die Stunde.' : '<br>Der lange Zeiger zeigt die Minuten, der kurze die Stunden.'));
   } };
 
   /* Waage: auf beiden Seiten gleich viel wegnehmen */
