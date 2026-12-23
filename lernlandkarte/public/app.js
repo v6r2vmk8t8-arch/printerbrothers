@@ -95,7 +95,7 @@ const RANG_IC = {
   galaxie:'<path d="M12 12m-1.6 0a1.6 1.6 0 1 0 3.2 0a1.6 1.6 0 1 0-3.2 0M12 4.5c4.6 0 7.5 3 7.5 6.6S16.6 17 13.4 17 8.6 14.8 8.6 12.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12 19.5c-4.6 0-7.5-3-7.5-6.6S7.4 7 10.6 7s4.8 2.2 4.8 4.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
 };
 /* Der Rang zählt geschaffte Quizze, alle Schulstufen zusammen (ab wie RANG_AB in lernen.mjs). Wiederholen zählt auch,
-   aber jedes Quiz nur einmal am Tag. Dazu geschaffte Freundschaftsquiz, höchstens FQ_PRO_TAG am Tag. Ein erreichter Rang bleibt für immer. */
+   aber jedes Quiz nur einmal am Tag. Dazu richtig gelöste Aufgaben des Tages und geschaffte Freundschaftsquiz, höchstens FQ_PRO_TAG am Tag. Ein erreichter Rang bleibt für immer. */
 const FQ_PRO_TAG = 5;
 const RAENGE = [
   {id:"funke",  n:"Funke",   ab:0},
@@ -125,6 +125,7 @@ function setRangStand(neu){
 }
 function rang(){
   let summe=rangStand.rest; for(const k in done) if(k.startsWith("q.")) summe+=quizZahl(done[k]);
+  summe+=(done["t.tag"]||{}).r||0;   // richtig gelöste Aufgaben des Tages
   let i=rangStand.min; RAENGE.forEach((r,k) => { if(summe>=r.ab) i=Math.max(i,k); });
   const next=RAENGE[i+1];
   return {i:i, r:RAENGE[i], next:next, need:next ? next.ab-summe : 0, summe:summe};
@@ -379,7 +380,7 @@ function homeHtml(){
   '<h3>Deine Ränge</h3>'+
   '<div class="ranks">'+RAENGE.map((r,k) => '<div class="rk'+(k<=rg.i?" on":"")+(k===rg.i?" cur":"")+'">'+rangIc(r.id)+'<b>'+r.n+'</b><span>'+(r.ab ? r.ab+' Quizze' : 'Start')+'</span></div>').join("")+'</div>'+
   '<p>Du hast schon <b>'+rg.summe+(rg.summe===1?' Quiz':' Quizze')+'</b> geschafft. Es zählen alle Schulstufen zusammen, und deinen Rang verlierst du nie.</p>'+
-  '<p class="small muted">Auch Wiederholen zählt: jedes Quiz einmal am Tag, ab 80 % richtig. Dazu kommen geschaffte Freundschaftsquiz (dein erster Versuch, bis zu '+FQ_PRO_TAG+' am Tag).</p>'+
+  '<p class="small muted">Auch Wiederholen zählt: jedes Quiz einmal am Tag, ab 80 % richtig. Dazu kommen jede richtig gelöste Aufgabe des Tages und geschaffte Freundschaftsquiz (dein erster Versuch, bis zu '+FQ_PRO_TAG+' am Tag).</p>'+
   '<p class="small muted">Bei jedem Versuch kommen andere Fragen. Du kannst jedes Quiz so oft machen, wie du willst.</p>'+
   ((STUFE.info || window.BEWEGUNG) ? '<details class="fold"><summary>Für Eltern: Prüfung, Schulbücher und Quellen</summary>'+(STUFE.info||'')+(window.BEWEGUNG ? BEWEGUNG.eltern() : '')+'<p class="small muted"><a href="/datenschutz/" target="_blank">Datenschutz und Impressum</a></p></details>' : '')+
   beitragHtml();

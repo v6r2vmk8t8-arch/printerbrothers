@@ -75,7 +75,7 @@ const ID = /^[a-z0-9-]{2,40}$/;
 const STUFEN = [1, 2, 3, 4, 5, 6, 7, 8];                      // Schulstufen mit fertigen Inhalten (siehe public/lernen/stufen/stufen.js)
 const RAENGE = ["funke", "flamme", "stern", "komet", "sonne", "galaxie"];
 /* Rang seit 23.12.2026: zählt geschaffte Quizze (ab 80 %), alle Schulstufen zusammen. Wiederholen zählt auch, aber jedes Quiz nur einmal
-   am Tag (g in den Quiz-Ergebnissen). Dazu geschaffte Freundschaftsquiz, höchstens FQ_PRO_TAG am Tag.
+   am Tag (g in den Quiz-Ergebnissen). Dazu richtig gelöste Aufgaben des Tages (r in t.tag) und geschaffte Freundschaftsquiz, höchstens FQ_PRO_TAG am Tag.
    Ein erreichter Rang bleibt für immer (rg/<id>.json). */
 const RANG_AB = [0, 10, 50, 100, 250, 500];      // wie RAENGE in public/app.js
 const FQ_PRO_TAG = 5;                            // wie in public/app.js
@@ -95,7 +95,7 @@ function rangAusDaten(data, stufe) {
   return RAENGE[i];
 }
 /* Stand für den Rang eines Kindes: { stufe, rest, min, rang }
-     rest = geschaffte Quizze der anderen Schulstufen + Freundschaftsquiz, min = höchster je erreichter Rang (Nummer).
+     rest = geschaffte Quizze und Aufgaben des Tages der anderen Schulstufen + Freundschaftsquiz, min = höchster je erreichter Rang (Nummer).
      Die Quizze der aktuellen Stufe zählt die App selbst dazu, damit der Rang sofort steigt. */
 async function rangStand(p) {
   const s = store(), lies = (k) => s.get(k, { type: "json" });
@@ -104,7 +104,7 @@ async function rangStand(p) {
   let rest = gut.n, jetzt = 0, min = rg?.min ?? 0;
   recs.forEach((rec, i) => {
     let z = 0;
-    for (const [k, v] of Object.entries(rec?.data || {})) if (k.startsWith("q.")) z += quizZahl(v);
+    for (const [k, v] of Object.entries(rec?.data || {})) { if (k.startsWith("q.")) z += quizZahl(v); else if (k === "t.tag") z += v?.r || 0; }
     if (STUFEN[i] === p.stufe) jetzt = z; else rest += z;
     if (!rg && rec) min = Math.max(min, RAENGE.indexOf(rec.rang || rangAusDaten(rec.data, STUFEN[i])));   // Rang aus der Zeit der alten Regel behalten
   });
