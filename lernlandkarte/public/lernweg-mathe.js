@@ -124,6 +124,87 @@
     return '<div class="wzwei">' + svg(200, 210, b, 'Punkt P(' + s.x + '|' + s.y + ')') + '<div><p class="wgross">P(' + s.x + '|' + s.y + ')</p>' + regler('x (rechts)', 'x', s.x, 0, 6) + regler('y (hinauf)', 'y', s.y, 0, 6) + '</div></div>' + satz('Vom Nullpunkt <b>' + s.x + '</b> nach rechts, dann <b>' + s.y + '</b> nach oben.');
   } };
 
+  /* ===== ab der 6. Schulstufe ===== */
+  function bh(z, n) { return WEG.h.bruch(z, n); }
+  function ggt(a, b) { while (b) { var r = a % b; a = b; b = r; } return a; }
+
+  /* Zwei Einmaleins-Reihen springen über den Zahlenstrahl: Wo treffen sie sich? */
+  B.spruenge = { start: { p: 0 }, html: function (s) {
+    var P = [[4, 6], [6, 8], [3, 7], [10, 15], [5, 10]], a = P[s.p][0], b = P[s.p][1], k = a * b / ggt(a, b), E = 2 * k, f = 284 / E, o = linie(8, 62, 292, 62), v;
+    function bogen(z, oben, c) { for (v = 0; v < E; v += z) { var r = z * f / 2, h = Math.min(44, r * 1.3); o += '<path class="' + c + '" style="fill:none;stroke-width:2.5" d="M' + (8 + v * f).toFixed(1) + ',62q' + r.toFixed(1) + ',' + (oben ? -h : h) + ' ' + (2 * r).toFixed(1) + ',0"/>'; } }
+    bogen(a, 1, 'g-l g-c'); bogen(b, 0, 'g-l g-c2');
+    [k, 2 * k].forEach(function (z) { o += '<circle class="g-f g-l" cx="' + (8 + z * f).toFixed(1) + '" cy="62" r="7"/>' + text(Math.min(280, 8 + z * f), 124, z, 'g-x g-b'); }); o += text(10, 124, 0);
+    function reihe(z) { var r = []; for (v = z; v <= E; v += z) r.push(v % k ? v : '<b>' + v + '</b>'); return r.join(', '); }
+    return chips('p', P, s.p, function (q) { return q[0] + ' und ' + q[1]; }) + svg(300, 130, o, 'Sprünge von ' + a + ' und ' + b) +
+      satz(a + 'er-Reihe: ' + reihe(a) + '<br>' + b + 'er-Reihe: ' + reihe(b) + '<br>Zum ersten Mal gemeinsam: <b>kgV = ' + k + '</b>');
+  } };
+
+  /* Brüche addieren: zuerst gleich große Teile machen */
+  B.bruchplus = { start: { p: 0, g: 0 }, html: function (s) {
+    var P = [[1, 2, 1, 3], [1, 4, 1, 6], [2, 5, 1, 2], [3, 8, 1, 4]], p = P[s.p], N = p[1] * p[3] / ggt(p[1], p[3]), A = p[0] * N / p[1], C = p[2] * N / p[3], o = '';
+    function balken(y, z, n, c, ab) { for (var i = 0; i < n; i++) o += rect((4 + i * 292 / n).toFixed(1), y, (292 / n).toFixed(1), 30, (i >= (ab || 0) && i < z ? c : 'g-w') + ' g-l'); }
+    if (s.g) { balken(4, A, N, 'g-f'); balken(44, C, N, 'g-f2'); balken(96, A, N, 'g-f'); for (var i = A; i < A + C; i++) o += rect((4 + i * 292 / N).toFixed(1), 96, (292 / N).toFixed(1), 30, 'g-f2 g-l'); }
+    else { balken(4, p[0], p[1], 'g-f'); balken(44, p[2], p[3], 'g-f2'); }
+    return chips('p', P, s.p, function (q) { return bh(q[0], q[1]) + ' + ' + bh(q[2], q[3]); }) + svg(300, s.g ? 130 : 80, o, 'Bruchbalken') + '<div class="wchips wmitte">' + knopf('g', s.g ? 0 : 1, s.g ? 'Zurück' : 'Gleich große Teile machen') + '</div>' +
+      satz(s.g ? bh(p[0], p[1]) + ' = ' + bh(A, N) + ' und ' + bh(p[2], p[3]) + ' = ' + bh(C, N) + '<br>Zusammen: ' + bh(A, N) + ' + ' + bh(C, N) + ' = <b>' + bh(A + C, N) + '</b>' : 'Die Teile sind verschieden groß. So kannst du sie noch nicht zusammenzählen.');
+  } };
+
+  /* Bruch mal Bruch als Fläche */
+  B.bruchmal = { start: { a: 0, b: 0 }, html: function (s) {
+    var X = [[1, 2], [2, 3], [3, 4]], Y = [[1, 3], [2, 5], [3, 4]], a = X[s.a], b = Y[s.b], W = 168 / a[1], H = 168 / b[1], o = '';
+    for (var y = 0; y < b[1]; y++) for (var x = 0; x < a[1]; x++) o += '<rect class="' + (x < a[0] && y < b[0] ? 'g-f' : x < a[0] || y < b[0] ? 'g-fl' : 'g-w') + '" x="' + (4 + x * W).toFixed(1) + '" y="' + (4 + y * H).toFixed(1) + '" width="' + W.toFixed(1) + '" height="' + H.toFixed(1) + '" style="stroke:var(--ink);stroke-width:1.5"/>';
+    var z = a[0] * b[0], n = a[1] * b[1], g = ggt(z, n), t = function (q) { return bh(q[0], q[1]); };
+    return '<div class="wzwei">' + svg(176, 176, o, 'Quadrat, geteilt in ' + n + ' Felder') + '<div>' + klein('so breit') + chips('a', X, s.a, t) + klein('so hoch') + chips('b', Y, s.b, t) + '</div></div>' +
+      satz(z + ' von ' + n + ' Feldern sind kräftig gefärbt: ' + t(a) + ' · ' + t(b) + ' = <b>' + bh(z, n) + '</b>' + (g > 1 ? ' = <b>' + bh(z / g, n / g) + '</b>' : ''));
+  } };
+
+  /* Bruch durch Bruch: Wie oft passt es hinein? */
+  B.bruchdurch = { start: { p: 0 }, html: function (s) {
+    var P = [[3, 4, 1, 4], [1, 2, 1, 8], [3, 4, 1, 8], [2, 3, 1, 6]], p = P[s.p], N = p[3], n = p[0] * N / p[1], o = '', w = 292 / N;
+    for (var i = 0; i < N; i++) o += rect((4 + i * w).toFixed(1), 4, w.toFixed(1), 40, (i < n ? 'g-f' : 'g-w') + ' g-l') + (i < n ? text((4 + (i + 0.5) * w).toFixed(1), 66, i + 1, 'g-x g-b') : '');
+    return chips('p', P, s.p, function (q) { return bh(q[0], q[1]) + ' : ' + bh(q[2], q[3]); }) + svg(300, 74, o, 'Ein Ganzes in ' + N + ' Teilen') +
+      satz('In ' + bh(p[0], p[1]) + ' passt ' + bh(p[2], p[3]) + ' genau <b>' + n + '-mal</b> hinein.<br>Mit dem Kehrwert: ' + bh(p[0], p[1]) + ' · ' + bh(p[3], p[2]) + ' = ' + bh(p[0] * p[3], p[1] * p[2]) + ' = <b>' + n + '</b>');
+  } };
+
+  /* Prozentstreifen */
+  B.prozent = { start: { g: 0, p: 6 }, html: function (s) {
+    var G = [[80, '€'], [200, '€'], [60, 'kg'], [40, 'Kinder']], q = G[s.g], p = s.p * 5, o = '', i;
+    for (i = 0; i < 10; i++) o += rect(4 + i * 29.2, 30, 29.2, 36, 'g-w g-l');
+    o += '<rect class="g-f" style="opacity:.75" x="4" y="30" width="' + (p * 2.92).toFixed(1) + '" height="36"/>' + text(Math.max(20, Math.min(276, 4 + p * 2.92)), 20, p + ' %', 'g-x g-b') + text(12, 86, 0) + text(150, 86, de(q[0] / 2)) + text(284, 86, q[0]);
+    return klein('Das Ganze (100 %)') + chips('g', G, s.g, function (v) { return v[0] + ' ' + v[1]; }) + regler('Anteil', 'p', s.p, 0, 20, p + '%') + svg(300, 92, o, p + ' Prozent von ' + q[0]) +
+      satz('Ein Kästchen ist 10 % = ' + de(q[0] / 10) + ' ' + q[1] + '.<br><b>' + p + ' % von ' + q[0] + ' ' + q[1] + ' = ' + de(q[0] * p / 100) + ' ' + q[1] + '</b>');
+  } };
+
+  /* Rechnen am Zahlenstrahl mit negativen Zahlen */
+  B.strahl = { start: { a: -3, d: 5 }, html: function (s) {
+    var X = function (v) { return 150 + v * 13.6; }, z = s.a + s.d, o = linie(6, 60, 294, 60), i, m = function (v) { return v < 0 ? '−' + -v : v; };
+    for (i = -10; i <= 10; i++) { o += linie(X(i), i % 5 ? 56 : 52, X(i), i % 5 ? 64 : 68, i ? 'g-l g-thin' : 'g-l'); if (i % 5 === 0) o += text(X(i), 86, m(i)); }
+    if (s.d) { var r = Math.abs(s.d) * 13.6 / 2, h = Math.min(38, 8 + r * 0.8), e = s.d > 0 ? 1 : -1; o += '<path class="g-l g-c" style="fill:none;stroke-width:3" d="M' + X(s.a) + ',54Q' + X((s.a + z) / 2) + ',' + (54 - 2 * h + 8) + ' ' + X(z) + ',50"/><path class="g-f" d="M' + X(z) + ',54l' + (-9 * e) + ',-5l' + (4 * e) + ',-7z"/>'; }
+    o += '<circle class="g-w g-l" cx="' + X(s.a) + '" cy="60" r="6"/><circle class="g-f g-l" cx="' + X(z) + '" cy="60" r="6"/>';
+    return regler('Start', 'a', s.a, -5, 5, m(s.a)) + regler('Änderung', 'd', s.d, -5, 5, s.d > 0 ? '+' + s.d : m(s.d)) + svg(300, 92, o, 'Zahlenstrahl von −10 bis 10') +
+      '<p class="wgross">' + m(s.a) + (s.d < 0 ? ' − ' : ' + ') + Math.abs(s.d) + ' = ' + m(z) + '</p>' + satz(s.d === 0 ? 'Keine Änderung.' : Math.abs(s.d) + (Math.abs(s.d) === 1 ? ' Schritt' : ' Schritte') + ' nach <b>' + (s.d > 0 ? 'rechts</b>, es wird mehr.' : 'links</b>, es wird weniger.'));
+  } };
+
+  /* Winkelsumme im Dreieck */
+  B.dreieck = { start: { a: 4, b: 3 }, html: function (s) {
+    var A = s.a * 15, C = s.b * 15, g = 180 - A - C, r = Math.PI / 180, L = 230, x = L * Math.tan(C * r) / (Math.tan(A * r) + Math.tan(C * r));
+    if (A === 90) x = 0; else if (C === 90) x = L; var h = A === 90 ? L * Math.tan(C * r) : C === 90 ? L * Math.tan(A * r) : x * Math.tan(A * r);
+    var f = Math.min(1, 150 / h, 210 / Math.max(L, x, L - x)), x0 = Math.max(20, 20 - Math.min(0, x) * f), Y = 172, art = Math.max(A, C, g);
+    var P = [[x0, Y], [x0 + L * f, Y], [x0 + x * f, Y - h * f]], mx = (P[0][0] + P[1][0] + P[2][0]) / 3, my = (P[0][1] + P[1][1] + P[2][1]) / 3;
+    return '<div class="wzwei">' + svg(260, 196, '<path class="g-fl" style="stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round" d="M' + P.map(function (q) { return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join('L') + 'Z"/>' + text(P[0][0], 192, 'α') + text(P[1][0], 192, 'β') + text(P[2][0].toFixed(1), (P[2][1] - 6).toFixed(1), 'γ'), 'Dreieck mit den Winkeln ' + A + ', ' + C + ' und ' + g + ' Grad') +
+      '<div>' + regler('α', 'a', s.a, 2, Math.min(8, 10 - s.b), A + '°') + regler('β', 'b', s.b, 2, Math.min(8, 10 - s.a), C + '°') + '</div></div>' +
+      satz(A + '° + ' + C + '° + <b>' + g + '°</b> = 180°<br>Der größte Winkel hat ' + art + '°: Das Dreieck ist <b>' + (art < 90 ? 'spitzwinklig' : art === 90 ? 'rechtwinklig' : 'stumpfwinklig') + '</b>.');
+  } };
+
+  /* Dreieck = halbes Rechteck; Spitze verschieben ändert die Fläche nicht */
+  B.halb = { start: { g: 6, h: 4, s: 2 }, html: function (s) {
+    var d = 24, o = '', x, y, H = s.h * d, G = s.g * d, S = Math.min(s.s, s.g) * d;
+    for (y = 0; y < s.h; y++) for (x = 0; x < s.g; x++) o += rect(4 + x * d, 4 + y * d, d, d, 'g-w" style="stroke:var(--line)');
+    o += '<path class="g-f" style="opacity:.75" d="M4,' + (4 + H) + 'h' + G + 'L' + (4 + S) + ',4Z"/><rect class="g-c2l" x="4" y="4" width="' + G + '" height="' + H + '"/><path class="g-weg" style="stroke:var(--ink)" d="M' + (4 + S) + ',4V' + (4 + H) + '"/>';
+    return '<div class="wzwei">' + svg(224, 152, o, 'Dreieck im Rechteck') + '<div>' + regler('Grundlinie', 'g', s.g, 2, 9) + regler('Höhe', 'h', s.h, 1, 6) + regler('Spitze', 's', Math.min(s.s, s.g), 0, s.g) + '</div></div>' +
+      satz('Rechteck: ' + s.g + ' · ' + s.h + ' = ' + s.g * s.h + ' cm²<br>Dreieck, die Hälfte davon: <b>A = ' + de(s.g * s.h / 2) + ' cm²</b>');
+  } };
+
   var css = document.createElement('style');
   css.textContent = [
     '.wstell{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}.wstell button{all:unset;box-sizing:border-box;cursor:pointer;min-width:0;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1.5px solid var(--line);border-radius:10px;background:var(--surface)}',

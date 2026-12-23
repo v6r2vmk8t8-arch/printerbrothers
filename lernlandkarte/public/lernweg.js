@@ -112,7 +112,7 @@ window.WEG = (function () {
       }).join('') + '</div>';
       if (!fertig) h += '<div class="nextrow pruefrow"><button type="button" class="go" data-w="pruef"' + (f.sel == null ? ' disabled' : '') + '>' + ic('check-circle') + 'Antwort prüfen</button>' + tippKnopf(f) + '</div>';
     } else {
-      h += '<div class="numrow"><label class="sr" for="wans">Deine Antwort</label><input id="wans" type="text" inputmode="' + (it.dec ? 'decimal' : 'numeric') + '" autocomplete="off" placeholder="Antwort" value="' + esc(fertig && f.loes ? String(it.n) : f.wert) + '"' + (fertig ? ' disabled class="right"' : '') + '>' + (it.u ? '<span>' + esc(it.u) + '</span>' : '') +
+      h += '<div class="numrow"><label class="sr" for="wans">Deine Antwort</label><input id="wans" type="text" inputmode="' + (it.minus || String(it.n).charAt(0) === '-' ? 'text' : it.dec ? 'decimal' : 'numeric') + '" autocomplete="off" placeholder="Antwort" value="' + esc(fertig && f.loes ? String(it.n) : f.wert) + '"' + (fertig ? ' disabled class="right"' : '') + '>' + (it.u ? '<span>' + esc(it.u) + '</span>' : '') +
         (fertig ? '' : '<button type="button" class="go" data-w="pruef">Prüfen</button>' + tippKnopf(f)) + '</div>';
     }
     h += '<div role="status">';
@@ -134,7 +134,7 @@ window.WEG = (function () {
     } else {
       var el = $('#wans'), roh = el ? el.value.trim() : ''; if (!roh) { if (el) el.focus(); return; }
       f.wert = roh;
-      var x = parseFloat(roh.replace(/\s/g, '').replace(',', '.')), y = parseFloat(String(it.n).replace(',', '.'));
+      var x = parseFloat(roh.replace(/\s/g, '').replace(/[−–]/g, '-').replace(',', '.')), y = parseFloat(String(it.n).replace(',', '.'));
       ok = Math.abs(x - y) < 1e-9;
       if (!ok) { f.hin = (it.tipp || [])[f.tipps] ? 'Kein Problem, hier ist ein Tipp.' : 'Rechne noch einmal nach.'; if (f.tipps < (it.tipp || []).length) f.tipps++; }
     }
