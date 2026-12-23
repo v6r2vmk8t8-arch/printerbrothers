@@ -218,6 +218,11 @@ Bewegung beim Lernen. Kein Quiz: Jedes Thema hat Lernstoff zum Lesen (teils mit 
 Welche Themen erscheinen, steht bei `ab:` (ab welcher Schulstufe); Texte für Volksschule und Mittelschule wählt `w(vs, ms)`.
 Farbe `--c-lerntricks` in `index.html`, Symbol in `kit/lernkit.js`. Sie zählt nicht zu den Quizzen und Rängen.
 
+**Englisch sprechen üben:** Datei `lernlandkarte/public/sprechen.js`. Bei jedem Englisch-Thema mit Anhör-Karten gibt es „Sprechen üben“
+(8 zufällige Sätze), auf jeder Karte „Nachsprechen“. Das Kind hört den Satz, nimmt sich auf (höchstens 10 Sekunden) und hört dann
+Original und eigene Aufnahme nacheinander. Keine automatische Bewertung. Die Aufnahme bleibt im Arbeitsspeicher des Geräts und ist beim
+nächsten Satz oder beim Schließen weg. Der Browser fragt beim ersten Mal nach dem Mikrofon; ohne Erlaubnis bleibt Anhören und laut Nachsprechen.
+
 **Bewegungspausen:** Datei `lernlandkarte/public/bewegung.js`. Nach 15 Minuten aktiver Lernzeit (Volksschule) bzw. 20 Minuten
 (ab der 5. Schulstufe) erscheint eine kurze Bewegungsaufgabe mit Countdown und dem Avatar des Kindes. Gezählt wird nur,
 wenn die Seite sichtbar ist und jemand etwas tut; nie mitten im Quiz oder beim Tippen. Knöpfe: „Los geht’s“, „Andere Übung“,

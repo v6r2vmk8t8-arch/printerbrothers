@@ -151,10 +151,17 @@ window.WEG = (function () {
       return '<button type="button" data-w="teil" data-tb="' + b.id + '" data-v="' + i + '" class="' + (t[2] ? 'ok' : '') + (teil === i ? ' cur' : '') + '"' + (teil === i ? ' aria-current="step"' : '') + '><span class="wk">' + ic(t[2] ? 'check' : t[1]) + '</span><b>' + t[0] + '</b><small>' + t[3] + '</small></button>';
     }).join('') + '</div>';
   }
+  /* Englische Sätze eines Themas zum Nachsprechen (sprechen.js) */
+  function saetze(w) {
+    var da = {};
+    return [].concat.apply([], w.schritte.map(function (s) { return s.wid && s.wid[0] === 'karten' && s.wid[1].s === 'en-GB' ? s.wid[1].w : []; }))
+      .filter(function (x) { return da[x[0]] ? false : (da[x[0]] = true); });
+  }
   /* Karte im Fach */
   function karte(r, b) {
     var s = stand(r, b), n = !s.v ? 0 : !s.u ? 1 : 2, txt = n === 0 ? (s.g ? 'Weiter verstehen' : 'Los geht’s') : n === 1 ? 'Jetzt ausprobieren' : (done[qkey(r, b)] ? 'Quiz wiederholen' : 'Zeig, was du kannst');
-    return stationen(r, b, -1) + '<div class="btnrow"><button class="go" type="button" data-w="teil" data-tb="' + b.id + '" data-v="' + n + '">' + ic(n === 2 ? 'star' : 'play') + txt + '</button>' + lernBtn(r, b).replace('Lernstoff', 'Zum Nachlesen') + '</div>';
+    return stationen(r, b, -1) + '<div class="btnrow"><button class="go" type="button" data-w="teil" data-tb="' + b.id + '" data-v="' + n + '">' + ic(n === 2 ? 'star' : 'play') + txt + '</button>' + lernBtn(r, b).replace('Lernstoff', 'Zum Nachlesen') +
+      (saetze(weg(r, b)).length ? '<button class="go ghost" type="button" data-sprechen="' + b.id + '">' + ic('mikro') + 'Sprechen üben</button>' : '') + '</div>';
   }
   /* Zahlen, Einheiten und „= Ergebnis“ am Zeilenende nicht auseinanderreißen (nur im Text, nicht in HTML-Klammern) */
   function fest(h) {
@@ -303,5 +310,5 @@ window.WEG = (function () {
   })();
 
   if (state.view === 'region') setTimeout(function () { if (state.view === 'region') drawPanel(false); }, 0);   // direkt im Fach geöffnet
-  return { teile: BAUSTEIN, h: { bruch: bruch, svg: svg, regler: regler, chips: chips }, hat: hat, karte: karte, html: html, hilfe: hilfe, nachQuiz: nachQuiz, key: function () { var W = state.weg; return state.view === 'weg' && W ? W.tb + W.teil + '.' + W.i : ''; } };
+  return { teile: BAUSTEIN, h: { bruch: bruch, svg: svg, regler: regler, chips: chips, saetze: saetze }, hat: hat, karte: karte, html: html, hilfe: hilfe, nachQuiz: nachQuiz, key: function () { var W = state.weg; return state.view === 'weg' && W ? W.tb + W.teil + '.' + W.i : ''; } };
 })();

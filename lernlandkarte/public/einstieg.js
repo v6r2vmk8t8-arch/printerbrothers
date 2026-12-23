@@ -61,8 +61,17 @@
     var b = document.getElementById('tonBtn');
     if (b) { b.classList.toggle('an', v); b.querySelector('b').textContent = v ? 'an' : 'aus'; b.setAttribute('aria-pressed', v ? 'true' : 'false'); }
   }
-  function klick(hoch) {
+  /* Solange das Kind sich selbst aufnimmt (sprechen.js): Musik und Klicks weg, die Einstellung bleibt.
+     Am iPhone sperrt die Tonart „playback“ das Mikrofon, darum so lange „auto“. */
+  var pausiert = false;
+  function pause(v) {
+    pausiert = v;
+    try { if (navigator.audioSession) navigator.audioSession.type = !v && an ? 'playback' : 'auto'; } catch (e) {}
     if (!an || !ctx) return;
+    master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setTargetAtTime(v ? 0 : 0.5, ctx.currentTime, v ? 0.05 : 1.2);
+  }
+  function klick(hoch) {
+    if (!an || !ctx || pausiert) return;
     var o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
     o.type = 'sine'; o.frequency.setValueAtTime(hoch ? 880 : 660, t); o.frequency.exponentialRampToValueAtTime(hoch ? 1320 : 520, t + 0.12);
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.08, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
@@ -83,7 +92,7 @@
     else if (art === 'geschafft') { [523, 659, 784, 1047].forEach(function (f, i) { ton(f, t + i * 0.11, 0.6, 0.08); }); ton(1568, t + 0.48, 0.9, 0.04, 'sine'); }
     else if (art === 'fertig') { ton(523, t, 0.3, 0.06); ton(659, t + 0.12, 0.45, 0.06); }
   }
-  window.LK_TON = { klick: klick, signal: signal, an: function () { return an; } };
+  window.LK_TON = { klick: klick, signal: signal, pause: pause, an: function () { return an; } };
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('button,.node,a'); if (!b || b.id === 'tonBtn' || b.classList.contains('opt')) return;
     klick(b.classList && (b.classList.contains('go') || b.classList.contains('node')));

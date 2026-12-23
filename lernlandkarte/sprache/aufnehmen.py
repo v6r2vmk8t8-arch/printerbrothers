@@ -27,7 +27,7 @@ HIER = pathlib.Path(__file__).resolve().parent
 ZIEL = HIER.parent / "public" / "stimme"
 VERSUCHE = 14
 
-# Was anders gesprochen werden soll, als es auf der Karte steht
+# Was anders gesprochen werden soll, als es auf der Karte steht (ganze Sätze auch in public/sprechen.js bei SATZ eintragen)
 SPRICH = {
     "is / are": "is, are.",
     "Yes, please. / No, thank you.": "Yes, please. No, thank you.",
