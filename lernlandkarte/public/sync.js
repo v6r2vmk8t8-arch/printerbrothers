@@ -77,8 +77,9 @@
   function nichts() {}
   function uebernehmen(neu) {
     done = neu;
+    wahlAnwenden();   // Wahlfach auf einem anderen Gerät ein- oder ausgeschaltet
     try { localStorage.setItem(LS, JSON.stringify(done)); } catch (e) {}
-    if (state.view === 'quiz') { drawMap(); updateTop(); } else render();
+    if (state.view === 'quiz' || state.view === 'weg') { drawMap(); updateTop(); } else render();
   }
   function sende(keepalive, versuch) {
     var text = JSON.stringify(done), s = stand, b = lies(BASIS);

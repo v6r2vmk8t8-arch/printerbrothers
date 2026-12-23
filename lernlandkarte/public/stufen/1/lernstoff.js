@@ -6,7 +6,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 "deutsch.laute": `
 <h4>Laute und Buchstaben</h4>
 <p>Jedes Wort besteht aus <b>Lauten</b>. Wenn du ein Wort ganz langsam sprichst, hörst du sie: M – a – u – s. Für jeden Laut gibt es einen <b>Buchstaben</b>. Jeden Buchstaben gibt es <b>groß</b> und <b>klein</b>: M m, A a.</p>
-<div class="merk"><b>Selbstlaute</b> (Vokale) klingen hell und lang: <b>a, e, i, o, u</b>. Alle anderen Buchstaben heißen <b>Mitlaute</b> (Konsonanten).</div>
+<div class="merk"><b>Selbstlaute</b> (Vokale) klingen von allein, du kannst sie lang singen: <b>a, e, i, o, u</b>. Alle anderen Buchstaben heißen <b>Mitlaute</b> (Konsonanten).</div>
 <h4>Silben klatschen</h4>
 <p>Wörter haben <b>Silben</b>. Sprich das Wort und klatsche bei jeder Silbe: Ba – na – ne (3 Silben), Hund (1 Silbe). In jeder Silbe steckt ein Selbstlaut.</p>
 <h4>Reimwörter</h4>
@@ -95,7 +95,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 
 "mathe.groessen": `
 <h4>Unser Geld: der Euro</h4>
-<p><b>Münzen:</b> 1 ct, 2 ct, 5 ct, 10 ct, 20 ct, 50 ct, 1 €, 2 €.<br><b>Scheine:</b> 5 €, 10 €, 20 €, 50 €, 100 € …</p>
+<p><b>Münzen:</b> 1 c, 2 c, 5 c, 10 c, 20 c, 50 c, 1 €, 2 €.<br><b>Scheine:</b> 5 €, 10 €, 20 €, 50 €, 100 € …</p>
 <div class="merk">100 Cent sind 1 Euro.</div>
 <h4>Die Uhr</h4>
 <p>Der <b>kleine Zeiger</b> zeigt die Stunde, der <b>große Zeiger</b> die Minuten.</p>
@@ -176,7 +176,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 "englisch.wortschatz": `
 <h4>Colours – Farben</h4><p>red rot · blue blau · yellow gelb · green grün · black schwarz · white weiß · pink rosa · orange orange · brown braun</p>
 <h4>Numbers – Zahlen</h4><p>one, two, three, four, five, six, seven, eight, nine, ten, eleven, twelve</p>
-<h4>Animals – Tiere</h4><p>dog Hund · cat Katze · mouse Maus · horse Pferd · bird Vogel · fish Fisch · cow Kuh · pig Schwein · rabbit Hase</p>
+<h4>Animals – Tiere</h4><p>dog Hund · cat Katze · mouse Maus · horse Pferd · bird Vogel · fish Fisch · cow Kuh · pig Schwein · rabbit Kaninchen</p>
 <h4>My body – Körper</h4><p>head Kopf · eye Auge · ear Ohr · nose Nase · mouth Mund · hand Hand · foot Fuß</p>
 <h4>Family – Familie</h4><p>mother, father, sister, brother, grandma, grandpa</p>`,
 

@@ -19,10 +19,10 @@ const g1Ergaenze = () => { const z=pick([10,20]), a=ri(z-9,z-1); return NUM(a+" 
 const g1Doppel = () => { const a=ri(1,10); return Math.random()<.5 ? NUM(a+" + "+a+" = ?", 2*a, "Verdoppeln: "+a+" + "+a+".") : NUM("Die Hälfte von "+(2*a)+" ist …", a, a+" + "+a+" = "+(2*a)+"."); };
 const g1Form = () => { const f=pick([["drei Ecken und drei Seiten","Dreieck"],["vier gleich lange Seiten und vier Ecken","Quadrat"],["keine Ecken und ist ganz rund","Kreis"],["vier Ecken, zwei lange und zwei kurze Seiten","Rechteck"]]); return MCL("Welche Form hat "+f[0]+"?", f[1], ["Dreieck","Quadrat","Kreis","Rechteck"], "Das ist ein "+f[1]+"."); };
 const g1Ecken = () => { const f=pick([["ein Dreieck",3],["ein Quadrat",4],["ein Rechteck",4],["ein Kreis",0]]); return NUM("Wie viele Ecken hat "+f[0]+"?", f[1], f[0]+" hat "+f[1]+" Ecken."); };
-const g1Koerper = () => { const k=pick([["Ein Ball","Kugel"],["Ein Spielwürfel","Würfel"],["Eine Schachtel","Quader"],["Eine Dose","Zylinder"]]); return MCL(k[0]+" hat die Form einer …", k[1], ["Kugel","Würfel","Quader","Zylinder"], k[0]+" ist ein "+k[1]+"."); };
+const g1Koerper = () => { const k=pick([["Ein Ball","Kugel"],["Ein Spielwürfel","Würfel"],["Eine Schachtel","Quader"],["Eine Dose","Zylinder"]]); return MCL("Welche Form hat "+k[0].replace(/^E/,"e")+"?", k[1], ["Kugel","Würfel","Quader","Zylinder"], k[0]+" hat die Form "+(k[1]==="Kugel"?"einer Kugel":k[1]==="Zylinder"?"eines Zylinders":k[1]==="Quader"?"eines Quaders":"eines Würfels")+"."); };
 const g1Lage = () => { const l=pick([["auf","Die Katze sitzt auf dem Tisch."],["unter","Der Hund liegt unter dem Tisch."],["neben","Der Ball liegt neben dem Stuhl."],["in","Die Maus sitzt in der Schachtel."],["hinter","Das Kind versteckt sich hinter dem Baum."],["vor","Das Auto steht vor dem Haus."]]); return MCL("„"+l[1]+"“ Welches Lagewort kommt vor?", l[0], ["auf","unter","neben","in","hinter","vor"], "Das Lagewort ist „"+l[0]+"“."); };
 const g1LinksRechts = () => { const r=pick([["Mit welcher Hand schreiben die meisten Kinder?","rechts",["links","oben","unten"],"Die meisten schreiben mit rechts – manche aber auch mit links, beides ist gut."],["Wo ist im Zimmer die Decke?","oben",["unten","links","rechts"],"Die Decke ist oben, der Boden unten."],["Wo stehen deine Füße?","unten",["oben","links","vorne"],"Die Füße sind unten."]]); return MC(r[0], r[1], r[2], r[3]); };
-const g1Geld = () => { const a=pick([1,2,5]), b=pick([1,2,5,10]); return NUM("Du hast eine "+a+"-€-"+(a>=5?"Schein":"Münze")+" und "+(b>=5?"einen ":"eine ")+b+"-€-"+(b>=5?"Schein":"Münze")+". Wie viel Euro sind das?", a+b, a+" € + "+b+" € = "+(a+b)+" €.", "€"); };
+const g1Geld = () => { const a=pick([1,2,5]), b=pick([1,2,5,10]); return NUM("Du hast "+(a>=5?"einen ":"eine ")+a+"-€-"+(a>=5?"Schein":"Münze")+" und "+(b>=5?"einen ":"eine ")+b+"-€-"+(b>=5?"Schein":"Münze")+". Wie viel Euro sind das?", a+b, a+" € + "+b+" € = "+(a+b)+" €.", "€"); };
 const g1Muenze = () => MCL("Welches Geld gibt es wirklich?", pick(["1-€-Münze","2-€-Münze","5-€-Schein","10-€-Schein","20-€-Schein","50-Cent-Münze"]), ["3-€-Münze","4-€-Schein","7-€-Münze","15-€-Schein","6-€-Münze"], "Münzen: 1, 2, 5, 10, 20, 50 Cent, 1 € und 2 €. Scheine: 5, 10, 20, 50, 100 € …");
 const g1Uhr = () => { const h=ri(1,12); return Math.random()<.6 ? NUM("Der kleine Zeiger zeigt auf die "+h+", der große Zeiger auf die 12. Wie viel Uhr ist es?", h, "Der große Zeiger oben auf der 12 heißt: volle Stunde – "+h+" Uhr.", "Uhr") : MC("Es ist halb "+(h===12?1:h+1)+". Wohin zeigt der große Zeiger?", "Auf die 6", ["Auf die 12","Auf die 3","Auf die 9"], "Bei „halb“ zeigt der große Zeiger nach unten auf die 6."); };
 const g1Tage = () => { const T=["Montag","Dienstag","Mittwoch","Donnerstag","Freitag","Samstag","Sonntag"], i=ri(0,6); return MCL("Welcher Tag kommt nach "+T[i]+"?", T[(i+1)%7], T.filter(x => x!==T[i]), "Die Woche: Montag, Dienstag, Mittwoch, Donnerstag, Freitag, Samstag, Sonntag."); };
@@ -37,7 +37,7 @@ const g1Muster = () => { const m=pick([["●","▲"],["★","■"],["◆","●"]
 /* Tier, Junges, Wo es lebt */
 const TIERE1 = [["Kuh","Kalb","Bauernhof"],["Pferd","Fohlen","Bauernhof"],["Schaf","Lamm","Bauernhof"],["Schwein","Ferkel","Bauernhof"],["Huhn","Küken","Bauernhof"],
  ["Hund","Welpe","Haus"],["Katze","Kätzchen","Haus"],["Reh","Kitz","Wald"],["Fuchs","Welpe","Wald"],["Frosch","Kaulquappe","Teich"],["Ente","Küken","Teich"],["Eichhörnchen","Junges","Wald"]];
-const gTierJunges = () => { const t=pick(TIERE1); return MCL("Tier: "+t[0]+". Wie heißt das Tierkind?", t[1], TIERE1.map(x => x[1]), "Das Junge heißt "+t[1]+"."); };
+const gTierJunges = () => { const J=TIERE1.filter(x => x[1]!=="Junges"), t=pick(J); return MCL("Tier: "+t[0]+". Wie heißt das Tierkind?", t[1], J.map(x => x[1]), "Das Junge heißt "+t[1]+"."); };
 const gTierOrt = () => { const t=pick(TIERE1.filter(x => x[2]!=="Haus")); return MCL("Wo lebt das Tier „"+t[0]+"“ meistens?", t[2]==="Teich"?"Am Teich":t[2]==="Wald"?"Im Wald":"Auf dem Bauernhof", ["Am Teich","Im Wald","Auf dem Bauernhof","In der Wüste"], t[0]+": "+t[2]+"."); };
 const gTierBeine = () => { const t=pick([["ein Hund",4],["ein Vogel",2],["eine Spinne",8],["ein Käfer",6],["eine Kuh",4],["ein Huhn",2],["eine Ameise",6],["ein Fisch",0]]); return NUM("Wie viele Beine hat "+t[0]+"?", t[1], t[0]+" hat "+t[1]+" Beine."); };
 const SINNE = [["sehen","Augen"],["hören","Ohren"],["riechen","Nase"],["schmecken","Zunge"],["fühlen","Haut"]];
@@ -272,7 +272,7 @@ const DATA = [
    tip:"Gegenstände mit englischen Zetteln bekleben: door, window, table.",
    pool:[enWort("tiere","de"), enWort("tiere","en"), enWort("farben","en"), enWort("koerper","de"), enWort("familie","de"), enWort("essen","de"), enWort("schule","de")]}
  ]},
-{id:"musik", name:"Musik und Bildnerische Erziehung", short:["Musik &","Kunst"], note:NOTE,
+{id:"musik", name:"Musik und Kunst und Gestaltung", short:["Musik &","Kunst"], note:NOTE,
  books:[],
  tb:[
   {id:"musik-t", title:"Musik", items:[
@@ -281,7 +281,7 @@ const DATA = [
     "Einfache Instrumente kennen"],
    tip:"Mit Kochlöffeln und Töpfen eine Rhythmus-Band gründen.",
    pool:VS_MUSIK},
-  {id:"kunst-t", title:"Bildnerische Erziehung", items:[
+  {id:"kunst-t", title:"Kunst und Gestaltung", items:[
     "Farben kennen und mischen",
     "Malen, zeichnen, schneiden und kleben",
     "Mit Knete oder Ton formen"],

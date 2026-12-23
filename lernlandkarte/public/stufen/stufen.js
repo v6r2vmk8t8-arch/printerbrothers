@@ -37,10 +37,10 @@
     },
     3: {
       nr: 3, titel: '3. Schulstufe', schule: 'Volksschule', klasse: '3. Klasse Volksschule', bereit: true,
-      dateien: ['fragen.js', 'daten.js', 'lernstoff.js', 'ueben.js', 'profi.js', 'fragen-mehr.js'],
+      dateien: ['fragen.js', 'daten.js', 'lernstoff.js', 'ueben.js', 'profi.js', 'fragen-mehr.js', 'lernweg.js', 'lernweg-deutsch.js', 'lernweg-englisch.js', 'lernweg-sachunterricht.js', 'lernweg-musik.js'],
       zahlTastatur: 'numeric',
       info: EXT +
-        '<div class="note">Das Merkblatt stammt von der Bildungsdirektion Steiermark. Bitte an der Prüfungsschule bestätigen lassen. Das gilt besonders für Englisch, das in der Volksschule in der Regel eine verbindliche Übung ist. Die Quizfragen sind eine Übung, sie ersetzen nicht die Prüfung.</div>' +
+        '<div class="note">Das Merkblatt stammt von der Bildungsdirektion Steiermark. Bitte an der Prüfungsschule bestätigen lassen. Das gilt besonders für Englisch: Es ist in der 3. und 4. Schulstufe inzwischen ein Pflichtgegenstand. Die Quizfragen sind eine Übung, sie ersetzen nicht die Prüfung.</div>' +
         '<h3>Schulbücher (Beispiel)</h3>' +
         '<div class="hr">' +
          '<div class="row"><span>Deutsch</span><b>federleicht 3</b></div>' +
@@ -60,7 +60,7 @@
     },
     5: {
       nr: 5, titel: '5. Schulstufe', schule: 'AHS / Mittelschule', klasse: '1. Klasse AHS (Gymnasium)', bereit: true,
-      dateien: ['daten.js', 'lernstoff.js'],
+      dateien: ['daten.js', 'lernstoff.js', 'lernweg.js', 'lernweg-deutsch.js', 'lernweg-englisch.js', 'lernweg-geografie.js', 'lernweg-biologie.js', 'lernweg-digital.js', 'lernweg-kreativ.js'],
       zahlTastatur: 'text',
       info:
         '<h3>Stundentafel der 1. Klasse (Richtwerte)</h3>' +
@@ -83,7 +83,7 @@
     },
     6: {
       nr: 6, titel: '6. Schulstufe', schule: 'Mittelschule', klasse: '2. Klasse Mittelschule', bereit: true,
-      dateien: ['fragen.js', 'daten.js', 'lernstoff.js', 'lernstoff-2.js', 'ueben.js', 'ueben-2.js', 'profi.js', 'fragen-mehr.js', 'fragen-mehr-2.js'],
+      dateien: ['fragen.js', 'daten.js', 'lernstoff.js', 'lernstoff-2.js', 'ueben.js', 'ueben-2.js', 'profi.js', 'fragen-mehr.js', 'fragen-mehr-2.js', 'lernweg.js', 'lernweg-deutsch.js', 'lernweg-englisch.js', 'lernweg-geschichte.js', 'lernweg-geografie.js', 'lernweg-biologie.js', 'lernweg-physik.js', 'lernweg-digital.js', 'lernweg-kreativ.js'],
       zahlTastatur: 'text',
       info:
         '<h3>Stundentafel der 2. Klasse</h3>' +
@@ -105,11 +105,13 @@
     },
     7: {
       nr: 7, titel: '7. Schulstufe', schule: 'Mittelschule / AHS', klasse: '3. Klasse Mittelschule / AHS', bereit: true,
-      dateien: ['../ms-basis.js', 'daten.js', 'lernstoff.js'],
+      dateien: ['../ms-basis.js', 'daten.js', 'lernstoff.js', '../latein-basis.js', 'latein.js'],
       zahlTastatur: 'text',
       info:
         '<h3>Fächer der 3. Klasse</h3>' +
         '<p>Deutsch, Englisch, Mathematik, Geschichte und Politische Bildung, Geografie und wirtschaftliche Bildung, Biologie und Umweltbildung, Physik, Digitale Grundbildung, Musik, Kunst und Gestaltung, Bewegung und Sport, Religion bzw. Ethik sowie Berufsorientierung. Die genauen Wochenstunden legt jede Schule fest (Schulautonomie).</p>' +
+        '<h3>Latein (nur Gymnasium)</h3>' +
+        '<p>Im Gymnasium wählt man ab der 3. Klasse Latein oder eine zweite lebende Fremdsprache. In der 3. Klasse sind es laut Stundentafel 4 Wochenstunden, die Schule kann davon abweichen. In der Lernlandkarte schaltet man Latein auf der Startseite unter „Wahlfach“ ein. Die Latein-Themen folgen dem üblichen Aufbau der Schulbücher. Die Reihenfolge der Grammatik kann in eurem Buch anders sein.</p>' +
         '<h3>Zwei Niveaus</h3>' +
         '<p>In der Mittelschule gibt es in Deutsch, Mathematik und Englisch die Leistungsniveaus „Standard“ und „Standard AHS“. Mit der Prüfungsschule klären, welches Niveau gilt. Für die AHS-Unterstufe gilt seit 2023 derselbe Lehrplan.</p>' +
         EXT +
@@ -121,11 +123,13 @@
     },
     8: {
       nr: 8, titel: '8. Schulstufe', schule: 'Mittelschule / AHS', klasse: '4. Klasse Mittelschule / AHS', bereit: true,
-      dateien: ['../ms-basis.js', 'daten.js', 'lernstoff.js'],
+      dateien: ['../ms-basis.js', 'daten.js', 'lernstoff.js', '../latein-basis.js', 'latein.js'],
       zahlTastatur: 'text',
       info:
         '<h3>Fächer der 4. Klasse</h3>' +
         '<p>Deutsch, Englisch, Mathematik, Geschichte und Politische Bildung, Geografie und wirtschaftliche Bildung, Biologie und Umweltbildung, Physik, Chemie, Digitale Grundbildung, Musik, Kunst und Gestaltung, Bewegung und Sport, Religion bzw. Ethik sowie Berufsorientierung. Die genauen Wochenstunden legt jede Schule fest (Schulautonomie).</p>' +
+        '<h3>Latein (nur Gymnasium)</h3>' +
+        '<p>Im Gymnasium wählt man ab der 3. Klasse Latein oder eine zweite lebende Fremdsprache. In der 4. Klasse sind es laut Stundentafel 3 Wochenstunden, die Schule kann davon abweichen. In der Lernlandkarte schaltet man Latein auf der Startseite unter „Wahlfach“ ein. Die Latein-Themen folgen dem üblichen Aufbau der Schulbücher. Die Reihenfolge der Grammatik kann in eurem Buch anders sein.</p>' +
         '<h3>Zwei Niveaus</h3>' +
         '<p>In der Mittelschule gibt es in Deutsch, Mathematik und Englisch die Leistungsniveaus „Standard“ und „Standard AHS“. Mit der Prüfungsschule klären, welches Niveau gilt. Für die AHS-Unterstufe gilt seit 2023 derselbe Lehrplan.</p>' +
         EXT +

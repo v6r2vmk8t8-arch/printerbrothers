@@ -122,7 +122,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <h4>Tiere im Jahr</h4>
 <p>Im Winter ist es kalt und es gibt wenig Futter. Manche Tiere halten <b>Winterschlaf</b> (Igel, Siebenschläfer), manche <b>Winterruhe</b> (Eichhörnchen, Bär), manche ziehen in den <b>Süden</b> (Schwalbe, Storch).</p>
 <h4>Was fressen Tiere?</h4>
-<p><b>Pflanzenfresser</b> (Kuh, Hase), <b>Fleischfresser</b> (Fuchs, Katze), <b>Allesfresser</b> (Bär, Schwein, Mensch).</p>
+<p><b>Pflanzenfresser</b> (Kuh, Hase), <b>Fleischfresser</b> (Luchs, Katze), <b>Allesfresser</b> (Bär, Schwein, Mensch).</p>
 <h4>Bäume bei uns</h4>
 <p>Laubbäume: Eiche (Eichel), Kastanie, Buche (Bucheckern), Ahorn (Propeller-Samen). Nadelbäume: Fichte, Tanne, Kiefer, Lärche.</p>
 <div class="merk">Die Lärche ist ein Nadelbaum, der im Herbst seine Nadeln verliert!</div>`,
@@ -271,7 +271,7 @@ window.LERN_UEB = Object.assign(window.LERN_UEB || {}, {
 <li class="plus">Ein Eis kostet 2 €. Tom hat 15 €. Wie viele Eis kann er kaufen? Wie viel bleibt übrig? || 7 Eis, 1 € bleibt</li>`,
 "sachunterricht.natur": `
 <li>Welche Tiere halten Winterschlaf? || zum Beispiel Igel, Siebenschläfer, Fledermaus</li>
-<li>Pflanzen-, Fleisch- oder Allesfresser? Kuh ;; Fuchs ;; Bär || Pflanzenfresser ;; Fleischfresser ;; Allesfresser</li>
+<li>Pflanzen-, Fleisch- oder Allesfresser? Kuh ;; Katze ;; Bär || Pflanzenfresser ;; Fleischfresser ;; Allesfresser</li>
 <li>Welche Frucht hat die Eiche ;; die Buche? || Eichel ;; Buchecker</li>
 <li>Nenne zwei Nadelbäume. || zum Beispiel Fichte, Tanne</li>
 <li class="plus">Warum fliegen Schwalben im Herbst in den Süden? || Im Winter finden sie hier keine Insekten zum Fressen.</li>`,

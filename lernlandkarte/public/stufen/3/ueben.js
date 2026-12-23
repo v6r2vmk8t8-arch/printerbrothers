@@ -163,7 +163,7 @@ window.LERN_UEB = Object.assign(window.LERN_UEB || {}, {
 "englisch.wortschatz": `
 <li>Wie heißen die Farben auf Englisch? gelb · grün · schwarz · lila || yellow · green · black · purple</li>
 <li>Schreib auf Englisch: 3 ;; 8 ;; 12 ;; 15 || three ;; eight ;; twelve ;; fifteen</li>
-<li>Wie heißen die Tiere? Pferd · Hase · Affe · Vogel || horse · rabbit · monkey · bird</li>
+<li>Wie heißen die Tiere? Pferd · Kaninchen · Affe · Vogel || horse · rabbit · monkey · bird</li>
 <li>Was ist das? head · leg · foot · mouth || Kopf · Bein · Fuß · Mund</li>
 <li>Wie heißt das auf Englisch? Bleistift · Radiergummi · Lineal · Schultasche || pencil · rubber · ruler · school bag</li>
 <li class="plus">Wie sagst du: „Es ist sonnig.“ und „Es ist kalt.“ || <b>It's sunny.</b> · <b>It's cold.</b></li>`,

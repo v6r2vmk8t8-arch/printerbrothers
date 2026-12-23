@@ -81,7 +81,7 @@ const QUIZ_ANZAHL = { 1: 18, 2: 19, 3: 21, 4: 19, 5: 29, 6: 42, 7: 36, 8: 40 };
 function rangAusDaten(data, stufe) {
   const t = QUIZ_ANZAHL[stufe]; if (!t) return null;
   let d = 0;
-  for (const [k, v] of Object.entries(data || {})) if (k.startsWith("q.") && v?.passed) d++;
+  for (const [k, v] of Object.entries(data || {})) if (k.startsWith("q.") && !k.startsWith("q.latein.") && v?.passed) d++;   // Wahlfach zählt hier nicht
   d = Math.min(d, t);
   let i = 0; RANG_AB.forEach((min, k) => { if (d / t >= min && (min < 1 || d === t)) i = k; });
   return RAENGE[i];

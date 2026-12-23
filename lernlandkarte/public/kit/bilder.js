@@ -195,14 +195,14 @@
 
   /* Ernährungspyramide */
   LG.pyramide = function () {
-    var st = [['Süßes, Fettes, Salziges', 'selten', '#FF8787', '🍬'], ['Fette und Öle', 'wenig', '#FFD43B', '🫒'], ['Fleisch, Fisch, Ei', 'mäßig', '#FFA94D', '🍗'], ['Milch und Milchprodukte', 'täglich', '#A5D8FF', '🧀'], ['Getreide, Brot, Kartoffeln', 'täglich', '#E9C46A', '🍞'], ['Gemüse und Obst', '5 Portionen am Tag', '#8CE99A', '🥦'], ['Wasser und Tee', 'reichlich trinken', '#74C0FC', '💧']], s = '', H = 38, n = st.length, top = 12, base = 300, cx = 160;
+    var st = [['Süßes, Fettes, Salziges', 'selten', '#FF8787', '🍬'], ['Fette und Öle', 'wenig', '#FFD43B', '🫒'], ['Fleisch, Fisch, Ei', 'mäßig', '#FFA94D', '🍗'], ['Milch und Milchprodukte', 'täglich', '#A5D8FF', '🧀'], ['Getreide, Brot, Kartoffeln', 'täglich', '#E9C46A', '🍞'], ['Gemüse und Obst', '5 Portionen am Tag', '#8CE99A', '🥦'], ['Wasser und Tee', 'reichlich trinken', '#74C0FC', '💧']], s = '', H = 46, n = st.length, top = 8, base = 156, cx = 82;
     st.forEach(function (e, i) {
       var y = top + i * H, w1 = i * base / n, w2 = (i + 1) * base / n;
       s += P('M' + f1(cx - w1 / 2) + ' ' + y + 'H' + f1(cx + w1 / 2) + 'L' + f1(cx + w2 / 2) + ' ' + (y + H) + 'H' + f1(cx - w2 / 2) + 'Z', 'g-l', 'fill:color-mix(in oklab,' + e[2] + ' 60%,var(--surface));stroke:var(--surface);stroke-width:2');
-      s += EM(cx, y + 28, e[3], i ? 20 : 14);
-      s += L(cx + w2 / 2 - 4, y + H / 2 + 4, 330, y + H / 2 + 4, 'g-thin g-l', 'opacity:.5') + T(336, y + 18, e[0], 'g-x g-b g-s13', 'start') + T(336, y + 33, e[1], 'g-x g-m g-s12', 'start');
+      s += EM(cx, y + (i ? 32 : 38), e[3], i ? 22 : 14);
+      s += T(172, y + 19, e[0], 'g-x g-b', 'start', 'font-size:18px') + T(172, y + 38, e[1], 'g-x g-m', 'start', 'font-size:16px');
     });
-    return svg(560, top + n * H + 8, s, 'Ernährungspyramide');
+    return svg(430, top + n * H + 8, s, 'Ernährungspyramide');
   };
 
   /* Zelle → Zellkern → Chromosom → DNA */

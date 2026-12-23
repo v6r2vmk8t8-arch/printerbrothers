@@ -117,6 +117,10 @@ speichert das Kind nur die eigene Karte. Fortschritt liegt auf dem Server (Netli
   1, 2 und 4 teilen sich `stufen/vs-basis.js` (Hilfsfunktionen, Wortlisten, Deutsch-/Englisch-Fragen, Musik/Kunst,
   Prüfungs-Checkliste) und haben je nur `daten.js` (Fächer + Quizfragen) und `lernstoff.js` (Lernstoff + Übungen). Eine neue Stufe:
   Ordner anlegen, in `stufen/stufen.js` eintragen (`bereit: true`) und in `lernlandkarte/netlify/functions/lernen.mjs` bei `STUFEN` ergänzen.
+- **Wahlfach Latein (7. und 8. Schulstufe):** Auf der Startseite der Karte gibt es unter „Wahlfach“ den Knopf „Hinzufügen“. Erst dann
+  erscheint die Galaxie Latein, „Ausblenden“ nimmt sie wieder weg (Fortschritt bleibt). Ausgeblendet zählt Latein nirgends mit,
+  eingeblendet kann es den Rang nur heben, nie senken. Der Schalter gilt je Schulstufe. Dateien: `stufen/latein-basis.js` (Formen und Zufallsfragen),
+  `stufen/7/latein.js` und `stufen/8/latein.js` (Themen, Lernstoff, Übungen). Weitere Wahlfächer: Fach mit `wahl: true` in `DATA` (Logik in `app.js`).
 - **Mein Profil:** Ein Klick auf den Avatar oben links (Stift-Symbol) öffnet ein Fenster, in dem das Kind selbst
   Figur, Farbe und Schulstufe ändert (Datei `lernlandkarte/public/profil.js`, Schnittstelle `PATCH /api/lernen/me`). Den Namen
   ändert nur der Admin. Der Fortschritt gehört zur Schulstufe: Beim Wechsel (auch im Admin) wird der bisherige als

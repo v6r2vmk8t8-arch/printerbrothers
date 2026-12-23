@@ -221,7 +221,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 
 "geografie.global": `
 <h4>Globalisierung</h4>
-<p>Waren, Geld, Informationen und Menschen bewegen sich weltweit. Containerschiffe und das Internet haben das stark beschleunigt. Ein T-Shirt kann in Indien aus Baumwolle hergestellt, in Bangladesch genäht und in Wien verkauft werden.</p>
+<p>Waren, Geld, Informationen und Menschen bewegen sich weltweit. Containerschiffe und das Internet haben das stark beschleunigt. Ein Beispiel ist das T-Shirt: Die Baumwolle wächst in Indien, genäht wird in Bangladesch, verkauft wird in Wien.</p>
 <h4>Arm und Reich</h4>
 <p>Das <b>BIP</b> (Bruttoinlandsprodukt) misst die Wirtschaftsleistung. Der <b>HDI</b> (Human Development Index, Index der menschlichen Entwicklung) berücksichtigt zusätzlich Lebenserwartung und Bildung. Viele Länder des globalen Südens sind wirtschaftlich benachteiligt.</p>
 <h4>Bevölkerung</h4>
@@ -231,7 +231,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 
 "geografie.europa": `
 <h4>Die Europäische Union</h4>
-<p>27 Mitgliedstaaten (Stand 2025). Österreich ist seit 1995 dabei.</p>
+<p>27 Mitgliedstaaten (Stand 2026). Österreich ist seit 1995 dabei.</p>
 <table><tr><th>Institution</th><th>Aufgabe</th></tr>
 <tr><td>Europäisches Parlament</td><td>von den Bürgerinnen und Bürgern gewählt, beschließt Gesetze mit</td></tr>
 <tr><td>Rat der EU</td><td>Ministerinnen und Minister der Länder, beschließt Gesetze mit</td></tr>
@@ -269,7 +269,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <h4>Belege</h4>
 <p>Fossilien, Übergangsformen (Archaeopteryx), homologe Organe (Arm, Flügel, Flosse), Ähnlichkeit der DNA.</p>
 <h4>Der Mensch</h4>
-<p>Der Homo sapiens entstand vor rund 300 000 Jahren in Afrika und breitete sich über die Welt aus. In Österreich wurden die Venus von Willendorf (rund 30 000 Jahre) und die Gletschermumie Ötzi (rund 5 300 Jahre) gefunden.</p>`,
+<p>Der Homo sapiens entstand vor rund 300 000 Jahren in Afrika und breitete sich über die Welt aus. In der Wachau (Niederösterreich) wurde die Venus von Willendorf gefunden (rund 30 000 Jahre alt). Die Gletschermumie Ötzi (rund 5 300 Jahre alt) lag in den Ötztaler Alpen, knapp hinter der Grenze in Südtirol (Italien).</p>`,
 
 "biologie.oekologie": `
 <h4>Ökosystem</h4>
@@ -370,10 +370,10 @@ window.LERN = Object.assign(window.LERN || {}, {
 
 "chemie.saeuren": `
 <h4>pH-Wert</h4>
-<p>pH kommt vom lateinischen <i>potentia Hydrogenii</i> („Stärke des Wasserstoffs“). 0–6 sauer, 7 neutral, 8–14 basisch (alkalisch). Indikatoren wie Universalindikator oder Rotkrautsaft zeigen ihn durch Farbe an.</p>
+<p>pH kommt vom lateinischen <i>potentia Hydrogenii</i> („Stärke des Wasserstoffs“). Unter 7 ist sauer, 7 neutral, über 7 bis 14 basisch (alkalisch). Indikatoren wie Universalindikator oder Rotkrautsaft zeigen ihn durch Farbe an.</p>
 <div class="fig" data-g="ph">Die pH-Skala mit Beispielen aus dem Alltag.</div>
 <h4>Im Alltag</h4>
-<p>Sauer: Zitronensaft, Essig, Magensaft (Salzsäure), Cola. Basisch: Seife, Backpulver, Abflussreiniger (Natronlauge).</p>
+<p>Sauer: Zitronensaft, Essig, Magensaft (Salzsäure), Cola. Basisch: Seife, Natron (Speisesoda), Abflussreiniger (Natronlauge).</p>
 <h4>Neutralisation</h4>
 <div class="merk">Säure + Lauge → Salz + Wasser</div>
 <h4>Sicherheit</h4>
@@ -454,7 +454,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <h4>Wege nach der 8. Schulstufe</h4>
 <table><tr><th>Weg</th><th>Dauer</th><th>Abschluss</th></tr>
 <tr><td>Polytechnische Schule + Lehre</td><td>1 Jahr + 2–4 Jahre</td><td>Lehrabschlussprüfung</td></tr>
-<tr><td>BMS (berufsbildende mittlere Schule, Fachschule)</td><td>3–4 Jahre</td><td>Abschlussprüfung</td></tr>
+<tr><td>BMS (berufsbildende mittlere Schule, Fachschule)</td><td>1–4 Jahre, meist 3</td><td>Abschlussprüfung</td></tr>
 <tr><td>BHS (berufsbildende höhere Schule: HTL = Höhere Technische Lehranstalt, HAK = Handelsakademie, HLW = Höhere Lehranstalt für wirtschaftliche Berufe …)</td><td>5 Jahre</td><td>Reife- und Diplomprüfung</td></tr>
 <tr><td>AHS-Oberstufe / ORG (allgemeinbildende höhere Schule / Oberstufenrealgymnasium)</td><td>4 Jahre</td><td>Matura</td></tr></table>
 <p>Die Schulpflicht dauert 9 Jahre, danach gilt die Ausbildungspflicht bis 18.</p>

@@ -35,7 +35,7 @@ const gZehnerMal = () => { if(Math.random()<.5){ const a=ri(2,9)*10, b=ri(2,9); 
 const gMehrstellig = () => { const a=ri(12,49), b=ri(2,9); return NUM("Rechne: "+a+" × "+b, a*b, "Zerlege: "+Math.floor(a/10)*10+" × "+b+" plus "+(a%10)+" × "+b+"."); };
 const gRest = () => { const d=ri(3,9), q=ri(2,9), r=ri(1,d-1); const n=q*d+r; const right=q+" Rest "+r; const w=uniq([q+" Rest "+(r+1<d?r+1:r-1), (q+1)+" Rest "+r, r+" Rest "+q]).filter(x => x!==right); return MC("Wie viel ist "+n+" : "+d+"?", right, w.slice(0,3), q+" × "+d+" = "+(q*d)+", dazu bleibt Rest "+r+"."); };
 const gUmkehr = () => { const a=ri(3,9), b=ri(3,9); return NUM(a+" × "+b+" = "+(a*b)+". Wie viel ist "+(a*b)+" : "+b+"?", a, "Geteilt ist die Umkehrung von Mal."); };
-const gEuro = () => { const e=ri(1,9), c=pick([10,20,25,30,40,50,60,75,80,90]); return NUM(e+" € "+c+" ct sind wie viele Cent?", e*100+c, e+" € = "+(e*100)+" ct, dazu "+c+" ct."); };
+const gEuro = () => { const e=ri(1,9), c=pick([10,20,25,30,40,50,60,75,80,90]); return NUM(e+" € "+c+" c sind wie viele Cent?", e*100+c, e+" € = "+(e*100)+" c, dazu "+c+" c."); };
 const euro = c => (c/100).toFixed(2).replace(".",",")+" €";
 const gWechsel = () => { const pay=pick([500,1000,2000]); const p=ri(2,pay/10-5)*10; return NUM("Das Eis kostet "+euro(p)+". Du zahlst mit "+euro(pay)+". Wie viel Wechselgeld bekommst du in Cent?", pay-p, "Zahlbetrag minus Preis, alles in Cent gerechnet."); };
 const gLaenge = () => { const u=pick([["m","cm",100],["cm","mm",10],["km","m",1000],["dm","cm",10]]); const n=ri(2,9); return NUM(n+" "+u[0]+" = ? "+u[1], n*u[2], "1 "+u[0]+" = "+u[2]+" "+u[1]+"."); };

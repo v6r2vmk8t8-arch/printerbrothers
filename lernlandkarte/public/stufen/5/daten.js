@@ -9,6 +9,7 @@ const DEC = (q,ans,e,u) => ({q:q,n:String(ans),dec:true,e:e||"",u:u||""});
 const uniq = a => a.filter((x,i) => a.indexOf(x)===i);
 const MCL = (q,right,all,e) => MC(q,right,shuf(uniq(all).filter(x => x!==right)).slice(0,3),e);
 const dz = (x,p) => (Math.round(x*Math.pow(10,p))/Math.pow(10,p)).toFixed(p).replace(".",",");
+const dzk = x => String(Math.round(x*1000)/1000).replace(".",",");   /* Dezimalzahl ohne überflüssige Nullen */
 const fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 const gcd = (a,b) => b ? gcd(b,a%b) : a;
 /* Liste [Frage, richtig, [falsch], Erklärung?] → Generator; vier = Liste in 4 Generatoren teilen */
@@ -37,7 +38,7 @@ const g5Schriftlich = () => { const k=ri(0,2);
   if(k===0){ const a=ri(102,987), b=ri(12,89); return NUM(a+" · "+b+" = ?", a*b, a+" · "+(b-b%10)+" + "+a+" · "+(b%10)+" = "+(a*(b-b%10))+" + "+(a*(b%10))+"."); }
   if(k===1){ const d=ri(12,25), q=ri(21,199); return NUM(fmt(d*q)+" : "+d+" = ?", q, "Probe: "+q+" · "+d+" = "+fmt(d*q)+"."); }
   const a=ri(100000,900000), b=ri(10000,a-1000); return NUM(fmt(a)+" − "+fmt(b)+" = ?", a-b, "Probe: "+fmt(a-b)+" + "+fmt(b)+" = "+fmt(a)+"."); };
-const g5Fachwort = () => { const t=pick([["Summe","Ergebnis einer Addition"],["Differenz","Ergebnis einer Subtraktion"],["Produkt","Ergebnis einer Multiplikation"],["Quotient","Ergebnis einer Division"]]); return MCL("Was ist die "+t[0]+"?", t[1], ["Ergebnis einer Addition","Ergebnis einer Subtraktion","Ergebnis einer Multiplikation","Ergebnis einer Division"], t[0]+" = "+t[1]+"."); };
+const g5Fachwort = () => { const t=pick([["Summe","Ergebnis einer Addition"],["Differenz","Ergebnis einer Subtraktion"],["Produkt","Ergebnis einer Multiplikation"],["Quotient","Ergebnis einer Division"]]); return MCL("Was ist "+({Produkt:"das",Quotient:"der"}[t[0]]||"die")+" "+t[0]+"?", t[1], ["Ergebnis einer Addition","Ergebnis einer Subtraktion","Ergebnis einer Multiplikation","Ergebnis einer Division"], t[0]+" = "+t[1]+"."); };
 const g5Potenz = () => { const b=ri(2,10), e=b<=5?ri(2,4):2; return NUM(b+"^"+e+" (also "+Array(e).fill(b).join(" · ")+") = ?", Math.pow(b,e), "Potenz: "+e+"-mal die "+b+" multiplizieren."); };
 const g5Variable = () => { const x=ri(2,20), a=ri(2,9), k=ri(0,2);
   if(k===0) return NUM("x + "+a+" = "+(x+a)+". Wie groß ist x?", x, "x = "+(x+a)+" − "+a+".");
@@ -56,13 +57,13 @@ const g5Vielfache = () => { const a=ri(3,12), k=ri(3,9); return NUM("Wie heißt 
 /* Dezimalzahlen */
 const g5DezPlus = () => { const a=ri(105,999)/100, b=ri(11,99)/10; return DEC(dz(a,2)+" + "+dz(b,1)+" = ?", dz(a+b,2), "Komma unter Komma schreiben, fehlende Stellen mit 0 auffüllen."); };
 const g5DezMinus = () => { const a=ri(500,999)/100, b=ri(105,a*100-50)/100; return DEC(dz(a,2)+" − "+dz(b,2)+" = ?", dz(a-b,2), "Komma unter Komma."); };
-const g5Dez10 = () => { const a=ri(101,9999)/100, z=pick([10,100,1000]), m=Math.random()<.5; const r=m?a*z:a/z; return DEC(dz(a,2)+(m?" · ":" : ")+fmt(z)+" = ?", String(Math.round(r*100000)/100000).replace(".",","), "Komma um "+(String(z).length-1)+(m?" Stellen nach rechts":" Stellen nach links")+" verschieben."); };
+const g5Dez10 = () => { const a=ri(101,9999)/100, z=pick([10,100,1000]), m=Math.random()<.5; const r=m?a*z:a/z; return DEC(dz(a,2)+(m?" · ":" : ")+fmt(z)+" = ?", String(Math.round(r*100000)/100000).replace(".",","), "Komma um "+(String(z).length-1)+(z===10?" Stelle":" Stellen")+(m?" nach rechts":" nach links")+" verschieben."); };
 const g5DezVergl = () => { const p=pick([["0,5","0,45"],["2,3","2,29"],["0,7","0,65"],["1,05","1,005"],["3,1","3,09"],["0,8","0,75"]]); return MC("Welche Zahl ist größer?", p[0], [p[1]], "Stelle für Stelle nach dem Komma vergleichen: "+p[0]+" > "+p[1]+"."); };
 const g5DezMal = () => { const a=ri(11,99)/10, b=ri(2,9); return DEC(dz(a,1)+" · "+b+" = ?", dz(a*b,1), "Ohne Komma rechnen ("+Math.round(a*10)+" · "+b+" = "+Math.round(a*10*b)+"), dann 1 Stelle Komma setzen."); };
 const g5DezRunden = () => { const a=ri(1001,9999)/1000; return DEC("Runde "+dz(a,3)+" auf Zehntel.", dz(a,1), "Hundertstelziffer ansehen: 0–4 abrunden, 5–9 aufrunden."); };
 
 /* Brüche (Einstieg) */
-const g5BruchVon = () => { const n=pick([2,3,4,5,6,8,10]), z=ri(1,n-1), g=n*ri(3,15); return NUM("Wie viel sind "+z+"/"+n+" von "+g+"?", g/n*z, g+" : "+n+" = "+(g/n)+", · "+z+" = "+(g/n*z)+"."); };
+const g5BruchVon = () => { const n=pick([2,3,4,5,6,8,10]), z=ri(1,n-1), g=n*ri(3,15); return NUM("Wie viel sind "+z+"/"+n+" von "+g+"?", g/n*z, g+" : "+n+" = "+(g/n)+(z>1 ? " und "+(g/n)+" · "+z+" = "+(g/n*z) : "")+"."); };
 const g5BruchDez = () => { const t=pick([["1/2","0,5"],["1/4","0,25"],["3/4","0,75"],["1/10","0,1"],["1/5","0,2"],["2/5","0,4"],["3/10","0,3"],["1/100","0,01"]]); return MCL("Welche Dezimalzahl ist gleich "+t[0]+"?", t[1], ["0,5","0,25","0,75","0,1","0,2","0,4","0,3","0,01","1,4","0,12"], t[0]+" = "+t[1]+"."); };
 const g5BruchKuerz = () => { const d=pick([4,6,8,10,12]), z=ri(1,d-1), k=pick([2,3,5]); const g=gcd(z,d); return MCL("Kürze so weit wie möglich: "+(z*k)+"/"+(d*k), (z/g)+"/"+(d/g), [z+"/"+d, (z*k/ (k))+"/"+(d), (z+1)+"/"+(d), (z/g)+"/"+(d/g+1), "1/"+d].filter(x => x!==(z/g)+"/"+(d/g)), "Zähler und Nenner durch "+(k*g)+" dividieren."); };
 const g5BruchProzent = () => { const t=pick([["1/2",50],["1/4",25],["3/4",75],["1/10",10],["1/5",20],["1/100",1]]); return NUM(t[0]+" sind wie viel Prozent?", t[1], t[0]+" = "+t[1]+" %.", "%"); };
@@ -109,9 +110,9 @@ const g5Sach = () => { const k=ri(0,3), N=pick(["Lena","Jonas","Mira","Elias","S
   const g=ri(4,9)*100, a=ri(3,g/100-1)*100; return NUM("Von "+g+" Sitzplätzen eines Theaters sind "+a+" besetzt. Wie viele sind frei?", g-a, g+" − "+a+" = "+(g-a)+"."); };
 
 /* ================= DEUTSCH ================= */
-const WA5 = [["Fröhlichkeit","Nomen (Namenwort)"],["Wien","Nomen (Namenwort)"],["rennen","Verb (Zeitwort)"],["überlegen","Verb (Zeitwort)"],["freundlich","Adjektiv (Eigenschaftswort)"],["blau","Adjektiv (Eigenschaftswort)"],
- ["euch","Pronomen (Fürwort)"],["dieser","Pronomen (Fürwort)"],["während","Präposition (Vorwort)"],["zwischen","Präposition (Vorwort)"],["obwohl","Konjunktion (Bindewort)"],["oder","Konjunktion (Bindewort)"],["dort","Adverb (Umstandswort)"],["gestern","Adverb (Umstandswort)"],["die","Artikel (Begleiter)"],["ein","Artikel (Begleiter)"],["drei","Numerale (Zahlwort)"],["autsch","Interjektion (Ausrufewort)"]];
-const gWa5 = () => { const w=pick(WA5); return MCL("Welche Wortart ist „"+w[0]+"“?", w[1], uniq(WA5.map(x => x[1])), "„"+w[0]+"“: "+w[1]+"."); };
+const WA5 = [["Fröhlichkeit","Nomen (Namenwort)"],["Wien","Nomen (Namenwort)"],["rennen","Verb (Zeitwort)"],["singen","Verb (Zeitwort)"],["freundlich","Adjektiv (Eigenschaftswort)"],["blau","Adjektiv (Eigenschaftswort)"],
+ ["euch","Pronomen (Fürwort)"],["dieser","Pronomen (Fürwort)"],["unter","Präposition (Vorwort)"],["zwischen","Präposition (Vorwort)"],["obwohl","Konjunktion (Bindewort)"],["oder","Konjunktion (Bindewort)"],["dort","Adverb (Umstandswort)"],["gestern","Adverb (Umstandswort)"],["der","Artikel (Begleiter)","der Hund"],["eine","Artikel (Begleiter)","eine Blume"],["drei","Numerale (Zahlwort)"],["autsch","Interjektion (Ausrufewort)"]];
+const gWa5 = () => { const w=pick(WA5); return MCL("Welche Wortart ist „"+w[0]+"“"+(w[2]?" in „"+w[2]+"“":"")+"?", w[1], uniq(WA5.map(x => x[1])), "„"+w[0]+"“: "+w[1]+"."); };
 const ZF5 = [["Ich laufe.","Präsens (Gegenwart)"],["Ich lief.","Präteritum (Mitvergangenheit)"],["Ich bin gelaufen.","Perfekt (Vergangenheit)"],["Ich war gelaufen.","Plusquamperfekt (Vorvergangenheit)"],["Ich werde laufen.","Futur I (Zukunft)"],
  ["Sie hatte gegessen.","Plusquamperfekt (Vorvergangenheit)"],["Wir schrieben.","Präteritum (Mitvergangenheit)"],["Ihr habt gelacht.","Perfekt (Vergangenheit)"],["Du wirst staunen.","Futur I (Zukunft)"],["Er denkt.","Präsens (Gegenwart)"],["Wir waren gekommen.","Plusquamperfekt (Vorvergangenheit)"],["Sie dachte.","Präteritum (Mitvergangenheit)"]];
 const gZf5 = () => { const z=pick(ZF5); return MCL("„"+z[0]+"“ – Welche Zeitform?", z[1], uniq(ZF5.map(x => x[1])), z[0]+" = "+z[1]+"."); };
@@ -250,6 +251,24 @@ const VERSORG = [
 
 /* ================= BIOLOGIE ================= */
 const TIERKL = [["Hund","Säugetier"],["Fledermaus","Säugetier"],["Wal","Säugetier"],["Delfin","Säugetier"],["Pinguin","Vogel"],["Strauß","Vogel"],["Amsel","Vogel"],["Hai","Fisch"],["Forelle","Fisch"],["Seepferdchen","Fisch"],["Frosch","Amphibie (Lurch)"],["Feuersalamander","Amphibie (Lurch)"],["Kröte","Amphibie (Lurch)"],["Eidechse","Reptil (Kriechtier)"],["Schlange","Reptil (Kriechtier)"],["Schildkröte","Reptil (Kriechtier)"],["Krokodil","Reptil (Kriechtier)"]];
+const WALD5 = [
+ ["Wie heißen die Stockwerke des Waldes von unten nach oben?","Moos-, Kraut-, Strauch-, Baumschicht",["Baum-, Strauch-, Kraut-, Moosschicht","Kraut-, Moos-, Baum-, Strauchschicht"],"Von unten: Moos, Kräuter, Sträucher, Bäume."],
+ ["In welchem Stockwerk wachsen Farne und Heidelbeeren?","in der Krautschicht",["in der Baumschicht","in der Strauchschicht","nur unter der Erde"],"Die Krautschicht reicht ungefähr bis zum Knie oder zur Hüfte."],
+ ["Warum ist es am Waldboden im Sommer dunkel und kühl?","weil die Blätter der Bäume das Licht abfangen",["weil dort die Sonne nie scheint","weil die Erde nass ist","weil die Tiere Schatten machen"],"Die Baumkronen lassen nur wenig Licht durch."],
+ ["Woran erkennst du eine Fichte?","spitze Nadeln, hängende Zapfen",["gelappte Blätter, Eicheln","weiße Rinde","weiche Nadeln, die im Herbst abfallen"],"Fichte: spitze Nadeln, die Zapfen hängen. Bei der Tanne stehen sie aufrecht."],
+ ["Welcher Nadelbaum verliert im Herbst seine Nadeln?","die Lärche",["die Fichte","die Tanne","die Kiefer"],"Die Lärche wird im Herbst goldgelb und steht im Winter kahl da."],
+ ["Welcher Baum trägt Eicheln?","die Eiche",["die Buche","der Ahorn","die Birke"],"Die Buche trägt Bucheckern, der Ahorn geflügelte Früchte."],
+ ["Wer steht am Anfang fast jeder Nahrungskette?","eine Pflanze",["ein Raubtier","ein Pilz","der Mensch"],"Pflanzen stellen ihre Nahrung mit Sonnenlicht selbst her. Sie sind Erzeuger."],
+ ["Blatt → Raupe → Meise → Sperber. Wer frisst die Raupe?","die Meise",["der Sperber","das Blatt","niemand"],"Der Pfeil bedeutet „wird gefressen von“."],
+ ["Was machen Zersetzer wie Pilze und Bakterien?","Sie machen aus Laub und toten Tieren Humus.",["Sie jagen kleine Tiere.","Sie bestäuben Blüten.","Sie bauen Nester."],"So bekommen die Pflanzen wieder Nährstoffe."],
+ ["Was passiert, wenn es in einem Wald keine Füchse mehr gibt?","Die Mäuse können sich stark vermehren.",["Die Mäuse sterben aus.","Es gibt mehr Pilze zum Essen.","Gar nichts."],"Fällt ein Glied der Nahrungskette aus, verändert sich vieles."],
+ ["Wozu hält ein Igel Winterschlaf?","um Energie zu sparen, weil er im Winter kaum Futter findet",["weil er Angst vor Schnee hat","weil er im Sommer nie schläft","um schneller zu wachsen"],"Sein Herz schlägt dann viel langsamer, und er zehrt von seinem Fett."],
+ ["Welches Tier hält Winterruhe und wacht zwischendurch zum Fressen auf?","das Eichhörnchen",["der Igel","die Fledermaus","der Frosch"],"Das Eichhörnchen holt sich an manchen Tagen seine versteckten Nüsse."],
+ ["Wozu ist der Wald für uns Menschen wichtig?","Er reinigt die Luft, speichert Wasser und schützt vor Lawinen.",["Er macht die Luft schmutzig.","Er verhindert jeden Regen.","Er ist nur zum Anschauen da."],"Schutzwälder in den Bergen halten Lawinen und Steinschlag auf."],
+ ["Welches Verhalten ist im Wald richtig?","auf den Wegen bleiben und Müll mitnehmen",["laut rufen, um Rehe anzulocken","junge Rehe streicheln","ein Lagerfeuer im trockenen Laub machen"],"Junge Rehe nie berühren: Die Mutter ist meist in der Nähe."],
+ ["Was ist der Wienerwald?","ein Biosphärenpark",["ein Zoo","ein künstlicher Wald in einer Halle","ein Nationalpark in Tirol"],"In einem Biosphärenpark sollen Menschen und Natur gut miteinander leben."],
+ ["Wie heißt der größte Nationalpark Österreichs?","Nationalpark Hohe Tauern",["Nationalpark Donau-Auen","Nationalpark Neusiedler See","Nationalpark Thayatal"],"Er liegt in Kärnten, Salzburg und Tirol und ist der größte Nationalpark Österreichs."]
+];
 const gTierkl = () => { const t=pick(TIERKL); return MCL("Zu welcher Wirbeltierklasse gehört: "+t[0]+"?", t[1], ["Säugetier","Vogel","Fisch","Amphibie (Lurch)","Reptil (Kriechtier)"], t[0]+": "+t[1]+"."); };
 const MERKMAL = [["Fell und säugt seine Jungen mit Milch","Säugetiere"],["Federn und legt Eier mit harter Schale","Vögel"],["Schuppen, atmet mit Kiemen","Fische"],["feuchte, nackte Haut; Larven leben im Wasser","Amphibien"],["trockene Hornschuppen; Eier an Land","Reptilien"]];
 const gMerkmal = () => { const m=pick(MERKMAL); return MCL("Welche Tiere haben: "+m[0]+"?", m[1], MERKMAL.map(x => x[1]), m[1]+"."); };
@@ -272,7 +291,7 @@ const BIO = [
  ["Wie heißt der weibliche Teil der Blüte?","Stempel (mit Narbe und Fruchtknoten)",["Staubblatt","Kronblatt","Stängel"]],
  ["Was ist Bestäubung?","Blütenstaub kommt auf die Narbe",["Die Pflanze wird gegossen","Die Blätter fallen ab","Die Wurzeln wachsen"]],
  ["Was ist ein Frühblüher?","z. B. Schneeglöckchen, blüht früh mit Speicher in der Zwiebel",["eine Pflanze, die nur im Sommer blüht","ein Nadelbaum","ein Pilz"]],
- ["Wie heißt das grüne Blattfarbstoff?","Chlorophyll",["Hämoglobin","Melanin","Koffein"]],
+ ["Wie heißt der grüne Blattfarbstoff?","Chlorophyll",["Hämoglobin","Melanin","Koffein"]],
  ["Wie heißen die Stockwerke des Waldes von unten nach oben?","Moos-, Kraut-, Strauch-, Baumschicht",["Baum-, Strauch-, Kraut-, Moosschicht","Wurzel-, Blatt-, Ast-, Kronenschicht","Erde, Gras, Laub, Himmel"]]];
 const MENSCH5 = [
  ["Wie viele Knochen hat ein erwachsener Mensch ungefähr?","206",["106","306","50"]],
@@ -450,7 +469,7 @@ const DATA = [
       MC("Wie sah der Basilisk aus?","halb Hahn, halb Kröte, mit Krone",["wie ein Drache mit Flügeln","wie eine riesige Schlange","wie ein Löwe"],"Halb Hahn, halb Kröte, mit einer Krone."),
       MC("Wie wurde der Basilisk besiegt?","mit einem Spiegel",["mit einem Schwert","mit Feuer","mit Wasser"],"Er sah sein Spiegelbild."),
       MC("Woran erinnert heute noch etwas?","ein Steinbild am Haus Schönlaterngasse 7",["ein Denkmal im Prater","ein Brunnen am Stephansplatz","ein Museum in Graz"],"Steinbild am Haus Nr. 7.")]},
-    {txt:"Plastik im Meer: Jedes Jahr gelangen Millionen Tonnen Plastik in die Ozeane. Ein großer Teil kommt über Flüsse ins Meer. Plastik zerfällt sehr langsam – eine Plastikflasche braucht etwa 450 Jahre. Dabei zerbricht es in winzige Teilchen, das Mikroplastik. Fische, Schildkröten und Seevögel halten Plastikteile oft für Nahrung. Sie können daran sterben. Über die Nahrungskette kann Mikroplastik sogar wieder bei uns Menschen landen. Jede und jeder kann helfen: Mehrwegflaschen benutzen, Stoffsackerl verwenden und Müll richtig trennen.",
+    {txt:"Plastik im Meer: Jedes Jahr gelangen Millionen Tonnen Plastik in die Ozeane. Ein großer Teil kommt über Flüsse ins Meer. Plastik zerfällt sehr langsam – eine Plastikflasche braucht etwa 450 Jahre. Dabei zerbricht sie in winzige Teilchen, das Mikroplastik. Fische, Schildkröten und Seevögel halten Plastikteile oft für Nahrung. Sie können daran sterben. Über die Nahrungskette kann Mikroplastik sogar wieder bei uns Menschen landen. Jede und jeder kann helfen: Mehrwegflaschen benutzen, Stoffsackerl verwenden und Müll richtig trennen.",
      qs:[MC("Wie kommt viel Plastik ins Meer?","über Flüsse",["durch Regen aus den Wolken","durch Fische","durch Vulkane"],"Ein großer Teil kommt über Flüsse."),
       MC("Wie lange braucht eine Plastikflasche ungefähr, um zu zerfallen?","etwa 450 Jahre",["etwa 4 Jahre","etwa 45 Jahre","etwa 4 500 Jahre"],"Etwa 450 Jahre."),
       MC("Was ist Mikroplastik?","winzige Plastikteilchen",["eine Plastikart für Mikrowellen","ein Mikroskop aus Plastik","Plastik aus Pflanzen"],"Winzige Teilchen, in die Plastik zerbricht."),
@@ -570,7 +589,7 @@ const DATA = [
     "Nahrungsketten",
     "Schutz von Tieren und Pflanzen"],
    tip:"Einen Waldspaziergang machen und Tiere und Pflanzen der Stockwerke notieren.",
-   pool:[gL(BIO.slice(18)), gL(BIO.slice(5,10)), gL(ZONEN.slice(9,11)), gTierkl]}
+   pool:vier(WALD5)}
  ]},
 {id:"digital", name:"Digitale Grundbildung", short:["Digitale","Grundbildung"], hours:"1 Wochenstunde", note:NOTE, books:[],
  tb:[

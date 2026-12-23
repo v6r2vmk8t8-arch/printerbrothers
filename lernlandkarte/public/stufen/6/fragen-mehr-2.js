@@ -54,7 +54,7 @@
     MC('Wozu brauchten die Ägypter einen Kalender?', 'Um die Nilflut und die Aussaat zu planen', ['Für Geburtstage', 'Für Schulferien', 'Zum Fernsehen'], ''),
     MC('Welcher berühmte Pharao wurde mit seinem Goldschatz im Grab gefunden?', 'Tutanchamun', ['Hammurabi', 'Ramses der Kleine', 'Cäsar'], ''),
     MC('Welches große Tier mit Löwenkörper und Menschenkopf steht bei Gizeh?', 'Die Sphinx', ['Der Minotaurus', 'Der Greif', 'Der Drache'], ''),
-    MC('Welche Hochkultur entstand in China?', 'Am Gelben Fluss (Huang He)', ['Am Nil', 'An der Donau', 'Am Amazonas'], '')
+    MC('Wo entstand die Hochkultur in China?', 'Am Gelben Fluss (Huang He)', ['Am Nil', 'An der Donau', 'Am Amazonas'], '')
   ]);
   more('geschichte', 'antike', [
     MC('Was mussten Jungen in Sparta vor allem lernen?', 'Kämpfen und Gehorsam', ['Philosophie und Theater', 'Handel', 'Malerei'], ''),
