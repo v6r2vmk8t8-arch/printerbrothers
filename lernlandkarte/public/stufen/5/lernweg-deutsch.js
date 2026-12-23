@@ -1,7 +1,4 @@
 /* Lernwege Deutsch, 5. Schulstufe (Aufbau siehe lernweg.js) */
-(function () {
-/* Aufgabe aus einer Liste ziehen: [Frage, [richtig, falsch …], [ , Hinweis …], [Tipps], Lösung] */
-const aus = (s, L) => () => { const a = pick(L); return { s:s, q:a[0], o:a[1], f:a[2], tipp:a[3], e:a[4] }; };
 
 window.LERN_WEG = Object.assign(window.LERN_WEG || {}, {
 
@@ -382,4 +379,3 @@ window.LERN_WEG = Object.assign(window.LERN_WEG || {}, {
 }
 
 });
-})();

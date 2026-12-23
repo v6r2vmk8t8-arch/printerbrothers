@@ -251,6 +251,24 @@ const VERSORG = [
 
 /* ================= BIOLOGIE ================= */
 const TIERKL = [["Hund","Säugetier"],["Fledermaus","Säugetier"],["Wal","Säugetier"],["Delfin","Säugetier"],["Pinguin","Vogel"],["Strauß","Vogel"],["Amsel","Vogel"],["Hai","Fisch"],["Forelle","Fisch"],["Seepferdchen","Fisch"],["Frosch","Amphibie (Lurch)"],["Feuersalamander","Amphibie (Lurch)"],["Kröte","Amphibie (Lurch)"],["Eidechse","Reptil (Kriechtier)"],["Schlange","Reptil (Kriechtier)"],["Schildkröte","Reptil (Kriechtier)"],["Krokodil","Reptil (Kriechtier)"]];
+const WALD5 = [
+ ["Wie heißen die Stockwerke des Waldes von unten nach oben?","Moos-, Kraut-, Strauch-, Baumschicht",["Baum-, Strauch-, Kraut-, Moosschicht","Kraut-, Moos-, Baum-, Strauchschicht"],"Von unten: Moos, Kräuter, Sträucher, Bäume."],
+ ["In welchem Stockwerk wachsen Farne und Heidelbeeren?","in der Krautschicht",["in der Baumschicht","in der Strauchschicht","nur unter der Erde"],"Die Krautschicht reicht ungefähr bis zum Knie oder zur Hüfte."],
+ ["Warum ist es am Waldboden im Sommer dunkel und kühl?","weil die Blätter der Bäume das Licht abfangen",["weil dort die Sonne nie scheint","weil die Erde nass ist","weil die Tiere Schatten machen"],"Die Baumkronen lassen nur wenig Licht durch."],
+ ["Woran erkennst du eine Fichte?","spitze Nadeln, hängende Zapfen",["gelappte Blätter, Eicheln","weiße Rinde","weiche Nadeln, die im Herbst abfallen"],"Fichte: spitze Nadeln, die Zapfen hängen. Bei der Tanne stehen sie aufrecht."],
+ ["Welcher Nadelbaum verliert im Herbst seine Nadeln?","die Lärche",["die Fichte","die Tanne","die Kiefer"],"Die Lärche wird im Herbst goldgelb und steht im Winter kahl da."],
+ ["Welcher Baum trägt Eicheln?","die Eiche",["die Buche","der Ahorn","die Birke"],"Die Buche trägt Bucheckern, der Ahorn geflügelte Früchte."],
+ ["Wer steht am Anfang fast jeder Nahrungskette?","eine Pflanze",["ein Raubtier","ein Pilz","der Mensch"],"Pflanzen stellen ihre Nahrung mit Sonnenlicht selbst her. Sie sind Erzeuger."],
+ ["Blatt → Raupe → Meise → Sperber. Wer frisst die Raupe?","die Meise",["der Sperber","das Blatt","niemand"],"Der Pfeil bedeutet „wird gefressen von“."],
+ ["Was machen Zersetzer wie Pilze und Bakterien?","Sie machen aus Laub und toten Tieren Humus.",["Sie jagen kleine Tiere.","Sie bestäuben Blüten.","Sie bauen Nester."],"So bekommen die Pflanzen wieder Nährstoffe."],
+ ["Was passiert, wenn es in einem Wald keine Füchse mehr gibt?","Die Mäuse können sich stark vermehren.",["Die Mäuse sterben aus.","Es gibt mehr Pilze zum Essen.","Gar nichts."],"Fällt ein Glied der Nahrungskette aus, verändert sich vieles."],
+ ["Wozu hält ein Igel Winterschlaf?","um Energie zu sparen, weil er im Winter kaum Futter findet",["weil er Angst vor Schnee hat","weil er im Sommer nie schläft","um schneller zu wachsen"],"Sein Herz schlägt dann viel langsamer, und er zehrt von seinem Fett."],
+ ["Welches Tier hält Winterruhe und wacht zwischendurch zum Fressen auf?","das Eichhörnchen",["der Igel","die Fledermaus","der Frosch"],"Das Eichhörnchen holt sich an manchen Tagen seine versteckten Nüsse."],
+ ["Wozu ist der Wald für uns Menschen wichtig?","Er reinigt die Luft, speichert Wasser und schützt vor Lawinen.",["Er macht die Luft schmutzig.","Er verhindert jeden Regen.","Er ist nur zum Anschauen da."],"Schutzwälder in den Bergen halten Lawinen und Steinschlag auf."],
+ ["Welches Verhalten ist im Wald richtig?","auf den Wegen bleiben und Müll mitnehmen",["laut rufen, um Rehe anzulocken","junge Rehe streicheln","ein Lagerfeuer im trockenen Laub machen"],"Junge Rehe nie berühren: Die Mutter ist meist in der Nähe."],
+ ["Was ist der Wienerwald?","ein Biosphärenpark",["ein Zoo","ein künstlicher Wald in einer Halle","ein Nationalpark in Tirol"],"In einem Biosphärenpark sollen Menschen und Natur gut miteinander leben."],
+ ["Wie heißt der größte Nationalpark Österreichs?","Nationalpark Hohe Tauern",["Nationalpark Donau-Auen","Nationalpark Neusiedler See","Nationalpark Thayatal"],"Er liegt in Kärnten, Salzburg und Tirol und ist der größte Nationalpark Österreichs."]
+];
 const gTierkl = () => { const t=pick(TIERKL); return MCL("Zu welcher Wirbeltierklasse gehört: "+t[0]+"?", t[1], ["Säugetier","Vogel","Fisch","Amphibie (Lurch)","Reptil (Kriechtier)"], t[0]+": "+t[1]+"."); };
 const MERKMAL = [["Fell und säugt seine Jungen mit Milch","Säugetiere"],["Federn und legt Eier mit harter Schale","Vögel"],["Schuppen, atmet mit Kiemen","Fische"],["feuchte, nackte Haut; Larven leben im Wasser","Amphibien"],["trockene Hornschuppen; Eier an Land","Reptilien"]];
 const gMerkmal = () => { const m=pick(MERKMAL); return MCL("Welche Tiere haben: "+m[0]+"?", m[1], MERKMAL.map(x => x[1]), m[1]+"."); };
@@ -571,7 +589,7 @@ const DATA = [
     "Nahrungsketten",
     "Schutz von Tieren und Pflanzen"],
    tip:"Einen Waldspaziergang machen und Tiere und Pflanzen der Stockwerke notieren.",
-   pool:[gL(BIO.slice(18)), gL(BIO.slice(5,10)), gL(ZONEN.slice(9,11)), gTierkl]}
+   pool:vier(WALD5)}
  ]},
 {id:"digital", name:"Digitale Grundbildung", short:["Digitale","Grundbildung"], hours:"1 Wochenstunde", note:NOTE, books:[],
  tb:[

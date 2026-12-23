@@ -7,6 +7,9 @@
      ueben: [Aufgabe oder Generator: { q, n (Zahl) oder o, u: Einheit, dec: Dezimalzahl, tipp: [Tipp 1, Tipp 2], e: Lösungsweg, s: Schritt }],
      zu: je Eintrag im Fragenpool (daten.js) die Nummer des passenden Schritts (ab 0) oder eine Funktion Frage → Nummer,
      sonst: dasselbe für alle weiteren Einträge (freiwillig) } */
+/* Aufgabe aus einer Liste ziehen (auch für die anderen Lernweg-Dateien dieser Stufe): [Frage, [richtig, falsch …], [ , Hinweis …], [Tipps], Lösung] */
+const aus = (s, L) => () => { const a = pick(L); return { s:s, q:a[0], o:a[1], f:a[2], tipp:a[3], e:a[4] }; };
+
 window.LERN_WEG = Object.assign(window.LERN_WEG || {}, {
 
 "mathe.brueche": {
