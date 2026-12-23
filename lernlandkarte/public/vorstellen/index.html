@@ -8,9 +8,8 @@
 <title>Lernlandkarte – Lernen zu Hause, Schulstufe 1 bis 8</title>
 <meta name="theme-color" content="#0B0A22">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,400..800,0..100&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&family=JetBrains+Mono:wght@500;700&display=swap">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="stylesheet" href="/fonts/bunt.css">
 <style>
 :root{
   --bg:#0B0A22; --surface:#16153A; --surface-2:#1F1E4A; --ink:#F1EEFB; --muted:#ABA8D0; --line:#34326E;
@@ -99,6 +98,9 @@ ul.dots li::marker{color:var(--gold)}
 .anfrage-danke{text-align:center;padding:30px 10px}
 .anfrage-danke h3{font-size:1.4rem;margin-bottom:8px;color:var(--gold-2)}
 .anfrage-danke:focus{outline:none}
+.anfrage .small{font-size:.9rem;margin-top:12px}
+.anfrage a:not(.btn){color:inherit;text-decoration:underline}
+.anfrage ul.dots{margin:6px 0 16px}
 .card.form{border-color:color-mix(in oklab,var(--gold) 45%,var(--line));box-shadow:0 0 60px rgba(246,199,68,.08)}
 footer{margin-top:40px;font-size:.9rem;color:var(--muted);text-align:center}
 .ok-box a,footer a{color:inherit;text-decoration:underline}
@@ -181,7 +183,7 @@ h3{font-variation-settings:'SOFT' 0;font-weight:600}
     </ul>
     <div class="konto" id="konto" hidden></div>
     <div class="btns">
-      <a class="btn" href="#anfrage">Lernlandkarte anfragen</a>
+      <a class="btn" href="/eltern/">Kostenlos anmelden</a>
     </div>
     <p class="schon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 7h3a5 5 0 0 1 0 10h-3M9 17H6A5 5 0 0 1 6 7h3M8 12h8"/></svg><span><b>Schon eine Lernlandkarte?</b> Öffne deinen persönlichen Link oder scanne deinen QR-Code, dann geht es los.</span></p>
   </div>
@@ -198,7 +200,7 @@ h3{font-variation-settings:'SOFT' 0;font-weight:600}
     <div class="feat" style="--c:var(--gold)"><i><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2l-5.9 3.2 1.3-6.5L2.5 9.3l6.6-.8z"/></svg></i>
       <h3>Quiz &amp; Ränge</h3><p>Ab 80 % richtig ist ein Thema geschafft. Jedes Mal kommen andere Fragen. Vom Funken bis zum Universum.</p></div>
     <div class="feat" style="--c:var(--fq)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></i>
-      <h3>Freundschaftsquiz</h3><p>Freunde fordern sich gegenseitig heraus – alle bekommen dieselben Fragen, danach gibt es eine Bestenliste. Freund wird man mit einer Freundesanfrage, die das andere Kind annimmt.</p></div>
+      <h3>Freundschaftsquiz</h3><p>Freunde fordern sich gegenseitig heraus – alle bekommen dieselben Fragen, danach gibt es eine Bestenliste. Freund wird man über den Freundes-Link oder QR-Code eines Kindes, das andere Kind nimmt an.</p></div>
     <div class="feat" style="--c:var(--lt)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg></i>
       <h3>Lerntricks</h3><p>Wie lernt man eigentlich? Merktricks, Lernkartei, Rechentricks und mehr – Methoden, die in der Schule oft zu kurz kommen.</p></div>
     <div class="feat" style="--c:var(--c4)"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="4.5" r="2"/><path d="M9 21l2.5-5.5L14 17v4M7 11l3-3.5 3.5 1 2.5 3.5 2.5.5M11.5 15.5l1.5-5"/></svg></i>
@@ -243,7 +245,7 @@ h3{font-variation-settings:'SOFT' 0;font-weight:600}
         <h2 id="fqh">Das Freundschaftsquiz</h2>
         <ol class="steps">
           <li><div><h3>Quiz erstellen</h3><p>Auf <b>Freundschaftsquiz</b> tippen, Schulstufe, Fach und Anzahl der Fragen wählen.</p></div></li>
-          <li><div><h3>Freunde einladen</h3><p>Den Link teilen oder den Code weitersagen, z. B. <b>K7M2QX</b>. Freunde lädt man direkt auf der Karte ein. Freund wird man mit einer Freundesanfrage, die das andere Kind annimmt. Man findet andere Kinder nur über den genauen ganzen Namen oder weil man schon zusammen gespielt hat.</p></div></li>
+          <li><div><h3>Freunde einladen</h3><p>Den Link teilen oder den Code weitersagen, z. B. <b>K7M2QX</b>. Freunde lädt man direkt auf der Karte ein. Freund wird man über den Freundes-Link oder QR-Code eines Kindes oder mit einer Anfrage nach einem gemeinsamen Quiz. Das andere Kind muss annehmen. Eine Suche nach Namen gibt es nicht.</p></div></li>
           <li><div><h3>Alle spielen dieselben Fragen</h3><p>Jede und jeder auf der eigenen Lernlandkarte. Nur der erste Versuch zählt.</p></div></li>
           <li><div><h3>Bestenliste ansehen</h3><p>Wer die meisten richtig hat, gewinnt – bei Gleichstand zählt die Zeit. Danach kann man in Ruhe weiterüben.</p></div></li>
         </ol>
@@ -292,29 +294,21 @@ h3{font-variation-settings:'SOFT' 0;font-weight:600}
     <div class="card">
       <h2 id="mit">So macht ihr mit</h2>
       <ol class="steps gold">
-        <li><div><h3>Anfrage schicken</h3><p>Vorname und Schulstufe eures Kindes und wie wir euch erreichen – das Formular reicht.</p></div></li>
-        <li><div><h3>Persönlichen Link bekommen</h3><p>Wir legen die Lernlandkarte an und schicken euch einen Link. Kein Konto, kein Passwort.</p></div></li>
+        <li><div><h3>Mit E-Mail anmelden</h3><p>Ihr bekommt einen Anmelde-Link per Mail. Kein Passwort nötig.</p></div></li>
+        <li><div><h3>Kind hinzufügen</h3><p>Vorname oder Spitzname, Schulstufe und eine Figur. Dazu gibt es einen persönlichen Link mit QR-Code.</p></div></li>
         <li><div><h3>Aufs Handy oder Tablet legen</h3><p>Link öffnen und „Zum Home-Bildschirm“ wählen. Dann startet die Lernlandkarte wie eine App.</p></div></li>
       </ol>
     </div>
-    <div class="card form noprint">
-      <form class="anfrage" id="anfrage" name="mitmachen" method="POST" data-netlify="true" netlify-honeypot="bot-feld" novalidate>
-        <input type="hidden" name="form-name" value="mitmachen">
-        <h2>Lernlandkarte anfragen</h2>
-        <p class="muted">Kostenlos und ohne Werbung. Wir melden uns meist innerhalb von ein, zwei Tagen.</p>
-        <p class="hp"><label>Nicht ausfüllen <input name="bot-feld" tabindex="-1" autocomplete="off"></label></p>
-        <div class="row2">
-          <label>Vorname des Kindes<input name="vorname" required maxlength="40" autocomplete="off"></label>
-          <label>Schulstufe
-            <select name="schulstufe"><option value="">bitte wählen</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></label>
-        </div>
-        <label>E-Mail-Adresse oder Telefonnummer <small>(eines Elternteils)</small><input name="kontakt" required maxlength="80" autocomplete="email"></label>
-        <label>Nachricht <small>(freiwillig)</small><textarea name="nachricht" maxlength="500"></textarea></label>
-        <label class="ok-box"><input type="checkbox" name="einverstanden" value="ja" required>
-          <span>Ich bin ein Elternteil und einverstanden, dass ihr mich wegen der Lernlandkarte kontaktiert. Die Angaben verwenden wir nur dafür (<a href="/datenschutz/" target="_blank">Datenschutz</a>).</span></label>
-        <button class="btn send" type="submit">Anfrage schicken</button>
-        <p class="msg" role="status" aria-live="polite"></p>
-      </form>
+    <div class="card form noprint anfrage" id="anfrage">
+      <h2>Kostenlos anmelden</h2>
+      <p class="muted">Kostenlos und ohne Werbung. Ihr braucht nur eine E-Mail-Adresse, kein Passwort.</p>
+      <ul class="dots">
+        <li>Familien-Konto mit eurer E-Mail anlegen</li>
+        <li>Bis zu 5 Kinder hinzufügen, jedes mit eigener Karte</li>
+        <li>Links und QR-Codes selbst verwalten, Konto jederzeit löschen</li>
+      </ul>
+      <p><a class="btn send" href="/eltern/">Jetzt anmelden</a></p>
+      <p class="small muted">Schon angemeldet? Über denselben Knopf meldet ihr euch wieder an. <a href="/datenschutz/">Datenschutz</a></p>
     </div>
   </div>
 </section>
@@ -359,13 +353,11 @@ h3{font-variation-settings:'SOFT' 0;font-weight:600}
   var anf = document.querySelector('.btns .btn'); if (anf) anf.classList.add('ghost');
   document.getElementById('abmelden').onclick = function () {
     if (!confirm('Auf diesem Gerät abmelden? Zum Wiederkommen braucht es den persönlichen Link oder QR-Code.')) return;
-    try { ['lernkarte-schluessel', 'lernkarte-profil'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
+    try { ['lernkarte-schluessel', 'lernkarte-profil', 'lernkarte-profile'].forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
     box.hidden = true; if (schon) schon.hidden = false; if (anf) anf.classList.remove('ghost');
   };
 })();
 </script>
-<script src="/anfrage.js"></script>
-<script>LK_ANFRAGE(document.getElementById('anfrage'));</script>
 <script src="/unterstuetzen.js"></script>
 <script>
 if (window.LK_BEITRAG && LK_BEITRAG.aktiv) {

@@ -268,11 +268,16 @@ in main gemergt – **ein** Deploy statt vieler.
       Mehrteilige Bilder rutschen am Handy untereinander (Schrift bleibt lesbar). Beispiele „im Stil von“ sind eigene
       Zeichnungen, keine echten Kunstwerke. Stufe 7/8: kurze Texte zu Zentralperspektive, Typografie, Drittel-Regel, Storyboard ergänzt.
 
-## Vorgemerkt 18.12.2026 (Branch `claude/project-thread-q05oh9`): Stufe 1 Eltern-Konten
+## 18.12.2026 Stufe 1 Eltern-Konten (schon live mit PR #35)
 - Freundschaftsquiz: Kinder sehen zum Einladen nur noch Kinder, mit denen sie schon gespielt haben (Admin sieht alle).
 - Neue Seite `/datenschutz/` mit Impressum (Matthias Habringer, beimir.at), verlinkt in Vorstellseite, Formularen und „Für Eltern“.
 - ANLEITUNG: Einrichtung Mail-Dienst für spätere Eltern-Anmeldung.
 
+## Vorgemerkt 21.12.2026: Stufe 2 Eltern-Konten
+- Neue Eltern-Seite `/eltern/`: Anmeldung per Mail-Link (SMTP über lernlandkarte@beimir.at, Netlify-Variablen MAIL_* sind gesetzt), Kinder verwalten, Daten-Download, Konto löschen.
+- Admin: Liste der Familien-Konten (sperren, löschen), „Verbindungs-Code“ für bestehende Kinder.
+- Vorstellseite und Startseite ohne Link: „Kostenlos anmelden“ statt Anfrage-Formular.
+- Nach dem Deploy: einmal echte Anmeldung mit eigener Mail-Adresse testen (SMTP von world4you konnte vorher nicht getestet werden).
 ## Vorgemerkt 19.12.2026 (Branch `claude/project-thread-761kgr`, enthält auch `claude/project-thread-q05oh9`): Freundesliste
 - Freundesanfragen wie bei Stumble Guys: Anfrage schicken, das andere Kind nimmt an, dann stehen beide in „Meine Freunde“
   (im Freundschaftsquiz, auf der Startseite bei neuen Anfragen und unter „Mein Profil“).
@@ -281,3 +286,58 @@ in main gemergt – **ein** Deploy statt vieler.
 - Freunde auch in der Einführung (Schritt 5), in „So funktioniert’s“ und auf der Vorstellseite erklärt.
 - Nach dem Deploy: Bestehende Kinder (z. B. Marlon und Nathanael) müssen sich einmal gegenseitig anfragen, sie stehen unter „Freunde finden“.
 - Online-Anzeige (Wunsch Matthias 19.12.): grüner Punkt bei Freunden, im Admin „Gerade online“ und „zuletzt aktiv“. Nur letzter Zeitpunkt gespeichert.
+
+## Vorgemerkt 19.12.2026 abends (Branch `claude/project-thread-761kgr`, neu von main nach PR #34)
+- Freundschaftsquiz-Liste mit zwei Reitern (Wunsch Matthias 20.12.): „Einladungen“ (neue Einladungen, Code, eigene noch offene Quizze) und „Schon gespielt“.
+
+## Vorgemerkt 22.12.2026 (Branch `claude/project-thread-jprtui`): Ohne Internet nutzbar
+- Ganze Karte offline (Service Worker, wird beim Deploy gebaut), neue Versionen automatisch, Fortschritt mehrerer Geräte wird zusammengeführt.
+- Schriften liegen jetzt auf der eigenen Seite statt bei Google, Datenschutz-Seite angepasst.
+- Nach dem Deploy prüfen: `/sw.js` ist da (Netlify hat gebaut), Karte einmal öffnen, Flugmodus an, neu öffnen. Am echten iPhone testen.
+
+## Vorgemerkt 22.12.2026 (Branch `claude/project-thread-761kgr`, neu von main nach PR #41)
+- Namenssuche für Freunde entfernt (App und Server). Neu: Freundes-Link mit QR-Code unter „Meine Freunde“ (/#f=…, eigener Schlüssel,
+  nicht der Anmelde-Link). Öffnen → „Freunde werden?“ → Annehmen = sofort befreundet. Vorschläge aus gemeinsamen Quizzen bleiben.
+- Texte angepasst: Einführung, So funktioniert's, Vorstellseite, Datenschutz, ANLEITUNG.
+
+
+## Lernweg und Inhaltscheck (23.12., Branch `claude/project-thread-nvbonu`)
+
+- Neuer Aufbau je Thema: **Verstehen** (kleine Schritte mit etwas zum Ausprobieren), **Ausprobieren** (mit Tipps,
+  ohne Punkte), **Zeigen** (das Quiz wie bisher). Entscheidung von Matthias: „Ja, Fach für Fach“.
+  Technik: `lernweg.js`, `lernweg-mathe.js`, Inhalte in `stufen/<n>/lernweg*.js`. Themen ohne Lernweg bleiben unverändert.
+- Fertig: 3. Schulstufe (21 Themen), 5. Schulstufe (29) und 6. Schulstufe (alle Fächer). Bausteine für Mathe in der Volksschule (Uhr,
+  Geld, Zahlenstrahl, schriftlich rechnen, Einmaleins, Teilen mit Rest) in `lernweg-mathe.js`. Danach dran: 7, 8, 1, 2, 4. Bausteine für Text- und Sachfächer in `lernweg-text.js`.
+- Ernährungspyramide (Stufen 5 und 7) mit größerer Schrift fürs Handy; Lebensraum Wald mit 16 eigenen Quizfragen.
+- Inhalte der Stufen 1–8 gelesen, rund 80 Fehler und Unklarheiten ausgebessert.
+- Zum Gegenprüfen: Alter beim Radfahrausweis, Dauer der BMS und der Polizei-Grundausbildung, Englisch bei der Externistenprüfung.
+
+## Vorgemerkt 23.12.2026 (Branch `claude/project-thread-cpysyk`, von main nach PR #42): Latein
+- Neues Wahlfach Latein für Stufe 7 (9 Themen) und Stufe 8 (10 Themen) mit Lernstoff, Übungen und Quiz. Einschalten auf der Startseite unter „Wahlfach“.
+- Offen: Text des Lehrplans konnte nicht gelesen werden (RIS-Dokument zu lang). Aufbau folgt den üblichen Schulbüchern, bitte gegenprüfen (lassen).
+
+
+## Vorgemerkt 23.12.2026 (Branch `claude/project-thread-u96b7c`): Wahlfächer
+- Sechs neue Wahlfächer für Stufe 7 und 8, gleich im Lernweg-Aufbau: Französisch, Italienisch, Spanisch (je 5 Themen pro Stufe),
+  Geometrisches Zeichnen, Ernährung und Haushalt, Informatik und Robotik (je 4 Themen pro Stufe). Zusammen 54 Themen.
+- Startseite: Bereich „Wahlfächer“, neue Fächer unter „Wahlfach hinzufügen“. Ausgeschaltete Fächer zählen nirgends.
+- Technik: `stufen/wahl-basis.js`, `stufen/zeichnen-basis.js`, `lernweg-wahl.js` (geladen über `bausteine` in `stufen/stufen.js`).
+- Zum Gegenprüfen: Sprachinhalte (nicht von Muttersprachlern gelesen), Zahlen zum virtuellen Wasser, Rechtsthemen im Haushalt.
+- Anhören: feste Aufnahmen `public/stimme/<fr|it|es>-<7|8>.json`, Werkzeug `sprache/aufnehmen_wahlfach.py`. Einzelne sehr kurze Wörter haben keine
+  (dort liest das Gerät, falls es eine passende Stimme hat). Nach dem Deploy am echten iPhone anhören.
+
+## Vorgemerkt 23.12.2026 (Branch `claude/project-thread-cpysyk`, von main nach PR #43)
+- Lernstoff-Tabellen (alle Stufen): Der Rahmen ist jetzt so breit wie die Tabelle, rechts bleibt keine leere Fläche mehr (`kit/lernkit.js`).
+
+## Vorgemerkt 23.12.2026 (Branch `claude/project-thread-nvbonu`, nach PR #43): Englisch anhören
+- Englische Wörter, Sätze und Uhrzeiten (Stufen 3, 5, 6) kommen jetzt als feste Aufnahmen mit britischer Stimme (`public/stimme/`),
+  statt von der Stimme des Geräts, die ohne englische Sprachausgabe mit fremdem Akzent liest. Neue Karteikarten: `sprache/aufnehmen.py`.
+
+## Vorgemerkt 23.12.2026 (Branch `claude/project-thread-761kgr`, von main nach PR #44)
+- Fehler behoben: Unter „Freunde finden“ standen Kinder, mit denen man nie gespielt hat (bloße Einladungen zählten, Admin-Ansicht zeigte alle). Jetzt nur echte Mitspieler, auch im Admin.
+
+## Vorgemerkt 23.12.2026 (Branch `claude/project-thread-nvbonu`): Lernweg für alle Schulstufen
+- Alle 297 Themen der Stufen 1 bis 8 (samt Latein und Wahlfächern) haben jetzt „Verstehen, Ausprobieren, Zeigen“. Neu: Stufen 1, 2, 4, 7, 8.
+- Neue Bausteine: `lernweg-ms.js` (Stufen 7 und 8) und `lernweg-ms8.js` (Stufe 8: Gerade, Binom, Kreis, Zinsen, Ohm, Schaltung, Halbwertszeit, Atomhülle, pH …).
+- Feste englische Aufnahmen für alle Stufen. „Speaking and Writing“ in Stufe 7 und 8 hat eigene Quizfragen statt Grammatikfragen.
+- Zum Gegenprüfen: Alter beim Radfahrausweis, Dauer der BMS und der Polizei-Grundausbildung, Englisch an der Prüfungsschule, Reihenfolge der Latein-Grammatik.

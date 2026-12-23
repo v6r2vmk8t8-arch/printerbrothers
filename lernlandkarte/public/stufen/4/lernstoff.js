@@ -108,7 +108,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <h4>Umrechnungen</h4>
 <table><tr><th>Größe</th><th>Umrechnung</th></tr>
 <tr><td>Länge</td><td>1 km = 1 000 m; 1 m = 100 cm; 1 cm = 10 mm</td></tr>
-<tr><td>Gewicht</td><td>1 t = 1 000 kg; 1 kg = 1 000 g</td></tr>
+<tr><td>Gewicht</td><td>1 t = 1 000 kg; 1 kg = 100 dag = 1 000 g; 1 dag = 10 g</td></tr>
 <tr><td>Hohlmaß</td><td>1 l = 1 000 ml</td></tr>
 <tr><td>Zeit</td><td>1 Tag = 24 h; 1 h = 60 min; 1 min = 60 s</td></tr>
 <tr><td>Geld</td><td>1 € = 100 c; 3,45 € = 3 € 45 c</td></tr></table>
@@ -167,7 +167,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <p>Ein <b>Stromkreis</b> muss geschlossen sein: Batterie → Kabel → Lampe → Kabel → Batterie. Ein <b>Schalter</b> öffnet und schließt ihn. Metalle <b>leiten</b> Strom, Gummi, Holz und Plastik nicht (<b>Isolatoren</b>).</p>
 <div class="merk">Steckdosenstrom ist <b>lebensgefährlich</b>! Nur mit Batterien experimentieren.</div>
 <h4>Umwelt</h4>
-<p>Mülltrennung: Altpapier, Altglas, Metall, Gelber Sack (Plastik), Biomüll, Restmüll. Batterien gehören zur Sammelstelle.</p>`,
+<p>Mülltrennung: Altpapier, Altglas, Gelber Sack oder Gelbe Tonne (Verpackungen aus Plastik und Metall), Biomüll, Restmüll. Flaschen und Dosen mit Pfandzeichen bringst du ins Geschäft zurück und bekommst 25 Cent pro Stück. Batterien gehören zur Sammelstelle.</p>`,
 
 "sachunterricht.mensch": `
 <h4>Skelett und Muskeln</h4>
@@ -181,7 +181,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 
 "sachunterricht.verkehr": `
 <h4>Die Radfahrprüfung</h4>
-<p>In der 4. Klasse kannst du die freiwillige <b>Radfahrprüfung</b> machen. Dann darfst du ab 10 Jahren (in der 4. Klasse schon mit 9) allein auf der Straße fahren. Bis 12 Jahre gilt die <b>Helmpflicht</b>.</p>
+<p>In der 4. Klasse kannst du die freiwillige <b>Radfahrprüfung</b> machen. Dann darfst du ab 10 Jahren (in der 4. Klasse schon mit 9) allein auf der Straße fahren. Bis zum 12. Geburtstag gilt die <b>Helmpflicht</b>.</p>
 <h4>Das verkehrssichere Fahrrad</h4>
 <p>Zwei Bremsen, Klingel, <b>weißes</b> Licht vorne, <b>rotes</b> Licht hinten, Rückstrahler (rot hinten, gelb in den Pedalen und Speichen).</p>
 <h4>Verkehrszeichen</h4>
@@ -321,7 +321,7 @@ window.LERN_UEB = Object.assign(window.LERN_UEB || {}, {
 <li>Welche Farbe hat das Licht vorne ;; hinten am Rad? || weiß ;; rot</li>
 <li>Was bedeutet ein rundes Schild mit rotem Rand ;; ein blaues rundes Schild? || Verbot ;; Gebot</li>
 <li>Welche Regel gilt an Kreuzungen ohne Schilder? || Rechts vor links</li>
-<li>Bis zu welchem Alter gilt die Helmpflicht? || bis 12 Jahre</li>
+<li>Bis zu welchem Alter gilt die Helmpflicht? || bis zum 12. Geburtstag</li>
 <li class="plus">Beschreibe das Linksabbiegen mit dem Rad in Schritten. || umschauen, Handzeichen links, einordnen, Gegenverkehr vorlassen, abbiegen</li>`,
 "englisch.hoeren": `
 <li>Stell dich vor: Name, Alter, Wohnort. || My name is … I'm … years old. I live in Vienna.</li>

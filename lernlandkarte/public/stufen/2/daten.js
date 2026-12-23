@@ -17,7 +17,7 @@ const g2Mal = () => { const a=ri(2,10), b=ri(2,10); return NUM(a+" · "+b+" = ?"
 const g2Geteilt = () => { const b=ri(2,10), q=ri(1,10); return NUM((b*q)+" : "+b+" = ?", q, "Umkehraufgabe: "+q+" · "+b+" = "+(b*q)+"."); };
 const g2MalPlus = () => { const a=ri(2,6), b=ri(2,5); return NUM(b+" + "+b+(a>2?" + "+b:"")+(a>3?" + "+b:"")+(a>4?" + "+b:"")+(a>5?" + "+b:"")+" – als Malrechnung: "+a+" · "+b+" = ?", a*b, a+"-mal die "+b+" = "+(a*b)+"."); };
 const g2Verteilen = () => { const k=ri(2,5), e=ri(2,8); return NUM((k*e)+" Kekse werden gerecht auf "+k+" Kinder verteilt. Wie viele bekommt jedes Kind?", e, (k*e)+" : "+k+" = "+e+"."); };
-const g2Euro = () => { const e=ri(1,9), c=pick([10,20,50,30,60,80]); return NUM(e+" € "+c+" ct sind wie viele Cent?", e*100+c, "1 € = 100 ct.", "ct"); };
+const g2Euro = () => { const e=ri(1,9), c=pick([10,20,50,30,60,80]); return NUM(e+" € "+c+" c sind wie viele Cent?", e*100+c, "1 € = 100 c.", "c"); };
 const g2Wechsel = () => { const p=ri(11,89); return NUM("Ein Spielzeug kostet "+p+" €. Du zahlst mit 100 €. Wie viel bekommst du zurück?", 100-p, "Ergänze auf 100: "+p+" + "+(100-p)+" = 100.", "€"); };
 const g2Uhr = () => { const h=ri(1,11), m=pick([15,30,45]); const txt={15:"Viertel nach "+h,30:"halb "+(h+1),45:"Dreiviertel "+(h+1)}[m]; return MCL("Wie viel Uhr ist es, wenn die Digitaluhr "+h+":"+m+" zeigt?", txt, ["Viertel nach "+h,"halb "+(h+1),"Dreiviertel "+(h+1),"halb "+h,"Viertel nach "+(h+1)], h+":"+m+" = "+txt+"."); };
 const g2Minuten = () => { const t=pick([["eine Stunde",60],["eine halbe Stunde",30],["eine Viertelstunde",15],["eine Dreiviertelstunde",45]]); return NUM("Wie viele Minuten hat "+t[0]+"?", t[1], t[0]+" = "+t[1]+" Minuten.", "min"); };
@@ -57,16 +57,16 @@ const BRIEF = [["Wie beginnt ein Brief an die Oma?","Liebe Oma,",["Oma!","Hallo,
 const gBrief = () => { const b=pick(BRIEF); return MC(b[0], b[1], b[2], "Anrede mit Beistrich, am Ende ein Gruß und dein Name."); };
 
 /* ---------- Sachunterricht ---------- */
-const WINTER = [["Igel","hält Winterschlaf"],["Fledermaus","hält Winterschlaf"],["Eichhörnchen","hält Winterruhe"],["Dachs","hält Winterruhe"],["Frosch","fällt in Winterstarre"],["Schwalbe","fliegt in den Süden"],["Storch","fliegt in den Süden"],["Reh","bleibt aktiv und sucht Futter"],["Fuchs","bleibt aktiv und sucht Futter"],["Meise","bleibt bei uns"]];
+const WINTER = [["Igel","hält Winterschlaf"],["Fledermaus","hält Winterschlaf"],["Eichhörnchen","hält Winterruhe"],["Dachs","hält Winterruhe"],["Frosch","fällt in Winterstarre"],["Schwalbe","fliegt in den Süden"],["Storch","fliegt in den Süden"],["Reh","bleibt aktiv und sucht Futter"],["Fuchs","bleibt aktiv und sucht Futter"],["Meise","bleibt aktiv und sucht Futter"]];
 const gWinter = () => { const w=pick(WINTER); return MCL("Was macht das Tier „"+w[0]+"“ im Winter?", w[1], WINTER.map(x => x[1]), w[0]+" "+w[1]+"."); };
 const BAEUME = [["Eiche","Laubbaum"],["Buche","Laubbaum"],["Ahorn","Laubbaum"],["Kastanie","Laubbaum"],["Birke","Laubbaum"],["Fichte","Nadelbaum"],["Tanne","Nadelbaum"],["Kiefer","Nadelbaum"],["Lärche","Nadelbaum"]];
-const gBaum = () => { const b=pick(BAEUME); return MC("Ist die "+b[0]+" ein Laubbaum oder ein Nadelbaum?", b[1], [b[1]==="Laubbaum"?"Nadelbaum":"Laubbaum"], b[0]==="Lärche"?"Die Lärche ist ein Nadelbaum – als einziger verliert sie im Herbst ihre Nadeln.":b[0]+" ist ein "+b[1]+"."); };
+const gBaum = () => { const b=pick(BAEUME); return MC("Ist die "+b[0]+" ein Laubbaum oder ein Nadelbaum?", b[1], [b[1]==="Laubbaum"?"Nadelbaum":"Laubbaum"], b[0]==="Lärche"?"Die Lärche ist ein Nadelbaum – als einziger heimischer Nadelbaum verliert sie im Herbst ihre Nadeln.":b[0]+" ist ein "+b[1]+"."); };
 const FRUCHT = [["Eiche","Eichel"],["Kastanie","Kastanie"],["Buche","Buchecker"],["Fichte","Zapfen"],["Ahorn","Ahornsamen (Propeller)"],["Apfelbaum","Apfel"]];
 const gFrucht = () => { const f=pick(FRUCHT); return MCL("Welche Frucht wächst auf dem Baum „"+f[0]+"“?", f[1], FRUCHT.map(x => x[1]), f[0]+": "+f[1]+"."); };
-const FRESSEN = [["Kuh","Pflanzenfresser"],["Hase","Pflanzenfresser"],["Reh","Pflanzenfresser"],["Fuchs","Fleischfresser"],["Wolf","Fleischfresser"],["Katze","Fleischfresser"],["Igel","frisst Insekten, Würmer und Schnecken"],["Schwein","Allesfresser"],["Bär","Allesfresser"]];
-const gFressen = () => { const f=pick(FRESSEN); return MCL("Was frisst das Tier „"+f[0]+"“?", f[1], FRESSEN.map(x => x[1]), f[0]+": "+f[1]+"."); };
+const FRESSEN = [["Kuh","Pflanzenfresser"],["Hase","Pflanzenfresser"],["Reh","Pflanzenfresser"],["Luchs","Fleischfresser"],["Wolf","Fleischfresser"],["Katze","Fleischfresser"],["Schwein","Allesfresser"],["Bär","Allesfresser"]];
+const gFressen = () => { const f=pick(FRESSEN); return MCL("„"+f[0]+"“ – ist das Tier ein Pflanzen-, Fleisch- oder Allesfresser?", f[1], FRESSEN.map(x => x[1]), f[0]+": "+f[1]+"."); };
 const ZAEHNE = [["Schneidezähne","abbeißen"],["Eckzähne","festhalten und reißen"],["Backenzähne","kauen und zermahlen"]];
-const gZahn = () => { const z=pick(ZAEHNE); return MCL("Wozu brauchst du die "+z[0]+"?", "zum "+z[1].charAt(0).toUpperCase()+z[1].slice(1).replace(" und "," und "), ZAEHNE.map(x => "zum "+x[1].charAt(0).toUpperCase()+x[1].slice(1)), z[0]+": "+z[1]+"."); };
+const gZahn = () => { const z=pick(ZAEHNE), zum=w => "zum "+w.split(" und ").map(x => x.charAt(0).toUpperCase()+x.slice(1)).join(" und "); return MCL("Wozu brauchst du die "+z[0]+"?", zum(z[1]), ZAEHNE.map(x => zum(x[1])), z[0]+": "+z[1]+"."); };
 const PYRAMIDE = [["Wasser und ungesüßter Tee","ganz viel – unten in der Pyramide"],["Obst und Gemüse","viel"],["Brot, Nudeln, Kartoffeln","viel"],["Milch, Joghurt, Käse","jeden Tag ein wenig"],["Fleisch, Fisch, Eier","nicht zu oft"],["Süßigkeiten und Chips","ganz wenig – oben an der Spitze"]];
 const gPyramide = () => { const p=pick(PYRAMIDE); return MCL("Wie viel soll man von „"+p[0]+"“ essen oder trinken?", p[1], uniq(PYRAMIDE.map(x => x[1])), "Ernährungspyramide: "+p[0]+" – "+p[1]+"."); };
 const GEFUEHLE = [["Du bekommst ein tolles Geschenk.","Freude"],["Dein Lieblingsspielzeug geht kaputt.","Traurigkeit"],["Jemand nimmt dir einfach etwas weg.","Wut"],["Du hörst in der Nacht ein lautes Geräusch.","Angst"],["Du hast etwas Neues alleine geschafft.","Stolz"]];
@@ -79,14 +79,14 @@ const gHimmel = () => { const h=pick(HIMMEL); return MCL(h[0], h[1], ["Im Osten"
 const VERKEHRSMITTEL = [["fährt auf Schienen mitten durch die Stadt und hat eine Oberleitung","die Straßenbahn (Bim)"],["fährt unter der Erde","die U-Bahn"],["fährt auf der Straße und hat Haltestellen","der Bus"],["bringt dich weit weg, zum Beispiel nach Salzburg","der Zug"]];
 const gVerkehrsmittel = () => { const v=pick(VERKEHRSMITTEL); return MCL("Welches Verkehrsmittel "+v[0]+"?", v[1], VERKEHRSMITTEL.map(x => x[1]), "Das ist "+v[1]+"."); };
 const SCHWIMMT = [["ein Korken",true],["ein Stein",false],["ein Holzstück",true],["ein Nagel",false],["ein Blatt",true],["eine Münze",false],["ein Apfel",true],["ein Schlüssel",false]];
-const gSchwimmt = () => { const s=pick(SCHWIMMT); return MC("Schwimmt "+s[0]+" im Wasser oder geht es unter?", s[1]?"Es schwimmt.":"Es geht unter.", [s[1]?"Es geht unter.":"Es schwimmt."], s[1]?"Leichte Dinge wie Holz und Kork schwimmen.":"Schwere, dichte Dinge wie Metall und Stein gehen unter."); };
+const gSchwimmt = () => { const s=pick(SCHWIMMT); return MC("Schwimmt "+s[0]+" im Wasser?", s[1]?"Ja":"Nein", [s[1]?"Nein":"Ja"], s[1]?"Leichte Dinge wie Holz und Kork schwimmen.":"Schwere, dichte Dinge wie Metall und Stein gehen unter."); };
 const MAGNET = [["eine Büroklammer aus Eisen",true],["ein Radiergummi",false],["ein Eisennagel",true],["ein Holzlöffel",false],["ein Blatt Papier",false],["eine Schraube aus Eisen",true],["ein Glas",false]];
 const gMagnet = () => { const m=pick(MAGNET); return MC("Zieht ein Magnet "+m[0]+" an?", m[1]?"Ja":"Nein", [m[1]?"Nein":"Ja"], "Magnete ziehen Dinge aus Eisen an. Holz, Papier, Glas und Plastik nicht."); };
 const WASSER = [["Wasser wird im Gefrierfach zu …","Eis"],["Eis wird in der Sonne zu …","Wasser"],["Kochendes Wasser wird zu …","Wasserdampf"],["Wasserdampf an einem kalten Fenster wird zu …","Wassertropfen"]];
 const gWasser = () => { const w=pick(WASSER); return MCL(w[0], w[1], WASSER.map(x => x[1]), "Wasser kann fest (Eis), flüssig oder gasförmig (Dampf) sein."); };
 
 const WIEN = [["Wie heißt der große Fluss, der durch Wien fließt?","die Donau",["die Mur","der Inn","der Rhein"]],["Wie heißt die große Kirche mitten in Wien?","der Stephansdom",["der Petersdom","der Kölner Dom","die Hofburg"]],
- ["Wo stand früher der Kaiser im Sommer? Im Schloss …","Schönbrunn",["Neuschwanstein","Versailles","Belvedere"]],["Wie heißt das große Riesenrad im Wiener Prater?","das Wiener Riesenrad",["das London Eye","der Donauturm","die Hochschaubahn"]],
+ ["Wo wohnte früher der Kaiser im Sommer? Im Schloss …","Schönbrunn",["Neuschwanstein","Versailles","Belvedere"]],["Wie heißt das große Riesenrad im Wiener Prater?","das Wiener Riesenrad",["das London Eye","der Donauturm","die Hochschaubahn"]],
  ["Wie nennen die Wiener die Straßenbahn?","Bim",["Tram-Tram","Zügli","Schnecke"]],["Wien ist die Hauptstadt von …","Österreich",["Deutschland","Ungarn","der Schweiz"]]];
 const gWien = () => { const w=pick(WIEN); return MC(w[0], w[1], w[2], "Wien: "+w[1]+"."); };
 const PLAN = [["Was zeigt ein Plan?","einen Ort von oben gesehen",["eine Geschichte","ein Lied","das Wetter"]],["Was erklärt die Legende auf einem Plan?","was die Zeichen bedeuten",["wie spät es ist","wer den Plan gemalt hat","wie das Wetter wird"]],
@@ -184,7 +184,7 @@ const DATA = [
    tip:"Jeden Tag eine Reihe vorwärts und rückwärts aufsagen – auch beim Stiegensteigen.",
    pool:[g2Malreihe, g2Mal, g2Geteilt, g2MalPlus, g2Verteilen]},
   {id:"groessen", title:"Geld, Zeit und Längen", items:[
-    "Mit Euro und Cent rechnen (1 € = 100 ct)",
+    "Mit Euro und Cent rechnen (1 € = 100 c)",
     "Wechselgeld berechnen",
     "Die Uhr auf Viertelstunden genau lesen",
     "Monate und Kalender kennen",
@@ -263,7 +263,7 @@ const DATA = [
    tip:"Ein Bildwörterbuch selbst malen und beschriften.",
    pool:[enWort("kleidung","de"), enWort("wetter","de"), enWort("haus","de"), enWort("tun","de"), enWort("tiere","en"), enWort("essen","de"), gEnKategorie]}
  ]},
-{id:"musik", name:"Musik und Bildnerische Erziehung", short:["Musik &","Kunst"], note:NOTE,
+{id:"musik", name:"Musik und Kunst und Gestaltung", short:["Musik &","Kunst"], note:NOTE,
  books:[],
  tb:[
   {id:"musik-t", title:"Musik", items:[
@@ -273,7 +273,7 @@ const DATA = [
     "Musik hören und beschreiben"],
    tip:"Einmal pro Woche gemeinsam ein Lied singen und mit Rasseln begleiten.",
    pool:VS_MUSIK},
-  {id:"kunst-t", title:"Bildnerische Erziehung", items:[
+  {id:"kunst-t", title:"Kunst und Gestaltung", items:[
     "Farben mischen: Grundfarben und Mischfarben",
     "Verschiedene Maltechniken ausprobieren",
     "Collagen und Drucke gestalten",

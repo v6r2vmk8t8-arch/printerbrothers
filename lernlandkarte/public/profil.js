@@ -117,12 +117,12 @@
     if (!neueStufe && wahl.figur === a.figur && wahl.farbe === a.farbe) return schliesse();
     busy = true; knopf(true); dlg.querySelector('#perr').hidden = true;
     // Vor einem Stufenwechsel den aktuellen Fortschritt sicher hochladen, damit er bei der alten Stufe bleibt
-    var vorher = neueStufe ? req(LERN_ZUGANG.url, 'PUT', done, { 'x-lern-stufe': String(STUFE.nr) }) : Promise.resolve();
+    var vorher = neueStufe ? pbLernSync.jetzt() : Promise.resolve();
     vorher.then(function () {
       return req(ADMIN ? '/api/lernen/profile/' + encodeURIComponent(PROFIL.id) : '/api/lernen/me', 'PATCH', { avatar: { figur: wahl.figur, farbe: wahl.farbe }, stufe: wahl.stufe });
     }).then(function (j) {
       j = { profil: j.profil || j };
-      if (!ADMIN) { try { localStorage.setItem('lernkarte-profil', JSON.stringify(j.profil)); } catch (x) {} }
+      if (!ADMIN) { try { localStorage.setItem('lernkarte-profil', JSON.stringify(j.profil)); } catch (x) {} if (window.LK_MERKE) LK_MERKE(j.profil); }
       if (neueStufe) {
         try { localStorage.removeItem(LS + ':unsynced'); } catch (x) {}
         location.reload();

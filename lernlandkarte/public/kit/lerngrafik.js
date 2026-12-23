@@ -60,6 +60,17 @@
     return svg(w, 165, s);
   };
 
+  /* Bruchteil einer Menge: g Gruppen zu je m Punkten, z Gruppen gefärbt: {g:5,z:2,m:6} */
+  LG['bruch-menge'] = function (a) {
+    var s = '', sp = Math.ceil(a.m / 2), bw = sp * 20 + 12, gap = 6;
+    for (var i = 0; i < a.g; i++) {
+      var x = 2 + i * (bw + gap), an = i < a.z;
+      s += '<rect class="' + (an ? 'g-s g-c' : 'g-w g-l g-grid') + '" x="' + x + '" y="2" width="' + bw + '" height="52" rx="10"/>';
+      for (var k = 0; k < a.m; k++) s += C(x + 16 + (k % sp) * 20, 18 + Math.floor(k / sp) * 20, 7, an ? 'g-f g-l' : 'g-w g-l');
+    }
+    return svg(a.g * (bw + gap), 56, s, a.z + ' von ' + a.g + ' Gruppen zu je ' + a.m);
+  };
+
   /* Bruchbalken untereinander: {r:["2/3","4/6"], t:["","erweitert mit 2"]} */
   LG['bruch-balken'] = function (a) {
     var rows = a.r || ['1/2'], W = a.t ? 270 : 330, x0 = 62, s = '', h = 34, gap = 58;

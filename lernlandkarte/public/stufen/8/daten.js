@@ -161,9 +161,23 @@ const E8_W = [["Bewerbung","application"],["Lebenslauf","CV"],["Vorstellungsgesp
  ["überzeugen","convince"],["verbessern","improve"],["vermeiden","avoid"],["verantwortlich","responsible"],["unabhängig","independent"],["selbstbewusst","confident"],["Gerechtigkeit","justice"],["Umweltschutz","environmental protection"]];
 const gE8De = () => { const w=pick(E8_W); return MCL("Was heißt „"+w[0]+"“ auf Englisch?", w[1], E8_W.map(x => x[1]), w[0]+" = "+w[1]+"."); };
 const gE8En = () => { const w=pick(E8_W); return MCL("Was heißt „"+w[1]+"“ auf Deutsch?", w[0], E8_W.map(x => x[0]), w[1]+" = "+w[0]+"."); };
+const E8_K = [
+ ["Du schreibst an eine Firma und kennst keinen Namen. Wie beginnst du?","Dear Sir or Madam,",["Hi guys,","Hello company!","Dear friend,"],"Förmliche Anrede ohne Namen."],
+ ["Dein Brief beginnt mit „Dear Ms Smith“. Wie endet er?","Yours sincerely,",["See you!","Lots of love,","Yours truly friend,"],"Name bekannt: Yours sincerely."],
+ ["Wie sagst du, wofür du dich bewirbst?","I am writing to apply for the job as …",["I want this job now.","Give me the job as …","I write because job."],"to apply for = sich bewerben um."],
+ ["„I look forward to ___ from you.“","hearing",["hear","heard","be heard"],"look forward to + -ing."],
+ ["Was heißt „however“?","jedoch",["deshalb","zum Beispiel","immer"],"however zeigt einen Gegensatz."],
+ ["Du widersprichst höflich. Was sagst du?","I see your point, but I don't agree.",["You're wrong, full stop.","That's stupid.","Whatever."],"Zuerst zeigen, dass du zugehört hast."],
+ ["Mit welcher Wendung beginnst du den Schluss?","In conclusion, …",["First of all, …","For example, …","Once upon a time, …"],"In conclusion = zusammenfassend."],
+ ["Welches Wort passt? „It was raining. ___, we stayed at home.“","Therefore",["However","Although","For example"],"therefore = deshalb."],
+ ["Was heißt „apprenticeship“?","Lehre",["Schnupperkurs im Tanzen","Freundschaft","Bewerbung"],"to do an apprenticeship = eine Lehre machen."],
+ ["„I might study medicine.“ Was bedeutet das?","Vielleicht studiere ich Medizin.",["Ich muss Medizin studieren.","Ich habe Medizin studiert.","Ich studiere sicher Medizin."],"might = vielleicht."],
+ ["„I'm thinking about ___ abroad.“","working",["work","to work","worked"],"about + -ing."],
+ ["Wie sagst du, worum es in einem Film geht?","The film is about two friends.",["The film goes over two friends.","The film handles of two friends.","The film has two friends in theme."],"to be about = handeln von."],
+ ["In welcher Zeit erzählst du in einer Rezension den Inhalt?","present simple",["past perfect","will-future","past progressive"],"The hero finds a map and …"],
+ ["Wie empfiehlst du ein Buch?","I would recommend this book to everyone who likes crime stories.",["I would command this book.","You must buy, okay?","This book is recommend."],"to recommend = empfehlen."]];
 const E8_IRR = [["begin","began","begun"],["break","broke","broken"],["choose","chose","chosen"],["drive","drove","driven"],["fall","fell","fallen"],["forget","forgot","forgotten"],["give","gave","given"],["know","knew","known"],["lose","lost","lost"],["ride","rode","ridden"],["steal","stole","stolen"],["teach","taught","taught"],["throw","threw","thrown"],["wear","wore","worn"],["win","won","won"]];
 const gE8Irr = () => { const v=pick(E8_IRR), k=ri(1,2); return MCL((k===1?"Past simple":"Past participle")+" von „"+v[0]+"“?", v[k], E8_IRR.map(x => x[k]).concat([v[0]+"ed"]), v.join(" – ")+"."); };
-const gE8G = () => { const x=pick(E8_G); return MC(x[0], x[1], x[2], x[3]||x[1]+"."); };
 const E8_PASS = [["write","wrote","written","The letter"],["build","built","built","The house"],["steal","stole","stolen","The bike"],["break","broke","broken","The window"],["sell","sold","sold","The car"],["make","made","made","The cake"],["give","gave","given","The prize"],["choose","chose","chosen","The winner"],["throw","threw","thrown","The ball"],["forget","forgot","forgotten","The key"],["find","found","found","The wallet"]];
 const gE8Pass = () => { const v=pick(E8_PASS), past=Math.random()<.5; return MCL("Passive ("+(past?"past simple":"present simple")+"): "+v[3]+" ___ ("+v[0]+").", (past?"was ":"is ")+v[2], [(past?"was ":"is ")+v[0]+"ed", (past?"is ":"was ")+v[2], (past?"were ":"are ")+v[0], "has "+v[2]], "Passiv: be + past participle ("+v[2]+")."); };
 
@@ -199,7 +213,7 @@ const G8_NS = [
  ["Auf welche Städte wurden 1945 Atombomben abgeworfen?","Hiroshima und Nagasaki",["Berlin und Wien","Paris und London","Tokio und Peking"]]];
 const G8_REP = [
  ["Wann wurde die Zweite Republik ausgerufen?","am 27. April 1945",["am 12. November 1918","am 15. Mai 1955","am 1. Jänner 1995"]],
- ["Wer war der erste Bundeskanzler bzw. Staatskanzler der Zweiten Republik?","Karl Renner",["Leopold Figl","Bruno Kreisky","Kurt Waldheim"]],
+ ["Wer führte ab April 1945 als Staatskanzler die erste Regierung der Zweiten Republik?","Karl Renner",["Leopold Figl","Bruno Kreisky","Kurt Waldheim"]],
  ["In wie viele Besatzungszonen war Österreich 1945–1955 geteilt?","4",["2","3","9"]],
  ["Welche vier Mächte besetzten Österreich?","USA, Sowjetunion, Großbritannien, Frankreich",["Deutschland, Italien, Japan, Ungarn","Schweiz, Schweden, Spanien, Polen","China, Indien, Brasilien, Kanada"]],
  ["Wann wurde der Staatsvertrag unterzeichnet?","am 15. Mai 1955",["am 26. Oktober 1955","am 8. Mai 1945","am 12. März 1938"]],
@@ -220,7 +234,7 @@ const G8_POL = [
  ["Was bedeutet Gewaltenteilung?","Gesetzgebung, Regierung/Verwaltung und Gerichte sind getrennt.",["Die Polizei darf Gewalt anwenden.","Ein Mensch entscheidet alles.","Es gibt keine Gesetze."]],
  ["Welches Gericht prüft, ob Gesetze der Verfassung entsprechen?","der Verfassungsgerichtshof",["das Bezirksgericht","der Rechnungshof","das AMS"]],
  ["Was ist ein Volksbegehren?","ein Antrag, der mit genug Unterschriften im Nationalrat behandelt werden muss",["eine Volksabstimmung mit bindendem Ergebnis","eine Steuer","ein Gerichtsurteil"]],
- ["Wie viele Mitgliedstaaten hat die EU (Stand 2025)?","27",["12","28","50"]],
+ ["Wie viele Mitgliedstaaten hat die EU (Stand 2026)?","27",["12","28","50"]],
  ["Wo hat das Europäische Parlament seinen Hauptsitz?","in Straßburg",["in Wien","in Berlin","in Rom"]],
  ["Was sind Menschenrechte?","Rechte, die jedem Menschen von Geburt an zustehen",["Rechte nur für Erwachsene","Rechte nur für Staatsbürger","Pflichten der Kinder"]],
  ["Was bedeutet „Demokratie“?","Herrschaft des Volkes – das Volk wählt seine Vertreter",["Herrschaft eines Königs","Herrschaft der Armee","Herrschaft der Reichen"]],
@@ -237,7 +251,7 @@ const GE8_GLOB = [
  ["Was misst das BIP (Bruttoinlandsprodukt)?","den Wert aller Waren und Dienstleistungen eines Landes in einem Jahr",["die Einwohnerzahl","die Fläche","die Zahl der Schulen"]],
  ["Was misst der HDI (Index der menschlichen Entwicklung)?","Lebenserwartung, Bildung und Einkommen",["nur die Fläche","nur die Zahl der Autos","nur das Wetter"]],
  ["Welches Land hat seit 2023 die meisten Einwohner der Welt?","Indien",["China","USA","Russland"]],
- ["Wie viele Menschen leben ungefähr auf der Erde (2025)?","rund 8 Milliarden",["rund 800 Millionen","rund 2 Milliarden","rund 20 Milliarden"]],
+ ["Wie viele Menschen leben ungefähr auf der Erde (2026)?","rund 8 Milliarden",["rund 800 Millionen","rund 2 Milliarden","rund 20 Milliarden"]],
  ["Was ist eine Megastadt?","eine Stadt mit über 10 Millionen Einwohnern",["eine Stadt mit Burg","jede Landeshauptstadt","ein Dorf"]],
  ["Was sind die 17 Nachhaltigkeitsziele (SDGs)?","Ziele der UNO, um bis 2030 Armut und Umweltprobleme zu verringern",["Regeln der Fußball-WM","EU-Steuern","Schulnoten"]],
  ["Was bedeutet „Outsourcing“?","Aufgaben an andere Firmen, oft im Ausland, auslagern",["Urlaub im Ausland","Müll trennen","Waren verschenken"]]];
@@ -294,7 +308,7 @@ const B8_EVO = [
  ["Was sind homologe Organe?","Organe mit gleichem Grundbauplan, z. B. Arm des Menschen und Flügel der Fledermaus",["gleiche Organe bei Zwillingen","künstliche Organe","Organe aus Plastik"]],
  ["Was ist eine Art?","Lebewesen, die sich miteinander fruchtbar fortpflanzen können",["alle Tiere einer Farbe","alle Tiere in einem Wald","nur Haustiere"]],
  ["Wie heißt die berühmte über 25 000 Jahre alte Frauenfigur aus der Wachau?","Venus von Willendorf",["Ötzi","Mona Lisa","Venus von Milo"]],
- ["Was ist Ötzi?","eine rund 5 300 Jahre alte Gletschermumie aus den Ötztaler Alpen",["ein Dinosaurier","ein Vulkan","ein Fossil aus der Kreidezeit"]],
+ ["Was ist Ötzi?","eine rund 5 300 Jahre alte Gletschermumie aus den Ötztaler Alpen (gefunden in Südtirol, knapp an der Grenze zu Österreich)",["ein Dinosaurier","ein Vulkan","ein Fossil aus der Kreidezeit"]],
  ["Was zeigt ein Stammbaum der Lebewesen?","Verwandtschaft und gemeinsame Vorfahren",["Baumarten im Wald","die Familie des Kaisers","Wanderwege"]]];
 const B8_OEKO = [
  ["Was ist ein Ökosystem?","Lebensgemeinschaft und Lebensraum mit ihren Wechselwirkungen",["ein Supermarkt","ein Computerprogramm","nur ein einzelnes Tier"]],
@@ -360,9 +374,9 @@ const gC8Sym = () => { const e=pick(EL); return MCL("Welches Symbol hat "+e[0]+"
 const gC8Name = () => { const e=pick(EL); return MCL("Welches Element hat das Symbol „"+e[1]+"“?", e[0], EL.map(x => x[0]), e[1]+" = "+e[0]+"."); };
 const gC8Elek = () => { const e=pick(EL), k=ri(0,1); return NUM(e[0]+" hat die Ordnungszahl "+e[2]+". Wie viele "+(k?"Elektronen":"Protonen")+" hat ein neutrales Atom?", e[2], "Ordnungszahl = Protonenzahl = Elektronenzahl (im neutralen Atom)."); };
 const MOL = [["H₂O","Wasser",3],["CO₂","Kohlenstoffdioxid",3],["CH₄","Methan",5],["NH₃","Ammoniak",4],["O₂","Sauerstoff",2],["C₆H₁₂O₆","Traubenzucker",24],["NaCl","Kochsalz",2],["H₂SO₄","Schwefelsäure",7],["CaCO₃","Kalk",5],["O₃","Ozon",3],["NaOH","Natriumhydroxid",3],["HCl","Chlorwasserstoff (Salzsäure)",2]];
-const gC8Atome = () => { const m=pick(MOL); return NUM("Aus wie vielen Atomen besteht ein Teilchen "+m[0]+" ("+m[1]+")?", m[2], "Die kleinen Zahlen zählen die Atome davor; ohne Zahl ist es 1 Atom."); };
+const gC8Atome = () => { const m=pick(MOL); return NUM("Wie viele Atome stehen in der Formel "+m[0]+" ("+m[1]+")?", m[2], "Die kleinen Zahlen zählen die Atome davor; ohne Zahl ist es 1 Atom."); };
 const gC8Formel = () => { const m=pick(MOL); return MCL("Welche Formel hat "+m[1]+"?", m[0], MOL.map(x => x[0]), m[1]+" = "+m[0]+"."); };
-const PH = [["Zitronensaft","sauer"],["Essig","sauer"],["Magensaft","sauer"],["Cola","sauer"],["reines Wasser","neutral"],["Seifenlauge","basisch"],["Abflussreiniger","basisch"],["Backpulverlösung","basisch"],["Kalkwasser","basisch"],["Kochsalzlösung","neutral"]];
+const PH = [["Zitronensaft","sauer"],["Essig","sauer"],["Magensaft","sauer"],["Cola","sauer"],["reines Wasser","neutral"],["Seifenlauge","basisch"],["Abflussreiniger","basisch"],["Natronlösung (Speisesoda)","basisch"],["Kalkwasser","basisch"],["Kochsalzlösung","neutral"]];
 const gC8pH = () => { if(Math.random()<.5){ const x=pick(PH); return MCL("Ist "+x[0]+" sauer, neutral oder basisch?", x[1], ["sauer","neutral","basisch"], x[0]+" ist "+x[1]+"."); }
   const v=ri(0,14); const r=v<7?"sauer":v===7?"neutral":"basisch"; return MCL("Eine Lösung hat den pH-Wert "+v+". Wie ist sie?", r, ["sauer","neutral","basisch"], "pH < 7 sauer, 7 neutral, > 7 basisch."); };
 const C8_STOFFE = [
@@ -512,7 +526,7 @@ const K8_BERUF = [
  ["Womit schließt eine Lehre ab?","mit der Lehrabschlussprüfung",["mit der Matura","mit dem Doktorat","mit einem Diplom der Volksschule"]],
  ["Was ist „Lehre mit Matura“?","Lehre und gleichzeitig kostenlose Vorbereitung auf die Berufsreifeprüfung",["eine Matura ohne Lehre","ein Studium","eine Ferialpraxis"]],
  ["Wie lange dauert eine BHS (z. B. HTL, HAK, HLW)?","5 Jahre, mit Matura und Berufsausbildung",["2 Jahre","3 Jahre ohne Matura","8 Jahre"]],
- ["Was ist eine BMS (z. B. Handelsschule, Fachschule)?","eine berufsbildende mittlere Schule (meist 3–4 Jahre, ohne Matura)",["eine Universität","eine Volksschule","eine Hochschule"]],
+ ["Was ist eine BMS (z. B. Handelsschule, Fachschule)?","eine berufsbildende mittlere Schule (meist 3 Jahre, ohne Matura)",["eine Universität","eine Volksschule","eine Hochschule"]],
  ["Wie viele Jahre dauert die Schulpflicht in Österreich?","9 Jahre",["8 Jahre","10 Jahre","12 Jahre"]],
  ["Was ist die Polytechnische Schule?","ein einjähriger Schultyp (9. Schulstufe) zur Berufsvorbereitung",["eine Universität für Technik","eine Volksschule","eine Musikschule"]],
  ["Was gehört in einen Lebenslauf?","persönliche Daten, Schulbildung, Praktika, Kenntnisse, Interessen",["Lieblingsserien und Passwörter","die Noten der Eltern","Urlaubsfotos"]],
@@ -565,7 +579,7 @@ const DATA = [
  tb:[
   T("grammatik-e", "Grammar", ["Passive (present, past)","If-clauses type 2","Reported speech","Relative clauses (who, which, whose, where)","Present perfect progressive, past perfect, question tags"], "Zu jeder Grammatik eine Regel und drei eigene Beispielsätze notieren.", E8_G, [gE8Pass]),
   {id:"wortschatz", title:"Vocabulary", items:["Work and jobs","Society and politics","Environment and science","Irregular verbs"], tip:"Täglich 10 Vokabeln wiederholen – ältere öfter als neue.", pool:[gE8De, gE8En, gE8Irr, gE8Pass]},
-  {id:"kommunikation", title:"Speaking and Writing", items:["Eine formelle E-Mail oder Bewerbung schreiben","Argumentieren und diskutieren","Über Zukunftspläne sprechen","Einen Artikel oder eine Rezension schreiben"], tip:"Einen englischsprachigen Podcast oder Nachrichten für Jugendliche hören.", pool:[gE8G, gE8De, gE8Irr, gE8Pass]}
+  {id:"kommunikation", title:"Speaking and Writing", items:["Eine formelle E-Mail oder Bewerbung schreiben","Argumentieren und diskutieren","Über Zukunftspläne sprechen","Einen Artikel oder eine Rezension schreiben"], tip:"Einen englischsprachigen Podcast oder Nachrichten für Jugendliche hören.", pool:L2Q(E8_K), qn:10}
  ]},
 {id:"geschichte", name:"Geschichte und Politische Bildung", short:["Geschichte"], hours:"2 Wochenstunden", note:NOTE, books:[],
  tb:[

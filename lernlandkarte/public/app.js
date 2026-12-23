@@ -40,7 +40,37 @@ function cnt(r){
   });
   return {d:d,t:t};
 }
-function quizTotals(){ let d=0,t=0; DATA.forEach(r => { if(!r.orga){ const c=cnt(r); d+=c.d; t+=c.t; } }); return {d:d,t:t}; }
+function quizTotals(ohneWahl){ let d=0,t=0; DATA.forEach(r => { if(!r.orga && !(ohneWahl && r.wahl)){ const c=cnt(r); d+=c.d; t+=c.t; } }); return {d:d,t:t}; }
+
+/* ---------- Wahlfächer (Latein, Französisch, Geometrisches Zeichnen …, r.wahl): erscheinen erst, wenn man sie einschaltet ----------
+   Gespeichert als done["c.<fach>.wahl.0"] = 1, je Schulstufe. Ausgeschaltet zählen sie nirgends mit
+   (Karte, Rang, „Als Nächstes“, Aufgabe des Tages, Suche); der Fortschritt darin bleibt erhalten. */
+const WAHL = DATA.filter(r => r.wahl);
+const wahlKey = id => "c."+id+".wahl.0";
+function wahlAnwenden(){
+  WAHL.forEach(r => {
+    const i=DATA.indexOf(r), an=!!done[wahlKey(r.id)];
+    if(an && i<0){ const o=DATA.findIndex(x => x.orga); DATA.splice(o<0?DATA.length:o, 0, r); }
+    if(!an && i>=0){ DATA.splice(i,1); if(state.region===r.id){ state.view="home"; state.region=null; state.quiz=null; } }
+  });
+}
+function wahlHtml(){
+  if(!WAHL.length) return "";
+  const an=WAHL.filter(r => done[wahlKey(r.id)]), aus=WAHL.filter(r => !done[wahlKey(r.id)]);
+  const zeile=(r,ein) => '<div class="wahl" style="--c:var(--c-'+r.id+')"><span class="tile">'+ic(r.id)+'</span><span class="wtxt"><b>'+esc(r.name)+'</b><span>'+
+    (ein ? 'Ist auf deiner Karte. Ausblenden löscht nichts.' : esc(r.wozu || 'Lernst du '+r.name+' in der Schule? Dann hol dir die Galaxie auf deine Karte.'))+
+    '</span></span><button type="button" class="go ghost" data-wahl="'+r.id+'" aria-label="'+esc(r.name)+(ein?' ausblenden':' hinzufügen')+'">'+(ein?'Ausblenden':'Hinzufügen')+'</button></div>';
+  return '<h3>Wahlfächer</h3>'+(an.length ? '' : '<p class="muted small">Hast du in der Schule ein Wahlfach? Dann hol dir die Galaxie dazu auf deine Karte.</p>')+an.map(r => zeile(r,true)).join("")+
+    (aus.length ? '<details class="can wahlmehr"'+(wahlOffen?' open':'')+'><summary>Wahlfach hinzufügen ('+aus.length+')</summary>'+aus.map(r => zeile(r,false)).join("")+'</details>' : '');
+}
+let wahlOffen=false;   // aufgeklappt lassen, wenn die Startseite neu gezeichnet wird
+document.addEventListener("toggle", e => { if(e.target.classList && e.target.classList.contains("wahlmehr")) wahlOffen=e.target.open; }, true);
+function wahlUmschalten(id){
+  const k=wahlKey(id), an=!done[k];
+  if(an) done[k]=1; else delete done[k];
+  wahlAnwenden(); save();
+  if(an){ go(id); sparkle($("#panel .tile"), 30, true); } else render();
+}
 
 /* ---------- Adresse: #t=<schlüssel>&r=<fach> (der Schlüssel bleibt erhalten) ---------- */
 function hashParams(){
@@ -74,10 +104,11 @@ const RAENGE = [
 ];
 const rangIc = id => '<svg viewBox="0 0 24 24" fill="#F6C744" aria-hidden="true">'+RANG_IC[id]+'</svg>';
 function rang(){
-  const t=quizTotals(), f=t.t?t.d/t.t:0;
-  let i=0; RAENGE.forEach((r,k) => { if(f>=r.min && (r.min<1 || t.d===t.t)) i=k; });
-  const next=RAENGE[i+1];
-  const need = next ? Math.max(1, Math.ceil(next.min*t.t) - t.d) : 0;
+  // Ein Wahlfach darf den Rang nur heben, nie senken: mit und ohne rechnen, das Bessere gilt
+  const zs=[quizTotals(), quizTotals(true)];
+  const stufe=t => { let i=0; const f=t.t?t.d/t.t:0; RAENGE.forEach((r,k) => { if(f>=r.min && (r.min<1 || t.d===t.t)) i=k; }); return i; };
+  const i=Math.max.apply(null, zs.map(stufe)), next=RAENGE[i+1];
+  const need = next ? Math.max(1, Math.min.apply(null, zs.map(t => Math.ceil(next.min*t.t) - t.d))) : 0;
   return {i:i, r:RAENGE[i], next:next, need:need};
 }
 
@@ -100,13 +131,13 @@ function sparkle(el, n, big){
 /* ---------- Quiz-Logik ---------- */
 function mat(item){
   const it = typeof item==="function" ? item() : item;
-  if(it.n!==undefined) return {q:it.q, n:it.n, dec:it.dec, e:it.e, u:it.u};
-  return {q:it.q, e:it.e, opts:shuf(it.o.map((t,i) => ({t:t, ok:i===0})))};
+  if(it.n!==undefined) return {q:it.q, n:it.n, dec:it.dec, e:it.e, u:it.u, s:it.s};   // s = passender Schritt im Lernweg
+  return {q:it.q, e:it.e, s:it.s, opts:shuf(it.o.map((t,i) => ({t:t, ok:i===0})))};
 }
 /* n Fragen ziehen, ohne dass dieselbe Frage zweimal kommt: Zufallsaufgaben werden so oft neu erzeugt,
    bis eine neue Frage dabei ist. Nur wenn ein Thema wirklich zu wenige verschiedene Fragen hat, darf sich eine wiederholen. */
-// Gleiche Frage = gleicher Text UND gleiche Antworten (z. B. „Welches Wort ist richtig?“ mit anderen Wörtern zählt als neue Frage)
-function frageKey(q){ return String(q.q).replace(/\s+/g," ").trim()+"|"+(q.opts ? q.opts.map(o => o.t).sort().join("¦") : String(q.n)); }
+// Gleiche Frage = gleicher Text UND gleiche richtige Antwort (z. B. „Welches Wort ist richtig?“ mit anderen Wörtern zählt als neue Frage)
+function frageKey(q){ return String(q.q).replace(/\s+/g," ").trim()+"|"+(q.opts ? q.opts.find(o => o.ok).t : String(q.n)); }
 function ziehe(pool, n){
   const gens=pool.filter(x => typeof x==="function"), out=[], seen=new Set();
   const nimm=q => { const k=frageKey(q); if(seen.has(k)) return false; seen.add(k); out.push(q); return true; };
@@ -274,8 +305,8 @@ function drawMap(){
     s+='<circle class="lens" cx="'+x+'" cy="'+y+'" r="'+(R*0.78)+'"/>';
     s+='<circle class="hit" cx="'+x+'" cy="'+y+'" r="'+(R*1.3)+'"/>';
     { const isz=R>55?24:20; s+='<use class="nic" href="#i-'+r.id+'" x="'+(x-isz/2)+'" y="'+(base-14-isz)+'" width="'+isz+'" height="'+isz+'"/>'; }
-    lines.forEach((ln,k) => { s+='<text class="nm" x="'+x+'" y="'+(base+6+k*17)+'">'+esc(ln)+'</text>'; });
-    s+='<text class="ct" x="'+x+'" y="'+(y+R*0.62)+'">'+(full?"★ ":"")+c.d+' / '+c.t+'</text>';
+    lines.forEach((ln,k) => { s+='<text class="nm" x="'+x+'" y="'+(base+6+k*19)+'">'+esc(ln)+'</text>'; });
+    s+='<text class="ct" x="'+x+'" y="'+(y+R*0.62+(lines.length===2?6:0))+'">'+(full?"★ ":"")+c.d+' / '+c.t+'</text>';
     if(full){
       [[-0.9,-0.5],[0.95,-0.2],[0.7,0.8],[-0.75,0.75]].forEach((p,k) => { s+='<path class="spark" style="animation-delay:'+(k*0.4)+'s" d="'+star(x+p[0]*(rho+10),y+p[1]*(rho+10),4)+'"/>'; });
     }
@@ -317,10 +348,10 @@ function homeHtml(){
      '<li>'+ic('book')+'<span><b>Lernen und üben</b>Lernstoff lesen, Übungen mit Lösungen machen.</span></li>'+
      '<li>'+ic('star')+'<span><b>Quiz schaffen</b>Ab 80 % richtig ist ein Thema geschafft – deine Galaxie leuchtet ein Stück weiter auf.</span></li>'+
      (DATA.some(r=>r.id==='lerntricks')?'<li>'+ic('lerntricks')+'<span><b>Lerntricks und Bewegung</b>In der Galaxie Lerntricks lernst du, wie Lernen leichter geht. Zwischendurch kommt eine kurze Bewegungspause.</span></li>':'')+
-     (window.FQ?'<li>'+ic('users')+'<span><b>Freunde</b>Unter „Meine Freunde“ schickst du eine Freundesanfrage. Nimmt das andere Kind an, könnt ihr euch zum Freundschaftsquiz einladen.</span></li>':'')+
+     (window.FQ?'<li>'+ic('users')+'<span><b>Freunde</b>Unter „Meine Freunde“ ist dein Freundes-Link mit QR-Code. Zeig ihn einem anderen Kind. Nimmt es an, könnt ihr euch zum Freundschaftsquiz einladen.</span></li>':'')+
      '<li>'+ic('palette')+'<span><b>Thema wählen</b>Mit der Farbpalette oben wechselst du zwischen Bunt und Professionell. Dein Fortschritt bleibt gleich.</span></li></ol>'+
      '<button class="linkbtn" type="button" data-intro>'+ic('play')+'Einführung noch einmal ansehen</button>';
-  h+=(window.FQ ? FQ.homeBox() : '')+
+  h+=wahlHtml()+(window.FQ ? FQ.homeBox() : '')+
   '<h3>Deine Ränge</h3>'+
   '<div class="ranks">'+RAENGE.map((r,k) => '<div class="rk'+(k<=rg.i?" on":"")+(k===rg.i?" cur":"")+'">'+rangIc(r.id)+'<b>'+r.n+'</b><span>'+(r.min>=1?"alles":Math.round(r.min*100)+" %")+'</span></div>').join("")+'</div>'+
   '<p class="small muted">Bei jedem Versuch kommen andere Fragen. Du kannst jedes Quiz so oft machen, wie du willst.</p>'+
@@ -364,7 +395,7 @@ function regionHtml(r){
     const rec=done[qkey(r,b)];
     const badge = rec ? (rec.passed ? '<span class="badge ok">'+ic('star')+'Geschafft · beste '+rec.best+'/'+(rec.n||QN_KURZ)+'</span>' : '<span class="badge">Beste '+rec.best+'/'+(rec.n||QN_KURZ)+'</span>') : '<span class="badge">Noch offen</span>';
     h+='<div class="tbcard'+(rec&&rec.passed?" ok":"")+'" data-tb="'+b.id+'"><div class="tbtop"><h3>'+esc(b.title)+'</h3>'+badge+'</div>';
-    h+='<div class="btnrow"><button class="go" type="button" data-start="'+b.id+'">'+(rec?ic('retry')+"Quiz wiederholen":ic('play')+"Quiz starten")+'</button>'+lernBtn(r,b)+'</div>';
+    h+=window.WEG && WEG.hat(r,b) ? WEG.karte(r,b) : '<div class="btnrow"><button class="go" type="button" data-start="'+b.id+'">'+(rec?ic('retry')+"Quiz wiederholen":ic('play')+"Quiz starten")+'</button>'+lernBtn(r,b)+'</div>';
     h+='<details class="can"'+(state.focusTb===b.id?" open":"")+'><summary>Das solltest du können</summary><ul>'+b.items.map(it => '<li>'+nb(esc(it))+'</li>').join("")+'</ul>'+(b.tip?'<p class="tip"><b>Tipp:</b> '+esc(b.tip)+'</p>':'')+'</details></div>';
   });
   return h+'</div>';
@@ -390,11 +421,12 @@ function quizHtml(){
   } else {
     const cl = fb ? (qz.ok?"right":"wrong") : "";
     const im = q.dec || String(q.n).indexOf("-")===0 ? "text" : (STUFE.zahlTastatur||"text");
-    h+='<div class="numrow"><label class="sr" for="ans">Deine Antwort</label><input id="ans" type="text" inputmode="'+im+'" autocomplete="off" class="'+cl+'"'+(fb?' value="'+esc(String(qz.given))+'" disabled':' data-focus')+'>'+(q.u?'<span>'+esc(q.u)+'</span>':'')+(fb?'':'<button type="button" class="go" data-check>Prüfen</button>')+'</div>';
+    h+='<div class="numrow"><label class="sr" for="ans">Deine Antwort</label><input id="ans" type="text" inputmode="'+im+'" autocomplete="off" placeholder="Antwort" class="'+cl+'"'+(fb?' value="'+esc(String(qz.given))+'" disabled':' data-focus')+'>'+(q.u?'<span>'+esc(q.u)+'</span>':'')+(fb?'':'<button type="button" class="go" data-check>Prüfen</button>')+'</div>';
   }
   if(fb){
     const last = qz.i===qz.qs.length-1;
     h+='<div class="fb '+(qz.ok?"ok":"bad")+'" role="status"><b class="'+(qz.ok?"ok":"bad")+'">'+(qz.ok?ic('check-circle')+"Richtig!":ic('cross-circle')+"Leider falsch.")+'</b>'+(qz.ok?'':'<p>Richtig ist: <b>'+nb(esc(rightText(q)))+'</b></p>')+(q.e?'<p>'+nb(esc(q.e))+'</p>':'')+'</div>';
+    if(!qz.ok && window.WEG) h+=WEG.hilfe(qz,q);
     h+='<div class="nextrow"><button type="button" class="go" data-next data-focus>'+(last?(qz.tag?"Zu deiner Serie":"Ergebnis ansehen"):"Weiter")+'</button></div>';
   }
   return h;
@@ -415,9 +447,10 @@ function resultHtml(qz,r,b){
   const wrong=qz.res.filter(x => !x.ok);
   if(wrong.length){
     h+='<h3>Das schauen wir uns noch einmal an</h3><ul class="review">';
-    wrong.forEach(x => { h+='<li><b>'+esc(x.q)+'</b><small>Deine Antwort: '+esc(x.shown)+'</small><small>Richtig: '+esc(x.right)+(x.e?' · '+esc(x.e):'')+'</small></li>'; });
+    wrong.forEach(x => { h+='<li><b>'+nb(esc(x.q))+'</b><small>Deine Antwort: '+nb(esc(x.shown))+'</small><small>Richtig: '+nb(esc(x.right))+(x.e?' · '+nb(esc(x.e)):'')+'</small></li>'; });
     h+='</ul>';
   }
+  if(window.WEG) h+=WEG.nachQuiz(qz,r,b);
   h+='<div class="nextrow"><button type="button" class="go" data-again data-focus>'+ic('retry')+'Nochmal versuchen</button><button type="button" class="go ghost" data-quit>Zurück zum Fach</button>'+lernBtn(r,b)+'</div>';
   return h;
 }
@@ -442,6 +475,7 @@ function drawPanel(anim){
   else if(state.view==="freund" && window.FQ){ p.style.setProperty("--c","var(--accent)"); p.innerHTML=FQ.html(); }
   else if(state.view==="region"){ p.style.setProperty("--c","var(--c-"+state.region+")"); p.innerHTML=regionHtml(byId(state.region)); }
   else if(state.view==="lern"){ p.style.setProperty("--c","var(--c-"+state.region+")"); const r=byId(state.region); p.innerHTML=lernHtml(r, r.tb.find(x => x.id===state.lernTb)); }
+  else if(state.view==="weg"){ p.style.setProperty("--c","var(--c-"+state.region+")"); p.innerHTML=WEG.html(); }
   else if(state.view==="search"){ p.style.setProperty("--c","var(--accent)"); p.innerHTML=searchHtml(state.q); }
   else { p.style.setProperty("--c","var(--accent)"); p.innerHTML=homeHtml(); }
   if(window.LK_BEITRAG && LK_BEITRAG.mount) LK_BEITRAG.mount(p);
@@ -451,7 +485,7 @@ function drawPanel(anim){
   p.classList.toggle("tagmode", tg);
   if(tg) p.style.setProperty("--c","var(--tg)");
   if(fq) p.style.setProperty("--c","var(--fq)");
-  const key=state.view+"|"+state.region+"|"+(state.lernTb||"")+"|"+(state.quiz?state.quiz.i:"")+"|"+(window.FQ?FQ.key():"");
+  const key=state.view+"|"+state.region+"|"+(state.lernTb||"")+"|"+(state.quiz?state.quiz.i:"")+"|"+(window.FQ?FQ.key():"")+"|"+(window.WEG?WEG.key():"");
   if(anim!==false && key!==lastPanelKey){ p.classList.remove("enter"); void p.offsetWidth; p.classList.add("enter"); }
   lastPanelKey=key;
 }
@@ -487,6 +521,7 @@ $("#panel").addEventListener("click", e => {
   const t=e.target;
   if(t.closest("[data-back]")){ home(); return; }
   const wt=t.closest("[data-weiter]"); if(wt){ go(wt.dataset.weiter, wt.dataset.tb); return; }
+  const wf=t.closest("[data-wahl]"); if(wf){ wahlUmschalten(wf.dataset.wahl); return; }
   if(t.closest("[data-tag]")){ if(window.TAG) TAG.start(); return; }
   if(t.closest("[data-intro]")){ if(window.LK_INTRO) LK_INTRO.open(); return; }
   if(t.closest("[data-quit]")){ if(state.quiz && state.quiz.fq){ FQ.back(); return; } if(state.quiz && state.quiz.tag){ home(); return; } go(state.quiz?state.quiz.rid:state.region); return; }
@@ -520,7 +555,8 @@ let resetTimer=null;
 $("#reset").addEventListener("click", e => {
   const b=e.currentTarget;
   if(b.dataset.armed){
-    done={}; save(); clearTimeout(resetTimer);
+    const wahl=WAHL.map(r => wahlKey(r.id)).filter(k => done[k]);
+    done={}; wahl.forEach(k => { done[k]=1; }); save(); clearTimeout(resetTimer);
     b.textContent="Fortschritt zurücksetzen"; b.classList.remove("warn"); delete b.dataset.armed;
     if(state.view==="quiz"){ state.view="region"; state.quiz=null; }
     render();
@@ -584,6 +620,7 @@ $("#reset").addEventListener("click", e => {
 let lastW=0;
 if(window.ResizeObserver){ new ResizeObserver(() => { const w=$("#mapwrap").clientWidth; if(w && Math.abs(w-lastW)>1){ lastW=w; drawMap(); } }).observe($("#mapwrap")); }
 (function init(){
+  wahlAnwenden();
   const h=hashParams().r;
   if(h && byId(h)){ state.view="region"; state.region=h; }
   render();

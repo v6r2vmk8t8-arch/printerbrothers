@@ -11,11 +11,14 @@ const g7Vergl = () => { const a=ri(-20,20); let b; do{ b=ri(-20,20); }while(b===
 const g7Betrag = () => { const a=ri(-50,-1); return NUM("Wie groß ist der Betrag |"+neg(a)+"|?", -a, "Der Betrag ist der Abstand zur 0 – immer positiv."); };
 
 /* Terme und Gleichungen */
-const g7Zus = () => { const a=ri(2,9), b=ri(2,9), c=ri(1,9); return MCL("Vereinfache: "+a+"x + "+b+"x − "+c+"x", (a+b-c)+"x", [(a+b+c)+"x", (a+b-c)+"x²", (a*b-c)+"x", (a+b-c+1)+"x"], "Gleichartige Glieder zusammenfassen: ("+a+" + "+b+" − "+c+")x."); };
-const g7Einsetzen = () => { const x=ri(-5,6), a=ri(2,6), b=ri(-9,9); return NUM("Berechne "+a+"x "+(b<0?"− "+(-b):"+ "+b)+" für x = "+neg(x)+".", a*x+b, a+" · "+kl(x)+(b<0?" − "+(-b):" + "+b)+" = "+neg(a*x+b)+"."); };
-const g7Glg = () => { const x=ri(-8,12), a=ri(2,9), b=ri(-15,15); return NUM("Löse: "+a+"x "+(b<0?"− "+(-b):"+ "+b)+" = "+neg(a*x+b), x, "Zuerst "+(b<0?"+ "+(-b):"− "+b)+" auf beiden Seiten, dann : "+a+".", ""); };
-const g7Klammer = () => { const a=ri(2,7), b=ri(1,9), c=ri(1,9); return MCL("Löse die Klammer auf: "+a+"(x + "+b+") − "+c, a+"x + "+(a*b-c), [a+"x + "+(b-c), a+"x + "+(a*b+c), (a+1)+"x + "+(a*b-c), a+"x − "+(a*b-c)], a+" · x + "+a+" · "+b+" − "+c+"."); };
-const g7GlgBeide = () => { const x=ri(-6,9), a=ri(4,9), c=ri(1,a-1), b=ri(-10,10); const d=a*x+b-c*x; return NUM("Löse: "+a+"x "+(b<0?"− "+(-b):"+ "+b)+" = "+c+"x "+(d<0?"− "+(-d):"+ "+d), x, "x-Glieder auf eine Seite: "+(a-c)+"x = "+neg(d-b)+"."); };
+/* 3x + 5 / 3x − 5 richtig schreiben, 1x als x */
+const xk = (a,k) => (a===1?"":a)+"x "+(k<0?"− "+(-k):"+ "+k);
+const nz = (a,b) => { let n; do{ n=ri(a,b); }while(n===0); return n; };
+const g7Zus = () => { let a, b, c; do{ a=ri(2,9); b=ri(2,9); c=ri(2,9); }while(a+b-c<2); return MCL("Vereinfache: "+a+"x + "+b+"x − "+c+"x", (a+b-c)+"x", [(a+b+c)+"x", (a+b-c)+"x²", (a*b-c)+"x", (a+b-c+1)+"x"], "Gleichartige Glieder zusammenfassen: ("+a+" + "+b+" − "+c+")x."); };
+const g7Einsetzen = () => { const x=ri(-5,6), a=ri(2,6), b=nz(-9,9); return NUM("Berechne "+a+"x "+(b<0?"− "+(-b):"+ "+b)+" für x = "+neg(x)+".", a*x+b, a+" · "+kl(x)+(b<0?" − "+(-b):" + "+b)+" = "+neg(a*x+b)+"."); };
+const g7Glg = () => { const x=ri(-8,12), a=ri(2,9), b=nz(-15,15); return NUM("Löse: "+a+"x "+(b<0?"− "+(-b):"+ "+b)+" = "+neg(a*x+b), x, "Zuerst "+(b<0?"+ "+(-b):"− "+b)+" auf beiden Seiten, dann : "+a+".", ""); };
+const g7Klammer = () => { let a, b, c; do{ a=ri(2,7); b=ri(1,9); c=ri(1,9); }while(a*b===c||b===c); return MCL("Löse die Klammer auf: "+a+"(x + "+b+") − "+c, xk(a,a*b-c), [xk(a,b-c), xk(a,a*b+c), xk(a+1,a*b-c), xk(a,c-a*b)], a+" · x + "+a+" · "+b+" − "+c+"."); };
+const g7GlgBeide = () => { let x, a, c, b, d; do{ x=ri(-6,9); a=ri(4,9); c=ri(1,a-1); b=nz(-10,10); d=a*x+b-c*x; }while(d===0); return NUM("Löse: "+xk(a,b)+" = "+xk(c,d), x, "x-Glieder auf eine Seite: "+(a-c===1?"":a-c)+"x = "+neg(d-b)+"."); };
 const g7Text = () => { const x=ri(5,30), a=ri(2,5), b=ri(3,20); return NUM("Wenn man eine Zahl mit "+a+" multipliziert und "+b+" addiert, erhält man "+(a*x+b)+". Wie heißt die Zahl?", x, "Gleichung: "+a+"x + "+b+" = "+(a*x+b)+"."); };
 
 /* Prozent und Zinsen */
@@ -123,12 +126,28 @@ const E7_G = [
  ["You ___ use your phone during the test.","mustn't",["needn't","must","can"],"Verbot → mustn't."],
  ["While I ___ TV, the phone rang.","was watching",["watched","am watching","watch"],"Past progressive für die laufende Handlung."],
  ["He ___ his homework yet.","hasn't done",["didn't do","doesn't do","not done"],"yet → present perfect."]];
-const E7_W = [["Umwelt","environment"],["Verschmutzung","pollution"],["erneuerbare Energie","renewable energy"],["Ferien/Urlaub","holiday"],["Unterkunft","accommodation"],["Gepäck","luggage"],["Gesundheit","health"],["Verletzung","injury"],["Krankenschwester","nurse"],
+const E7_W = [["Umwelt","environment"],["Verschmutzung","pollution"],["erneuerbare Energie","renewable energy"],["Ferien/Urlaub","holiday"],["Unterkunft","accommodation"],["Gepäck","luggage"],["Gesundheit","health"],["Verletzung","injury"],["Krankenpflegerin / Krankenpfleger","nurse"],
  ["Erfindung","invention"],["Abenteuer","adventure"],["Freundschaft","friendship"],["Streit","argument"],["Werbung","advertisement"],["Nachrichten","news"],["Zeitung","newspaper"],["sich entschuldigen","apologise"],["vorschlagen","suggest"],["sich verlassen auf","rely on"],["gefährlich","dangerous"],
- ["zuverlässig","reliable"],["ehrlich","honest"],["neugierig","curious"],["schüchtern","shy"],["Wettbewerb","competition"],["Bewerbung","application"],["Ausland","abroad"],["Verkehr","traffic"]];
+ ["zuverlässig","reliable"],["ehrlich","honest"],["neugierig","curious"],["schüchtern","shy"],["Wettbewerb","competition"],["Bewerbung","application"],["im Ausland","abroad"],["Verkehr","traffic"]];
 const gE7De = () => { const w=pick(E7_W); return MCL("Was heißt „"+w[0]+"“ auf Englisch?", w[1], E7_W.map(x => x[1]), w[0]+" = "+w[1]+"."); };
 const gE7En = () => { const w=pick(E7_W); return MCL("Was heißt „"+w[1]+"“ auf Deutsch?", w[0], E7_W.map(x => x[0]), w[1]+" = "+w[0]+"."); };
 const gE7G = () => { const x=pick(E7_G); return MC(x[0],x[1],x[2],x[3]); };
+/* Sprechen und Schreiben: Meinung, E-Mail, Erlebnisse, Pläne */
+const E7_K = [
+ ["Welche Wendung leitet deine Meinung ein?","In my opinion …",["Once upon a time …","Best wishes, …","How much is …?"],"In my opinion … = Meiner Meinung nach …"],
+ ["Du bist nicht einverstanden. Was sagst du höflich?","I'm afraid I disagree.",["You are stupid.","I agree with you.","Never mind."],"I disagree = Ich bin anderer Meinung."],
+ ["Welches Wort leitet einen Grund ein?","because",["but","then","although"],"because = weil."],
+ ["„On the one hand …“ Wie geht es weiter?","on the other hand …",["in the other hand …","on the second hand …","on other side …"],"einerseits … andererseits."],
+ ["Wie beginnt eine E-Mail an einen Freund?","Hi Tom,",["Dear Sir or Madam,","To whom it may concern","Good evening Tom!!"],"Informell: Hi … oder Dear + Vorname."],
+ ["Wie endet eine E-Mail an eine Freundin?","Best wishes, Lena",["Yours faithfully, Lena","The end","Over and out"],"Yours faithfully ist für sehr förmliche Briefe."],
+ ["Was schreibst du, wenn du eine Antwort möchtest?","Write back soon!",["Write behind!","Come back write!","Answer me now!"],"Write back soon! = Schreib bald zurück!"],
+ ["„I'm looking forward to ___ you.“","seeing",["see","saw","seen"],"looking forward to + -ing."],
+ ["Du erzählst von deinem letzten Urlaub. Welche Zeit verwendest du?","past simple",["present simple","will-future","present progressive"],"Abgeschlossen: We went, we saw, we swam."],
+ ["Welche Reihenfolge passt für eine Geschichte?","First …, then …, after that …, finally …",["Finally …, first …, then …","Then …, finally …, first …","After that …, first …, finally …"],"Zuerst, dann, danach, schließlich."],
+ ["„Next summer I ___ visit my cousin. I've already bought the ticket.“","am going to",["will to","going","visited"],"Fester Plan: going to."],
+ ["Du hast nicht verstanden. Was sagst du?","Sorry, could you say that again, please?",["What?!","I don't care.","You're welcome."],"Höflich nachfragen mit could you …, please."],
+ ["„What did you do at the weekend?“ Welche Antwort passt?","I went swimming with my friends.",["I go swimming tomorrow.","I'm swimming.","Yes, I did."],"did → Antwort im past simple."],
+ ["Jemand sagt: „I've failed my test.“ Was antwortest du?","Oh, I'm sorry to hear that.",["Congratulations!","You're welcome.","Nice to meet you."],"Mitgefühl zeigen: I'm sorry to hear that."]];
 const E7_IRR = [["go","went","gone"],["see","saw","seen"],["take","took","taken"],["write","wrote","written"],["buy","bought","bought"],["think","thought","thought"],["bring","brought","brought"],["eat","ate","eaten"],["speak","spoke","spoken"],["swim","swam","swum"],["catch","caught","caught"],["fly","flew","flown"]];
 const gE7Irr = () => { const v=pick(E7_IRR), k=ri(1,2); return MCL((k===1?"Past simple":"Past participle")+" von „"+v[0]+"“?", v[k], E7_IRR.map(x => x[k]).concat([v[0]+"ed"]), v.join(" – ")+"."); };
 
@@ -233,7 +252,7 @@ const B7_KREIS = [
  ["Welche Blutzellen wehren Krankheitserreger ab?","weiße Blutkörperchen",["rote Blutkörperchen","Blutplättchen","Muskelzellen"]],
  ["Wozu dienen Blutplättchen?","zur Blutgerinnung (Wundverschluss)",["zum Sauerstofftransport","zur Verdauung","zum Denken"]],
  ["Wo findet der Gasaustausch in der Lunge statt?","in den Lungenbläschen",["in der Luftröhre","im Kehlkopf","im Zwerchfell"]],
- ["Welches Gas atmen wir aus?","mehr Kohlenstoffdioxid",["nur Sauerstoff","Stickstoff allein","Helium"]],
+ ["Von welchem Gas ist in der Ausatemluft viel mehr als in der Einatemluft?","Kohlenstoffdioxid",["Sauerstoff","Stickstoff","Helium"]],
  ["Wie viele Kammern hat das menschliche Herz?","4 (zwei Vorhöfe, zwei Kammern)",["2","3","6"]],
  ["Wie oft schlägt das Herz eines Erwachsenen in Ruhe etwa pro Minute?","60–80-mal",["10-mal","200-mal","1 000-mal"]],
  ["Was schadet Lunge und Gefäßen besonders?","Rauchen",["Schwimmen","Spazierengehen","Gemüse"]],
@@ -272,7 +291,7 @@ const B7_GES = [
  ["Wodurch wird eine Grippe verursacht?","durch Viren",["durch Bakterien","durch Kälte allein","durch Pilze"]],
  ["Was passiert in der Pubertät?","Hormone verändern Körper und Gefühle.",["Man wird kleiner.","Nichts.","Man verliert das Gedächtnis."]],
  ["Was ist die Menstruation?","die monatliche Regelblutung",["ein Hautausschlag","eine Erkältung","eine Verletzung"]],
- ["Was schützt beim Geschlechtsverkehr vor Schwangerschaft und sexuell übertragbaren Krankheiten?","das Kondom",["die Pille allein vor Krankheiten","Duschen danach","nichts"]],
+ ["Was schützt beim Geschlechtsverkehr vor Schwangerschaft und sexuell übertragbaren Krankheiten?","das Kondom",["die Pille allein","Duschen danach","nichts"]],
  ["Was bedeutet „Nein heißt Nein“?","Jeder Mensch bestimmt selbst über seinen Körper.",["Man muss immer Ja sagen.","Nein gilt nur für Erwachsene.","Das ist ein Spiel."]],
  ["Was ist eine Allergie?","eine Überreaktion des Immunsystems auf harmlose Stoffe",["eine Infektion","eine Knochenkrankheit","eine Erkältung"]],
  ["Wie viele Stunden Schlaf brauchen Jugendliche etwa?","8–10 Stunden",["4 Stunden","12–14 Stunden","2 Stunden"]],
@@ -282,11 +301,13 @@ const B7_GES = [
 /* ================= PHYSIK ================= */
 const g7Speed = () => { const k=ri(0,2);
   if(k===0){ const v=pick([30,40,50,60,80,100,120]), t=pick([2,3,4]); return NUM("Ein Auto fährt "+t+" h lang mit "+v+" km/h. Wie weit kommt es?", v*t, "s = v · t.", "km"); }
-  if(k===1){ const t=pick([2,3,4,5]), v=pick([15,20,25,60,80]); return NUM("Ein Zug fährt "+(v*t)+" km in "+t+" h. Durchschnittsgeschwindigkeit?", v, "v = {s/t}.", "km/h"); }
+  if(k===1){ const t=pick([2,3,4,5]), v=pick([60,70,80,90,120]); return NUM("Ein Zug fährt "+(v*t)+" km in "+t+" h. Durchschnittsgeschwindigkeit?", v, "v = {s/t}.", "km/h"); }
   const ms=pick([5,10,15,20,25,30]); return NUM(ms+" m/s sind wie viele km/h?", Math.round(ms*36)/10, "m/s · 3,6 = km/h.", "km/h"); };
 const g7Gewicht = () => { const m=ri(2,90); return NUM("Welche Gewichtskraft hat ein Körper mit "+m+" kg auf der Erde (g ≈ 10 N/kg)?", m*10, "F = m · g.", "N"); };
 const g7Hebel = () => { const F1=pick([10,20,30,40,50]), a1=pick([2,3,4,6]), a2=pick([1,2,3].filter(x => (F1*a1)%x===0 && x<a1)); return NUM("Hebel: "+F1+" N wirken "+a1+" m vom Drehpunkt. Welche Kraft muss "+a2+" m auf der anderen Seite wirken, damit Gleichgewicht herrscht?", F1*a1/a2, "Hebelgesetz: F₁ · a₁ = F₂ · a₂.", "N"); };
 const g7Druck = () => { const F=pick([100,200,400,600,800,1000]), A=pick([2,4,5,10]); return NUM("Eine Kraft von "+F+" N wirkt auf "+A+" cm². Wie groß ist der Druck in N/cm²?", F/A, "p = {F/A}.", "N/cm²"); };
+const g7Weg = () => { const v=pick([4,5,15,20,50,60,80,100]), t=ri(2,6), km=v>=50; return Math.random()<.5 ? NUM("Du fährst "+t+(km?" h":" s")+" lang mit "+v+(km?" km/h":" m/s")+". Wie weit kommst du?", v*t, "s = v · t = "+v+" · "+t+".", km?"km":"m") : NUM("Wie lange braucht man für "+v*t+(km?" km":" m")+" bei "+v+(km?" km/h":" m/s")+"?", t, "t = {s/v} = "+v*t+" : "+v+".", km?"h":"s"); };
+const g7Arbeit = () => { const F=ri(2,30)*10, s=ri(2,9); return NUM("Du hebst eine Kiste mit "+F+" N "+s+" m hoch. Wie viel Arbeit verrichtest du?", F*s, "W = F · s = "+F+" · "+s+".", "J"); };
 const g7Leistung = () => { const W=pick([600,1200,1800,3000,6000]), t=pick([2,3,5,10,60]); return NUM("Eine Arbeit von "+W+" J wird in "+t+" s verrichtet. Wie groß ist die Leistung?", W/t, "P = {W/t}.", "W"); };
 const P7_KRAFT = [
  ["In welcher Einheit misst man Kraft?","Newton (N)",["Kilogramm (kg)","Joule (J)","Watt (W)"]],
@@ -338,7 +359,7 @@ const DG7_MEDIEN = [
  ["Was ist eine Filterblase?","Man sieht nur Inhalte, die zur eigenen Meinung passen.",["ein Seifenblasenspiel","ein Wasserfilter","ein Spamfilter"]],
  ["Was ist Influencer-Werbung?","bezahlte Produktwerbung durch bekannte Social-Media-Personen",["neutrale Information","Nachrichten","Schulunterricht"]],
  ["Was regelt die DSGVO (Datenschutz-Grundverordnung)?","den Schutz persönlicher Daten in der EU",["Straßenverkehr","Steuern","Sport"]],
- ["Was ist Sexting-Gefahr für Jugendliche?","Intime Bilder können weiterverbreitet werden und sind oft strafbar.",["keine","Man bekommt Geld.","Die Bilder verschwinden immer."]],
+ ["Warum ist es riskant, intime Bilder zu verschicken (Sexting)?","Sie können ohne Erlaubnis weitergeschickt werden – das Weiterschicken ist verboten.",["Es ist gar nicht riskant.","Das Handy geht davon kaputt.","Die Bilder verschwinden immer von selbst."]],
  ["Was ist ein Cookie auf Webseiten?","eine kleine Datei, die Informationen über deinen Besuch speichert",["ein Keks","ein Virus","ein Passwort"]],
  ["Was ist Clickbait?","reißerische Überschriften, die zum Klicken verleiten",["seriöse Nachrichten","ein Spiel","ein Fischköder"]],
  ["Was solltest du tun, wenn du online beleidigt wirst?","Screenshots, blockieren, melden, Erwachsenen sagen",["zurückbeleidigen","das Handy wegwerfen","nichts"]]];
@@ -407,7 +428,7 @@ const K7_BERUF = [
  ["Was sind Soft Skills?","persönliche Fähigkeiten wie Teamfähigkeit und Zuverlässigkeit",["Computerprogramme","weiche Möbel","Schulnoten"]],
  ["Wo kann man sich über Berufe informieren?","BIC.at, AMS-Berufsinformationszentren, Berufsmessen",["nur im Fernsehen","nirgends","nur bei Freunden"]],
  ["Bis zu welchem Alter gilt in Österreich die Ausbildungspflicht?","bis 18",["bis 14","bis 16 nur Schule","bis 25"]],
- ["Was ist ein Polytechnischer Lehrgang (PTS)?","ein einjähriger Schultyp nach der 8. Schulstufe zur Berufsvorbereitung",["eine Universität","eine Volksschule","ein Sportverein"]],
+ ["Was ist die Polytechnische Schule (PTS)?","ein einjähriger Schultyp nach der 8. Schulstufe zur Berufsvorbereitung",["eine Universität","eine Volksschule","ein Sportverein"]],
  ["Was zeigt ein Interessenstest?","welche Berufsfelder zu den eigenen Interessen passen",["das Gewicht","die Intelligenz genau","die Schulnote"]]];
 
 const DATA = [
@@ -433,12 +454,12 @@ const DATA = [
   {id:"lesen", title:"Lesen und Verstehen", items:["Sachtexte, Grafiken und Tabellen auswerten","Literarische Texte deuten","Lesestrategien anwenden","Ein Jugendbuch vorstellen"],
    tip:"Wöchentlich einen Zeitungsartikel lesen und in drei Sätzen zusammenfassen.",
    sets:[
-    {txt:"Handyverbot an Schulen? – Seit einigen Jahren diskutieren viele Länder, ob Handys in der Schule verboten werden sollen. Befürworter sagen, Schülerinnen und Schüler könnten sich ohne Handy besser konzentrieren und würden in den Pausen mehr miteinander reden. Außerdem gebe es weniger Cybermobbing während der Schulzeit. Gegner meinen, Jugendliche müssten den verantwortungsvollen Umgang mit digitalen Geräten gerade in der Schule lernen. Handys könnten im Unterricht auch nützlich sein, etwa zum Recherchieren. Eine Studie aus Großbritannien zeigte, dass sich die Leistungen nach einem Verbot leicht verbesserten – besonders bei schwächeren Schülerinnen und Schülern. In Österreich dürfen Schulen seit 2025 die Handynutzung bis zur 8. Schulstufe einschränken.",
+    {txt:"Handyverbot an Schulen? – Seit einigen Jahren diskutieren viele Länder, ob Handys in der Schule verboten werden sollen. Befürworter sagen, Schülerinnen und Schüler könnten sich ohne Handy besser konzentrieren und würden in den Pausen mehr miteinander reden. Außerdem gebe es weniger Cybermobbing während der Schulzeit. Gegner meinen, Jugendliche müssten den verantwortungsvollen Umgang mit digitalen Geräten gerade in der Schule lernen. Handys könnten im Unterricht auch nützlich sein, etwa zum Recherchieren. Eine Studie aus Großbritannien zeigte, dass sich die Leistungen nach einem Verbot leicht verbesserten – besonders bei schwächeren Schülerinnen und Schülern. In Österreich ist das Handy seit Mai 2025 bis zur 8. Schulstufe in der Schule grundsätzlich verboten; Ausnahmen, etwa für den Unterricht, sind möglich.",
      qs:[MC("Um welche Textsorte handelt es sich?","einen informierenden Sachtext mit Pro- und Kontra-Argumenten",["eine Kurzgeschichte","ein Gedicht","eine Anleitung"],"Er stellt beide Seiten dar."),
       MC("Welches Argument nennen die Befürworter?","bessere Konzentration",["Recherchieren im Unterricht","Umgang mit Geräten lernen","mehr Spiele"],"Befürworter: Konzentration, Gespräche, weniger Mobbing."),
       MC("Welches Argument nennen die Gegner?","Jugendliche sollen den verantwortungsvollen Umgang lernen",["weniger Cybermobbing","mehr Gespräche in der Pause","bessere Noten"],"Gegner: Umgang lernen, Nutzen im Unterricht."),
       MC("Was zeigte die Studie aus Großbritannien?","leichte Verbesserung, besonders bei Schwächeren",["keine Veränderung","Verschlechterung","nur bessere Sportnoten"],"Leichte Verbesserung."),
-      MC("Was gilt laut Text in Österreich?","Schulen dürfen die Handynutzung bis zur 8. Schulstufe einschränken.",["Handys sind überall verboten.","Handys sind Pflicht.","Es gibt keine Regeln."],"Letzter Satz.")]},
+      MC("Was gilt laut Text in Österreich?","Handys sind bis zur 8. Schulstufe grundsätzlich verboten, mit Ausnahmen.",["Handys sind nur in der Oberstufe verboten.","Handys sind im Unterricht Pflicht.","Es gibt keine Regeln."],"Letzter Satz.")]},
     {txt:"Der Zauberlehrling (nach Goethe, nacherzählt): Ein alter Hexenmeister verlässt für kurze Zeit sein Haus. Sein Lehrling will die Gelegenheit nutzen und selbst zaubern. Er spricht den Zauberspruch, und ein alter Besen bekommt Arme und Beine und beginnt, Wasser vom Fluss ins Haus zu schleppen. Zuerst ist der Lehrling begeistert. Doch der Besen hört nicht mehr auf – das ganze Haus wird überflutet. Der Lehrling hat das Wort vergessen, mit dem man den Zauber beendet. In seiner Verzweiflung hackt er den Besen mit einem Beil entzwei – doch nun schleppen zwei Besen Wasser. Erst als der Meister zurückkehrt, beendet dieser den Spuk mit einem Wort. „Die ich rief, die Geister, werd ich nun nicht los“, klagt der Lehrling.",
      qs:[MC("Was für ein Text liegt im Original vor?","eine Ballade",["ein Märchen in Prosa","ein Sachtext","ein Drama"],"Goethes „Zauberlehrling“ ist eine Ballade."),
       MC("Warum zaubert der Lehrling?","Er nutzt die Abwesenheit des Meisters.",["Der Meister hat es ihm befohlen.","Das Haus brennt.","Er will den Meister ärgern."],"Er will die Gelegenheit nutzen."),
@@ -455,7 +476,7 @@ const DATA = [
  tb:[
   T("grammatik-e", "Grammar", ["Past simple und past progressive","Present perfect (since, for, ever, never, yet)","Future: will und going to","If-clauses type 1","Comparison, some/any, much/many, modals"], "Jede Zeitform mit Signalwörtern auf eine Karteikarte schreiben.", E7_G, [gE7Irr]),
   {id:"wortschatz", title:"Vocabulary", items:["Environment and travel","Health and feelings","Media and news","Irregular verbs"], tip:"Täglich 10 Vokabeln in einer App oder mit Karteikarten wiederholen.", pool:[gE7De, gE7En, gE7Irr, gE7G]},
-  {id:"kommunikation", title:"Speaking and Writing", items:["Über Erlebnisse in der Vergangenheit erzählen","Pläne und Vorhersagen ausdrücken","Eine E-Mail oder einen Blogeintrag schreiben","Meinungen äußern (I think …, In my opinion …)"], tip:"Eine Serie oder ein YouTube-Video auf Englisch mit englischen Untertiteln schauen.", pool:[gE7Irr, gE7De, gE7En, gE7G]}
+  {id:"kommunikation", title:"Speaking and Writing", items:["Über Erlebnisse in der Vergangenheit erzählen","Pläne und Vorhersagen ausdrücken","Eine E-Mail oder einen Blogeintrag schreiben","Meinungen äußern (I think …, In my opinion …)"], tip:"Eine Serie oder ein YouTube-Video auf Englisch mit englischen Untertiteln schauen.", pool:L2Q(E7_K), qn:10}
  ]},
 {id:"geschichte", name:"Geschichte und Politische Bildung", short:["Geschichte"], hours:"2 Wochenstunden", note:NOTE, books:[],
  tb:[
@@ -480,7 +501,7 @@ const DATA = [
 {id:"physik", name:"Physik", short:["Physik"], hours:"1–2 Wochenstunden", note:NOTE, books:[],
  tb:[
   T("kraft", "Kräfte und Druck", ["Kraft, Masse, Gewichtskraft","Trägheit und Reibung","Hebel und schiefe Ebene","Druck und Auftrieb"], "Mit einem Lineal und Münzen das Hebelgesetz ausprobieren.", P7_KRAFT, [g7Gewicht, g7Hebel, g7Druck]),
-  {id:"bewegung", title:"Bewegung und Leistung", items:["Geschwindigkeit v = {s/t}","Umrechnen m/s und km/h","Arbeit und Leistung"], tip:"Mit Handy-Stoppuhr die eigene Laufgeschwindigkeit messen.", pool:[g7Speed, g7Gewicht, g7Hebel, g7Druck, g7Leistung]},
+  {id:"bewegung", title:"Bewegung und Leistung", items:["Geschwindigkeit v = {s/t}","Umrechnen m/s und km/h","Arbeit und Leistung"], tip:"Mit Handy-Stoppuhr die eigene Laufgeschwindigkeit messen.", pool:[g7Speed, g7Weg, g7Arbeit, g7Leistung]},
   T("energie", "Energie und Wärme", ["Energieformen und Umwandlung","Energieerhaltung","Erneuerbare Energie","Wärmeleitung, Strömung, Strahlung"], "Zu Hause Geräte nach ihrer Leistung (Watt) ordnen.", P7_ENERGIE, [g7Leistung])
  ]},
 {id:"digital", name:"Digitale Grundbildung", short:["Digitale","Grundbildung"], hours:"1 Wochenstunde", note:NOTE, books:[],

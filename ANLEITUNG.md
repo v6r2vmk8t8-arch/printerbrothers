@@ -70,14 +70,9 @@ kommen aus diesem Repo:
 3. Projektname `lernlandkarte-at` → Adresse https://lernlandkarte-at.netlify.app.
 4. *Environment variables* → `LERN_ADMIN_PASSWORT` = eigenes Admin-Passwort (mind. 8 Zeichen), dann neu deployen.
 
-**Umzug der Daten (einmalig, direkt nach dem ersten Deploy beider Seiten):**
-1. https://lernlandkarte-at.netlify.app/admin/ öffnen, mit `LERN_ADMIN_PASSWORT` anmelden.
-2. Karte „Daten von Printer Brothers übernehmen“ → Printer-Brothers-Admin-Passwort eingeben → Übernehmen.
-   Profile, Links, Fortschritt (auch je Schulstufe) und Freundschaftsquizze werden kopiert – die bisherigen
-   persönlichen Links und QR-Codes funktionieren weiter.
-3. Bis dahin sehen Kinder „Die Lernlandkarte zieht gerade um“. Alte Adressen `printerbrothers.netlify.app/lernen/…`
-   leiten automatisch auf die neue Seite weiter (inklusive Link-Code).
-- Printer Brothers liefert nur noch `GET /api/lernen/export` (mit Shop-Admin-Passwort) für diesen Umzug.
+**Umzug der Daten:** am 15.12.2026 erledigt. Der Übernahme-Knopf im Lernlandkarte-Admin wurde am 21.12. entfernt,
+damit niemand versehentlich die aktuellen Daten mit dem alten Stand überschreibt.
+Alte Adressen `printerbrothers.netlify.app/lernen/…` leiten weiterhin auf die neue Seite weiter (inklusive Link-Code).
 
 **Für neue Kinder:**
 - Beim ersten Öffnen zeigt die Karte eine **Einführung in 7 Schritten** (letzter Schritt: Ton, Thema wählen, Hell/Dunkel) (Datei `lernlandkarte/public/intro.js`).
@@ -106,6 +101,14 @@ speichert das Kind nur die eigene Karte. Fortschritt liegt auf dem Server (Netli
   erzeugen – der alte Link funktioniert dann nicht mehr), „Karte öffnen“ (Admin-Ansicht `/?p=<id>`).
 - **Am Gerät des Kindes:** QR-Code scannen, dann „Zum Home-Bildschirm“ – das App-Icon „Lernkarte“
   erscheint. Ohne Internet wird im Gerät weitergespeichert und später nachgeschickt.
+- **Ohne Internet:** Nach dem ersten Öffnen liegt die ganze Karte im Gerät (alle Schulstufen, Lernstoff, Quizze, Bilder, Schriften,
+  rund 2 MB). Lernen, Quiz und Aufgabe des Tages gehen dann offline. Internet brauchen weiterhin Freundschaftsquiz, Freunde,
+  Änderungen in „Mein Profil“, Eltern- und Admin-Bereich. **Wichtig am iPhone:** Die App am Home-Bildschirm hat einen eigenen Speicher,
+  also dort einmal mit Internet öffnen.
+  - Den Speicher baut Netlify bei jedem Deploy selbst (`lernlandkarte/offline/bauen.mjs` → `public/sw.js`, nicht im Repo).
+    Neue Dateien in `public/` sind automatisch dabei. Lokal testen: `node lernlandkarte/offline/bauen.mjs`.
+  - Neue Versionen lädt das Gerät im Hintergrund und schaltet auf der Startseite der Karte um, nie mitten im Quiz (`offline.js`).
+  - Offline-Fortschritt wird später nachgeschickt. Hat inzwischen ein anderes Gerät gespeichert, führt `abgleich.js` beide Stände zusammen.
 - **Dateien:** `lernlandkarte/public/index.html` (Aussehen), `start.js` (Anmeldung, lädt die Schulstufe),
   `app.js` (Karte, Quiz, Ränge), `sync.js` (Speichern), `avatare.js` (Figuren), Server:
   `lernlandkarte/netlify/functions/lernen.mjs`.
@@ -114,6 +117,13 @@ speichert das Kind nur die eigene Karte. Fortschritt liegt auf dem Server (Netli
   1, 2 und 4 teilen sich `stufen/vs-basis.js` (Hilfsfunktionen, Wortlisten, Deutsch-/Englisch-Fragen, Musik/Kunst,
   Prüfungs-Checkliste) und haben je nur `daten.js` (Fächer + Quizfragen) und `lernstoff.js` (Lernstoff + Übungen). Eine neue Stufe:
   Ordner anlegen, in `stufen/stufen.js` eintragen (`bereit: true`) und in `lernlandkarte/netlify/functions/lernen.mjs` bei `STUFEN` ergänzen.
+- **Wahlfächer (7. und 8. Schulstufe):** Latein, Französisch, Italienisch, Spanisch, Geometrisches Zeichnen, Ernährung und Haushalt,
+  Informatik und Robotik. Auf der Startseite der Karte gibt es unter „Wahlfächer“ den Knopf „Hinzufügen“. Erst dann erscheint die Galaxie,
+  „Ausblenden“ nimmt sie wieder weg (Fortschritt bleibt). Ausgeblendet zählt ein Wahlfach nirgends mit, eingeblendet kann es den Rang nur
+  heben, nie senken. Der Schalter gilt je Schulstufe. Latein: `stufen/latein-basis.js` und `stufen/<nr>/latein.js`. Alle anderen:
+  `stufen/wahl-basis.js` (Bauanleitung im Kopf der Datei), `stufen/zeichnen-basis.js` (Zeichnungen), `stufen/<nr>/<fach>.js` und
+  `lernweg-wahl.js` (Bausteine zum Ausprobieren; für Mathematik, Physik und Chemie der Stufen 7 und 8: `lernweg-ms.js`, `lernweg-ms8.js`). Neues Wahlfach: Datei anlegen, in `stufen/stufen.js` bei `WAHLFAECHER` eintragen, Farbe
+  `--c-<fach>` in `index.html` (hell und dunkel), Symbol in `kit/lernkit.js`, Kürzel in `WAHLFACH` in `netlify/functions/lernen.mjs`.
 - **Mein Profil:** Ein Klick auf den Avatar oben links (Stift-Symbol) öffnet ein Fenster, in dem das Kind selbst
   Figur, Farbe und Schulstufe ändert (Datei `lernlandkarte/public/profil.js`, Schnittstelle `PATCH /api/lernen/me`). Den Namen
   ändert nur der Admin. Der Fortschritt gehört zur Schulstufe: Beim Wechsel (auch im Admin) wird der bisherige als
@@ -148,11 +158,15 @@ speichert das Kind nur die eigene Karte. Fortschritt liegt auf dem Server (Netli
 
 **Freunde (wie bei Stumble Guys):** Auf der Karte kann ein Kind nur seine **Freunde** ins Freundschaftsquiz einladen.
 Freund wird man mit einer **Freundesanfrage**, die das andere Kind annimmt („Meine Freunde“ im Freundschaftsquiz,
-auf der Startseite und unter „Mein Profil“). Andere Kinder findet man auf zwei Wegen (Wahl Matthias 19.12.: „Beides“):
-als Vorschlag, wenn man schon in einem Freundschaftsquiz zusammen war (Funktion `bekannteIds` in `lernen.mjs`), oder mit
-der **Namenssuche**: nur der ganze Name genau richtig (Groß/Klein egal), keine Teil-Treffer, höchstens 20 Suchen am Tag
-je Kind (`FR_SUCHEN_TAG`), höchstens 30 offene Anfragen. Gespeichert in `fr/<id>.json`
-(`freunde`, `an` = geschickte, `von` = erhaltene Anfragen), Schnittstelle `/api/lernen/me/freundesliste`.
+auf der Startseite und unter „Mein Profil“). **Keine Namenssuche** (seit 22.12. entfernt, Wunsch Matthias). Andere Kinder
+findet man auf zwei Wegen: als Vorschlag, wenn man schon in einem Freundschaftsquiz zusammen war (Funktion `bekannteIds` in
+`lernen.mjs`: nur Quizze, die das Kind erstellt oder gespielt hat, und daraus nur Ersteller und Mitspieler, nicht bloß
+Eingeladene; gilt auch in der Admin-Ansicht; dann Anfrage + Annehmen), oder mit dem **Freundes-Link / QR-Code** (`/#f=<schlüssel>`): Wer ihn öffnet,
+sieht Name und Figur und tippt „Annehmen“, dann sind beide sofort Freunde. Der Freundes-Link ist ein eigener Schlüssel
+(`fl/<schlüssel>.json` → id), **nicht** der Anmelde-Link: er öffnet keine Karte. Das Kind kann ihn unter „Meine Freunde“
+neu machen, dann gilt der alte nicht mehr. Höchstens 30 offene Anfragen, 200 Freunde. Gespeichert in `fr/<id>.json`
+(`freunde`, `an` = geschickte, `von` = erhaltene Anfragen, `link`), Schnittstellen `/api/lernen/me/freundesliste`
+und `/api/lernen/me/freundeslink` (+ `/qr`).
 Beim Löschen eines Profils verschwindet es aus allen Freundeslisten. In der Admin-Ansicht sieht man weiterhin alle
 Kinder und kann im Namen des Kindes jedes Kind anfragen.
 
@@ -165,15 +179,23 @@ der Admin sieht oben „Gerade online“ und bei jedem Kind „online“ oder �
 verlinkt in der Fußzeile der Vorstellseite, bei den Anfrage-Formularen und in der App unter „Für Eltern“.
 Wenn neue Daten gespeichert werden, die Tabelle dort mitändern.
 
-**Eltern-Konten (in Vorbereitung, Konzept vom 18.12.2026):** Eltern sollen sich selbst mit ihrer E-Mail anmelden
-(Anmelde-Link per Mail, kein Passwort) und ihre Kinder anlegen. Für die Anmelde-Mails braucht es einen Mail-Dienst.
-Vorschlag Brevo (EU-Firma, Gratis-Stufe). Einmalig einrichten:
-1. Konto bei brevo.com anlegen (Gratis-Stufe), Auftragsverarbeitungs-Vertrag in den Einstellungen bestätigen.
-2. Absender-Adresse auf einer eigenen Domain anlegen, z. B. `lernlandkarte@beimir.at`, und die Domain `beimir.at`
-   bestätigen: Brevo zeigt dafür DNS-Einträge (SPF, DKIM), die man beim Anbieter von beimir.at einträgt.
-   Von einer `netlify.app`-Adresse kann man keine Mails verschicken.
-3. In Brevo einen API-Schlüssel erzeugen und in Netlify (Seite lernlandkarte-at) unter *Environment variables*
-   als `MAIL_API_KEY` eintragen, dazu `MAIL_ABSENDER` = die Absender-Adresse. Erst danach neu deployen.
+**Eltern-Konten (Familien-Konto):** Eltern melden sich auf https://lernlandkarte-at.netlify.app/eltern/ selbst mit ihrer E-Mail an
+(Anmelde-Link per Mail, 30 Minuten gültig, kein Passwort) und legen bis zu 5 Kinder an. Für jedes Kind gibt es wie gewohnt Link und QR-Code.
+Im Eltern-Bereich: Kind anlegen/bearbeiten/löschen, Link sperren oder neu machen, „Meine Daten herunterladen“, Abmelden, „Konto löschen“
+(löscht Konto, Kinder und Fortschritt). Gegen Spam: höchstens 3 Mails pro Adresse und Stunde, 200 pro Stunde insgesamt; das Konto entsteht erst
+beim Klick auf den Link. Dateien: `lernlandkarte/public/eltern/index.html`, Server-Teil „Eltern“ in `lernen.mjs`.
+- **Im Admin:** Kinder aus Familien-Konten haben das Schild „Familien-Konto“. Unten steht die Liste „Familien-Konten“ (Sperren, Löschen).
+  Sperren heißt: Eltern können sich nicht anmelden und die Links ihrer Kinder sind gesperrt.
+- **Bestehende Kinder ins Familien-Konto holen:** Im Admin beim Kind „Verbindungs-Code“ → Text an die Eltern schicken (Code gilt 7 Tage).
+  Die Eltern geben ihn unter „Euer Kind hat schon eine Lernlandkarte?“ ein; Link und Fortschritt bleiben gleich.
+- Die Vorstellseite und die Startseite ohne Link zeigen statt des Anfrage-Formulars den Weg zur Eltern-Seite. Absender ist das Postfach
+`lernlandkarte@beimir.at` (bei world4you). Die Server-Funktion verschickt die Anmelde-Mails direkt über dieses Postfach (SMTP),
+ein eigener Mail-Dienst ist für den Anfang nicht nötig. Einmalig in Netlify (Seite lernlandkarte-at) unter
+*Environment variables* eintragen, danach neu deployen:
+- `MAIL_SMTP_HOST` = Postausgangsserver laut world4you-Kundenbereich (E-Mail → Einstellungen), `MAIL_SMTP_PORT` = meist `587`
+- `MAIL_SMTP_USER` = `lernlandkarte@beimir.at`, `MAIL_SMTP_PASS` = Passwort des Postfachs (nur in Netlify, nirgends sonst)
+- `MAIL_ABSENDER` = `Lernlandkarte <lernlandkarte@beimir.at>`
+Werden es später sehr viele Mails, kann man auf einen Mail-Dienst wie Brevo wechseln (dafür DNS-Einträge bei world4you nötig).
 
 **Freundschaftsquiz:** Über den Knopf „Freundschaftsquiz“ wählt ein Kind Schulstufe, Fach (optional Thema) und
 10 oder 20 Fragen. Es bekommt einen 6-stelligen Code und einen Link (`/#q=CODE`) zum Teilen. Mitspielen kann

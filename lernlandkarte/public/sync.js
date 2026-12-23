@@ -1,12 +1,13 @@
 /* Lernlandkarte – Fortschritt auf dem Server speichern.
    Wird nach app.js geladen (nutzt done, LS, state, render). Zugang kommt aus start.js (LERN_ZUGANG):
    persönlicher Schlüssel des Kindes oder Admin-Passwort.
-   Ohne Verbindung bleibt der Fortschritt im Gerät und wird beim nächsten Öffnen nachgeschickt. */
+   Ohne Verbindung bleibt der Fortschritt im Gerät und wird nachgeschickt, sobald wieder Internet da ist.
+   Hat inzwischen ein anderes Gerät gespeichert, werden beide Stände zusammengeführt (abgleich.js). */
 (function () {
   'use strict';
   var Z = window.LERN_ZUGANG;
   if (!Z) return;
-  var DIRTY = LS + ':unsynced';
+  var DIRTY = LS + ':unsynced', BASIS = LS + ':basis';
 
   /* ---------- Statusanzeige ---------- */
   var css = document.createElement('style');
@@ -38,63 +39,131 @@
     bar.querySelector('.sti').innerHTML = I(STI[s]);
   }
 
+  function lies(k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } }
   function setDirty(v) { try { v ? localStorage.setItem(DIRTY, '1') : localStorage.removeItem(DIRTY); } catch (e) {} }
   function isDirty() { try { return !!localStorage.getItem(DIRTY); } catch (e) { return false; } }
+  /* Basis = letzter gemeinsamer Stand mit dem Server: { at: Zeitpunkt, data } */
+  function setBasis(k, at, text) { try { localStorage.setItem(k, '{"at":' + JSON.stringify(at) + ',"data":' + text + '}'); } catch (e) {} }
+
   var blocked = false;
-  function req(method, body, keepalive) {
-    var h = { 'content-type': 'application/json' };
+  function req(method, body, opt) {
+    opt = opt || {};
+    var h = { 'content-type': 'application/json' }, stufe = opt.stufe || window.LERN_STUFE.nr;
     for (var k in Z.headers) h[k] = Z.headers[k];
-    h['x-lern-stufe'] = String(window.LERN_STUFE.nr);
-    if (method === 'PUT') { try { h['x-lern-rang'] = rang().r.id; } catch (e) {} }   // Rang für die Einladeliste der anderen Kinder
-    return fetch(Z.url, { method: method, keepalive: !!keepalive, headers: h, body: body }).then(function (r) {
+    h['x-lern-stufe'] = String(stufe);
+    if (method === 'PUT') {
+      h['x-lern-basis'] = opt.basis || '-';
+      if (!opt.stufe) { try { h['x-lern-rang'] = rang().r.id; } catch (e) {} }   // Rang für die Einladeliste der anderen Kinder
+    }
+    var ab = window.AbortController ? new AbortController() : null, w = setTimeout(function () { if (ab) ab.abort(); }, 20000);
+    return fetch(Z.url + (opt.stufe ? '?stufe=' + stufe : ''), { method: method, keepalive: !!opt.keepalive, headers: h, body: body, signal: ab ? ab.signal : undefined }).then(function (r) {
       if (r.status === 401 || r.status === 403) { blocked = true; throw { auth: r.status }; }
       if (r.status === 409) { blocked = true; throw { stufe: true }; }
+      if (r.status === 412) return r.json().then(function (j) { throw { neuer: j }; });
       if (!r.ok) throw new Error('Fehler ' + r.status);
       return r.json();
-    });
+    }).then(function (j) { clearTimeout(w); return j; }, function (x) { clearTimeout(w); throw x; });
   }
   function fail(ex) {
+    clearTimeout(nochmal);
+    if (!blocked) nochmal = setTimeout(function () { if (isDirty()) speichern().catch(nichts); }, 45000);
     if (ex && ex.stufe) status('off', 'Schulstufe wurde geändert – bitte Seite neu laden');
     else if (ex && ex.auth) status('off', Z.admin ? 'Bitte im Admin neu anmelden – Fortschritt nur auf diesem Gerät' : 'Link nicht mehr gültig – Fortschritt nur auf diesem Gerät');
-    else status('err', 'Offline – wird später gespeichert');
+    else status('err', 'Ohne Internet – wird später gespeichert');
   }
 
   /* ---------- Speichern (nach jeder Änderung, kurz gebündelt) ---------- */
-  var timer = null;
-  function pushNow(keepalive) {
-    clearTimeout(timer); timer = null;
-    if (blocked) return;
+  var timer = null, nochmal = null, laeuft = null, stand = 0;   // stand zählt die Änderungen auf diesem Gerät
+  function nichts() {}
+  function uebernehmen(neu) {
+    done = neu;
+    wahlAnwenden();   // Wahlfach auf einem anderen Gerät ein- oder ausgeschaltet
+    try { localStorage.setItem(LS, JSON.stringify(done)); } catch (e) {}
+    if (state.view === 'quiz' || state.view === 'weg') { drawMap(); updateTop(); } else render();
+  }
+  function sende(keepalive, versuch) {
+    var text = JSON.stringify(done), s = stand, b = lies(BASIS);
+    return req('PUT', text, { basis: b && b.at, keepalive: keepalive }).then(function (r) {
+      setBasis(BASIS, r.updatedAt, text);
+      if (s === stand) { setDirty(false); status('ok', 'Gespeichert'); return; }
+      return sende(false, 0);                       // inzwischen kam etwas dazu
+    }, function (ex) {
+      if (!ex || !ex.neuer || versuch >= 3) throw ex && ex.neuer ? new Error('Abgleich') : ex;
+      // Ein anderes Gerät hat inzwischen gespeichert: zusammenführen und noch einmal schicken
+      var n = ex.neuer;
+      if (n.data) uebernehmen(LK_ABGLEICH(b && b.data, done, n.data));
+      setBasis(BASIS, n.updatedAt, JSON.stringify(n.data || {}));
+      return sende(false, versuch + 1);
+    });
+  }
+  /* Immer nur ein Speichervorgang auf einmal */
+  function speichern(keepalive) {
+    clearTimeout(timer); timer = null; clearTimeout(nochmal);
+    if (blocked) return Promise.reject(new Error('gesperrt'));
+    if (laeuft) return laeuft;
     status('busy', 'Speichert …');
-    req('PUT', JSON.stringify(done), keepalive)
-      .then(function () { setDirty(false); status('ok', 'Gespeichert'); })
-      .catch(fail);
+    laeuft = sende(keepalive, 0).then(function () { laeuft = null; }, function (ex) { laeuft = null; fail(ex); throw ex; });
+    return laeuft;
   }
   window.pbLernSync = {
     push: function () {
-      setDirty(true);
+      stand++; setDirty(true);
       if (blocked) return;
       clearTimeout(timer);
-      timer = setTimeout(pushNow, 700);
+      timer = setTimeout(function () { speichern().catch(nichts); }, 700);
+    },
+    /* Sofort speichern; schlägt fehl, wenn es nicht am Server angekommen ist (für den Wechsel der Schulstufe) */
+    jetzt: function () {
+      return speichern().catch(function (ex) {
+        throw new Error(ex && ex.stufe ? 'Die Schulstufe wurde schon geändert. Bitte die Seite neu laden.' : ex && ex.auth ? 'Der Link ist nicht mehr gültig.' : 'Keine Internetverbindung. Bitte später noch einmal versuchen.');
+      });
     }
   };
-  addEventListener('pagehide', function () { if (timer) pushNow(true); });
-  addEventListener('online', function () { if (isDirty()) pushNow(); });
+  addEventListener('pagehide', function () { if (timer) speichern(true).catch(nichts); });
+  function nachholen() { if (isDirty() && !timer) speichern().catch(nichts); }
+  addEventListener('online', function () { nachholen(); fruehere(); });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') nachholen(); });
+
+  /* ---------- Ohne Internet gelernt, dann wurde die Schulstufe gewechselt: in der Ablage der alten Stufe nachtragen ---------- */
+  function fruehere() {
+    var vor = 'lernkarte:' + PROFIL.id + ':s';
+    Object.keys(window.LERN_STUFEN || {}).forEach(function (nr) {
+      var k = vor + nr, offen = null;
+      if (k === LS) return;
+      try { offen = localStorage.getItem(k + ':unsynced'); } catch (e) {}
+      var hier = offen && lies(k);
+      if (!hier) return;
+      (function los(versuch) {
+        var b = lies(k + ':basis'), text = JSON.stringify(hier);
+        req('PUT', text, { stufe: nr, basis: b && b.at }).then(function (r) {
+          setBasis(k + ':basis', r.updatedAt, text);
+          try { localStorage.setItem(k, text); localStorage.removeItem(k + ':unsynced'); } catch (e) {}
+        }, function (ex) {
+          if (!ex || !ex.neuer || versuch >= 3) return;
+          if (ex.neuer.data) hier = LK_ABGLEICH(b && b.data, hier, ex.neuer.data);
+          setBasis(k + ':basis', ex.neuer.updatedAt, JSON.stringify(ex.neuer.data || {}));
+          try { localStorage.setItem(k, JSON.stringify(hier)); } catch (e) {}
+          los(versuch + 1);
+        });
+      })(0);
+    });
+  }
 
   /* ---------- Laden ---------- */
   status('busy', 'Lädt …');
-  if (isDirty()) { pushNow(); return; }   // Änderungen von unterwegs zuerst hochladen
+  fruehere();
+  if (isDirty()) { speichern().catch(nichts); return; }   // Änderungen von unterwegs zuerst hochladen
   req('GET').then(function (res) {
-    if (isDirty()) return pushNow();       // inzwischen schon etwas geändert
+    if (isDirty()) return speichern().catch(nichts);       // inzwischen schon etwas geändert
     if (!res || !res.data || typeof res.data !== 'object' || Array.isArray(res.data)) {
-      if (Object.keys(done).length) return pushNow();   // bisheriger Fortschritt aus dem Browser
+      if (Object.keys(done).length) { setDirty(true); return speichern().catch(nichts); }   // bisheriger Fortschritt aus dem Browser
       return status('ok', 'Gespeichert');
     }
-    done = res.data;
-    try { localStorage.setItem(LS, JSON.stringify(done)); } catch (e) {}
-    if (state.view === 'quiz') { drawMap(); updateTop(); } else render();
+    setBasis(BASIS, res.updatedAt, JSON.stringify(res.data));
+    uebernehmen(res.data);
     // Rang noch nicht oder veraltet gespeichert (z. B. nach neuen Quizzen in der Stufe): einmal nachtragen
     var r = null; try { r = rang().r.id; } catch (e) {}
-    if (r && res.rang !== r && !Z.admin) return pushNow();
+    if (r && res.rang !== r && !Z.admin) return speichern().catch(nichts);
     status('ok', 'Gespeichert');
   }).catch(fail);
 })();

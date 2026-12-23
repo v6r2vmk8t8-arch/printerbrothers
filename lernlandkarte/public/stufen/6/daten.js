@@ -571,7 +571,7 @@ const DATA = [
     "Einkauf und Haushaltsplanung"],
    tip:"Pro Woche ein Gericht komplett selbst planen, einkaufen und kochen.",
    pool:[
-    MC("Was steht in der Ernährungspyramide ganz unten und soll am meisten gegessen werden?","Getränke und Gemüse",["Süßigkeiten","Fett","Salz"],"Unten steht, was man reichlich essen soll."),
+    MC("Was steht in der Ernährungspyramide ganz unten, weil man davon am meisten braucht?","Wasser und andere Getränke ohne Zucker",["Süßigkeiten","Fett","Salz"],"Unten steht, was man reichlich essen soll."),
     MC("Was machst du vor dem Kochen zuerst?","Hände waschen",["Hände abschlecken","Nichts","Den Boden wischen"],"Hygiene schützt vor Krankheiten."),
     MC("Wie lagerst du rohes Fleisch im Kühlschrank?","Getrennt und abgedeckt",["Neben dem Salat offen","Auf dem Tisch","Im Schrank"],"So verhinderst du, dass Keime übertragen werden."),
     MC("Welches Lebensmittel liefert viel Eiweiß?","Ei",["Zucker","Öl","Salz"],"Eier, Milch und Hülsenfrüchte liefern Eiweiß."),
