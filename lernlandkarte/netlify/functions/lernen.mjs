@@ -78,10 +78,11 @@ const RANG_AB = [0, 0.15, 0.35, 0.6, 0.85, 1];   // wie RAENGE in public/app.js
 /* Anzahl der Quizze je Schulstufe (wie quizTotals() in der App, Stand 17.12.2026).
    Nur für Kinder, deren App den Rang noch nicht mitgeschickt hat. Bei neuen Themen/Quizzen hier nachziehen. */
 const QUIZ_ANZAHL = { 1: 18, 2: 19, 3: 21, 4: 19, 5: 29, 6: 42, 7: 36, 8: 40 };
+const WAHLFACH = /^q\.(latein|franzoesisch|italienisch|spanisch|zeichnen|haushalt|robotik)\./;
 function rangAusDaten(data, stufe) {
   const t = QUIZ_ANZAHL[stufe]; if (!t) return null;
   let d = 0;
-  for (const [k, v] of Object.entries(data || {})) if (k.startsWith("q.") && !k.startsWith("q.latein.") && v?.passed) d++;   // Wahlfach zählt hier nicht
+  for (const [k, v] of Object.entries(data || {})) if (k.startsWith("q.") && !WAHLFACH.test(k) && v?.passed) d++;   // Wahlfach zählt hier nicht
   d = Math.min(d, t);
   let i = 0; RANG_AB.forEach((min, k) => { if (d / t >= min && (min < 1 || d === t)) i = k; });
   return RAENGE[i];

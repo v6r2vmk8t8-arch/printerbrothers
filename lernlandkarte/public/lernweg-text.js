@@ -42,8 +42,8 @@
   } };
 
   /* ---------- Vorlesen ----------
-     Feste Aufnahmen mit britischer Stimme: stimme/<Stufe>.json und stimme/uhr.json, { Text: MP3 } (neu aufnehmen: sprache/aufnehmen.py).
-     Nur wo eine Aufnahme fehlt, liest das Gerät vor, und nur mit einer echten englischen Stimme (sonst klingt es nach Akzent). */
+     Feste Aufnahmen: stimme/<Stufe>.json und stimme/uhr.json (britisch), stimme/<fr|it|es>-<Stufe>.json (Wahlfächer), { Text: MP3 } (neu aufnehmen: sprache/aufnehmen.py).
+     Nur wo eine Aufnahme fehlt, liest das Gerät vor, und nur mit einer Stimme für genau diese Sprache (sonst klingt es nach Akzent). */
   var STIMME = {}, ton = null;
   function stimme(datei) {
     if (!STIMME[datei]) STIMME[datei] = fetch('/stimme/' + datei + '.json').then(function (r) { if (!r.ok) throw r; return r.json(); })
@@ -56,7 +56,7 @@
     return '<button type="button" class="go ghost whoer" data-datei="' + datei + '" data-sprache="' + s + '" data-text="' + esc(text) + '">' + ic('lautsprecher') + 'Anhören</button>';
   }
   function geraet(text, s) {
-    var v = !window.speechSynthesis ? [] : speechSynthesis.getVoices().filter(function (x) { return /^en\b/.test(x.lang.replace('_', '-')); });
+    var v = !window.speechSynthesis ? [] : speechSynthesis.getVoices().filter(function (x) { return x.lang.slice(0, 2) === s.slice(0, 2); });
     v.sort(function (a, b) { return (b.lang.replace('_', '-') === s) - (a.lang.replace('_', '-') === s); });
     if (!v[0]) return false;
     var u = new SpeechSynthesisUtterance(text); u.lang = v[0].lang; u.rate = .85; u.voice = v[0];
@@ -68,7 +68,7 @@
     function los(j) {
       if (ton) ton.pause();
       if (j && j[d.text]) { ton = new Audio('data:audio/mpeg;base64,' + j[d.text]); ton.play().catch(function () {}); }
-      else if (!geraet(d.text, d.sprache)) b.lastChild.textContent = 'Geht nur mit Internet';
+      else if (!geraet(d.text, d.sprache)) b.lastChild.textContent = j ? 'Hier leider kein Ton' : 'Geht nur mit Internet';
     }
     if (p.da) los(p.da); else p.then(los);
   });
@@ -78,7 +78,7 @@
     var n = d.w.length, w = d.w[s.i];
     return '<p class="wklein">' + d.l + ' <span class="wzahl">' + (s.i + 1) + ' von ' + n + '</span></p>' +
       '<button type="button" class="wkarte" data-w="wid" data-k="d" data-v="' + (s.d ? 0 : 1) + '"><b' + (d.s ? ' lang="' + d.s + '"' : '') + '>' + w[0] + '</b><span role="status">' + (s.d ? w[1] : 'Überleg zuerst, dann umdrehen') + '</span></button>' +
-      '<div class="nextrow">' + hoeren(w[0], d.s, window.LERN_PROFIL.stufe) + '<button type="button" class="go ghost" data-w="wid" data-k="i" data-v="' + (s.i + 1) % n + '">Nächste' + ic('arrow-right') + '</button></div>';
+      '<div class="nextrow">' + hoeren(w[0], d.s, (!d.s || d.s === 'en-GB' ? '' : d.s.slice(0, 2) + '-') + window.LERN_PROFIL.stufe) + '<button type="button" class="go ghost" data-w="wid" data-k="i" data-v="' + (s.i + 1) % n + '">Nächste' + ic('arrow-right') + '</button></div>';
   } };
 
   T.ordne = { start: { t: -1, n: 0, f: -1 }, html: function (s, d) {

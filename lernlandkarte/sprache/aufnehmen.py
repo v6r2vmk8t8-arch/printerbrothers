@@ -118,7 +118,7 @@ def mp3(ton):
 
 texte = json.loads(subprocess.run(["node", str(HIER / "texte.mjs")], stdout=subprocess.PIPE, check=True).stdout)
 ZIEL.mkdir(exist_ok=True)
-for name in sys.argv[2:] or texte:
+for name in sys.argv[2:] or [n for n in texte if "-" not in n]:   # Wahlfächer: aufnehmen_wahlfach.py
     datei = ZIEL / f"{name}.json"
     alt = json.loads(datei.read_text("utf8")) if datei.exists() else {}
     neu = {}

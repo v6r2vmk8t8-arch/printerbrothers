@@ -14,7 +14,7 @@ window.WEG = (function () {
   function key(r, b, x) { return 'c.' + r.id + '.' + b.id + '.' + x; }
 
   /* Quizfragen mit dem passenden Schritt verknüpfen (zu: je Eintrag im Fragenpool die Nummer des Schritts) */
-  DATA.forEach(function (r) {
+  DATA.concat(WAHL.filter(function (r) { return DATA.indexOf(r) < 0; })).forEach(function (r) {   // auch ausgeschaltete Wahlfächer
     r.tb.forEach(function (b) {
       var w = weg(r, b); if (!w) return;
       if (b.sets && w.sonst) b.sets = b.sets.map(function (t) {
