@@ -13,6 +13,7 @@ erkennt (meist sehr kurze Wörter), wird nicht gespeichert: Dort liest das Gerä
 Schon vorhandene Aufnahmen bleiben, nur neue Texte werden aufgenommen.
 """
 import base64
+import difflib
 import json
 import pathlib
 import re
@@ -106,7 +107,9 @@ def aufnehmen(text, sprache, tts, ohr):
         s.accept_waveform(tts.RATE, np.concatenate([pause, ton, pause]))
         ohr.decode_stream(s)
         gehoert.append(s.result.text.strip())
-        if laute(gehoert[-1], sprache) == soll:
+        ist = laute(gehoert[-1], sprache)
+        # Bei ganzen Sätzen genügt fast gleich („dov’è“ und „dove è“), einzelne Wörter müssen stimmen
+        if ist == soll or len(soll) > 12 and difflib.SequenceMatcher(None, ist, soll).ratio() >= 0.9:
             return mp3(ton, tts.RATE), None
     return None, gehoert
 
