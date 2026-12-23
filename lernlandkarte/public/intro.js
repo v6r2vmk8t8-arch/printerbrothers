@@ -127,8 +127,8 @@
 
   window.LK_INTRO = { open: open };
 
-  // Beim ersten Öffnen zeigen – nicht in der Admin-Ansicht und nicht, wenn gerade eine Quiz-Einladung wartet
-  var gesehen = false, einladung = false;
-  try { gesehen = !!localStorage.getItem(KEY); einladung = !!localStorage.getItem('lernkarte-einladung'); } catch (x) {}
+  // Beim ersten Öffnen zeigen – nicht in der Admin-Ansicht und nicht, wenn gerade eine Quiz-Einladung oder Freundschafts-Anfrage offen ist (dann beim nächsten Öffnen)
+  var gesehen = false, einladung = !!window.LK_EINLADUNG;
+  try { gesehen = !!localStorage.getItem(KEY); } catch (x) {}
   if (!gesehen && !einladung && !(window.LERN_ZUGANG && LERN_ZUGANG.admin)) setTimeout(open, 500);
 })();

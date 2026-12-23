@@ -341,3 +341,9 @@ in main gemergt – **ein** Deploy statt vieler.
 - Neue Bausteine: `lernweg-ms.js` (Stufen 7 und 8) und `lernweg-ms8.js` (Stufe 8: Gerade, Binom, Kreis, Zinsen, Ohm, Schaltung, Halbwertszeit, Atomhülle, pH …).
 - Feste englische Aufnahmen für alle Stufen. „Speaking and Writing“ in Stufe 7 und 8 hat eigene Quizfragen statt Grammatikfragen.
 - Zum Gegenprüfen: Alter beim Radfahrausweis, Dauer der BMS und der Polizei-Grundausbildung, Englisch an der Prüfungsschule, Reihenfolge der Latein-Grammatik.
+
+## Vorgemerkt 23.12.2026 (Branch `claude/project-thread-t0fsif`): Freundschaft einfacher annehmen
+- Eltern-Seite: Knopf „Lernlandkarte öffnen“ bei jedem Kind, Hinweis oben, wenn eine Freundschafts-Anfrage oder Quiz-Einladung wartet.
+- Seite „Ein Kind möchte mit dir befreundet sein!“ (und Quiz-Einladung) erklärt den Weg in drei Schritten.
+- Einführung legt sich beim ersten Öffnen nicht mehr über die Anfrage, sie kommt beim nächsten Öffnen.
+- Verbindungs-Code: klarer, dass er nur nötig ist, wenn das Kind nicht in der Liste steht.

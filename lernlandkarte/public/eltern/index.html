@@ -53,6 +53,7 @@ input,select{font:inherit;font-weight:400;padding:10px 12px;border-radius:10px;b
 .toast.err{border-color:var(--bad);color:var(--bad)}
 .err{color:var(--bad);font-weight:600}
 .okmsg{color:var(--ok);font-weight:600}
+.wartet{border-color:var(--gold);border-width:2px}
 .schritte{margin:8px 0 0;padding-left:1.3em}
 .schritte li{margin:4px 0}
 [hidden]{display:none!important}
@@ -62,6 +63,13 @@ input,select{font:inherit;font-weight:400;padding:10px 12px;border-radius:10px;b
 <main>
   <nav class="top"><a class="btn klein" href="/vorstellen/">Lernlandkarte</a><a class="btn klein" href="/datenschutz/">Datenschutz</a></nav>
   <h1>Für Eltern</h1>
+
+  <!-- Freundes-Link oder Quiz-Einladung wurde auf diesem Gerät geöffnet und wartet (gemerkt von start.js) -->
+  <section class="card wartet" id="wartet" hidden>
+    <h2 id="wartetT"></h2>
+    <p id="wartetP"></p>
+    <div class="acts"><button class="btn klein" type="button" id="wartetWeg">Nicht mehr anzeigen</button></div>
+  </section>
 
   <!-- Anmelden -->
   <section id="anmelden" hidden>
@@ -79,7 +87,7 @@ input,select{font:inherit;font-weight:400;padding:10px 12px;border-radius:10px;b
       <ol class="schritte">
         <li>E-Mail-Adresse eingeben, den Link in der Mail antippen.</li>
         <li>Kind hinzufügen: Vorname oder Spitzname, Schulstufe und eine Figur.</li>
-        <li>Den QR-Code mit dem Gerät des Kindes scannen. Fertig.</li>
+        <li>Auf „Lernlandkarte öffnen“ tippen oder den QR-Code mit dem Gerät des Kindes scannen. Fertig.</li>
       </ol>
       <p class="small muted">Kinder brauchen keine E-Mail und kein Passwort. Wir speichern nur, was die Lernlandkarte braucht.</p>
     </div>
@@ -105,8 +113,8 @@ input,select{font:inherit;font-weight:400;padding:10px 12px;border-radius:10px;b
     <div class="card" id="editor" hidden></div>
     <div id="list"></div>
     <details class="card" id="verbinden">
-      <summary><b>Euer Kind hat schon eine Lernlandkarte?</b></summary>
-      <p class="small muted">Dann bekommt ihr von uns einen Verbindungs-Code. Damit holt ihr das Kind samt Fortschritt in euer Familien-Konto.</p>
+      <summary><b>Euer Kind hat schon eine Lernlandkarte, fehlt hier aber?</b></summary>
+      <p class="small muted">Nur nötig, wenn euer Kind oben nicht in der Liste steht. Dann bekommt ihr von uns einen Verbindungs-Code. Damit holt ihr das Kind samt Fortschritt in euer Familien-Konto.</p>
       <label class="f">Verbindungs-Code<input id="code" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="z. B. K7M2QX9P"></label>
       <button class="btn" type="button" id="codeBtn">Verbinden</button>
     </details>
@@ -127,7 +135,18 @@ input,select{font:inherit;font-weight:400;padding:10px 12px;border-radius:10px;b
   try { sitzung = localStorage.getItem(KEY) || ''; } catch(e){}
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return '&#' + c.charCodeAt(0) + ';'; }); }
   function toast(t, err){ var d = document.createElement('div'); d.className = 'toast' + (err ? ' err' : ''); d.setAttribute('role', 'status'); d.textContent = t; document.body.appendChild(d); setTimeout(function(){ d.remove(); }, 3000); }
-  function zeige(id){ ['anmelden', 'gesendet', 'laden', 'konto'].forEach(function(x){ $(x).hidden = x !== id; }); }
+  function zeige(id){ ['anmelden', 'gesendet', 'laden', 'konto'].forEach(function(x){ $(x).hidden = x !== id; }); ansicht = id; wartet(); }
+  /* Wartet eine Freundschafts-Anfrage oder Quiz-Einladung? Dann sagen, wie es weitergeht. */
+  var ansicht = '';
+  function wartet(){
+    var f = '', q = ''; try { f = localStorage.getItem('lernkarte-freund'); q = localStorage.getItem('lernkarte-einladung'); } catch(e){}
+    $('wartet').hidden = !(f || q) || (ansicht !== 'konto' && ansicht !== 'anmelden');
+    $('wartetT').textContent = f ? 'Eine Freundschafts-Anfrage wartet' : 'Eine Einladung zum Freundschaftsquiz wartet';
+    $('wartetP').textContent = (ansicht === 'anmelden' ? 'Meldet euch zuerst an. Dann beim Kind' : kids.length ? 'Tippt beim Kind' : 'Legt zuerst euer Kind an. Tippt dann beim Kind') +
+      ' auf „Lernlandkarte öffnen“' + (ansicht === 'anmelden' ? ' tippen' : '') + '. Dort erscheint ' + (f ? 'die Anfrage' : 'das Quiz') + ' von selbst.';
+  }
+  $('wartetWeg').onclick = function(){ try { localStorage.removeItem('lernkarte-freund'); localStorage.removeItem('lernkarte-einladung'); } catch(e){} wartet(); };
+  window.addEventListener('pageshow', function(e){ if(e.persisted) wartet(); });   // „Zurück“ aus der Karte
   function merke(s){ sitzung = s; try { if(s) localStorage.setItem(KEY, s); else localStorage.removeItem(KEY); } catch(e){} }
   function api(path, opts){
     opts = opts || {};
@@ -174,7 +193,7 @@ input,select{font:inherit;font-weight:400;padding:10px 12px;border-radius:10px;b
       var info = k.updatedAt ? k.geschafft + (k.geschafft === 1 ? ' Quiz' : ' Quizze') + ' geschafft' : 'noch nicht begonnen';
       return '<div class="card' + (k.aktiv ? '' : ' off') + '" data-id="' + esc(k.id) + '"><div class="kid"><div class="av">' + av(k.avatar) + '</div><div><b>' + esc(k.name) + '</b><br>' +
         '<span class="tag">' + esc(st.titel) + '</span><span class="tag">' + esc(info) + '</span>' + (k.aktiv ? '' : '<span class="tag">Link gesperrt</span>') + '</div></div>' +
-        '<div class="acts"><button class="btn pri" type="button" data-a="link">' + (offen[k.id] ? 'QR-Code ausblenden' : 'Link &amp; QR-Code') + '</button><button class="btn" type="button" data-a="edit">Bearbeiten</button></div>' +
+        '<div class="acts">' + (k.aktiv ? '<a class="btn pri" href="' + esc(k.link) + '" aria-label="Lernlandkarte von ' + esc(k.name) + ' öffnen">Lernlandkarte öffnen</a>' : '') + '<button class="btn" type="button" data-a="link">' + (offen[k.id] ? 'QR-Code ausblenden' : 'Link &amp; QR-Code') + '</button><button class="btn" type="button" data-a="edit">Bearbeiten</button></div>' +
         (offen[k.id] ? linkBox(k) : '') + '</div>';
     }).join('');
     ladeQr();

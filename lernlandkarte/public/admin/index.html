@@ -328,7 +328,7 @@ try{if(localStorage.getItem('lernkarte-look')==='profi'){document.documentElemen
     else if(a === 'code'){
       api(path + '/verbinden', { method: 'POST' }).then(function(r){
         var bis = new Date(r.bis).toLocaleDateString('de-AT');
-        var text = 'Verbindungs-Code für ' + k.name + ': ' + r.code + ' (gültig bis ' + bis + '). Auf lernlandkarte-at.netlify.app/eltern/ anmelden und unter „Euer Kind hat schon eine Lernlandkarte?“ eingeben.';
+        var text = 'Verbindungs-Code für ' + k.name + ': ' + r.code + ' (gültig bis ' + bis + '). Auf lernlandkarte-at.netlify.app/eltern/ anmelden und unter „Euer Kind hat schon eine Lernlandkarte, fehlt hier aber?“ eingeben.';
         prompt('Diesen Text an die Eltern schicken (der Code gilt 7 Tage):', text);
       }).catch(function(x){ toast(x.message, 1); });
     }

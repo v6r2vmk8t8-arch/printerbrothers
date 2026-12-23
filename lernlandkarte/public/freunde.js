@@ -505,6 +505,7 @@
   try { code = localStorage.getItem(EINL); localStorage.removeItem(EINL); } catch (e) {}
   var fl = null;
   try { fl = localStorage.getItem('lernkarte-freund'); localStorage.removeItem('lernkarte-freund'); } catch (e) {}
+  window.LK_EINLADUNG = !!(fl || code);   // intro.js: Einführung nicht über die Einladung legen
   if (fl && !LERN_ZUGANG.admin) fremdOeffnen(fl);
   else if (code) oeffne(code); else if (state.view === 'home') drawPanel(false);
   // Einladungen anderer Kinder für die Startseite holen

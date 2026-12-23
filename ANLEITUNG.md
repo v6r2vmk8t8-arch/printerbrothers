@@ -167,6 +167,9 @@ sieht Name und Figur und tippt „Annehmen“, dann sind beide sofort Freunde. D
 neu machen, dann gilt der alte nicht mehr. Höchstens 30 offene Anfragen, 200 Freunde. Gespeichert in `fr/<id>.json`
 (`freunde`, `an` = geschickte, `von` = erhaltene Anfragen, `link`), Schnittstellen `/api/lernen/me/freundesliste`
 und `/api/lernen/me/freundeslink` (+ `/qr`).
+Wer den Freundes-Link (oder eine Quiz-Einladung `/#q=…`) auf einem Gerät ohne eigene Karte öffnet, sieht drei Schritte und kommt zur
+Eltern-Seite. Dort steht oben ein Hinweis, und beim Kind gibt es den Knopf **„Lernlandkarte öffnen“**. Danach erscheint die Anfrage von
+selbst (gemerkt im Browser unter `lernkarte-freund` / `lernkarte-einladung`, also nur im selben Browser).
 Beim Löschen eines Profils verschwindet es aus allen Freundeslisten. In der Admin-Ansicht sieht man weiterhin alle
 Kinder und kann im Namen des Kindes jedes Kind anfragen.
 
@@ -187,7 +190,7 @@ beim Klick auf den Link. Dateien: `lernlandkarte/public/eltern/index.html`, Serv
 - **Im Admin:** Kinder aus Familien-Konten haben das Schild „Familien-Konto“. Unten steht die Liste „Familien-Konten“ (Sperren, Löschen).
   Sperren heißt: Eltern können sich nicht anmelden und die Links ihrer Kinder sind gesperrt.
 - **Bestehende Kinder ins Familien-Konto holen:** Im Admin beim Kind „Verbindungs-Code“ → Text an die Eltern schicken (Code gilt 7 Tage).
-  Die Eltern geben ihn unter „Euer Kind hat schon eine Lernlandkarte?“ ein; Link und Fortschritt bleiben gleich.
+  Die Eltern geben ihn unter „Euer Kind hat schon eine Lernlandkarte, fehlt hier aber?“ ein; Link und Fortschritt bleiben gleich.
 - Die Vorstellseite und die Startseite ohne Link zeigen statt des Anfrage-Formulars den Weg zur Eltern-Seite. Absender ist das Postfach
 `lernlandkarte@beimir.at` (bei world4you). Die Server-Funktion verschickt die Anmelde-Mails direkt über dieses Postfach (SMTP),
 ein eigener Mail-Dienst ist für den Anfang nicht nötig. Einmalig in Netlify (Seite lernlandkarte-at) unter
