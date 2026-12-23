@@ -37,7 +37,7 @@
     },
     3: {
       nr: 3, titel: '3. Schulstufe', schule: 'Volksschule', klasse: '3. Klasse Volksschule', bereit: true,
-      dateien: ['fragen.js', 'daten.js', 'lernstoff.js', 'ueben.js', 'profi.js', 'fragen-mehr.js'],
+      dateien: ['fragen.js', 'daten.js', 'lernstoff.js', 'ueben.js', 'profi.js', 'fragen-mehr.js', 'lernweg.js', 'lernweg-deutsch.js', 'lernweg-englisch.js', 'lernweg-sachunterricht.js', 'lernweg-musik.js'],
       zahlTastatur: 'numeric',
       info: EXT +
         '<div class="note">Das Merkblatt stammt von der Bildungsdirektion Steiermark. Bitte an der Prüfungsschule bestätigen lassen. Das gilt besonders für Englisch: Es ist in der 3. und 4. Schulstufe inzwischen ein Pflichtgegenstand. Die Quizfragen sind eine Übung, sie ersetzen nicht die Prüfung.</div>' +
