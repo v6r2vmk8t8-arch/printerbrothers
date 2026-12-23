@@ -16,13 +16,13 @@ SEG = 96
 OUT = "3d-druck/gopro-handgriff/pb-gopro-handgriff"
 
 # --- Griff und Stange ---
-GRIFF_L = 118          # Länge der Grifffläche
-UEBERGANG = 20         # Übergang Griff -> Stange
-STANGE_L = 60          # schlanker Teil bis zur Schraube
-GRIFF_B, GRIFF_H = 31, 27
-WELLE = 1.6            # Tiefe der Fingermulden (oben)
-MULDE_X0, MULDE_T = 19, 23   # Beginn und Teilung der 4 Mulden
-OESE_D, OESE_X = 7, 10       # Loch für Handschlaufe
+GRIFF_L = 105          # Länge der Grifffläche
+UEBERGANG = 18         # Übergang Griff -> Stange
+STANGE_L = 50          # schlanker Teil bis zur Schraube
+GRIFF_B, GRIFF_H = 26, 22
+WELLE = 0.8            # Tiefe der Fingermulden (oben)
+MULDE_X0, MULDE_T = 17, 21   # Beginn und Teilung der 4 Mulden
+OESE_D, OESE_X = 6, 10       # Loch für Handschlaufe
 # --- GoPro-Aufnahme ---
 FINGER_R = 7.5
 STEG_M = 2.9           # mittlerer Finger
@@ -62,7 +62,7 @@ def koerper():
     for x in xs:
         u = glatt((x - GRIFF_L) / UEBERGANG)
         b, h = GRIFF_B + (B - GRIFF_B)*u, GRIFF_H + (H - GRIFF_H)*u
-        c, r = 7 + (2.0 - 7)*u, 12 + (4.5 - 12)*u
+        c, r = 6 + (2.0 - 6)*u, 10 + (4.5 - 10)*u
         if MULDE_X0 <= x <= MULDE_X0 + 4*MULDE_T:
             w = 0.5*(1 - np.cos(2*np.pi*(x - MULDE_X0)/MULDE_T))
             h -= WELLE*w; b -= WELLE*w
@@ -118,7 +118,7 @@ def baue():
     ru = MUTTER_SW/np.sqrt(3)
     sechs = CrossSection([[(ru*np.sin(i*np.pi/3), ru*np.cos(i*np.pi/3)) for i in range(6)][::-1]])
     k = k - quer(sechs, NABE_Y - MUTTER_T, NABE_Y + 5)
-    k = k - quer(CrossSection.circle(OESE_D/2, SEG), -30, 30, x=OESE_X, z=12)
+    k = k - quer(CrossSection.circle(OESE_D/2, SEG), -30, 30, x=OESE_X, z=11)
     return k
 
 
