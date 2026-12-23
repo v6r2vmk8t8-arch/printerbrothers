@@ -316,3 +316,11 @@ in main gemergt – **ein** Deploy statt vieler.
 - Neues Wahlfach Latein für Stufe 7 (9 Themen) und Stufe 8 (10 Themen) mit Lernstoff, Übungen und Quiz. Einschalten auf der Startseite unter „Wahlfach“.
 - Offen: Text des Lehrplans konnte nicht gelesen werden (RIS-Dokument zu lang). Aufbau folgt den üblichen Schulbüchern, bitte gegenprüfen (lassen).
 
+
+## Vorgemerkt 23.12.2026 (Branch `claude/project-thread-u96b7c`): Wahlfächer
+- Sechs neue Wahlfächer für Stufe 7 und 8, gleich im Lernweg-Aufbau: Französisch, Italienisch, Spanisch (je 5 Themen pro Stufe),
+  Geometrisches Zeichnen, Ernährung und Haushalt, Informatik und Robotik (je 4 Themen pro Stufe). Zusammen 54 Themen.
+- Startseite: Bereich „Wahlfächer“, neue Fächer unter „Wahlfach hinzufügen“. Ausgeschaltete Fächer zählen nirgends.
+- Technik: `stufen/wahl-basis.js`, `stufen/zeichnen-basis.js`, `lernweg-wahl.js` (geladen über `bausteine` in `stufen/stufen.js`).
+- Zum Gegenprüfen: Sprachinhalte (nicht von Muttersprachlern gelesen), Zahlen zum virtuellen Wasser, Rechtsthemen im Haushalt.
+- Nach dem Deploy am echten iPhone testen: Vorlesen in Französisch, Italienisch, Spanisch (Stimme kommt vom Gerät).

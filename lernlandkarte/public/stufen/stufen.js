@@ -18,6 +18,12 @@
      '<li><a href="https://rundschreiben.bmbwf.gv.at/download/01_2024_beilage_externistenpr_fung_hu_skriptum_bdst.pdf" target="_blank" rel="noopener">Externistenprüfung im häuslichen Unterricht (Merkblatt, BMBWF-Rundschreiben)</a></li>' +
      '<li><a href="https://www.bildung-wien.gv.at/dam/jcr:cacd17b3-8a2d-40cb-a218-c8a53b758645/NEU_Anzeige%20HU%20ab%20M_rz%202024.pdf" target="_blank" rel="noopener">Anzeige häuslicher Unterricht (Bildungsdirektion Wien)</a></li>';
 
+  /* Wahlfächer der 7. und 8. Schulstufe (Latein hat eigene Dateien); Bausteine dazu in lernweg-wahl.js */
+  var WAHLFAECHER = ['../wahl-basis.js', '../zeichnen-basis.js', 'franzoesisch.js', 'italienisch.js', 'spanisch.js', 'zeichnen.js', 'haushalt.js', 'robotik.js'];
+  var WAHL_INFO =
+    '<h3>Wahlfächer</h3>' +
+    '<p>Auf der Startseite kann man unter „Wahlfächer“ einschalten, was man in der Schule hat: Latein, Französisch, Italienisch, Spanisch, Geometrisches Zeichnen, Ernährung und Haushalt sowie Informatik und Robotik. Welche davon es gibt und ob sie Pflichtfach, Wahlpflichtfach oder Freigegenstand sind, entscheidet die Schule. Geometrisches Zeichnen ist im Lehrplan ein eigenes Fach der 4. Klasse, manche Schulen beginnen früher.</p>';
+
   window.LERN_STUFEN = {
     1: {
       nr: 1, titel: '1. Schulstufe', schule: 'Volksschule', klasse: '1. Klasse Volksschule', bereit: true,
@@ -105,13 +111,15 @@
     },
     7: {
       nr: 7, titel: '7. Schulstufe', schule: 'Mittelschule / AHS', klasse: '3. Klasse Mittelschule / AHS', bereit: true,
-      dateien: ['../ms-basis.js', 'daten.js', 'lernstoff.js', '../latein-basis.js', 'latein.js'],
+      dateien: ['../ms-basis.js', 'daten.js', 'lernstoff.js', '../latein-basis.js', 'latein.js'].concat(WAHLFAECHER),
+      bausteine: ['lernweg-wahl.js'],
       zahlTastatur: 'text',
       info:
         '<h3>Fächer der 3. Klasse</h3>' +
         '<p>Deutsch, Englisch, Mathematik, Geschichte und Politische Bildung, Geografie und wirtschaftliche Bildung, Biologie und Umweltbildung, Physik, Digitale Grundbildung, Musik, Kunst und Gestaltung, Bewegung und Sport, Religion bzw. Ethik sowie Berufsorientierung. Die genauen Wochenstunden legt jede Schule fest (Schulautonomie).</p>' +
         '<h3>Latein (nur Gymnasium)</h3>' +
-        '<p>Im Gymnasium wählt man ab der 3. Klasse Latein oder eine zweite lebende Fremdsprache. In der 3. Klasse sind es laut Stundentafel 4 Wochenstunden, die Schule kann davon abweichen. In der Lernlandkarte schaltet man Latein auf der Startseite unter „Wahlfach“ ein. Die Latein-Themen folgen dem üblichen Aufbau der Schulbücher. Die Reihenfolge der Grammatik kann in eurem Buch anders sein.</p>' +
+        '<p>Im Gymnasium wählt man ab der 3. Klasse Latein oder eine zweite lebende Fremdsprache. In der 3. Klasse sind es laut Stundentafel 4 Wochenstunden, die Schule kann davon abweichen. Die Latein-Themen folgen dem üblichen Aufbau der Schulbücher. Die Reihenfolge der Grammatik kann in eurem Buch anders sein.</p>' +
+        WAHL_INFO +
         '<h3>Zwei Niveaus</h3>' +
         '<p>In der Mittelschule gibt es in Deutsch, Mathematik und Englisch die Leistungsniveaus „Standard“ und „Standard AHS“. Mit der Prüfungsschule klären, welches Niveau gilt. Für die AHS-Unterstufe gilt seit 2023 derselbe Lehrplan.</p>' +
         EXT +
@@ -119,17 +127,20 @@
         '<h3>Quellen</h3><ul class="links">' +
          '<li><a href="https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20007850" target="_blank" rel="noopener">Lehrpläne der Mittelschulen (RIS)</a></li>' +
          '<li><a href="https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10008568" target="_blank" rel="noopener">Lehrpläne der AHS (RIS)</a></li>' +
+         '<li><a href="https://www.ages.at/mensch/ernaehrung-lebensmittel/ernaehrungsempfehlungen/oesterreichische-ernaehrungsempfehlungen" target="_blank" rel="noopener">Österreichische Ernährungsempfehlungen (AGES)</a></li>' +
         '</ul>'
     },
     8: {
       nr: 8, titel: '8. Schulstufe', schule: 'Mittelschule / AHS', klasse: '4. Klasse Mittelschule / AHS', bereit: true,
-      dateien: ['../ms-basis.js', 'daten.js', 'lernstoff.js', '../latein-basis.js', 'latein.js'],
+      dateien: ['../ms-basis.js', 'daten.js', 'lernstoff.js', '../latein-basis.js', 'latein.js'].concat(WAHLFAECHER),
+      bausteine: ['lernweg-wahl.js'],
       zahlTastatur: 'text',
       info:
         '<h3>Fächer der 4. Klasse</h3>' +
         '<p>Deutsch, Englisch, Mathematik, Geschichte und Politische Bildung, Geografie und wirtschaftliche Bildung, Biologie und Umweltbildung, Physik, Chemie, Digitale Grundbildung, Musik, Kunst und Gestaltung, Bewegung und Sport, Religion bzw. Ethik sowie Berufsorientierung. Die genauen Wochenstunden legt jede Schule fest (Schulautonomie).</p>' +
         '<h3>Latein (nur Gymnasium)</h3>' +
-        '<p>Im Gymnasium wählt man ab der 3. Klasse Latein oder eine zweite lebende Fremdsprache. In der 4. Klasse sind es laut Stundentafel 3 Wochenstunden, die Schule kann davon abweichen. In der Lernlandkarte schaltet man Latein auf der Startseite unter „Wahlfach“ ein. Die Latein-Themen folgen dem üblichen Aufbau der Schulbücher. Die Reihenfolge der Grammatik kann in eurem Buch anders sein.</p>' +
+        '<p>Im Gymnasium wählt man ab der 3. Klasse Latein oder eine zweite lebende Fremdsprache. In der 4. Klasse sind es laut Stundentafel 3 Wochenstunden, die Schule kann davon abweichen. Die Latein-Themen folgen dem üblichen Aufbau der Schulbücher. Die Reihenfolge der Grammatik kann in eurem Buch anders sein.</p>' +
+        WAHL_INFO +
         '<h3>Zwei Niveaus</h3>' +
         '<p>In der Mittelschule gibt es in Deutsch, Mathematik und Englisch die Leistungsniveaus „Standard“ und „Standard AHS“. Mit der Prüfungsschule klären, welches Niveau gilt. Für die AHS-Unterstufe gilt seit 2023 derselbe Lehrplan.</p>' +
         EXT +
@@ -137,6 +148,7 @@
         '<h3>Quellen</h3><ul class="links">' +
          '<li><a href="https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20007850" target="_blank" rel="noopener">Lehrpläne der Mittelschulen (RIS)</a></li>' +
          '<li><a href="https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10008568" target="_blank" rel="noopener">Lehrpläne der AHS (RIS)</a></li>' +
+         '<li><a href="https://www.ages.at/mensch/ernaehrung-lebensmittel/ernaehrungsempfehlungen/oesterreichische-ernaehrungsempfehlungen" target="_blank" rel="noopener">Österreichische Ernährungsempfehlungen (AGES)</a></li>' +
         '</ul>'
     }
   };
