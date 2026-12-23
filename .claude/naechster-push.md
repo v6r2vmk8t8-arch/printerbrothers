@@ -323,3 +323,6 @@ in main gemergt – **ein** Deploy statt vieler.
 ## Vorgemerkt 23.12.2026 (Branch `claude/project-thread-nvbonu`, nach PR #43): Englisch anhören
 - Englische Wörter, Sätze und Uhrzeiten (Stufen 3, 5, 6) kommen jetzt als feste Aufnahmen mit britischer Stimme (`public/stimme/`),
   statt von der Stimme des Geräts, die ohne englische Sprachausgabe mit fremdem Akzent liest. Neue Karteikarten: `sprache/aufnehmen.py`.
+
+## Vorgemerkt 23.12.2026 (Branch `claude/project-thread-761kgr`, von main nach PR #44)
+- Fehler behoben: Unter „Freunde finden“ standen Kinder, mit denen man nie gespielt hat (bloße Einladungen zählten, Admin-Ansicht zeigte alle). Jetzt nur echte Mitspieler, auch im Admin.
