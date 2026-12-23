@@ -14,6 +14,8 @@ const fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 const gcd = (a,b) => b ? gcd(b,a%b) : a;
 const neg = n => n<0 ? "−"+(-n) : String(n);
 const kl = n => n<0 ? "("+neg(n)+")" : String(n);
+/* Lernweg: Aufgabe zu Schritt s aus einer Liste ziehen: [Frage, [richtig, falsch …], [ , Hinweis …], [Tipps], Lösung] */
+const aus = (s, L) => () => { const a = pick(L); return { s:s, q:a[0], o:a[1], f:a[2], tipp:a[3], e:a[4] }; };
 /* Liste [Frage, richtig, [falsch], Erklärung?] → Quizfragen */
 const L2Q = L => L.map(x => MC(x[0], x[1], x[2], x[3]||x[1]+"."));
 /* Wissens-Thema: Liste mit mindestens 10 Fragen → 10 verschiedene Fragen pro Quiz */

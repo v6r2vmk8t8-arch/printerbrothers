@@ -19,6 +19,8 @@
      '<li><a href="https://www.bildung-wien.gv.at/dam/jcr:cacd17b3-8a2d-40cb-a218-c8a53b758645/NEU_Anzeige%20HU%20ab%20M_rz%202024.pdf" target="_blank" rel="noopener">Anzeige häuslicher Unterricht (Bildungsdirektion Wien)</a></li>';
 
   /* Wahlfächer der 7. und 8. Schulstufe (Latein hat eigene Dateien); Bausteine dazu in lernweg-wahl.js */
+  /* Lernwege der Pflichtfächer und Latein, Stufen 7 und 8 */
+  var LERNWEG_MS = ['lernweg.js', 'lernweg-deutsch.js'];
   var WAHLFAECHER = ['../wahl-basis.js', '../zeichnen-basis.js', 'franzoesisch.js', 'italienisch.js', 'spanisch.js', 'zeichnen.js', 'haushalt.js', 'robotik.js'];
   var WAHL_INFO =
     '<h3>Wahlfächer</h3>' +
@@ -111,8 +113,8 @@
     },
     7: {
       nr: 7, titel: '7. Schulstufe', schule: 'Mittelschule / AHS', klasse: '3. Klasse Mittelschule / AHS', bereit: true,
-      dateien: ['../ms-basis.js', 'daten.js', 'lernstoff.js', '../latein-basis.js', 'latein.js'].concat(WAHLFAECHER),
-      bausteine: ['lernweg-wahl.js'],
+      dateien: ['../ms-basis.js', 'daten.js', 'lernstoff.js', '../latein-basis.js', 'latein.js'].concat(LERNWEG_MS, WAHLFAECHER),
+      bausteine: ['lernweg-ms.js', 'lernweg-wahl.js'],
       zahlTastatur: 'text',
       info:
         '<h3>Fächer der 3. Klasse</h3>' +
@@ -133,8 +135,8 @@
     },
     8: {
       nr: 8, titel: '8. Schulstufe', schule: 'Mittelschule / AHS', klasse: '4. Klasse Mittelschule / AHS', bereit: true,
-      dateien: ['../ms-basis.js', 'daten.js', 'lernstoff.js', '../latein-basis.js', 'latein.js'].concat(WAHLFAECHER),
-      bausteine: ['lernweg-wahl.js'],
+      dateien: ['../ms-basis.js', 'daten.js', 'lernstoff.js', '../latein-basis.js', 'latein.js'].concat(LERNWEG_MS, WAHLFAECHER),
+      bausteine: ['lernweg-ms.js', 'lernweg-wahl.js'],
       zahlTastatur: 'text',
       info:
         '<h3>Fächer der 4. Klasse</h3>' +
