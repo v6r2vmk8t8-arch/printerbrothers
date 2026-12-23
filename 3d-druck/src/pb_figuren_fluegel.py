@@ -28,7 +28,7 @@ TORSO_HALF = 4.0    # Halsmitte -> Rücken
 HEAD_R = 5.2
 
 # ---------------------------------------------------------------- Kragen
-HOLES = {"eng": 4.9, "mittel": 5.0, "weit": 5.15}   # Loch-Ø je Passung
+HOLES = {"eng": 4.99, "mittel": 5.09, "weit": 5.24}   # Loch-Ø je Passung (auf Wunsch je +0,09)
 COLLAR_T = 1.2      # Dicke (hebt den Kopf um dieses Maß an)
 COLLAR_R = 4.2
 BACK_GAP = 0.3      # Luft zwischen Rücken und Flügel
