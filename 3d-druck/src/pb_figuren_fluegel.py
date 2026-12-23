@@ -1,4 +1,4 @@
-"""Flügel zum Aufstecken auf den Hals von Klemmbaustein-Minifiguren (Engel + Drache).
+"""Flügel zum Aufstecken auf den Hals von Klemmbaustein-Minifiguren (Engel, Drache, Sturmschwingen).
 
 Kopf abnehmen -> Kragen über den Halszapfen stecken -> Kopf wieder drauf.
 Gedruckt wird flach: Flügelrückseite auf dem Bett, der Kragen steht senkrecht. Ohne Stützen.
@@ -121,6 +121,34 @@ def wing_drache():
     return ext(poly(skin), T_SKIN) + ext(bones, T)
 
 
+def blade(p, tip, bow, w):
+    """Geschwungene Klinge: Bogen von p zur Spitze, Bauch nach oben. Liefert (Fläche, Grat)."""
+    p, tip = np.array(p, float), np.array(tip, float)
+    d = tip - p
+    c = (p + tip) / 2 + np.array([-d[1], d[0]]) * bow
+    t = np.linspace(0, 1, 25)[:, None]
+    mid = (1 - t) ** 2 * p + 2 * t * (1 - t) * c + t * t * tip
+    t = t[:, 0]
+    r = w / 2 * (0.55 + 1.1 * t - 1.25 * t ** 2.2).clip(0.22)
+    r = np.maximum(r, 0.6)
+    skin = [bone(a, b, u, v) for a, b, u, v in zip(mid, mid[1:], r, r[1:])]
+    ridge = [bone(a, b, .45, .45) for a, b in zip(mid[2:-3], mid[3:-3])]
+    return CrossSection.batch_boolean(skin, OpType.Add), CrossSection.batch_boolean(ridge, OpType.Add)
+
+
+def wing_sturm():
+    """Eigener Entwurf: fünf sichelförmige Klingen je Seite, breit gespannt."""
+    roots = [(3, -1.6), (3.2, -3.0), (3.2, -4.6), (3.0, -6.2), (2.4, -7.4)]
+    tips = [(39.4, 12.5), (36.5, 3.2), (30.5, -4.6), (22.5, -10.4), (13.5, -13.6)]
+    bows = [.20, .20, .20, .19, .16]
+    widths = [6.0, 6.0, 5.8, 5.4, 4.8]
+    m = Manifold()
+    for i, (r, t, b, w) in enumerate(zip(roots, tips, bows, widths)):
+        skin, ridge = blade(r, t, b, w)
+        m = m + ext(skin, 1.8 if i % 2 == 0 else 1.4) + ext(ridge, T)
+    return m
+
+
 def collar(hole):
     """Rückenplatte + Kragen. Kragen liegt in der X-Z-Ebene (Dicke entlang Y)."""
     plate = CrossSection.square((7.0, 9.2)).translate((-3.5, -8.0)).offset(-1).offset(1)
@@ -133,7 +161,7 @@ def collar(hole):
     return ext(plate, T) + k
 
 
-WINGS = {"engel": wing_engel, "drache": wing_drache}
+WINGS = {"engel": wing_engel, "drache": wing_drache, "sturm": wing_sturm}
 
 
 def build(kind, hole):
@@ -170,7 +198,7 @@ def views(m, path):
     R = trimesh.transformations.rotation_matrix(np.pi / 2, [1, 0, 0])   # Figur aufrecht, vorne = -Y
     for s in scene.values():
         s.apply_transform(R)
-    col = {"fluegel": "#f4f4f4" if "engel" in str(path) else "#8a1f1f", "koerper": "#2a6fd6", "beine": "#33415c",
+    col = {"fluegel": next(c for k, c in {"engel": "#f4f4f4", "drache": "#8a1f1f", "sturm": "#3f7fb5"}.items() if k in Path(path).name), "koerper": "#2a6fd6", "beine": "#33415c",
            "kopf": "#f2c230", "hals": "#f2c230"}
     f, ax = plt.subplots(1, 4, figsize=(20, 5.4), facecolor="#b9c4cc")
     shots = [({"fluegel": mesh(m)}, 40, -60, "Druckausrichtung"), (scene, 12, -65, "vorne"),
