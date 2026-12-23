@@ -20,7 +20,7 @@
 
   /* Wahlfächer der 7. und 8. Schulstufe (Latein hat eigene Dateien); Bausteine dazu in lernweg-wahl.js */
   /* Lernwege der Pflichtfächer und Latein, Stufen 7 und 8 */
-  var LERNWEG_MS = ['lernweg.js', 'lernweg-deutsch.js'];
+  var LERNWEG_MS = ['lernweg.js', 'lernweg-deutsch.js', 'lernweg-englisch.js', 'lernweg-geschichte.js', 'lernweg-geografie.js', 'lernweg-biologie.js', 'lernweg-physik.js', 'lernweg-digital.js', 'lernweg-kreativ.js', 'lernweg-latein.js'];
   var WAHLFAECHER = ['../wahl-basis.js', '../zeichnen-basis.js', 'franzoesisch.js', 'italienisch.js', 'spanisch.js', 'zeichnen.js', 'haushalt.js', 'robotik.js'];
   var WAHL_INFO =
     '<h3>Wahlfächer</h3>' +

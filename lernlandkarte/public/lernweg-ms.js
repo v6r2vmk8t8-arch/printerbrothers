@@ -1,5 +1,5 @@
 /* Lernlandkarte – Bausteine zum Anfassen für die Pflichtfächer der 7. und 8. Schulstufe (Aufbau wie in lernweg-mathe.js).
-   Mathematik: umform, pyth, figur, mittel, prop */
+   Mathematik: umform, pyth, figur, mittel, prop   Physik: hebel, druck, tempo   Digitale Grundbildung: binaer */
 (function () {
   'use strict';
   var B = WEG.teile, svg = WEG.h.svg, regler = WEG.h.regler, chips = WEG.h.chips, name = function (x) { return x; };
@@ -65,7 +65,41 @@
       satz(d ? n + (n === 1 ? ' Heft kostet ' : ' Hefte kosten ') + y + ' €. <b>' + y + ' : ' + n + ' = 2</b>. Der Preis für 1 Heft bleibt immer gleich.' : n + (n === 1 ? ' Person braucht ' : ' Leute brauchen ') + y + ' Stunden. <b>' + n + ' · ' + y + ' = 24</b>. Die gesamte Arbeit bleibt immer gleich.');
   } };
 
+  /* Hebel: Kraft · Kraftarm auf beiden Seiten vergleichen */
+  B.hebel = { start: { k: 3, a: 2, l: 3 }, html: function (s) {
+    var L = 60, b = 2, li = L * b, re = s.k * 10 * s.a, w = re === li ? 0 : re > li ? 7 : -7, X = function (m) { return 150 + m * 32; }, o = '<path class="g-f2 g-l" d="M150,74L134,112H166Z"/><g transform="rotate(' + w + ' 150 74)"><path class="g-c" style="stroke:var(--ink);stroke-width:5" d="M16,74H284"/>';
+    for (var i = -4; i <= 4; i++) if (i) o += '<path class="g-l" d="M' + X(i) + ',70V78"/>';
+    o += '<rect class="g-f2 g-l" x="' + (X(-b) - 24) + '" y="34" width="48" height="37"/>' + text(X(-b), 58, '60 N', 'g-x g-b') + '<rect class="g-f g-l" x="' + (X(s.a) - 22) + '" y="' + (71 - 16 - s.k * 3) + '" width="44" height="' + (16 + s.k * 3) + '"/>' + text(X(s.a), 66, s.k * 10 + ' N', 'g-x g-b') + '</g>';
+    return svg(300, 118, o, 'Hebel mit Last links und Kraft rechts') + regler('Kraft (N)', 'k', s.k, 1, 9, s.k * 10) + regler('Abstand (m)', 'a', s.a, 1, 4) +
+      satz('Links: 60 N · 2 m = 120. Rechts: ' + s.k * 10 + ' N · ' + s.a + ' m = ' + re + '.<br><b>' + (w ? 'Die ' + (w > 0 ? 'rechte' : 'linke') + ' Seite sinkt.' : 'Gleichgewicht!') + '</b>');
+  } };
+
+  /* Druck = Kraft durch Fläche */
+  B.druck = { start: { a: 1 }, html: function (s) {
+    var A = [['Stöckelschuh', 1], ['Turnschuh', 200], ['Schneeschuh', 1500]], q = A[s.a], p = 600 / q[1], t = Math.min(66, [66, 20, 4][s.a]), b = [8, 70, 190][s.a], o = '<rect class="g-w g-l" x="8" y="60" width="284" height="74"/>' + '<path class="g-f g-l" d="M' + (150 - b / 2) + ',' + (60 + t - 26 - 0) + 'h' + b + 'v26h-' + b + 'Z"/><path class="g-c" style="stroke-width:4" d="M150,2V' + (28 + t - 4 > 40 ? 30 : 26 + t - 4) + 'm-8,-10l8,10l8,-10"/>';
+    return chips('a', A, s.a, function (v) { return v[0]; }) + svg(300, 138, o, 'Schuh sinkt in den Schnee ein') + satz('Dieselbe Person drückt mit 600 N auf <b>' + de(q[1]) + ' cm²</b>.<br>p = 600 : ' + de(q[1]) + ' = <b>' + de(p) + ' N/cm²</b>');
+  } };
+
+  /* Weg-Zeit-Diagramm zu einer Geschwindigkeit */
+  B.tempo = { start: { v: 4, t: 5 }, html: function (s) {
+    var v = s.v * 5, X = function (t) { return 40 + t * 24; }, Y = function (w) { return 150 - w * 0.46; }, o = '', i;
+    for (i = 0; i <= 10; i += 2) o += '<path class="g-git" d="M' + X(i) + ',10V150"/>' + text(X(i), 168, i);
+    for (i = 0; i <= 300; i += 100) o += '<path class="g-git" d="M40,' + Y(i) + 'H284"/>' + text(20, Y(i) + 5, i);
+    o += '<path class="g-l" d="M40,8V150H288"/><path class="g-c" style="stroke-width:3.5;fill:none" d="M40,150L' + X(10) + ',' + Y(v * 10) + '"/><path class="g-weg" style="stroke:var(--ink);stroke-width:2" d="M' + X(s.t) + ',150V' + Y(v * s.t) + 'H40"/><circle class="g-f g-l" cx="' + X(s.t) + '" cy="' + Y(v * s.t) + '" r="6"/>';
+    return svg(300, 172, o, 'Weg-Zeit-Diagramm') + '<p class="wklein" style="text-align:center">nach rechts: Zeit in Sekunden, nach oben: Weg in Metern</p>' + regler('Tempo (m/s)', 'v', s.v, 1, 6, v) + regler('Zeit (s)', 't', s.t, 1, 10) +
+      satz('s = v · t = ' + v + ' · ' + s.t + ' = <b>' + v * s.t + ' m</b><br>' + v + ' m/s sind ' + de(v * 3.6) + ' km/h. Je steiler die Linie, desto schneller.');
+  } };
+
+  /* Binärzahl aus vier Schaltern */
+  B.binaer = { start: { a: 1, b: 0, c: 1, d: 1 }, html: function (s) {
+    var W = [8, 4, 2, 1], K = ['a', 'b', 'c', 'd'], n = 0, P = [];
+    K.forEach(function (k, i) { if (s[k]) { n += W[i]; P.push(W[i]); } });
+    return '<div class="wbin">' + K.map(function (k, i) { return '<button type="button" data-w="wid" data-k="' + k + '" data-v="' + (s[k] ? 0 : 1) + '" aria-pressed="' + !!s[k] + '" aria-label="Stelle ' + W[i] + ': ' + s[k] + '"><small>' + W[i] + '</small><b>' + s[k] + '</b></button>'; }).join('') + '</div>' +
+      gross(K.map(function (k) { return s[k]; }).join('') + ' = ' + n) + satz(P.length ? P.join(' + ') + ' = <b>' + n + '</b>' : 'Alles aus: <b>0</b>');
+  } };
+
   var css = document.createElement('style');
-  css.textContent = '.wgl{width:max-content;max-width:100%;margin:12px auto}.wgl p{display:grid;grid-template-columns:9.5em 4em;gap:10px;margin:0;font:600 1.15rem/1.7 var(--display)}.wgl p b{text-align:right}.wgl p i{font-style:normal;color:var(--muted)}.wgl p:last-child b{color:var(--c)}';
+  css.textContent = '.wgl{width:max-content;max-width:100%;margin:12px auto}.wgl p{display:grid;grid-template-columns:9.5em 4em;gap:10px;margin:0;font:600 1.15rem/1.7 var(--display)}.wgl p b{text-align:right}.wgl p i{font-style:normal;color:var(--muted)}.wgl p:last-child b{color:var(--c)}' +
+    '.wbin{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:300px;margin:12px auto 0}.wbin button{all:unset;box-sizing:border-box;cursor:pointer;min-height:76px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1.5px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink)}.wbin small{font-size:.9rem;color:var(--muted)}.wbin b{font:700 1.7rem/1.2 var(--display)}.wbin button[aria-pressed=true]{border-color:var(--c);background:color-mix(in oklab,var(--c) 22%,var(--surface))}.wbin button:focus-visible{outline:3px solid var(--c);outline-offset:2px}';
   document.head.appendChild(css);
 })();
