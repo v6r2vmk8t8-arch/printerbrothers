@@ -316,3 +316,6 @@ in main gemergt – **ein** Deploy statt vieler.
 - Neues Wahlfach Latein für Stufe 7 (9 Themen) und Stufe 8 (10 Themen) mit Lernstoff, Übungen und Quiz. Einschalten auf der Startseite unter „Wahlfach“.
 - Offen: Text des Lehrplans konnte nicht gelesen werden (RIS-Dokument zu lang). Aufbau folgt den üblichen Schulbüchern, bitte gegenprüfen (lassen).
 
+
+## Vorgemerkt 23.12.2026 (Branch `claude/project-thread-cpysyk`, von main nach PR #43)
+- Lernstoff-Tabellen (alle Stufen): Der Rahmen ist jetzt so breit wie die Tabelle, rechts bleibt keine leere Fläche mehr (`kit/lernkit.js`).
