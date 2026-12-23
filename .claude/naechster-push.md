@@ -299,3 +299,12 @@ in main gemergt – **ein** Deploy statt vieler.
 - Namenssuche für Freunde entfernt (App und Server). Neu: Freundes-Link mit QR-Code unter „Meine Freunde“ (/#f=…, eigener Schlüssel,
   nicht der Anmelde-Link). Öffnen → „Freunde werden?“ → Annehmen = sofort befreundet. Vorschläge aus gemeinsamen Quizzen bleiben.
 - Texte angepasst: Einführung, So funktioniert's, Vorstellseite, Datenschutz, ANLEITUNG.
+
+## Lernweg und Inhaltscheck (23.12., Branch `claude/project-thread-nvbonu`)
+
+- Neuer Aufbau je Thema: **Verstehen** (kleine Schritte mit etwas zum Ausprobieren), **Ausprobieren** (mit Tipps,
+  ohne Punkte), **Zeigen** (das Quiz wie bisher). Entscheidung von Matthias: „Ja, Fach für Fach“.
+  Technik: `lernweg.js`, `lernweg-mathe.js`, Inhalte in `stufen/<n>/lernweg.js`. Themen ohne Lernweg bleiben unverändert.
+- Fertig: Mathematik 5. Schulstufe (7 Themen).
+- Inhalte der Stufen 1–8 gelesen, rund 80 Fehler und Unklarheiten ausgebessert.
+- Zum Gegenprüfen: Alter beim Radfahrausweis, Dauer der BMS und der Polizei-Grundausbildung, Englisch bei der Externistenprüfung.

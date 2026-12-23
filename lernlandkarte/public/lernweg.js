@@ -18,9 +18,10 @@ window.WEG = (function () {
     r.tb.forEach(function (b) {
       var w = weg(r, b); if (!w || !w.zu || !b.pool) return;
       b.pool = b.pool.map(function (x, i) {
-        var s = w.zu[i]; if (s === undefined) return x;
-        if (typeof x === 'function') return function () { return Object.assign({}, x(), { s: s }); };
-        return Object.assign({}, x, { s: s });
+        var s = w.zu[i]; if (s === undefined) s = w.sonst;
+        if (s === undefined) return x;
+        function mit(q) { return Object.assign({}, q, { s: typeof s === 'function' ? s(q) : s }); }
+        return typeof x === 'function' ? function () { return mit(x()); } : mit(x);
       });
     });
   });
@@ -36,8 +37,8 @@ window.WEG = (function () {
   /* ---------- Bausteine zum Anfassen ---------- */
   function bruch(z, n) { return '<span class="frac"><span>' + z + '</span><span>' + n + '</span></span>'; }
   function svg(w, h, body, label) { return '<svg class="g" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' + label + '" style="max-width:' + w + 'px">' + body + '</svg>'; }
-  function regler(name, k, wert, min, max) {
-    return '<div class="wreg"><span>' + name + '</span><button type="button" data-w="wid" data-k="' + k + '" data-v="' + (wert - 1) + '" aria-label="' + name + ' kleiner"' + (wert <= min ? ' disabled' : '') + '>−</button><b>' + wert + '</b>' +
+  function regler(name, k, wert, min, max, text) {   // text: Anzeige statt der bloßen Zahl
+    return '<div class="wreg"><span>' + name + '</span><button type="button" data-w="wid" data-k="' + k + '" data-v="' + (wert - 1) + '" aria-label="' + name + ' kleiner"' + (wert <= min ? ' disabled' : '') + '>−</button><b>' + (text === undefined ? wert : text) + '</b>' +
       '<button type="button" data-w="wid" data-k="' + k + '" data-v="' + (wert + 1) + '" aria-label="' + name + ' größer"' + (wert >= max ? ' disabled' : '') + '>+</button></div>';
   }
   function chips(k, werte, akt, text) {
@@ -147,11 +148,19 @@ window.WEG = (function () {
     var s = stand(r, b), n = !s.v ? 0 : !s.u ? 1 : 2, txt = n === 0 ? (s.g ? 'Weiter verstehen' : 'Los geht’s') : n === 1 ? 'Jetzt ausprobieren' : (done[qkey(r, b)] ? 'Quiz wiederholen' : 'Zeig, was du kannst');
     return stationen(r, b, -1) + '<div class="btnrow"><button class="go" type="button" data-w="teil" data-tb="' + b.id + '" data-v="' + n + '">' + ic(n === 2 ? 'star' : 'play') + txt + '</button>' + lernBtn(r, b).replace('Lernstoff', 'Zum Nachlesen') + '</div>';
   }
+  /* Zahlen, Einheiten und „= Ergebnis“ am Zeilenende nicht auseinanderreißen (nur im Text, nicht in HTML-Klammern) */
+  function fest(h) {
+    return h.split(/(<[^>]*>)/).map(function (t, i) {
+      if (i % 2) return t;
+      t = t.replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u00A0').replace(/(^| )([=·:+−<>]|&lt;|&gt;) (?=\d|$)/g, '$1$2\u00A0').replace(/\b1 :[ \u00A0](?=\d)/g, '1\u00A0:\u00A0');
+      return window.nbUnits ? nbUnits(t) : t;
+    }).join('');
+  }
   function html() {
     var W = state.weg, x = akt(), r = x.r, b = x.b, w = weg(r, b), n = w.schritte.length;
     var h = '<button class="back" type="button" data-quit>' + ic('arrow-left') + 'Zurück zum Fach</button>' +
       '<header class="lhead"><span class="tile lg">' + ic(r.id) + '</span><div><p class="kick">' + esc(r.name) + '</p><h2>' + esc(b.title) + '</h2></div></header>' + stationen(r, b, W.teil);
-    return h + (W.teil === 0 ? (W.i < n ? schrittHtml(W, w) : merkHtml(w)) : W.i < w.ueben.length ? uebHtml(W, w) : uebFertig());
+    return h + fest(W.teil === 0 ? (W.i < n ? schrittHtml(W, w) : merkHtml(w)) : W.i < w.ueben.length ? uebHtml(W, w) : uebFertig());
   }
   function punkte(n, i, wort) { return '<div class="wpos"><span class="dots" aria-hidden="true">' + Array.apply(null, Array(n)).map(function (_, k) { return '<span class="dot' + (k < i ? ' ok' : k === i ? ' cur' : '') + '"></span>'; }).join('') + '</span><span class="muted small">' + wort + ' ' + (i + 1) + ' von ' + n + '</span></div>'; }
   function schrittHtml(W, w) {
@@ -178,7 +187,7 @@ window.WEG = (function () {
     return '<h3 class="wh">Gut geübt!</h3><p>Fühlst du dich sicher? Dann zeig im Quiz, was du kannst. Du kannst auch noch eine Runde üben, dann kommen andere Zahlen.</p>' +
       '<div class="nextrow"><button type="button" class="go" data-w="teil" data-v="2">' + ic('star') + 'Zum Quiz</button><button type="button" class="go ghost" data-w="nochmal">' + ic('retry') + 'Noch eine Runde üben</button></div>';
   }
-  function kurz(s) { return '<div class="lern wlern">' + lernPrep('<p>' + s.kurz + '</p><div class="merk">' + s.merk + '</div>').html + '</div>'; }
+  function kurz(s) { return fest('<div class="lern wlern">' + lernPrep('<p>' + s.kurz + '</p><div class="merk">' + s.merk + '</div>').html + '</div>'); }
 
   /* ---------- Quiz: passende Erklärung bei Fehlern ---------- */
   function hilfe(qz, q) {
@@ -219,7 +228,7 @@ window.WEG = (function () {
     var x = akt();
     if (a === 'wid') {
       W.wid[t.dataset.k] = v; var alt = '[data-k="' + t.dataset.k + '"]' + (t.getAttribute('aria-label') ? '[aria-label="' + t.getAttribute('aria-label') + '"]' : '[data-v="' + v + '"]');
-      $('#wid').innerHTML = BAUSTEIN[weg(x.r, x.b).schritte[W.i].wid].html(W.wid);
+      $('#wid').innerHTML = fest(BAUSTEIN[weg(x.r, x.b).schritte[W.i].wid].html(W.wid));
       var el = $('#wid ' + alt); if (el) el.focus({ preventScroll: true });
     }
     else if (a === 'vor') { W.vor++; behalte(); neu(); var kn = $('#panel [data-w="vor"]'); if (kn) kn.focus({ preventScroll: true }); }
@@ -286,5 +295,5 @@ window.WEG = (function () {
   })();
 
   if (state.view === 'region') setTimeout(function () { if (state.view === 'region') drawPanel(false); }, 0);   // direkt im Fach geöffnet
-  return { hat: hat, karte: karte, html: html, hilfe: hilfe, nachQuiz: nachQuiz, key: function () { var W = state.weg; return state.view === 'weg' && W ? W.tb + W.teil + '.' + W.i : ''; } };
+  return { teile: BAUSTEIN, h: { bruch: bruch, svg: svg, regler: regler, chips: chips }, hat: hat, karte: karte, html: html, hilfe: hilfe, nachQuiz: nachQuiz, key: function () { var W = state.weg; return state.view === 'weg' && W ? W.tb + W.teil + '.' + W.i : ''; } };
 })();

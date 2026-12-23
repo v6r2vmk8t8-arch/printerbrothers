@@ -9,6 +9,7 @@ const DEC = (q,ans,e,u) => ({q:q,n:String(ans),dec:true,e:e||"",u:u||""});
 const uniq = a => a.filter((x,i) => a.indexOf(x)===i);
 const MCL = (q,right,all,e) => MC(q,right,shuf(uniq(all).filter(x => x!==right)).slice(0,3),e);
 const dz = (x,p) => (Math.round(x*Math.pow(10,p))/Math.pow(10,p)).toFixed(p).replace(".",",");
+const dzk = x => String(Math.round(x*1000)/1000).replace(".",",");   /* Dezimalzahl ohne überflüssige Nullen */
 const fmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 const gcd = (a,b) => b ? gcd(b,a%b) : a;
 /* Liste [Frage, richtig, [falsch], Erklärung?] → Generator; vier = Liste in 4 Generatoren teilen */
