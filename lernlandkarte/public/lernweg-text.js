@@ -5,6 +5,7 @@
      markier   { l: Überschrift, t: "Text mit [[Stelle|Erklärung]]" }    Stellen im Text antippen
      karten    { l: Überschrift, w: [[vorne, hinten], …], s: 'en-GB' }   Karteikarten zum Umdrehen; mit s: vorne anhören
      ordne     { l: Frage, w: [Teile in der richtigen Reihenfolge], e: Satz am Ende }   der Reihe nach antippen
+     zeit      { l, w: [[Ereignis, Jahr (vor Christus negativ), Satz], …] } – zwei Ereignisse vergleichen, Abstand ausrechnen
      roboter   Roboter mit drei Befehlen zum Stern steuern (ohne Inhalte)
      uhr       englische Uhrzeit einstellen (ohne Inhalte)
    Vorlesen macht das Gerät selbst (speechSynthesis), es wird nichts gespeichert. */
@@ -69,6 +70,17 @@
       '<div class="wchips">' + s.o.filter(function (i) { return i >= s.n; }).map(function (i) { return '<button type="button" data-w="wid" data-k="t" data-v="' + i + '">' + d.w[i] + '</button>'; }).join('') + '</div>' +
       '<p class="wsatz" role="status">' + (fertig ? '<b>Genau!</b> ' + d.e : s.f >= 0 ? '„' + d.w[s.f] + '“ kommt erst später.' : s.n ? 'Was kommt danach?' : 'Tippe zuerst auf den Anfang.') + '</p>' +
       (fertig ? '<div class="nextrow"><button type="button" class="go ghost" data-w="wid" data-k="t" data-v="-2">' + ic('retry') + 'Noch einmal</button></div>' : '');
+  } };
+
+  T.zeit = { start: { a: 0, b: 1 }, html: function (s, d) {
+    var W = d.w, x = W[s.a], y = W[s.b], jahr = function (j) { return j < 0 ? -j + ' v. Chr.' : j < 1000 ? j + ' n. Chr.' : String(j); };
+    var u = x[1] <= y[1] ? x : y, o = u === x ? y : x, von = Math.min(u[1], 1), bis = Math.max(o[1], 1), sp = Math.max(bis - von, 1), X = function (j) { return 20 + (j - von) / sp * 260; };
+    var kreuz = u[1] < 0 && o[1] > 0, n = o[1] - u[1] - (kreuz ? 1 : 0), g = '<path class="g-l" d="M6,40H294"/>';
+    if (von < 1) g += '<path class="g-l" d="M' + X(1).toFixed(1) + ',30V50"/><text class="g-x" x="' + Math.max(40, Math.min(262, X(1))).toFixed(1) + '" y="72" text-anchor="middle">Christi Geburt</text>';
+    if (u !== o) g += '<path class="g-l g-c" style="stroke-width:5" d="M' + X(u[1]).toFixed(1) + ',40H' + X(o[1]).toFixed(1) + '"/>';
+    [u, o].forEach(function (e, i) { g += '<circle class="g-f g-l" cx="' + X(e[1]).toFixed(1) + '" cy="40" r="7"/><text class="g-x g-b" x="' + X(e[1]).toFixed(1) + '" y="20" text-anchor="' + (X(e[1]) < 60 ? 'start' : X(e[1]) > 240 ? 'end' : 'middle') + '">' + (i && u === o ? '' : jahr(e[1])) + '</text>'; });
+    return '<p class="wklein">' + d.l + '</p>' + chips('a', W, s.a, function (e) { return e[0]; }) + '<p class="wklein">und</p>' + chips('b', W, s.b, function (e) { return e[0]; }) + WEG.h.svg(300, 80, g, u[0] + ' und ' + o[0] + ' auf der Zeitleiste') +
+      '<p class="wsatz" role="status">' + (u === o ? '<b>' + u[0] + '</b>, ' + jahr(u[1]) + ': ' + u[2] : '<b>' + u[0] + '</b> war früher, <b>' + o[0] + '</b> später.<br>Dazwischen: ' + (kreuz ? -u[1] + ' + ' + o[1] + ' − 1' : u[1] < 0 ? -u[1] + ' − ' + -o[1] : o[1] + ' − ' + u[1]) + ' = <b>' + n + ' Jahre</b>' + (kreuz ? ' (minus 1, weil es kein Jahr 0 gibt)' : '')) + '</p>';
   } };
 
   /* Feld 5 × 5, Start links unten nach oben; x = Spalte, y = Zeile von oben, r = Richtung in Vierteldrehungen */
