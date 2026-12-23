@@ -1,6 +1,7 @@
 /* Lernwege 5. Schulstufe (Station 1 und 2, Station 3 ist das Quiz).
    LERN_WEG["<fach>.<thema>"] = {
-     schritte: [{ t: Titel, html: Erklärung (Bausteine wie im Lernstoff), wid: Baustein zum Anfassen (lernweg.js, freiwillig),
+     schritte: [{ t: Titel, html: Erklärung (Bausteine wie im Lernstoff), wid: Baustein zum Anfassen (freiwillig; lernweg.js, lernweg-mathe.js,
+                  mit Inhalten [name, {…}] siehe lernweg-text.js),
                   vor: { q: Aufgabe, z: [Rechenschritte] } (freiwillig), merk: Merksatz, kurz: Erklärung in 1–2 Sätzen (Hilfe im Quiz),
                   frage: { q, o: [richtig, falsch, …], f: [ , Hinweis zu falsch 1, …], e: Erklärung } }],
      ueben: [Aufgabe oder Generator: { q, n (Zahl) oder o, u: Einheit, dec: Dezimalzahl, tipp: [Tipp 1, Tipp 2], e: Lösungsweg, s: Schritt }],

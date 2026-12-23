@@ -16,7 +16,11 @@ window.WEG = (function () {
   /* Quizfragen mit dem passenden Schritt verknüpfen (zu: je Eintrag im Fragenpool die Nummer des Schritts) */
   DATA.forEach(function (r) {
     r.tb.forEach(function (b) {
-      var w = weg(r, b); if (!w || !w.zu || !b.pool) return;
+      var w = weg(r, b); if (!w) return;
+      if (b.sets && w.sonst) b.sets = b.sets.map(function (t) {
+        return Object.assign({}, t, { qs: t.qs.map(function (x) { return typeof x === 'function' ? function () { var q = x(); return Object.assign({}, q, { s: w.sonst(q) }); } : Object.assign({}, x, { s: w.sonst(x) }); }) });
+      });
+      if (!w.zu || !b.pool) return;
       b.pool = b.pool.map(function (x, i) {
         var s = w.zu[i]; if (s === undefined) s = w.sonst;
         if (s === undefined) return x;
@@ -87,6 +91,10 @@ window.WEG = (function () {
       }
     }
   };
+
+  /* wid: "name" oder ["name", Inhalte] */
+  function teil(s) { return BAUSTEIN[Array.isArray(s.wid) ? s.wid[0] : s.wid]; }
+  function widHtml(s, W) { return teil(s).html(W.wid, s.wid[1]); }
 
   /* ---------- Fragen in Station 1 und 2 (ohne Punkte, beliebig viele Versuche) ---------- */
   function frisch(item) {
@@ -165,7 +173,7 @@ window.WEG = (function () {
   function punkte(n, i, wort) { return '<div class="wpos"><span class="dots" aria-hidden="true">' + Array.apply(null, Array(n)).map(function (_, k) { return '<span class="dot' + (k < i ? ' ok' : k === i ? ' cur' : '') + '"></span>'; }).join('') + '</span><span class="muted small">' + wort + ' ' + (i + 1) + ' von ' + n + '</span></div>'; }
   function schrittHtml(W, w) {
     var s = w.schritte[W.i], h = punkte(w.schritte.length, W.i, 'Schritt') + '<h3 class="wh">' + esc(s.t) + '</h3><div class="lern wlern">' + lernPrep(s.html).html + '</div>';
-    if (s.wid) h += '<section class="wwerk"><p class="wlab">' + ic('hand') + 'Probier es aus</p><div id="wid">' + BAUSTEIN[s.wid].html(W.wid) + '</div></section>';
+    if (s.wid) h += '<section class="wwerk"><p class="wlab">' + ic('hand') + 'Probier es aus</p><div id="wid">' + widHtml(s, W) + '</div></section>';
     if (s.vor) h += '<section class="wvor"><p class="wlab">' + ic('pencil') + 'Gemeinsam rechnen</p><p><b>' + nb(esc(s.vor.q)) + '</b></p><ol>' + s.vor.z.slice(0, W.vor).map(function (z) { return '<li>' + lernPrep(z).html + '</li>'; }).join('') + '</ol>' +
       (W.vor < s.vor.z.length ? '<button type="button" class="go ghost" data-w="vor">' + (W.vor ? 'Nächster Schritt' : 'Ersten Schritt zeigen') + ic('chevron-down') + '</button>' : '') + '</section>';
     if (s.merk) h += '<div class="lern wlern">' + lernPrep('<div class="merk">' + s.merk + '</div>').html + '</div>';
@@ -214,7 +222,7 @@ window.WEG = (function () {
     W.i = i; W.vor = 0; W.f = null; W.wid = null;
     if (W.teil === 0) {
       s = w.schritte[i];
-      if (s) { W.f = frisch(s.frage); if (s.wid) W.wid = Object.assign({}, BAUSTEIN[s.wid].start); }
+      if (s) { W.f = frisch(s.frage); if (s.wid) W.wid = Object.assign({}, teil(s).start); }
     } else if (w.ueben[i]) W.f = frisch(w.ueben[i]);
     render(); $('#panel').scrollIntoView({ block: 'start' });
   }
@@ -228,7 +236,7 @@ window.WEG = (function () {
     var x = akt();
     if (a === 'wid') {
       W.wid[t.dataset.k] = v; var alt = '[data-k="' + t.dataset.k + '"]' + (t.getAttribute('aria-label') ? '[aria-label="' + t.getAttribute('aria-label') + '"]' : '[data-v="' + v + '"]');
-      $('#wid').innerHTML = fest(BAUSTEIN[weg(x.r, x.b).schritte[W.i].wid].html(W.wid));
+      $('#wid').innerHTML = fest(widHtml(weg(x.r, x.b).schritte[W.i], W));
       var el = $('#wid ' + alt); if (el) el.focus({ preventScroll: true });
     }
     else if (a === 'vor') { W.vor++; behalte(); neu(); var kn = $('#panel [data-w="vor"]'); if (kn) kn.focus({ preventScroll: true }); }
