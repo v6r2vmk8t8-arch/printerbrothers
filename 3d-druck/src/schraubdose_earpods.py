@@ -2,17 +2,18 @@
 Gravur 0,6 mm tief; die Datei _weiss füllt sie bei Bedarf bündig in einer zweiten Farbe."""
 import json
 from schraubdose import *
-TIEFE=.6; BREITE=52.0; ABSTAND=7.0      # Gravurtiefe, Breite Schriftzug, Abstand Logo-Schrift
+TIEFE=.6; BREITE=38.0; ABSTAND=4.5      # Gravurtiefe, Breite Schriftzug, Abstand Logo-Schrift
 P=[np.array(q) for q in json.load(open(Path(__file__).with_name('schraubdose_earpods_motiv.json')))]
 logo=[q for q in P if q[:,1].min()>-450]; text=[q for q in P if q[:,1].min()<=-450]
 def box(L): a=np.vstack(L); return a.min(0),a.max(0)
 (t0,t1),(l0,l1)=box(text),box(logo); f=BREITE/(t1-t0)[0]
-ht,hl=(t1-t0)[1]*f,(l1-l0)[1]*f; ges=ht+ABSTAND+hl
+ht,hl=(t1-t0)[1]*f,(l1-l0)[1]*f   # Schrift genau in Deckelmitte, Logo darueber
 def put(L,lo,hi,y): return [(q-[(lo[0]+hi[0])/2,lo[1]])*f+[0,y] for q in L]
 motiv=CrossSection()
-for q in put(text,t0,t1,-ges/2)+put(logo,l0,l1,ges/2-hl):    # XOR, damit Buchstaben-Innenflaechen offen bleiben
+for q in put(text,t0,t1,-ht/2)+put(logo,l0,l1,ht/2+ABSTAND):    # XOR, damit Buchstaben-Innenflaechen offen bleiben
     if np.sum(q[:,0]*np.roll(q[:,1],-1)-q[:,1]*np.roll(q[:,0],-1))<0: q=q[::-1]
     c=CrossSection([q]); motiv=(motiv-c)+(c-motiv)
+motiv=motiv.offset(.08)      # Striche verstaerken, damit sie >= 1 mm bleiben
 einlage=seat(motiv.extrude(TIEFE).translate((0,0,H-TIEFE)))   # -> Drucklage
 lid_g=lid-einlage
 if __name__=='__main__':
