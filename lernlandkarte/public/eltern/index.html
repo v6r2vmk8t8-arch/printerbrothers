@@ -184,6 +184,11 @@ input,select{font:inherit;font-weight:400;padding:10px 12px;border-radius:10px;b
       $('kontoMail').textContent = d.email; zeige('konto'); zeichne();
     });
   }
+  /* Mehrere Schulstufen: zeigen, wo die Quizze geschafft wurden */
+  function stufenTags(k){
+    var l = k.stufen || [];
+    return l.length < 2 ? '' : l.map(function(x){ return '<span class="tag">' + x.stufe + '. Schulstufe: ' + x.geschafft + '</span>'; }).join('');
+  }
   function zeichne(){
     var ST = window.LERN_STUFEN || {}, host = $('list');
     $('add').disabled = kids.length >= maxKinder;
@@ -192,7 +197,7 @@ input,select{font:inherit;font-weight:400;padding:10px 12px;border-radius:10px;b
       var st = ST[k.stufe] || { titel: k.stufe + '. Schulstufe' };
       var info = k.updatedAt ? k.geschafft + (k.geschafft === 1 ? ' Quiz' : ' Quizze') + ' geschafft' : 'noch nicht begonnen';
       return '<div class="card' + (k.aktiv ? '' : ' off') + '" data-id="' + esc(k.id) + '"><div class="kid"><div class="av">' + av(k.avatar) + '</div><div><b>' + esc(k.name) + '</b><br>' +
-        '<span class="tag">' + esc(st.titel) + '</span><span class="tag">' + esc(info) + '</span>' + (k.aktiv ? '' : '<span class="tag">Link gesperrt</span>') + '</div></div>' +
+        '<span class="tag">' + esc(st.titel) + '</span><span class="tag">' + esc(info) + '</span>' + (k.aktiv ? '' : '<span class="tag">Link gesperrt</span>') + (stufenTags(k) && '<br>' + stufenTags(k)) + '</div></div>' +
         '<div class="acts">' + (k.aktiv ? '<a class="btn pri" href="' + esc(k.link) + '" aria-label="Lernlandkarte von ' + esc(k.name) + ' öffnen">Lernlandkarte öffnen</a>' : '') + '<button class="btn" type="button" data-a="link">' + (offen[k.id] ? 'QR-Code ausblenden' : 'Link &amp; QR-Code') + '</button><button class="btn" type="button" data-a="edit">Bearbeiten</button></div>' +
         (offen[k.id] ? linkBox(k) : '') + '</div>';
     }).join('');

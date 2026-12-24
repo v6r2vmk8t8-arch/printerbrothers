@@ -128,7 +128,8 @@ speichert das Kind nur die eigene Karte. Fortschritt liegt auf dem Server (Netli
   Figur, Farbe und Schulstufe ändert (Datei `lernlandkarte/public/profil.js`, Schnittstelle `PATCH /api/lernen/me`). Den Namen
   ändert nur der Admin. Der Fortschritt gehört zur Schulstufe: Beim Wechsel (auch im Admin) wird der bisherige als
   `p/<id>.s<alte Stufe>.json` abgelegt und beim Zurückwechseln wiederhergestellt. Im Gerät liegt er je Stufe unter
-  `lernkarte:<id>:s<stufe>`.
+  `lernkarte:<id>:s<stufe>`. Admin- und Eltern-Bereich zählen die geschafften Quizze aller Schulstufen zusammen
+  (jedes Quiz einmal, anders als beim Rang) und zeigen darunter die Zahl je Schulstufe.
 - **Ränge:** Der Rang zählt geschaffte Quizze, alle Schulstufen zusammen: Flamme ab 10, Stern ab 50, Komet ab 100, Sonne ab 250,
   Universum ab 500. Wiederholen zählt auch, aber jedes Quiz nur einmal am Tag. Jede richtig gelöste Aufgabe des Tages zählt als ein Quiz. Freundschaftsquiz zählen ab 80 % beim ersten Versuch,
   höchstens 5 am Tag. Ein erreichter Rang bleibt für immer. Die Zahlen stehen in `public/app.js`
