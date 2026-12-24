@@ -99,6 +99,8 @@ speichert das Kind nur die eigene Karte. Fortschritt liegt auf dem Server (Netli
 - **Admin:** https://lernlandkarte-at.netlify.app/admin/ (eigenes Passwort, siehe unten). Kinder nach Schulstufe gruppiert. „+ Kind hinzufügen“ (Name, Schulstufe,
   Figur und Farbe), „Bearbeiten“ (auch Löschen), „Link & QR-Code“ (kopieren, teilen, sperren, neu
   erzeugen – der alte Link funktioniert dann nicht mehr), „Karte öffnen“ (Admin-Ansicht `/?p=<id>`).
+  - **Am Handy als App:** Admin-Seite öffnen, dann „Zum Home-Bildschirm“ – das goldene Symbol „Lern-Admin“ (Zahnrad-Pin)
+    erscheint. Das Passwort wird dabei nicht gespeichert, nach jedem Neustart der App einmal eingeben.
 - **Am Gerät des Kindes:** QR-Code scannen, dann „Zum Home-Bildschirm“ – das App-Icon „Lernkarte“
   erscheint. Ohne Internet wird im Gerät weitergespeichert und später nachgeschickt.
 - **Ohne Internet:** Nach dem ersten Öffnen liegt die ganze Karte im Gerät (alle Schulstufen, Lernstoff, Quizze, Bilder, Schriften,
@@ -134,6 +136,8 @@ speichert das Kind nur die eigene Karte. Fortschritt liegt auf dem Server (Netli
   Universum ab 500. Wiederholen zählt auch, aber jedes Quiz nur einmal am Tag. Jede richtig gelöste Aufgabe des Tages zählt als ein Quiz. Freundschaftsquiz zählen ab 80 % beim ersten Versuch,
   höchstens 5 am Tag. Ein erreichter Rang bleibt für immer. Die Zahlen stehen in `public/app.js`
   (`RAENGE`, `FQ_PRO_TAG`) und gleich in `netlify/functions/lernen.mjs` (`RANG_AB`, `FQ_PRO_TAG`).
+- **Aufgabe des Tages:** Die Serie gehört dem Kind, nicht der Schulstufe, und läuft beim Stufenwechsel weiter (eine Aufgabe pro Tag, egal in
+  welcher Stufe). Gespeichert wird bei der Stufe, in der sie gemacht wurde (`t.tag`), `tagesaufgabe.js` rechnet alle Stufen zusammen.
 - **Handy-Ansicht:** Die Kopfzeile stapelt sich unter 640 px Breite (Rang, Fortschritt, Knöpfe und Suche linksbündig über die volle Breite, Titel passt sich der Breite an). Die Regeln stehen in `index.html` im Block `@media (max-width:640px)`.
 - **Profi-Aufgaben:** `stufen/<nr>/profi.js` hängt schwierigere Übungen an jedes Thema an und mischt
   schwerere Mathe-Quizfragen in die Quizze.

@@ -4,6 +4,8 @@
    Die Frage hängt vom Datum und vom Kind ab: am selben Tag ist es auf jedem Gerät dieselbe Frage.
    Gespeichert wird nur in done["t.tag"] (wird wie der übrige Fortschritt synchronisiert):
      { d: letzter Tag "JJJJ-MM-TT", ok: an diesem Tag richtig?, s: Serie, b: längste Serie, n: Tage gesamt, r: davon richtig (zählt für den Rang) }
+   Der Fortschritt gehört zur Schulstufe, die Serie aber dem Kind: rangStand.tage (vom Server) enthält dieselben Einträge
+   der anderen Schulstufen, rec() rechnet alle zusammen. So läuft die Serie beim Wechsel der Schulstufe weiter.
    Wird VOR app.js geladen; nutzt dessen done, state, render usw. erst beim Aufruf. */
 (function () {
   'use strict';
@@ -13,7 +15,22 @@
   function tagStr(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
   function heute() { return tagStr(new Date()); }
   function vor(n) { var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return tagStr(d); }
-  function rec() { var r = done[K]; return r && typeof r === 'object' ? r : null; }
+  function tagNr(s) { return Math.round(Date.parse(s + 'T00:00:00Z') / 864e5); }
+  function gut(r) { return !!(r && typeof r === 'object' && r.d); }
+  /* Alle Schulstufen zusammen: Serien, die aneinander anschließen oder sich überschneiden, zählen als eine */
+  function rec() {
+    var l = [done[K]].concat(rangStand.tage || []).filter(gut).sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
+    if (!l.length) return null;
+    var o = { d: l[0].d, ok: false, b: 0, n: 0 }, ende = tagNr(o.d), anf = ende - (l[0].s || 0) + 1;
+    l.forEach(function (r) {
+      var e = tagNr(r.d);
+      if (e >= anf - 1) anf = Math.min(anf, e - (r.s || 0) + 1);
+      if (r.d === o.d && r.ok) o.ok = true;
+      o.b = Math.max(o.b, r.b || 0); o.n += r.n || 0;
+    });
+    o.s = ende - anf + 1; o.b = Math.max(o.b, o.s);
+    return o;
+  }
   function erledigt() { var r = rec(); return !!(r && r.d === heute()); }
   /* Serie, die gerade noch gilt: heute gemacht oder gestern gemacht (heute geht noch) */
   function serie() { var r = rec(); if (!r) return 0; return (r.d === heute() || r.d === vor(1)) ? (r.s || 0) : 0; }
@@ -55,8 +72,9 @@
   /* Gleich beim Beantworten speichern (nicht erst beim Ergebnis), damit nichts verloren geht */
   function beantwortet(qz, ok) {
     if (erledigt()) return;
-    var r = rec() || { s: 0, b: 0, n: 0, r: 0 }, vorher = serie(), rangVorher = rang().i;
-    r.s = vorher + 1; r.b = Math.max(r.b || 0, r.s); r.n = (r.n || 0) + 1; if (ok) r.r = (r.r || 0) + 1;
+    // Gespeichert wird bei der aktuellen Schulstufe: Serie und Rekord über alle Stufen, n und r nur von dieser Stufe
+    var r = Object.assign({ n: 0, r: 0 }, done[K]), vorher = serie(), rekord = (rec() || {}).b || 0, rangVorher = rang().i;
+    r.s = vorher + 1; r.b = Math.max(rekord, r.s); r.n = (r.n || 0) + 1; if (ok) r.r = (r.r || 0) + 1;
     r.d = heute(); r.ok = !!ok;
     done[K] = r; save(); updateTop();
     if (rang().i > rangVorher) qz.newRank = rang().r;

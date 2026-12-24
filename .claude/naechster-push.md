@@ -367,3 +367,13 @@ in main gemergt – **ein** Deploy statt vieler.
 - Der Hinweis kommt nach höchstens 2 Minuten, mit der Online-Meldung, die es schon gab: keine zusätzlichen Server-Aufrufe (Wunsch Matthias).
 - Vorschläge (noch keine Freunde) zeigen keinen Online-Status mehr.
 - Nach dem Deploy mit zwei echten Geräten prüfen.
+
+## Vorgemerkt 24.12.2026 (Branch `claude/project-thread-4cn3bb`, von main nach PR #49): Serie bleibt beim Wechsel der Schulstufe
+- Die Serie der Aufgabe des Tages sprang beim Stufenwechsel auf 0, weil jede Schulstufe eine eigene hatte. Jetzt zählen alle Stufen zusammen.
+- Gespeicherte Daten werden nicht geändert, die alten Einträge werden nur gemeinsam gerechnet.
+- Nach dem Deploy: Matthias fragen, ob seine Serie wieder stimmt.
+
+## Vorgemerkt 24.12.2026 (Branch `claude/project-thread-swt4cg`, enthält auch `4cn3bb`): App-Symbol für den Admin-Bereich
+- Eigenes Symbol „Lern-Admin“: Galaxie-Pin mit Zahnrad auf goldenem Grund, eigenes Manifest (`public/admin/admin.webmanifest`).
+  Die App vom Home-Bildschirm öffnet direkt `/admin/`. `scope` ist absichtlich `/`, damit „Karte öffnen“ in derselben App bleibt.
+- Nach dem Deploy am echten iPhone prüfen: Symbol, Name, Anmelden, „Karte öffnen“ und zurück. Schon abgelegte Admin-Symbole neu hinzufügen.
