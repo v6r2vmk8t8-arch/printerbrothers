@@ -360,3 +360,10 @@ in main gemergt – **ein** Deploy statt vieler.
 
 ## Vorgemerkt 24.12.2026 (Branch `claude/project-thread-j9ammd`, von main nach PR #48): Rang und Schulstufen-Fortschritt getrennt
 - Kopfzeile: Der Rang steht in einem eigenen Kästchen („noch 42 Quizze bis Komet“), darunter mit Abstand „1. Schulstufe: 0 von 18 Themen geschafft“ mit Balken.
+
+## Vorgemerkt 24.12.2026 (Branch `claude/project-thread-awdsi1`, enthält auch `j9ammd`): Online/Offline und Einladungs-Hinweis
+- Beim Einladen ins Freundschaftsquiz und unter „Meine Freunde“ steht bei jedem Freund „online“ oder „offline“. Punkt sitzt jetzt an der Figur.
+- Wer eingeladen wird, während die Lernlandkarte offen ist, sieht unten „… lädt dich ein!“ mit „Zum Quiz“. Im Quiz und Lernweg wartet der Hinweis.
+- Die App meldet sich dafür alle 30 Sekunden statt alle 2 Minuten (ohne Bedienung weiter alle 2 Minuten).
+- Vorschläge (noch keine Freunde) zeigen keinen Online-Status mehr.
+- Nach dem Deploy mit zwei echten Geräten prüfen.

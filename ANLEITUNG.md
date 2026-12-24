@@ -177,10 +177,15 @@ selbst (gemerkt im Browser unter `lernkarte-freund` / `lernkarte-einladung`, als
 Beim Löschen eines Profils verschwindet es aus allen Freundeslisten. In der Admin-Ansicht sieht man weiterhin alle
 Kinder und kann im Namen des Kindes jedes Kind anfragen.
 
-**Wer ist online:** Solange die Lernlandkarte sichtbar offen ist, meldet sich die App alle 2 Minuten
-(`POST /api/lernen/me/online`, nicht in der Admin-Ansicht). Gespeichert wird nur der letzte Zeitpunkt in `on/<id>.json`,
-kein Verlauf. Online heißt: in den letzten 3 Minuten gemeldet. Kinder sehen das nur bei ihren Freunden (grüner Punkt),
-der Admin sieht oben „Gerade online“ und bei jedem Kind „online“ oder „zuletzt aktiv“ (aktualisiert sich jede Minute).
+**Wer ist online:** Solange die Lernlandkarte sichtbar offen ist, meldet sich die App alle 30 Sekunden, ohne Bedienung
+(3 Minuten nichts angetippt) nur alle 2 Minuten (`POST /api/lernen/me/online`, nicht in der Admin-Ansicht). Gespeichert wird
+nur der letzte Zeitpunkt in `on/<id>.json`, kein Verlauf. Online heißt: in den letzten 3 Minuten gemeldet. Kinder sehen
+„online“ (grüner Punkt) oder „offline“ (grauer Ring) nur bei ihren Freunden, unter „Meine Freunde“ und beim Einladen ins
+Freundschaftsquiz. Der Admin sieht oben „Gerade online“ und bei jedem Kind „online“ oder „zuletzt aktiv“ (aktualisiert sich jede Minute).
+
+**Hinweis bei einer Einladung:** Wird ein Kind eingeladen, während seine Lernlandkarte offen ist, erscheint unten eine Nachricht
+„… lädt dich ein!“ mit dem Knopf „Zum Quiz“ (meist innerhalb von 30 Sekunden). Mitten in einem Quiz oder im Lernweg wartet sie,
+bis das Kind fertig ist. Nach 25 Sekunden geht sie weg, die Einladung bleibt auf der Startseite. Zeitpunkt der letzten Einladung: `einl` in `fq-p/<id>.json`.
 
 **Datenschutz und Impressum:** Seite `lernlandkarte/public/datenschutz/index.html` (https://lernlandkarte-at.netlify.app/datenschutz/),
 verlinkt in der Fußzeile der Vorstellseite, bei den Anfrage-Formularen und in der App unter „Für Eltern“.

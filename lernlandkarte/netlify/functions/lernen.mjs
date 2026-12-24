@@ -19,7 +19,8 @@
 //   GET  /api/lernen/me/freundesliste           → { freunde:[…], anfragen:[…] (an mich), gesendet:[…], vorschlaege:[…] }
 //                                                vorschlaege = Kinder, mit denen man schon ein Freundschaftsquiz gespielt hat.
 //   POST /api/lernen/me/freundesliste           ← { aktion: "anfragen"|"annehmen"|"ablehnen"|"zurueckziehen"|"entfernen", id }
-//   POST /api/lernen/me/online                  → { freundeOnline:[id] }  App meldet sich alle 2 Minuten, solange sie offen ist.
+//   POST /api/lernen/me/online                  → { freundeOnline:[id], einladung }  App meldet sich alle 30 Sekunden (ohne Bedienung alle
+//                                                2 Minuten), solange sie offen ist. einladung = Zeitpunkt der letzten Quiz-Einladung.
 //                                                Gespeichert wird nur „zuletzt aktiv“ (on/<id>.json), kein Verlauf.
 //   POST /api/lernen/me/freundesliste           ← { aktion: "link", link, ansehen? }  Freundes-Link eines anderen Kindes:
 //                                                ansehen → { von } (Name, Figur), sonst sofort befreundet (das Kind hat angenommen)
@@ -237,7 +238,7 @@ async function andereKinder(list, p, nurIds) {
   const andere = list.filter((x) => x.aktiv && x.id !== p.id && (!nurIds || nurIds.has(x.id))).sort((a, b) => a.name.localeCompare(b.name, "de"));
   return mitRang(andere);
 }
-/* Online: die App meldet sich alle 2 Minuten (nur solange sie sichtbar offen ist). Wer sich in den letzten 3 Minuten
+/* Online: die App meldet sich spätestens alle 2 Minuten (nur solange sie sichtbar offen ist). Wer sich in den letzten 3 Minuten
    gemeldet hat, gilt als online. Gespeichert wird nur der letzte Zeitpunkt, kein Verlauf. */
 const ONLINE_MS = 3 * 60e3;
 const onKey = (id) => "on/" + id + ".json";
@@ -301,7 +302,8 @@ async function freundesliste(req, p, list, admin) {
       freunde: await mitRang(nimm(ich.freunde)),
       anfragen: nimm(ich.von).map(pub),
       gesendet: nimm(ich.an).map(pub),
-      vorschlaege: (await mitRang(nimm([...kennt].filter((id) => !vergeben.has(id))))).slice(0, 60),
+      // Online-Status sehen nur Freunde
+      vorschlaege: (await mitRang(nimm([...kennt].filter((id) => !vergeben.has(id))))).slice(0, 60).map(({ online, ...k }) => k),
     });
   }
   if (req.method !== "POST") return json({ error: "Unbekannte Aktion." }, 405);
@@ -399,8 +401,8 @@ async function kid(req, rest) {
   if (rest === "/online" && req.method === "POST") {
     await store().setJSON(onKey(p.id), { t: new Date().toISOString() });
     const fr = [...(await freundIds(p))];
-    const on = await Promise.all(fr.map(zuletzt));
-    return json({ freundeOnline: fr.filter((id, i) => istOnline(on[i])) });
+    const [rec, ...on] = await Promise.all([store().get(fqListKey(p.id), { type: "json" }), ...fr.map(zuletzt)]);
+    return json({ freundeOnline: fr.filter((id, i) => istOnline(on[i])), einladung: rec?.einl || null });
   }
   if (rest === "/kinder" && req.method === "GET") return json(await andereKinder(list, p, await freundIds(p)));
   return json({ error: "Unbekannt." }, 404);
@@ -409,7 +411,8 @@ async function kid(req, rest) {
 /* ---------- Freundschaftsquiz ----------
    fq/<CODE>.json : { code, titel, stufe, fach, thema, von:{id,name,avatar}, createdAt, fragen:[…], erg:[{id,name,avatar,richtig,n,ms,at}],
                       eingeladen:[{id,von,at}] (direkt auf der Plattform eingeladene Kinder, von = Name) }
-   fq-p/<id>.json : { codes:[…], gut:{ n, tag, h } }  (die Quizze, die ein Kind erstellt oder mitgespielt hat;
+   fq-p/<id>.json : { codes:[…], gut:{ n, tag, h }, einl }  (einl = Zeitpunkt der letzten Einladung, für den Hinweis in der App;
+                    codes = die Quizze, die ein Kind erstellt oder mitgespielt hat;
                     gut = geschaffte Freundschaftsquiz für den Rang: n gesamt, h davon am letzten Tag) */
 const FQ_ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const FQ_CODE = /^[A-Z0-9]{6}$/;
@@ -437,9 +440,10 @@ function cleanFragen(list) {
     return q;
   });
 }
-async function fqMerk(id, code) {
+async function fqMerk(id, code, einl) {
   const rec = (await store().get(fqListKey(id), { type: "json" })) || { codes: [] };
   rec.codes = [code, ...rec.codes.filter((c) => c !== code)].slice(0, 30);
+  if (einl) rec.einl = einl;
   await store().setJSON(fqListKey(id), rec);
 }
 const fqGeschafft = (e) => e.richtig >= Math.ceil(e.n * 0.8);   // wie passFor() in der App
@@ -465,10 +469,10 @@ function fqRangliste(q) {
 }
 function fqPlatz(q, e) { return 1 + q.erg.filter((x) => x.richtig > e.richtig || (x.richtig === e.richtig && fqSek(x) < fqSek(e))).length; }
 function fqKurz(q, p) {
-  const r = fqRangliste(q), mein = q.erg.find((e) => e.id === p.id);
+  const r = fqRangliste(q), mein = q.erg.find((e) => e.id === p.id), ein = !mein && (q.eingeladen || []).find((e) => e.id === p.id);
   return { code: q.code, titel: q.titel, stufe: q.stufe, fach: q.fach, n: q.fragen.length, von: q.von, createdAt: q.createdAt,
     mitspieler: q.erg.length, gespielt: !!mein, platz: mein ? fqPlatz(q, mein) : null, fuehrend: r[0] ? { name: r[0].name, richtig: r[0].richtig } : null,
-    eingeladenVon: (!mein && (q.eingeladen || []).find((e) => e.id === p.id)?.von) || null };
+    eingeladenVon: (ein && ein.von) || null, eingeladenAm: (ein && ein.at) || null };
 }
 
 async function freunde(req, p, rest, alle) {
@@ -517,17 +521,18 @@ async function freunde(req, p, rest, alle) {
     const ziel = ids.map((id) => alle.find((x) => x.id === id && x.aktiv && x.id !== p.id)).filter(Boolean);
     if (!ziel.length) return json({ error: "Bitte mindestens ein Kind auswählen." }, 400);
     q.eingeladen = q.eingeladen || [];
-    let neu = 0;
+    const neu = [], at = new Date().toISOString();
     for (const k of ziel) {
       if (q.eingeladen.some((e) => e.id === k.id) || q.erg.some((e) => e.id === k.id)) continue;
       if (q.eingeladen.length >= 200) break;
-      q.eingeladen.push({ id: k.id, von: p.name, at: new Date().toISOString() });
-      await fqMerk(k.id, code);
-      neu++;
+      q.eingeladen.push({ id: k.id, von: p.name, at });
+      neu.push(k.id);
     }
+    // Erst das Quiz speichern, dann den Kindern melden: sonst holt eine offene App die Einladung zu früh ab
     await store().setJSON(fqKey(code), q);
+    for (const id of neu) await fqMerk(id, code, at);
     await fqMerk(p.id, code);
-    return json({ ...antwort(), neu });
+    return json({ ...antwort(), neu: neu.length });
   }
   if (m[2] === "/ergebnis" && req.method === "POST") {
     const b = await req.json();
