@@ -134,6 +134,8 @@ speichert das Kind nur die eigene Karte. Fortschritt liegt auf dem Server (Netli
   Universum ab 500. Wiederholen zählt auch, aber jedes Quiz nur einmal am Tag. Jede richtig gelöste Aufgabe des Tages zählt als ein Quiz. Freundschaftsquiz zählen ab 80 % beim ersten Versuch,
   höchstens 5 am Tag. Ein erreichter Rang bleibt für immer. Die Zahlen stehen in `public/app.js`
   (`RAENGE`, `FQ_PRO_TAG`) und gleich in `netlify/functions/lernen.mjs` (`RANG_AB`, `FQ_PRO_TAG`).
+- **Aufgabe des Tages:** Die Serie gehört dem Kind, nicht der Schulstufe, und läuft beim Stufenwechsel weiter (eine Aufgabe pro Tag, egal in
+  welcher Stufe). Gespeichert wird bei der Stufe, in der sie gemacht wurde (`t.tag`), `tagesaufgabe.js` rechnet alle Stufen zusammen.
 - **Handy-Ansicht:** Die Kopfzeile stapelt sich unter 640 px Breite (Rang, Fortschritt, Knöpfe und Suche linksbündig über die volle Breite, Titel passt sich der Breite an). Die Regeln stehen in `index.html` im Block `@media (max-width:640px)`.
 - **Profi-Aufgaben:** `stufen/<nr>/profi.js` hängt schwierigere Übungen an jedes Thema an und mischt
   schwerere Mathe-Quizfragen in die Quizze.

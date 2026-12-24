@@ -83,22 +83,26 @@ const RANG_AB = [0, 10, 50, 100, 250, 500];      // wie RAENGE in public/app.js
 const FQ_PRO_TAG = 5;                            // wie in public/app.js
 const quizZahl = (v) => Math.max(v?.passed ? 1 : 0, v?.g || 0);   // wie quizZahl() in public/app.js
 const tagWien = (at) => new Date(at).toLocaleDateString("sv-SE", { timeZone: "Europe/Vienna" });
-/* Stand für den Rang eines Kindes: { stufe, rest, min, rang }
+/* Stand für den Rang eines Kindes: { stufe, rest, min, rang, tage }
      rest = geschaffte Quizze und Aufgaben des Tages der anderen Schulstufen + Freundschaftsquiz, min = höchster je erreichter Rang (Nummer).
-     Die Quizze der aktuellen Stufe zählt die App selbst dazu, damit der Rang sofort steigt. */
+     Die Quizze der aktuellen Stufe zählt die App selbst dazu, damit der Rang sofort steigt.
+     tage = Aufgabe des Tages in den anderen Schulstufen: die Serie gehört dem Kind und läuft beim Stufenwechsel weiter (tagesaufgabe.js). */
 async function rangStand(p) {
   const s = store(), lies = (k) => s.get(k, { type: "json" });
   const [rg, gut, ...recs] = await Promise.all([lies(rgKey(p.id)), fqGut(p.id),
     ...STUFEN.map((n) => lies("p/" + p.id + (n === p.stufe ? "" : ".s" + n) + ".json"))]);
   let rest = gut.n, jetzt = 0, min = rg?.min ?? 0;
+  const tage = [];
   recs.forEach((rec, i) => {
     let z = 0;
     for (const [k, v] of Object.entries(rec?.data || {})) { if (k.startsWith("q.")) z += quizZahl(v); else if (k === "t.tag") z += v?.r || 0; }
-    if (STUFEN[i] === p.stufe) jetzt = z; else rest += z;
+    if (STUFEN[i] === p.stufe) { jetzt = z; return; }
+    rest += z;
+    if (rec?.data?.["t.tag"]) tage.push(rec.data["t.tag"]);
   });
   RANG_AB.forEach((ab, k) => { if (rest + jetzt >= ab) min = Math.max(min, k); });
   if (min !== rg?.min) await s.setJSON(rgKey(p.id), { min });
-  return { stufe: p.stufe, rest, min, rang: RAENGE[min] };
+  return { stufe: p.stufe, rest, min, rang: RAENGE[min], tage };
 }
 const rgKey = (id) => "rg/" + id + ".json";
 /* Der Rang ist nur Beiwerk: geht dabei etwas schief, muss das Speichern trotzdem klappen */

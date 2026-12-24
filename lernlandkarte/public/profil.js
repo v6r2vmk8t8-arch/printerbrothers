@@ -90,7 +90,7 @@
       l.querySelector('.k svg').outerHTML = LERN_AVATAR(f, wahl.farbe);
     });
     dlg.querySelector('#phin').textContent = wahl.stufe !== PROFIL.stufe
-      ? 'Die Lernlandkarte wechselt zur ' + LERN_STUFEN[wahl.stufe].titel + '. Dein bisheriger Fortschritt bleibt gespeichert und ist wieder da, wenn du zurückwechselst.'
+      ? 'Die Lernlandkarte wechselt zur ' + LERN_STUFEN[wahl.stufe].titel + '. Dein bisheriger Fortschritt bleibt gespeichert und ist wieder da, wenn du zurückwechselst. Dein Rang und deine Serie laufen weiter.'
       : '';
   }
   function oeffne() {

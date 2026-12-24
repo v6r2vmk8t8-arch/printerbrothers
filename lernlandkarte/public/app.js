@@ -109,16 +109,20 @@ const quizZahl = rec => Math.max(rec && rec.passed ? 1 : 0, rec && rec.g || 0); 
 const heuteTag = () => { const d=new Date(), z=n => String(n).padStart(2,"0"); return d.getFullYear()+"-"+z(d.getMonth()+1)+"-"+z(d.getDate()); };
 const rangIc = id => '<svg viewBox="0 0 24 24" fill="#F6C744" aria-hidden="true">'+RANG_IC[id]+'</svg>';
 /* Was außerhalb dieser Schulstufe schon geschafft ist, weiß der Server (rangStand in lernen.mjs):
-   { stufe, rest, min }. Im Gerät gemerkt, damit der Rang auch ohne Internet stimmt. */
+   { stufe, rest, min, tage }. Im Gerät gemerkt, damit Rang und Serie auch ohne Internet stimmen.
+   tage = Aufgabe des Tages in den anderen Schulstufen (die Serie läuft beim Stufenwechsel weiter, siehe tagesaufgabe.js). */
 const RANG_LS = "lernkarte:" + PROFIL.id + ":rang";
 let rangStand = null;
 try { rangStand = JSON.parse(localStorage.getItem(RANG_LS) || "null"); } catch (e) {}
 if(!rangStand || typeof rangStand!=="object") rangStand = {rest:0, min:0};
-if(rangStand.stufe!==STUFE.nr) rangStand = {stufe:STUFE.nr, rest:0, min:rangStand.min||0};   // Stufe gewechselt: der Server schickt gleich den neuen Stand
+if(rangStand.stufe!==STUFE.nr){   // Stufe gewechselt: der Server schickt gleich den neuen Stand, bis dahin zählt die Serie der vorigen Stufe aus dem Gerät
+  let vor=null; try { vor=(JSON.parse(localStorage.getItem("lernkarte:"+PROFIL.id+":s"+rangStand.stufe) || "null")||{})["t.tag"]; } catch (e) {}
+  rangStand = {stufe:STUFE.nr, rest:0, min:rangStand.min||0, tage:vor ? [vor] : []};
+}
 function setRangStand(neu){
   if(!neu || neu.stufe!==STUFE.nr) return;
   const alt=JSON.stringify(rangStand);
-  rangStand={stufe:neu.stufe, rest:neu.rest, min:Math.max(neu.min, rangStand.min)};
+  rangStand={stufe:neu.stufe, rest:neu.rest, min:Math.max(neu.min, rangStand.min), tage:neu.tage||[]};
   if(JSON.stringify(rangStand)===alt) return;
   try{ localStorage.setItem(RANG_LS, JSON.stringify(rangStand)); }catch(e){}
   updateTop(); if(state.view==="home") drawPanel(false);
