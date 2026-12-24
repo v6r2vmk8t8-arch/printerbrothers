@@ -229,7 +229,7 @@
     h += '<div class="fqkids">' + liste.map(function (k) {
       var status = mit.indexOf(k.id) >= 0 ? 'hat mitgespielt' : ein.indexOf(k.id) >= 0 ? 'eingeladen' : '';
       var on = !!fs.wahl[k.id];
-      return '<button type="button" class="fqkid' + (on ? ' on' : '') + '" data-fqkid="' + esc(k.id) + '" aria-pressed="' + on + '"' + (status ? ' disabled' : '') + '><span class="frav' + (k.online ? ' on' : '') + '">' + av(k.avatar, 40) + '</span>' +
+      return '<button type="button" class="fqkid' + (on ? ' on' : '') + '" data-fqkid="' + esc(k.id) + '" aria-pressed="' + on + '"' + (status ? ' disabled' : '') + '><span class="frav' + frpunkt(k) + '">' + av(k.avatar, 40) + '</span>' +
         '<span><b>' + esc(k.name) + '</b>' + onl(k) + '<small>' + esc(status || stufeName(k.stufe)) + '</small>' + rangZeile(k.rang) + '</span>' + (on || status ? ic('check', 'fqhak') : '') + '</button>';
     }).join('') + '</div>';
     if (!liste.length) h += '<p class="muted">Kein Kind mit diesem Namen.</p>';
@@ -260,9 +260,11 @@
       if (dann) dann(); else if (state.view === 'home' || fs.mode === 'freunde' || fs.mode === 'liste') drawPanel(false);
     }, function (e) { fs.frLaedt = false; if (fs.mode === 'freunde') fehler(e); });
   }
-  function onl(k) { return k.online ? '<small class="fron"><i></i>online</small>' : ''; }
+  /* Nur Freunde haben k.online (true/false), bei anderen Kindern steht nichts */
+  function onl(k) { return typeof k.online !== 'boolean' ? '' : '<small class="fron' + (k.online ? '' : ' aus') + '"><i></i>' + (k.online ? 'online' : 'offline') + '</small>'; }
+  function frpunkt(k) { return typeof k.online !== 'boolean' ? '' : k.online ? ' on' : ' aus'; }
   function frZeile(k, knoepfe, zusatz, neu) {
-    return '<div class="frrow' + (neu ? ' neu' : '') + '"><span class="frwer"><span class="frav' + (k.online ? ' on' : '') + '">' + av(k.avatar, 40) + '</span><span><b>' + esc(k.name) + '</b>' + onl(k) + '<small>' + esc(zusatz || stufeName(k.stufe)) + '</small>' + (k.rang ? rangZeile(k.rang) : '') + '</span></span>' +
+    return '<div class="frrow' + (neu ? ' neu' : '') + '"><span class="frwer"><span class="frav' + frpunkt(k) + '">' + av(k.avatar, 40) + '</span><span><b>' + esc(k.name) + '</b>' + onl(k) + '<small>' + esc(zusatz || stufeName(k.stufe)) + '</small>' + (k.rang ? rangZeile(k.rang) : '') + '</span></span>' +
       (knoepfe ? '<span class="frknopf">' + knoepfe + '</span>' : '') + '</div>';
   }
   function frKnopf(akt, id, text, ghost, icon) {
@@ -515,18 +517,71 @@
   ladeEinladungen();
   ladeFreunde();
 
+  /* ---------- Hinweis unten: gerade eingeladen worden ----------
+     Erscheint, wenn die Einladung kommt, während die Lernlandkarte offen ist. Mitten im Quiz oder bei einem offenen
+     Fenster wartet er, bis das Kind fertig ist. Nach 25 Sekunden geht er weg, die Einladung bleibt auf der Startseite. */
+  var meld = null, meldWartet = null, meldUhr = 0, meldEnde = 0;
+  function meldPasst() {
+    if (document.visibilityState !== 'visible' || document.querySelector('dialog[open],.bwg,.ein')) return false;
+    return !(state.view === 'quiz' && state.quiz && state.quiz.i < state.quiz.qs.length) && state.view !== 'weg';
+  }
+  function meldWeg() { if (meld) { meld.remove(); meld = null; } }
+  function meldZeigen(q, mehr) {
+    meldWeg();
+    meld = document.createElement('div');
+    meld.className = 'fqmeld';
+    meld.innerHTML = '<span class="frav on">' + av(q.von.avatar, 44) + '</span><div role="status"><b></b><span></span></div>' +
+      '<button class="fqmzu" type="button" aria-label="Hinweis schließen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+      '<button class="go" type="button">' + ic('play') + 'Zum Quiz</button>';
+    document.body.appendChild(meld);
+    // Text erst nach dem Einfügen setzen, damit Vorlese-Programme ihn ansagen
+    meld.querySelector('b').textContent = (q.eingeladenVon || q.von.name) + ' lädt dich ein!';
+    meld.querySelector('[role=status] span').textContent = 'Freundschaftsquiz „' + q.titel + '“' + (mehr ? ' und ' + mehr + (mehr === 1 ? ' weitere Einladung' : ' weitere Einladungen') : '');
+    meld.querySelector('.go').addEventListener('click', function () { meldWeg(); oeffne(q.code); });
+    meld.querySelector('.fqmzu').addEventListener('click', meldWeg);
+    meldEnde = Date.now() + 25e3;
+  }
+  function meldTakt() {
+    if (meld && !meldPasst()) { meldWartet = meldWartet || meld.lk; meldWeg(); }
+    if (meld && Date.now() > meldEnde && !meld.matches(matchMedia('(hover:hover)').matches ? ':hover,:focus-within' : ':focus-within')) meldWeg();
+    if (meldWartet && meldPasst()) {
+      // Inzwischen gespielt oder gerade offen? Dann nicht mehr melden (fs.quiz = zuletzt geöffnetes Quiz)
+      var l = meldWartet.filter(function (q) {
+        if (fs.quiz && fs.quiz.code === q.code && (fs.quiz.gespielt || (state.view === 'freund' && fs.mode === 'quiz'))) return false;
+        return !(fs.liste || []).some(function (x) { return x.code === q.code && x.gespielt; });
+      });
+      meldWartet = null;
+      if (l.length) { meldZeigen(l[0], l.length - 1); meld.lk = l; }
+    }
+    if (!meld && !meldWartet) { clearInterval(meldUhr); meldUhr = 0; }
+  }
+  function neueEinladungen(l, seit) {
+    fs.liste = l; badge();
+    var neu = offeneEinladungen().filter(function (q) { return q.eingeladenAm && q.eingeladenAm > seit; });
+    if (!tippt() && (state.view === 'home' || (state.view === 'freund' && fs.mode === 'liste'))) drawPanel(false);
+    if (!neu.length) return;
+    meldWartet = neu.concat((meldWartet || (meld && meld.lk) || []).filter(function (a) { return !neu.some(function (q) { return q.code === a.code; }); }));
+    if (!meldUhr) meldUhr = setInterval(meldTakt, 1000);
+    meldTakt();
+  }
+  function tippt() { var a = document.activeElement; return !!a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) && $('#panel').contains(a); }
+
   /* Online: alle 2 Minuten melden, solange die Seite sichtbar ist (nicht in der Admin-Ansicht).
-     Die Antwort sagt, welche Freunde gerade online sind. */
+     Die Antwort sagt, welche Freunde gerade online sind, und bringt neue Quiz-Einladungen gleich mit. Bewusst nicht
+     öfter und ohne eigene Abfrage für Einladungen: jeder Aufruf kostet Netlify-Credits (Wunsch Matthias 24.12.). */
   if (!LERN_ZUGANG.admin) {
-    var letzte = 0;
+    var letzte = 0, einl = null;   // einl = Zeitpunkt der letzten bekannten Einladung
     var melden = function () {
       if (document.visibilityState !== 'visible' || Date.now() - letzte < 60e3) return;
       letzte = Date.now();
-      api('', { pfad: BASE + '/online', method: 'POST' }).then(function (r) {
+      api('', { pfad: BASE + '/online', method: 'POST', body: einl === null ? {} : { seit: einl } }).then(function (r) {
         var ids = r.freundeOnline || [], neu = false;
         [fs.fr && fs.fr.freunde, fs.kinder].forEach(function (l) { (l || []).forEach(function (k) { var o = ids.indexOf(k.id) >= 0; if (k.online !== o) { k.online = o; neu = true; } }); });
-        if (neu && state.view === 'freund' && (fs.mode === 'freunde' || fs.mode === 'waehlen')) redraw();
-      }, function () {});
+        if (neu && !tippt() && state.view === 'freund' && (fs.mode === 'freunde' || fs.mode === 'waehlen')) redraw();
+        // erste Antwort: ältere Einladungen stehen schon auf der Startseite
+        var seit = einl; einl = r.einladung || '';
+        if (seit !== null && r.quizze) neueEinladungen(r.quizze, seit);
+      }).catch(function () {});
     };
     melden();
     setInterval(melden, 120e3);

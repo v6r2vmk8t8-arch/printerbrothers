@@ -357,3 +357,13 @@ in main gemergt – **ein** Deploy statt vieler.
 - Neu: „Sprechen üben“ bei den Englisch-Themen und „Nachsprechen“ auf den Karten (`sprechen.js`): hören, aufnehmen, beides vergleichen.
   Die Aufnahme wird nie gespeichert oder verschickt. Datenschutz-Seite ergänzt. Deutsch (Diktat, Einscannen) bewusst weggelassen.
 - Nach dem Deploy am echten iPhone prüfen: Mikrofon-Frage, Aufnahme, Lautstärke danach, auch mit „Ton an“ und als Home-Bildschirm-App.
+
+## Vorgemerkt 24.12.2026 (Branch `claude/project-thread-j9ammd`, von main nach PR #48): Rang und Schulstufen-Fortschritt getrennt
+- Kopfzeile: Der Rang steht in einem eigenen Kästchen („noch 42 Quizze bis Komet“), darunter mit Abstand „1. Schulstufe: 0 von 18 Themen geschafft“ mit Balken.
+
+## Vorgemerkt 24.12.2026 (Branch `claude/project-thread-awdsi1`, enthält auch `j9ammd`): Online/Offline und Einladungs-Hinweis
+- Beim Einladen ins Freundschaftsquiz und unter „Meine Freunde“ steht bei jedem Freund „online“ oder „offline“. Punkt sitzt jetzt an der Figur.
+- Wer eingeladen wird, während die Lernlandkarte offen ist, sieht unten „… lädt dich ein!“ mit „Zum Quiz“. Im Quiz und Lernweg wartet der Hinweis.
+- Der Hinweis kommt nach höchstens 2 Minuten, mit der Online-Meldung, die es schon gab: keine zusätzlichen Server-Aufrufe (Wunsch Matthias).
+- Vorschläge (noch keine Freunde) zeigen keinen Online-Status mehr.
+- Nach dem Deploy mit zwei echten Geräten prüfen.

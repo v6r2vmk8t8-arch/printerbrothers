@@ -70,8 +70,11 @@ h1{font:700 clamp(1.9rem,5vw,2.9rem)/1.1 var(--magic);letter-spacing:-.005em;bac
 @keyframes hover{50%{transform:translateY(-4px)}}
 .tools{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;flex:1 1 320px;justify-content:flex-end}
 .progress{flex:1 1 220px;min-width:0;max-width:320px;font-size:.9rem}
-.rank{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--gold-2);margin-bottom:2px}
-.rank svg{width:22px;height:22px;flex:none;filter:drop-shadow(0 0 6px rgba(246,199,68,.7))}
+/* Rang (alle Schulstufen) als eigenes Kästchen, darunter mit Abstand der Fortschritt dieser Schulstufe */
+.rank{display:flex;align-items:center;gap:10px;padding:7px 14px 7px 10px;margin-bottom:14px;line-height:1.25;border:1px solid color-mix(in oklab,var(--gold) 45%,transparent);border-radius:14px;background:color-mix(in oklab,var(--gold) 9%,transparent)}
+.rank b{display:block;font-weight:700;color:var(--gold-2)}
+.rank small{display:block;font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.rank svg{width:26px;height:26px;flex:none;filter:drop-shadow(0 0 6px rgba(246,199,68,.7))}
 .progress span{display:block;margin-bottom:6px;font-variant-numeric:tabular-nums;color:var(--muted)}
 .bar{height:10px;border-radius:99px;background:rgb(var(--hi) / .08);overflow:hidden;box-shadow:inset 0 0 0 1px rgb(var(--hi) / .06)}
 .bar i{position:relative;display:block;height:100%;width:0;background:linear-gradient(90deg,var(--c,var(--gold)),color-mix(in oklab,var(--c,var(--gold)) 60%,#fff));border-radius:99px;transition:width .6s cubic-bezier(.2,.8,.2,1);box-shadow:0 0 12px color-mix(in oklab,var(--c,var(--gold)) 70%,transparent);overflow:hidden}
@@ -387,7 +390,7 @@ details.tb summary .n{font:600 .82rem var(--body);color:var(--muted);font-varian
 .fqhier>b{display:block;font:700 1.05rem var(--display);color:var(--fq)}
 .fqkids{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:14px}
 .fqkid{display:flex;align-items:center;gap:10px;text-align:left;font:inherit;color:var(--ink);background:rgb(var(--deep) / .4);border:1.5px solid var(--line);border-radius:14px;padding:8px 10px;min-height:56px;cursor:pointer}
-.fqkid>span:not(.fqav){flex:1;min-width:0}.fqkid b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fqkid small{display:block;color:var(--muted);font-size:.82rem}
+.fqkid>span:not(.frav){flex:1;min-width:0}.fqkid b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fqkid small{display:block;color:var(--muted);font-size:.82rem}
 .fqkid:hover:not(:disabled){border-color:var(--fq)}
 .fqkid.on{border-color:var(--fq);background:color-mix(in oklab,var(--fq) 20%,var(--surface))}
 .fqkid:disabled{opacity:.6;cursor:default}
@@ -410,6 +413,23 @@ details.tb summary .n{font:600 .82rem var(--body);color:var(--muted);font-varian
 .fron{display:flex!important;align-items:center;gap:5px;color:#16A34A!important;font-weight:700}
 :root[data-theme=dark] .fron,:root:not([data-theme=light]) .fron{color:#4ADE80!important}
 .fron i{width:8px;height:8px;border-radius:50%;background:currentColor}
+/* offline: grauer Ring statt grünem Punkt (nicht nur an der Farbe erkennbar) */
+.frav.aus::after{content:"";position:absolute;right:0;bottom:0;width:12px;height:12px;border-radius:50%;background:var(--surface);border:2.5px solid var(--muted);box-shadow:0 0 0 2px var(--surface)}
+.fron.aus,:root[data-theme=dark] .fron.aus,:root:not([data-theme=light]) .fron.aus{color:var(--muted)!important;font-weight:600}
+.fron.aus i{background:none;border:2px solid currentColor}
+/* Hinweis unten: gerade zum Freundschaftsquiz eingeladen (freunde.js) */
+.fqmeld{position:fixed;z-index:55;left:0;right:0;margin-inline:auto;bottom:calc(24px + env(safe-area-inset-bottom,0px));width:min(460px,calc(100vw - 24px));display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px 12px;align-items:center;padding:14px;border-radius:18px;color:var(--ink);
+  border:2px solid var(--fq);background:linear-gradient(135deg,color-mix(in oklab,var(--fq) 16%,var(--surface)),color-mix(in oklab,var(--fq-2) 10%,var(--surface)));box-shadow:0 14px 44px rgb(0 0 0 / .45);animation:fqmeld .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes fqmeld{from{opacity:0;transform:translateY(24px)}}
+.fqmeld b{display:block;font:700 1.08rem/1.25 var(--display);overflow-wrap:anywhere}
+.fqmeld div span{display:block;font-size:.92rem;line-height:1.35;overflow-wrap:anywhere}
+.fqmeld .go{grid-column:1/-1;justify-content:center;background:linear-gradient(120deg,var(--fq),var(--fq-2));color:var(--fq-ink)}
+.fqmzu{align-self:start;display:grid;place-items:center;width:44px;height:44px;margin:-8px -8px 0 0;border:0;border-radius:50%;background:none;color:var(--muted);cursor:pointer}
+.fqmzu:hover{color:var(--ink)}.fqmzu svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+@media (max-width:1000px){.fqmeld{bottom:calc(62px + env(safe-area-inset-bottom,0px))}}
+:root[data-look="orbit"] .fqmeld{border-radius:2px;border-width:1px;background:var(--surface)}
+:root[data-look="orbit"] .fqmeld .go{background:var(--fq)}
+@media print{.fqmeld{display:none}}
 .fqtabs{display:flex;gap:4px;margin:20px 0 12px;padding:4px;border-radius:14px;background:rgb(var(--deep) / .4);border:1px solid var(--line)}
 .fqtab{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;font:700 .95rem var(--body);color:var(--muted);background:none;border:0;border-radius:10px;cursor:pointer;padding:6px 10px}
 .fqtab.on{background:linear-gradient(120deg,var(--fq),var(--fq-2));color:var(--fq-ink)}
@@ -504,7 +524,7 @@ details.tb summary .n{font:600 .82rem var(--body);color:var(--muted);font-varian
     <div class="tools">
       <div class="progress">
         <div class="rank" id="rank"></div>
-        <span id="pt">0 von 0 Quizzen geschafft</span>
+        <span id="pt">0 von 0 Themen geschafft</span>
         <div class="bar"><i id="pb"></i></div>
       </div>
       <div class="tbtns">

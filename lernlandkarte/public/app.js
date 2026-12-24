@@ -342,9 +342,9 @@ function drawMap(){
 }
 function updateTop(){
   const t=quizTotals(), rg=rang();
-  $("#pt").textContent = t.d+" von "+t.t+" Quizzen geschafft";
+  $("#pt").textContent = STUFE.nr+". Schulstufe: "+t.d+" von "+t.t+" Themen geschafft";
   $("#pb").style.width = (t.t ? t.d/t.t*100 : 0)+"%";
-  $("#rank").innerHTML = rangIc(rg.r.id)+'<span>Rang: '+rg.r.n+(rg.next?' · noch '+rg.need+' bis '+rg.next.n:' · höchster Rang!')+'</span>';
+  $("#rank").innerHTML = rangIc(rg.r.id)+'<div><b>Rang: '+rg.r.n+'</b><small>'+(rg.next?'noch '+rg.need+(rg.need===1?' Quiz':' Quizze')+' bis '+rg.next.n:'höchster Rang!')+'</small></div>';
 }
 
 /* ---------- Panel ---------- */

@@ -9,7 +9,7 @@
   var hatte = !!sw.controller;   // beim allerersten Einrichten nicht neu laden
 
   function passt() {
-    if (document.querySelector('dialog[open],.bwg,.ein .wahl')) return false;
+    if (document.querySelector('dialog[open],.bwg,.ein .wahl,.fqmeld')) return false;
     var a = document.activeElement;
     if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return false;
     var v = 'home';
