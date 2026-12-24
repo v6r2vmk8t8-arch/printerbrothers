@@ -8,7 +8,7 @@ OUT=str(REPO/'3d-druck/schraubdose-privat/schraubdose_80x40mm')
 import stl_tools as st
 R=40.0; H=40.0            # Aussenradius, Hoehe geschlossen
 LID=12.8; TOP=2.8         # Deckelhoehe, Deckelplatte
-FOOT=3.0; FLOOR=1.2       # Fuss (schwarz), Boden darueber (gruen)
+FOOT=3.0; FLOOR=1.6       # Fusshoehe (schwarz), Bodendicke gesamt (8 Schichten)
 SH=H-LID; NECK=SH+9.4     # Schulter, Halsoberkante
 R_IN=36.8; R_OPEN=32.4    # Innenraum, Oeffnung
 ROOT=34.6; DEPTH=1.4; PITCH=4.0; CREST=.7; FLANK=1.3; C=.35  # Gewinde, C=Spiel
@@ -19,13 +19,13 @@ def field(rf, z, n, alt=False):
     """Vollkoerper mit Mantel r=rf(theta,z)"""
     th=np.arange(n)*2*np.pi/n; T,Z=np.meshgrid(th,z); r=rf(T,Z); m=len(z)
     v=np.c_[(r*np.cos(T)).ravel(),(r*np.sin(T)).ravel(),Z.ravel()]
-    v=np.r_[v,[[0,0,z[0]],[0,0,z[-1]]]]; f=[]
-    for j in range(m-1):
-        for i in range(n):
-            a,b=j*n+i,j*n+(i+1)%n; c,d=b+n,a+n
-            f+= [[a,b,c],[a,c,d]] if not alt or (i+j)%2==0 else [[a,b,d],[b,c,d]]
-    for i in range(n):
-        k=(i+1)%n; f+=[[n*m,k,i],[n*m+1,(m-1)*n+i,(m-1)*n+k]]
+    v=np.r_[v,[[0,0,z[0]],[0,0,z[-1]]]]
+    J,I=(x.ravel() for x in np.mgrid[:m-1,:n]); K=(I+1)%n
+    a,b=J*n+I,J*n+K; c,d=b+n,a+n
+    e=((I+J)%2==0)[:,None] if alt else True
+    q=np.arange(n); k=(q+1)%n; o=np.ones(n,int)*n*m
+    f=np.r_[np.where(e,np.c_[a,b,c],np.c_[a,b,d]),np.where(e,np.c_[a,c,d],np.c_[b,c,d]),
+            np.c_[o,k,q],np.c_[o+1,(m-1)*n+q,(m-1)*n+k]]
     s=Manifold(Mesh(np.asarray(v,np.float32),np.asarray(f,np.uint32))); assert s.volume()>0,s.status(); return s
 def rev(p): return CrossSection([p]).revolve(SEG)
 def cyl(r,z0,z1,r2=None): return Manifold.cylinder(z1-z0,r,r if r2 is None else r2,SEG).translate((0,0,z0))
@@ -56,9 +56,10 @@ foot=rev([(0,0),(R-1.9,0),(R-1.2,.4),(R-.35,FOOT-.2),(R-.5,FOOT),(0,FOOT)])
 body=rev([(0,FOOT),(R-.5,FOOT),(R,FOOT+.5),(R,SH-.65),(R-.65,SH),(0,SH)])
 body-=knurl_cut(6.5,4)
 body+=cyl(ROOT,SH-.5,NECK-.6)+cyl(ROOT,NECK-.6,NECK,ROOT-.6)+thread(SH+.2,NECK-.6,False)
-zf=FOOT+FLOOR; ze=SH-1.8; zc=ze-(R_IN-R_OPEN)
+zf=FLOOR; ze=SH-1.8; zc=ze-(R_IN-R_OPEN)
 arc=[(R_IN-3+3*np.sin(a),zf+3-3*np.cos(a)) for a in np.linspace(0,np.pi/2,12)]
-body-=rev([(0,zf)]+arc+[(R_IN,zc),(R_OPEN,ze),(R_OPEN,NECK+1),(0,NECK+1)])
+cavity=rev([(0,zf)]+arc+[(R_IN,zc),(R_OPEN,ze),(R_OPEN,NECK+1),(0,NECK+1)])
+body-=cavity; foot-=cavity
 
 lid=rev([(0,0),(R-.5,0),(R,.5),(R,LID-.65),(R-.65,LID),(0,LID)])   # Druckl.: Oberseite unten
 seat=lambda m: m.rotate((180,0,0)).translate((0,0,H))             # Druck- <-> Einbaulage
@@ -86,7 +87,7 @@ def check():
     print()
     # Haelt der Deckel? axial ziehen
     for d in (.3,.5,.7,1): print('Zug',d,round((base^L.translate((0,0,d))).volume(),2))
-    cav=cyl(R_IN+1,zf,NECK)-body; print('Volumen ml ca.',round(max(cav.decompose(),key=lambda m:m.volume()).volume()/1000))
+    cav=cyl(R_IN,zf,NECK)-body-foot; print('Volumen ml ca.',round(max(cav.decompose(),key=lambda m:m.volume()).volume()/1000))
 if __name__=='__main__':
     check()
     dx=42.5
