@@ -365,12 +365,20 @@ async function frAufraeumen(id) {
   await store().delete(frKey(id));
 }
 
-async function summary(id) {
-  const rec = await store().get("p/" + id + ".json", { type: "json" });
-  const d = rec?.data || {};
-  let geschafft = 0, versucht = 0;
-  for (const [k, v] of Object.entries(d)) if (k[0] === "q") { versucht++; if (v?.passed) geschafft++; }
-  return { geschafft, versucht, updatedAt: rec?.updatedAt ?? null };
+/* Übersicht für Admin und Eltern: geschaffte Quizze aller Schulstufen zusammen (jedes Quiz einmal),
+   stufen = [{ stufe, geschafft }] für die aktuelle Stufe und jede andere, in der schon etwas geschafft ist */
+async function summary(p) {
+  const recs = await Promise.all(STUFEN.map((n) => store().get("p/" + p.id + (n === p.stufe ? "" : ".s" + n) + ".json", { type: "json" })));
+  const stufen = [];
+  let geschafft = 0, versucht = 0, updatedAt = null;
+  recs.forEach((rec, i) => {
+    let g = 0;
+    for (const [k, v] of Object.entries(rec?.data || {})) if (k.startsWith("q.")) { versucht++; if (v?.passed) g++; }
+    geschafft += g;
+    if (g || STUFEN[i] === p.stufe) stufen.push({ stufe: STUFEN[i], geschafft: g });
+    if (rec?.updatedAt && (!updatedAt || rec.updatedAt > updatedAt)) updatedAt = rec.updatedAt;
+  });
+  return { geschafft, versucht, stufen, updatedAt };
 }
 
 /* ---------- Kinder: Zugang mit persönlichem Schlüssel ---------- */
@@ -634,7 +642,7 @@ async function loescheFamilie(fam) {
   await s.delete("rl/" + fam.id + ".json");
   await s.delete(famKey(fam.id));
 }
-const kindFuerEltern = async (req, p) => ({ ...pub(p), aktiv: p.aktiv, createdAt: p.createdAt, link: linkFor(req, p), ...(await summary(p.id)) });
+const kindFuerEltern = async (req, p) => ({ ...pub(p), aktiv: p.aktiv, createdAt: p.createdAt, link: linkFor(req, p), ...(await summary(p)) });
 
 async function eltern(req, rest) {
   const s = store();
@@ -770,7 +778,7 @@ async function admin(req, path) {
     if (req.method === "GET") {
       const out = await Promise.all(list.map(async (p) => {
         const t = await zuletzt(p.id);
-        return { ...pub(p), aktiv: p.aktiv, createdAt: p.createdAt, familie: !!p.familie, link: linkFor(req, p), ...(await summary(p.id)), online: istOnline(t), zuletztOnline: t };
+        return { ...pub(p), aktiv: p.aktiv, createdAt: p.createdAt, familie: !!p.familie, link: linkFor(req, p), ...(await summary(p)), online: istOnline(t), zuletztOnline: t };
       }));
       return json(out);
     }

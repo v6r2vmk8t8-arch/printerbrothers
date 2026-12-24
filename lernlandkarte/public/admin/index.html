@@ -183,6 +183,11 @@ try{if(localStorage.getItem('lernkarte-look')==='profi'){document.documentElemen
     return '<span class="tag">zuletzt aktiv ' + (heute ? 'heute ' + d.toLocaleTimeString('de-AT', { hour: '2-digit', minute: '2-digit' }) : d.toLocaleDateString('de-AT')) + '</span>';
   }
   setInterval(function(){ if(document.visibilityState === 'visible' && kids.length && !document.querySelector('dialog[open]')) api('profile').then(function(l){ kids = l; zeichne(); }, function(){}); }, 60e3);
+  /* Mehrere Schulstufen: zeigen, wo die Quizze geschafft wurden */
+  function stufenTags(k){
+    var l = k.stufen || [];
+    return l.length < 2 ? '' : l.map(function(x){ return '<span class="tag">' + x.stufe + '. Schulstufe: ' + x.geschafft + '</span>'; }).join('');
+  }
   function zeichne(){
     var ST = window.LERN_STUFEN || {}, host = $('list');
     if(!kids.length){ host.innerHTML = '<p class="muted">Noch keine Kinder. Oben auf „+ Kind hinzufügen“ tippen.</p>'; return; }
@@ -193,7 +198,7 @@ try{if(localStorage.getItem('lernkarte-look')==='profi'){document.documentElemen
       return '<h2>' + esc(st.titel) + (st.klasse ? ' · ' + esc(st.klasse) : '') + '</h2>' +
         kids.filter(function(k){ return k.stufe === n; }).sort(function(a, b){ return a.name.localeCompare(b.name, 'de'); }).map(function(k){
           var info = k.updatedAt ? k.geschafft + (k.geschafft === 1 ? ' Quiz' : ' Quizze') + ' geschafft · zuletzt ' + new Date(k.updatedAt).toLocaleDateString('de-AT') : 'noch nichts gespeichert';
-          return '<div class="card' + (k.aktiv ? '' : ' off') + '" data-id="' + esc(k.id) + '"><div class="kid"><div class="av">' + av(k.avatar) + '</div><div><b>' + esc(k.name) + '</b><br><span class="tag">' + esc(info) + '</span>' + onTag(k) + (k.familie ? '<span class="tag">Familien-Konto</span>' : '') + (k.aktiv ? '' : '<span class="tag">Link gesperrt</span>') + '</div></div>' +
+          return '<div class="card' + (k.aktiv ? '' : ' off') + '" data-id="' + esc(k.id) + '"><div class="kid"><div class="av">' + av(k.avatar) + '</div><div><b>' + esc(k.name) + '</b><br><span class="tag">' + esc(info) + '</span>' + onTag(k) + (k.familie ? '<span class="tag">Familien-Konto</span>' : '') + (k.aktiv ? '' : '<span class="tag">Link gesperrt</span>') + (stufenTags(k) && '<br>' + stufenTags(k)) + '</div></div>' +
             '<div class="acts"><a class="btn pri" href="/?p=' + encodeURIComponent(k.id) + '">Karte öffnen</a><button class="btn" type="button" data-a="link">Link &amp; QR-Code</button><button class="btn" type="button" data-a="edit">Bearbeiten</button>' + (k.familie ? '' : '<button class="btn" type="button" data-a="code">Verbindungs-Code</button>') + '</div>' +
             (offen[k.id] ? linkBox(k) : '') + '</div>';
         }).join('');
