@@ -19,8 +19,9 @@
 //   GET  /api/lernen/me/freundesliste           → { freunde:[…], anfragen:[…] (an mich), gesendet:[…], vorschlaege:[…] }
 //                                                vorschlaege = Kinder, mit denen man schon ein Freundschaftsquiz gespielt hat.
 //   POST /api/lernen/me/freundesliste           ← { aktion: "anfragen"|"annehmen"|"ablehnen"|"zurueckziehen"|"entfernen", id }
-//   POST /api/lernen/me/online                  → { freundeOnline:[id], einladung }  App meldet sich alle 30 Sekunden (ohne Bedienung alle
-//                                                2 Minuten), solange sie offen ist. einladung = Zeitpunkt der letzten Quiz-Einladung.
+//   POST /api/lernen/me/online                  ← { seit? } → { freundeOnline:[id], einladung, quizze? }  App meldet sich alle 2 Minuten, solange
+//                                                sie offen ist. einladung = Zeitpunkt der letzten Quiz-Einladung. Ist sie neuer als seit,
+//                                                kommt die Quiz-Liste gleich mit (kein eigener Aufruf, spart Netlify-Credits).
 //                                                Gespeichert wird nur „zuletzt aktiv“ (on/<id>.json), kein Verlauf.
 //   POST /api/lernen/me/freundesliste           ← { aktion: "link", link, ansehen? }  Freundes-Link eines anderen Kindes:
 //                                                ansehen → { von } (Name, Figur), sonst sofort befreundet (das Kind hat angenommen)
@@ -238,7 +239,7 @@ async function andereKinder(list, p, nurIds) {
   const andere = list.filter((x) => x.aktiv && x.id !== p.id && (!nurIds || nurIds.has(x.id))).sort((a, b) => a.name.localeCompare(b.name, "de"));
   return mitRang(andere);
 }
-/* Online: die App meldet sich spätestens alle 2 Minuten (nur solange sie sichtbar offen ist). Wer sich in den letzten 3 Minuten
+/* Online: die App meldet sich alle 2 Minuten (nur solange sie sichtbar offen ist). Wer sich in den letzten 3 Minuten
    gemeldet hat, gilt als online. Gespeichert wird nur der letzte Zeitpunkt, kein Verlauf. */
 const ONLINE_MS = 3 * 60e3;
 const onKey = (id) => "on/" + id + ".json";
@@ -410,7 +411,9 @@ async function kid(req, rest) {
     await store().setJSON(onKey(p.id), { t: new Date().toISOString() });
     const fr = [...(await freundIds(p))];
     const [rec, ...on] = await Promise.all([store().get(fqListKey(p.id), { type: "json" }), ...fr.map(zuletzt)]);
-    return json({ freundeOnline: fr.filter((id, i) => istOnline(on[i])), einladung: rec?.einl || null });
+    const { seit } = await req.json().catch(() => ({})), einl = rec?.einl || null;
+    return json({ freundeOnline: fr.filter((id, i) => istOnline(on[i])), einladung: einl,
+      ...(typeof seit === "string" && einl && einl > seit ? { quizze: await fqListe(p) } : {}) });
   }
   if (rest === "/kinder" && req.method === "GET") return json(await andereKinder(list, p, await freundIds(p)));
   return json({ error: "Unbekannt." }, 404);
@@ -483,17 +486,19 @@ function fqKurz(q, p) {
     eingeladenVon: (ein && ein.von) || null, eingeladenAm: (ein && ein.at) || null };
 }
 
+async function fqListe(p) {
+  const rec = (await store().get(fqListKey(p.id), { type: "json" })) || { codes: [] };
+  const out = [];
+  for (const c of rec.codes) {
+    const q = await store().get(fqKey(c), { type: "json" });
+    if (q && !fqAbgelaufen(q)) out.push(fqKurz(q, p));
+  }
+  return out;
+}
+
 async function freunde(req, p, rest, alle) {
   if (rest === "") {
-    if (req.method === "GET") {
-      const rec = (await store().get(fqListKey(p.id), { type: "json" })) || { codes: [] };
-      const out = [];
-      for (const c of rec.codes) {
-        const q = await store().get(fqKey(c), { type: "json" });
-        if (q && !fqAbgelaufen(q)) out.push(fqKurz(q, p));
-      }
-      return json(out);
-    }
+    if (req.method === "GET") return json(await fqListe(p));
     if (req.method === "POST") {
       const text = await req.text();
       if (text.length > MAX_BYTES) return json({ error: "Zu viele Daten." }, 413);
