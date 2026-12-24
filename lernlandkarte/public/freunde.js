@@ -555,40 +555,36 @@
     }
     if (!meld && !meldWartet) { clearInterval(meldUhr); meldUhr = 0; }
   }
-  function neueEinladungen(seit) {
-    return api('').then(function (l) {
-      fs.liste = l; badge();
-      var neu = offeneEinladungen().filter(function (q) { return q.eingeladenAm && q.eingeladenAm > seit; });
-      if (!tippt() && (state.view === 'home' || (state.view === 'freund' && fs.mode === 'liste'))) drawPanel(false);
-      if (!neu.length) return;
-      meldWartet = neu.concat((meldWartet || (meld && meld.lk) || []).filter(function (a) { return !neu.some(function (q) { return q.code === a.code; }); }));
-      if (!meldUhr) meldUhr = setInterval(meldTakt, 1000);
-      meldTakt();
-    });
+  function neueEinladungen(l, seit) {
+    fs.liste = l; badge();
+    var neu = offeneEinladungen().filter(function (q) { return q.eingeladenAm && q.eingeladenAm > seit; });
+    if (!tippt() && (state.view === 'home' || (state.view === 'freund' && fs.mode === 'liste'))) drawPanel(false);
+    if (!neu.length) return;
+    meldWartet = neu.concat((meldWartet || (meld && meld.lk) || []).filter(function (a) { return !neu.some(function (q) { return q.code === a.code; }); }));
+    if (!meldUhr) meldUhr = setInterval(meldTakt, 1000);
+    meldTakt();
   }
   function tippt() { var a = document.activeElement; return !!a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) && $('#panel').contains(a); }
 
-  /* Online: melden, solange die Seite sichtbar ist (nicht in der Admin-Ansicht). Alle 30 Sekunden, wenn das Kind in den
-     letzten 3 Minuten etwas getan hat, sonst alle 2 Minuten (spart Server-Aufrufe). Die Antwort sagt, welche Freunde
-     gerade online sind und wann die letzte Quiz-Einladung kam. */
+  /* Online: alle 2 Minuten melden, solange die Seite sichtbar ist (nicht in der Admin-Ansicht).
+     Die Antwort sagt, welche Freunde gerade online sind, und bringt neue Quiz-Einladungen gleich mit. Bewusst nicht
+     öfter und ohne eigene Abfrage für Einladungen: jeder Aufruf kostet Netlify-Credits (Wunsch Matthias 24.12.). */
   if (!LERN_ZUGANG.admin) {
-    var letzte = 0, aktiv = Date.now(), einl = null, laeuft = false;
-    ['pointerdown', 'keydown', 'scroll'].forEach(function (n) { addEventListener(n, function () { aktiv = Date.now(); }, { passive: true, capture: true }); });
+    var letzte = 0, einl = null;   // einl = Zeitpunkt der letzten bekannten Einladung
     var melden = function () {
-      var jetzt = Date.now();
-      if (laeuft || document.visibilityState !== 'visible' || jetzt - letzte < (jetzt - aktiv < 180e3 ? 29e3 : 119e3)) return;
-      letzte = jetzt; laeuft = true;
-      api('', { pfad: BASE + '/online', method: 'POST' }).then(function (r) {
+      if (document.visibilityState !== 'visible' || Date.now() - letzte < 60e3) return;
+      letzte = Date.now();
+      api('', { pfad: BASE + '/online', method: 'POST', body: einl === null ? {} : { seit: einl } }).then(function (r) {
         var ids = r.freundeOnline || [], neu = false;
         [fs.fr && fs.fr.freunde, fs.kinder].forEach(function (l) { (l || []).forEach(function (k) { var o = ids.indexOf(k.id) >= 0; if (k.online !== o) { k.online = o; neu = true; } }); });
         if (neu && !tippt() && state.view === 'freund' && (fs.mode === 'freunde' || fs.mode === 'waehlen')) redraw();
-        var e = r.einladung || '', seit = einl;
-        if (seit === null || e <= seit) { einl = einl || e; return; }   // erste Antwort: ältere Einladungen stehen schon auf der Startseite
-        return neueEinladungen(seit).then(function () { einl = e; });   // klappt das Laden nicht, beim nächsten Mal nochmal
-      }).then(function () { laeuft = false; }, function () { laeuft = false; });
+        // erste Antwort: ältere Einladungen stehen schon auf der Startseite
+        var seit = einl; einl = r.einladung || '';
+        if (seit !== null && r.quizze) neueEinladungen(r.quizze, seit);
+      }).catch(function () {});
     };
     melden();
-    setInterval(melden, 10e3);
-    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') aktiv = Date.now(); melden(); });
+    setInterval(melden, 120e3);
+    document.addEventListener('visibilitychange', melden);
   }
 })();
