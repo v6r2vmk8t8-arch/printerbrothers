@@ -99,6 +99,8 @@ speichert das Kind nur die eigene Karte. Fortschritt liegt auf dem Server (Netli
 - **Admin:** https://lernlandkarte-at.netlify.app/admin/ (eigenes Passwort, siehe unten). Kinder nach Schulstufe gruppiert. „+ Kind hinzufügen“ (Name, Schulstufe,
   Figur und Farbe), „Bearbeiten“ (auch Löschen), „Link & QR-Code“ (kopieren, teilen, sperren, neu
   erzeugen – der alte Link funktioniert dann nicht mehr), „Karte öffnen“ (Admin-Ansicht `/?p=<id>`).
+  - **Am Handy als App:** Admin-Seite öffnen, dann „Zum Home-Bildschirm“ – das goldene Symbol „Lern-Admin“ (Zahnrad-Pin)
+    erscheint. Das Passwort wird dabei nicht gespeichert, nach jedem Neustart der App einmal eingeben.
 - **Am Gerät des Kindes:** QR-Code scannen, dann „Zum Home-Bildschirm“ – das App-Icon „Lernkarte“
   erscheint. Ohne Internet wird im Gerät weitergespeichert und später nachgeschickt.
 - **Ohne Internet:** Nach dem ersten Öffnen liegt die ganze Karte im Gerät (alle Schulstufen, Lernstoff, Quizze, Bilder, Schriften,
