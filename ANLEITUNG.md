@@ -126,7 +126,7 @@ speichert das Kind nur die eigene Karte. Fortschritt liegt auf dem Server (Netli
   `stufen/wahl-basis.js` (Bauanleitung im Kopf der Datei), `stufen/zeichnen-basis.js` (Zeichnungen), `stufen/<nr>/<fach>.js` und
   `lernweg-wahl.js` (Bausteine zum Ausprobieren; für Mathematik, Physik und Chemie der Stufen 7 und 8: `lernweg-ms.js`, `lernweg-ms8.js`). Neues Wahlfach: Datei anlegen, in `stufen/stufen.js` bei `WAHLFAECHER` eintragen, Farbe
   `--c-<fach>` in `index.html` (hell und dunkel), Symbol in `kit/lernkit.js`.
-- **Mein Profil:** Ein Klick auf den Avatar oben links (Stift-Symbol) öffnet ein Fenster, in dem das Kind selbst
+- **Mein Profil:** Ein Klick auf den Avatar oben links (Stift-Symbol) oder auf „8. Schulstufe · ändern“ daneben öffnet ein Fenster, in dem das Kind selbst
   Figur, Farbe und Schulstufe ändert (Datei `lernlandkarte/public/profil.js`, Schnittstelle `PATCH /api/lernen/me`). Den Namen
   ändert nur der Admin. Der Fortschritt gehört zur Schulstufe: Beim Wechsel (auch im Admin) wird der bisherige als
   `p/<id>.s<alte Stufe>.json` abgelegt und beim Zurückwechseln wiederhergestellt. Im Gerät liegt er je Stufe unter
