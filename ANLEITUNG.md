@@ -242,4 +242,6 @@ Liste `UEBUNGEN` am Anfang der Datei.
 
 **Hell/Dunkel:** Der Knopf mit Sonne/Mond oben rechts schaltet zwischen Nacht- und Tag-Schema um (wird im Gerät gemerkt).
 
+**Hintergrundmusik:** Im selben Fenster wie das Thema (Farbpalette) stehen zwei Stücke zur Wahl: „Sternenklang“ (mit Glockentönen, Standard) und „Ruhiger Beat“ (ohne Glockentöne). Die Wahl wird im Gerät gemerkt. Ist der Ton aus, bietet das Fenster „Ton einschalten“ an. Beide Stücke entstehen live im Browser, ohne Audiodateien. Neues Stück: Eintrag in `public/musik.js` (LK_MUSIK).
+
 **Thema:** Der Knopf mit der Farbpalette (neben Ton und Hell/Dunkel) öffnet ein Fenster mit allen Themen: „Bunt“ (Zauber-Stil) und „Professionell“ (schlicht, schwarz-weiß mit Orange). Die Wahl wird im Gerät gemerkt und gilt auch im Admin. Die Figuren haben in jedem Thema einen eigenen Zeichenstil, die gewählte Figur und Farbe bleiben gleich. Neues Thema: Eintrag in `public/themen.js` (THEMEN) und Regeln in `public/look.css`.

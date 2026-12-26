@@ -2,6 +2,7 @@
    Knopf „Thema“ oben neben Ton und Hell/Dunkel öffnet ein Fenster mit allen Themen.
    Jedes Thema zeigt ein Vorschaubild der Startseite: /themen/<id>-hell.webp und -dunkel.webp (Handy-Ansicht, 480 px breit).
    Die Wahl bleibt im Gerät (localStorage „lernkarte-look“) und gilt für App und Admin.
+   Darunter: Auswahl der Hintergrundmusik (Stücke in musik.js), nur in der App, nicht im Admin.
    Neues Thema dazu: Eintrag in THEMEN ergänzen (look = Wert für <html data-look>, leer = Grundstil)
    und die Farben/Formen in look.css unter :root[data-look="…"] festlegen. */
 (function () {
@@ -56,6 +57,10 @@
     '.tdlg .ttx small{color:var(--muted);font-size:.8rem;line-height:1.35}' +
     '.tdlg .tk{position:relative}.tdlg .thak{display:none;position:absolute;top:8px;right:8px;width:24px;height:24px;padding:4px;border-radius:50%;background:var(--gold);color:var(--on-c,#1E1B3A);box-shadow:0 2px 8px rgba(0,0,0,.3)}' +
     '.tdlg .tk[aria-checked="true"] .thak{display:block}' +
+    '.tdlg .tmus{display:grid;gap:10px}.tdlg h3{margin:0;font-family:var(--magic);font-size:1.1rem}' +
+    '.tdlg .tmus .tk{border-radius:14px;flex-direction:row;align-items:center}.tdlg .tmus .ttx{padding-right:38px}' +
+    '.tdlg .ttonaus{margin:0;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.9rem;color:var(--muted)}.tdlg .ttonaus[hidden]{display:none}' +
+    ':root[data-look="orbit"] .tdlg h3{font-family:var(--display);font-weight:600}' +
     '.tdlg .tmehr{margin:0;font-size:.85rem;color:var(--muted)}' +
     '.tdlg .tknopf{display:flex;justify-content:flex-end}' +
     ':root[data-look="orbit"] .tdlg{border-radius:4px}' +
@@ -63,7 +68,7 @@
     ':root[data-look="orbit"] .tdlg .tk[aria-checked="true"]{box-shadow:0 0 0 1px var(--gold)}' +
     ':root[data-look="orbit"] .tdlg h2{font-family:var(--display);font-weight:600;letter-spacing:-.02em}' +
     '@media (max-width:420px){.tdlg .tin{padding:14px;gap:12px}.tdlg .tliste{gap:8px}.tdlg .ttx{padding:8px 10px 10px}.tdlg .ttx small{font-size:.74rem}.tdlg .ttx b{font-size:.94rem;gap:4px}}' +
-    '@media (max-height:700px){.tdlg .tmehr{display:none}}';
+    '@media (max-height:900px){.tdlg .tmehr{display:none}}@media (min-width:421px) and (max-height:820px){.tdlg .tbild{aspect-ratio:3/2}}';
   document.head.appendChild(css);
 
   var HAKEN = '<svg class="thak" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 12.5l5 5 10-11"/></svg>';
@@ -76,18 +81,29 @@
         '<span class="tbild" style="background:' + (hell ? t.bgHell : t.bg) + '"><img src="/themen/' + t.id + '-' + (hell ? 'hell' : 'dunkel') + '.webp" alt="Vorschau: Startseite im Thema ' + t.name + '" loading="lazy" width="480" height="600"></span>' +
         HAKEN + '<span class="ttx"><b style="font-family:' + t.schrift + '">' + t.name + '</b><small>' + t.text + '</small></span></button>';
     }).join('');
+    var mus = dlg.querySelector('.tmus'); if (!mus) return;
+    mus.querySelector('.tliste').innerHTML = LK_MUSIK.map(function (m) {
+      return '<button type="button" class="tk" role="radio" aria-checked="' + (m.id === LK_TON.musik()) + '" data-mu="' + m.id + '">' +
+        HAKEN + '<span class="ttx"><b>' + m.name + '</b><small>' + m.text + '</small></span></button>';
+    }).join('');
+    mus.querySelector('.ttonaus').hidden = LK_TON.an();
   }
   function oeffnen() {
     if (!dlg) {
       dlg = document.createElement('dialog');
       dlg.className = 'tdlg'; dlg.setAttribute('aria-labelledby', 'tdlgT');
-      dlg.innerHTML = '<div class="tin"><h2 id="tdlgT">Thema wählen</h2><p class="tsub">So sieht deine Lernlandkarte aus. Dein Fortschritt bleibt gleich.</p>' +
+      dlg.innerHTML = '<div class="tin"><h2 id="tdlgT">' + (window.LK_TON ? 'Thema und Musik wählen' : 'Thema wählen') + '</h2><p class="tsub">So sieht deine Lernlandkarte aus. Dein Fortschritt bleibt gleich.</p>' +
         '<div class="tliste" role="radiogroup" aria-labelledby="tdlgT"></div>' +
+        (window.LK_TON && window.LK_MUSIK ? '<div class="tmus"><h3 id="tdlgM">Hintergrundmusik</h3><div class="tliste" role="radiogroup" aria-labelledby="tdlgM"></div>' +
+          '<p class="ttonaus"><span>Der Ton ist gerade aus.</span><button type="button" class="btn" data-tonan>Ton einschalten</button></p></div>' : '') +
         '<p class="tmehr">Weitere Themen kommen später dazu.</p>' +
         '<div class="tknopf"><button type="button" class="btn go" data-zu>Fertig</button></div></div>';
       document.body.appendChild(dlg);
       dlg.addEventListener('click', function (e) {
         if (e.target === dlg || e.target.closest('[data-zu]')) return dlg.close();
+        if (e.target.closest('[data-tonan]')) { LK_TON.schalte(true); zeichne(); return dlg.querySelector('[data-mu][aria-checked="true"]').focus(); }
+        var mu = e.target.closest('[data-mu]');
+        if (mu) { LK_TON.setzeMusik(mu.dataset.mu); zeichne(); return dlg.querySelector('[data-mu="' + mu.dataset.mu + '"]').focus(); }
         var k = e.target.closest('[data-th]'); if (!k) return;
         setze(k.dataset.th); zeichne();
         var neu = dlg.querySelector('[data-th="' + k.dataset.th + '"]'); if (neu) neu.focus();
@@ -103,7 +119,7 @@
   function knopf() {
     var box = document.querySelector('.tbtns'); if (!box || document.getElementById('lookBtn')) return;
     var b = document.createElement('button');
-    b.className = 'btn rund'; b.id = 'lookBtn'; b.type = 'button'; b.title = 'Thema wählen'; b.setAttribute('aria-label', 'Thema wählen');
+    b.className = 'btn rund'; b.id = 'lookBtn'; b.type = 'button'; var titel = window.LK_TON ? 'Thema und Musik wählen' : 'Thema wählen'; b.title = titel; b.setAttribute('aria-label', titel);
     b.setAttribute('aria-haspopup', 'dialog');
     b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.3 0 2-.8 2-1.8 0-.5-.2-.9-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8h2.1a4.6 4.6 0 0 0 4.6-4.6C21.5 6.8 17.3 3.5 12 3.5z"/><circle cx="7.6" cy="11.6" r="1.3"/><circle cx="10.4" cy="7.6" r="1.3"/><circle cx="15.2" cy="7.9" r="1.3"/></svg>';
     b.addEventListener('click', oeffnen);
