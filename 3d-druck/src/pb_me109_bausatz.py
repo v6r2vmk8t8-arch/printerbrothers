@@ -179,9 +179,13 @@ def fuselage_full():
     cuts.append(diamond_z(STAND_X, 0.0, 2 * 2.15 + 0.1, 15.0, 27.0))
     cuts.append(diamond_z(TAIL_X, 0.0, 2 * (1.1 + CL), 20.0, z_bot(TAIL_X) + 1.8))
     cuts.append(diamond_z(ANT_X, 0.0, 2 * (0.7 + CL), z_top(ANT_X) - 2.6, 60))
-    # Kanzel-Auflage (flach, Wände 45° nach außen)
+    # Kanzel-Auflage: Umriss folgt der Kanzel (vorne schmaler), Wände 45° nach außen
     x0, x1, ch, zc = CANOPY
-    cuts.append(Manifold.hull(box(x0, x1, -ch, ch, zc, zc + 0.01) + box(x0, x1, -ch - 20, ch + 20, zc + 20, zc + 20.01)))
+    secs = []
+    for x in np.linspace(x0, x1, 14):
+        hb = canopy_half_width(x)
+        secs.append([(x, sg * w, z) for sg in (-1, 1) for w, z in ((hb, zc), (hb + 20, zc + 20))])
+    cuts.append(Manifold.batch_boolean([Manifold.hull_points(a + b) for a, b in zip(secs, secs[1:])], OpType.Add))
     # flache Auflagen für Auspuff, Lader-Einlass (links), Ölkühler
     x0, x1, z0, z1, yy = EXH
     for sg in (-1, 1):
@@ -483,14 +487,22 @@ def shaft():
 
 
 # ---------------------------------------------------------------- Kanzel, Ständer
+def canopy_half_width(x):
+    """halbe Breite der Kanzel-Auflage an Stelle x (vorne verjüngt, wie die Kanzel)."""
+    x0, x1, ch, _ = CANOPY
+    k = (x - x0) / (x1 - x0)
+    return ch * float(np.interp(k, [0, 0.15, 1.0], [0.82, 1.0, 1.0]))
+
+
 def canopy():
     x0, x1, ch, zc = CANOPY
     xs = np.linspace(x0, x1, 27)
     secs = []
     for x in xs:
         k = (x - x0) / (x1 - x0)
-        h = float(np.interp(k, [0, 0.16, 0.25, 0.7, 1.0], [0.3, 6.6, 7.4, 7.2, 2.3]))
-        hb = ch * float(np.interp(k, [0, 0.15, 1.0], [0.82, 1.0, 1.0])) - 0.1
+        # vorne und hinten so hoch wie die Rumpfoberkante -> keine Stufe zur Auflage
+        h = float(np.interp(k, [0, 0.16, 0.25, 0.7, 1.0], [2.2, 6.6, 7.4, 7.2, 2.3]))
+        hb = canopy_half_width(x) - 0.1
         ht = min(hb - 1.0, max(hb - 2.6, 0.5))
         secs.append([(x, -hb, zc), (x, hb, zc), (x, ht, zc + h), (x, -ht, zc + h)])
     c = Manifold.batch_boolean([Manifold.hull_points(a + b) for a, b in zip(secs, secs[1:])], OpType.Add)
