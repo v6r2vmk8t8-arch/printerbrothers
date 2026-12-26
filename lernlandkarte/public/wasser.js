@@ -1,5 +1,5 @@
 /* Lernlandkarte – Thema „Unterwasser“ (<html data-welt="wasser">, Farben in look.css, Auswahl in themen.js).
-   1. Szene hinter der Karte: Lichtstrahlen, Fischschwärme, Meeresgrund (Luftblasen = die Sterne aus start.js, per CSS umgeformt).
+   1. Szene hinter der Karte: Lichtstrahlen, Schildkröte, Meeresgrund und ab und zu ein Fischschwarm (Luftblasen = die Sterne aus start.js, per CSS umgeformt).
    2. LK_RIFF(…) zeichnet ein Fach als Korallenriff: jedes Thema ist eine Koralle. Offen = blasse Knospe, geschafft = blüht in voller Größe.
    Das Thema baut auf dem Stil „Bunt“ auf (kein data-look), darum gelten dessen Formen und Schriften weiter. */
 (function () {
@@ -9,9 +9,34 @@
 
   /* ---------- Szene ---------- */
   var FISCH = '<path d="M0 0C6-7 17-8 25 0 17 8 6 7 0 0Z"/><path d="M2 0L-8-6Q-5 0-8 6Z"/>';
-  function schwarm(plaetze) {
-    return plaetze.map(function (p) { return '<g transform="translate(' + p[0] + ' ' + p[1] + ') scale(' + p[2] + ')">' + FISCH + '</g>'; }).join('');
+  /* Fischschwarm: zieht ab und zu im Hintergrund vorbei (wie die Sternschnuppe im Weltall), jedes Mal anders:
+     Höhe, Richtung, Größe, Farbe und Anzahl. Läuft nur im Thema Unterwasser und nicht bei „Bewegung reduzieren“. */
+  var uhr = null, ARTEN = ['a1', 'a2', 'a3'];
+  function zz(a, b) { return a + Math.random() * (b - a); }
+  function schwarm() {
+    var meer = document.getElementById('meer'); if (!meer || !meer.animate) return;
+    var n = Math.round(zz(12, 22)), s = '', links = Math.random() < 0.5, gr = zz(0.8, 1.25) * (innerWidth < 640 ? 0.8 : 1), b = 300 * gr;
+    for (var k = 0; k < n; k++) {
+      // Tropfenform: vorne schmal, in der Mitte breit; leicht gestreut, damit es nicht wie ein Raster wirkt
+      var t = (k + 0.5) / n, x = 255 - t * 245 + zz(-9, 9), y = 60 + (k % 2 ? 1 : -1) * Math.sin(Math.PI * Math.min(1, t * 1.15 + 0.08)) * zz(16, 48);
+      s += '<g transform="translate(' + n1(x) + ' ' + n1(y) + ') scale(' + zz(0.62, 0.95).toFixed(2) + ')"><g class="fi" style="animation-delay:-' + n1(zz(0, 3)) + 's">' + FISCH + '</g></g>';
+    }
+    var el = document.createElement('div');
+    el.className = 'schwarm ' + ARTEN[Math.floor(Math.random() * ARTEN.length)];
+    el.style.cssText = 'top:' + n1(zz(12, 68)) + '%;width:' + Math.round(b) + 'px';
+    el.innerHTML = '<svg viewBox="-12 0 310 120"' + (links ? ' style="transform:scaleX(-1)"' : '') + '>' + s + '</svg>';
+    meer.appendChild(el);
+    var weg = innerWidth + b, von = links ? innerWidth : -b, zu = von + (links ? -weg : weg), auf = zz(-50, 50);
+    el.animate([{ transform: 'translate(' + von + 'px,0)' }, { transform: 'translate(' + (von + zu) / 2 + 'px,' + auf + 'px)' }, { transform: 'translate(' + zu + 'px,' + auf * 0.3 + 'px)' }],
+      { duration: weg / zz(75, 115) * 1000, easing: 'linear' }).onfinish = function () { el.remove(); };
   }
+  function schwaerme(erst) {
+    clearTimeout(uhr);
+    if (!an() || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    uhr = setTimeout(function () { if (!document.hidden) schwarm(); schwaerme(); }, erst ? 1500 : zz(9000, 18000));
+  }
+  window.LK_SCHWARM = schwarm;   // zum Ausprobieren
+
   /* Seetang: gewelltes, nach oben schmaler werdendes Blatt */
   function tang(x, h, b, s) {
     return '<path class="tang" style="animation-delay:-' + (x % 7) + 's" d="M' + (x - b) + ' 200C' + (x - b - s) + ' ' + (200 - h * 0.35) + ' ' + (x - b + s) + ' ' + (200 - h * 0.65) + ' ' + x + ' ' + (200 - h) +
@@ -19,12 +44,10 @@
   }
   function szene() {
     var el = document.getElementById('meer');
-    if (!an()) { if (el) el.remove(); return; }
+    if (!an()) { if (el) el.remove(); clearTimeout(uhr); return; }
     if (el) return;
     el = document.createElement('div'); el.id = 'meer'; el.className = 'meer'; el.setAttribute('aria-hidden', 'true');
     el.innerHTML = '<span class="strahl"></span><span class="strahl"></span><span class="strahl"></span><span class="strahl"></span>' +
-      '<svg class="zug z1" viewBox="-12 -40 190 80">' + schwarm([[0, 0, 1], [34, -17, .8], [40, 12, .9], [72, -4, 1], [74, -28, .7], [82, 24, .75], [112, 6, .9], [116, -18, .8], [148, -5, .7]]) + '</svg>' +
-      '<svg class="zug z2" viewBox="-12 -30 130 60">' + schwarm([[0, 4, .8], [30, -12, .7], [36, 14, .75], [64, 0, .8], [92, -10, .6]]) + '</svg>' +
       /* Meeresschildkröte, ganz ruhig im Hintergrund */
       '<svg class="zug z3" viewBox="0 0 120 80"><path d="M30 40C34 22 62 14 84 28 92 33 94 45 86 51 66 64 36 58 30 40Z"/><path d="M88 36C96 28 110 30 112 38 112 45 100 49 89 46Z"/><path d="M70 24C74 10 88 4 98 6 96 16 88 24 80 30Z"/><path d="M66 56C68 68 80 76 90 74 90 66 84 58 78 52Z"/><path d="M36 30C26 24 18 26 14 30 20 36 26 38 32 38ZM36 50C26 52 20 58 20 64 28 64 36 60 42 55Z"/></svg>' +
       '<svg class="grund" viewBox="0 0 1200 200" preserveAspectRatio="xMidYMax slice">' +
@@ -33,6 +56,7 @@
       '<path class="g3" d="M0 200V160C180 132 330 172 520 154 720 136 860 172 1010 152 1090 142 1150 150 1200 146V200Z"/></svg>';
     var sky = document.getElementById('sky');
     if (sky) sky.parentNode.insertBefore(el, sky.nextSibling);
+    schwaerme(true);
   }
 
   /* ---------- Riff (ein Fach auf der Karte) ---------- */

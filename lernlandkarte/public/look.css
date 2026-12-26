@@ -281,12 +281,16 @@
 :root[data-theme="light"] .meer .strahl{background:linear-gradient(180deg,rgba(255,255,255,.75),transparent 85%)}
 @keyframes strahl{from{opacity:.35}to{opacity:1}}
 .meer .zug{position:absolute;left:0;fill:#8FDCEB;opacity:.2;animation:zug 70s linear infinite}
-.meer .z1{top:20%;width:190px}
-.meer .z2{top:58%;width:120px;animation:zurueck 95s linear -40s infinite}
 .meer .z3{top:38%;width:130px;opacity:.13;animation-duration:150s;animation-delay:-60s}
 :root[data-theme="light"] .meer .zug{fill:#0B6E80;opacity:.16}
 @keyframes zug{from{transform:translateX(-220px)}to{transform:translateX(calc(100vw + 40px))}}
-@keyframes zurueck{from{transform:translateX(calc(100vw + 40px)) scaleX(-1)}to{transform:translateX(-180px) scaleX(-1)}}
+.meer .schwarm{position:absolute;left:0;opacity:.62;will-change:transform}
+.meer .schwarm svg{display:block;width:100%;height:auto;overflow:visible}
+.meer .a1{fill:#FFD27A}.meer .a2{fill:#8BE6F2}.meer .a3{fill:#FF9E8A}
+:root[data-theme="light"] .meer .schwarm{opacity:.6}
+:root[data-theme="light"] .meer .a1{fill:#EE8F2F}:root[data-theme="light"] .meer .a2{fill:#1688A0}:root[data-theme="light"] .meer .a3{fill:#E2607A}
+.meer .fi{animation:flosse 1.1s ease-in-out infinite alternate}
+@keyframes flosse{from{transform:translate(-2px,2px) scaleX(.9)}to{transform:translate(3px,-2px) scaleX(1.05)}}
 .meer .grund{position:absolute;left:0;bottom:0;width:100%;height:min(26vh,220px)}
 .meer .g1{fill:#06283E}.meer .g2{fill:#0B4A55}.meer .g3{fill:#041D2F}
 :root[data-theme="light"] .meer .g1{fill:#8CCBD0}:root[data-theme="light"] .meer .g2{fill:#5FB3A6}:root[data-theme="light"] .meer .g3{fill:#EBDDB8}

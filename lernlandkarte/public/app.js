@@ -615,11 +615,10 @@ $("#reset").addEventListener("click", e => {
   groesse(); addEventListener("resize", groesse);
   const hell=() => document.documentElement.dataset.theme==="light";
   const FARBEN=["#FFF6D6","#FFE08A","#F6C744","#FFFFFF","#C9B8FF","#9FE7FF"], FARBEN_HELL=["#D9A22B","#E0A100","#B9822B","#8E6CE0","#F6C744"];
-  const BLASEN=["#FFFFFF","#A9F5EA","#8FD8FF","#5FE0D3"], BLASEN_HELL=["#0E8592","#17A2AE","#3FA9C9","#FFFFFF"];
   function neu(x,y,dx,dy){
     if(P.length>=MAX) P.shift();
-    const f=wasser()?(hell()?BLASEN_HELL:BLASEN):hell()?FARBEN_HELL:FARBEN, a=Math.random()*6.283, v=0.15+Math.random()*0.5;
-    P.push({x:x, y:y, vx:Math.cos(a)*v-dx*0.03, vy:Math.sin(a)*v-dy*0.03+(wasser()?-0.5:0.08), t:0, life:500+Math.random()*700,
+    const f=hell()?FARBEN_HELL:FARBEN, a=Math.random()*6.283, v=0.15+Math.random()*0.5;
+    P.push({x:x, y:y, vx:Math.cos(a)*v-dx*0.03, vy:Math.sin(a)*v-dy*0.03+0.08, t:0, life:500+Math.random()*700,
       r:1+Math.random()*2.4, c:f[(Math.random()*f.length)|0], st:Math.random()<0.28, rot:Math.random()*6.283});
   }
   function funkel(x,y,r,rot){
@@ -628,17 +627,37 @@ $("#reset").addEventListener("click", e => {
     for(let k=0;k<8;k++){ const rr=k%2?r*0.28:r*2.4, a=k*Math.PI/4; cx.lineTo(Math.cos(a)*rr, Math.sin(a)*rr); }
     cx.closePath(); cx.fill(); cx.restore();
   }
+  /* Thema Unterwasser: Blubberblasen, die aufsteigen, etwas schaukeln, größer werden und am Ende platzen */
+  function neuBlase(x,y,dx,dy){
+    if(P.length>=90) P.shift();
+    P.push({x:x, y:y, vx:-dx*0.02+(Math.random()-0.5)*0.35, vy:-0.35-Math.random()*0.75, t:0, life:1100+Math.random()*1300,
+      r:Math.random()<0.2 ? 8+Math.random()*6 : 2.5+Math.random()*5, c:"", rot:Math.random()*6.283});
+  }
+  function blase(p,r,q){
+    const g=1-q, R=p.r*(0.55+0.45*Math.min(1,g*3)), x=p.x+Math.sin(p.rot*1.6)*p.r*0.5, y=p.y, rand=hell()?"14,133,146":"205,247,255";
+    if(q<0.1){   // platzt: kurzer Ring mit Tröpfchen
+      const k=1-q/0.1; cx.globalAlpha=(1-k)*0.9; cx.strokeStyle="rgb("+rand+")"; cx.lineWidth=1.2; cx.beginPath();
+      for(let a=0;a<6;a++){ const w=a*1.047+p.rot, i=R*(1+k*0.3), o=R*(1.25+k*0.5); cx.moveTo(x+Math.cos(w)*i,y+Math.sin(w)*i); cx.lineTo(x+Math.cos(w)*o,y+Math.sin(w)*o); }
+      cx.stroke(); return;
+    }
+    cx.globalAlpha=hell()?0.85:0.9;
+    const v=cx.createRadialGradient(x-R*0.3,y-R*0.35,R*0.1,x,y,R);
+    v.addColorStop(0,"rgba(255,255,255,"+(hell()?0.75:0.28)+")"); v.addColorStop(0.65,"rgba("+rand+",0.06)"); v.addColorStop(1,"rgba("+rand+",0.38)");
+    cx.fillStyle=v; cx.beginPath(); cx.arc(x,y,R,0,6.283); cx.fill();
+    cx.strokeStyle="rgba("+rand+",0.8)"; cx.lineWidth=Math.max(0.8,R*0.1); cx.stroke();
+    cx.fillStyle="#fff"; cx.beginPath(); cx.arc(x-R*0.38,y-R*0.4,Math.max(0.7,R*0.17),0,6.283); cx.fill();
+  }
   let vorher=0;
   function frame(now){
     const dt=Math.min(50, now-(vorher||now)); vorher=now;
     cx.setTransform(dpr,0,0,dpr,0,0); cx.clearRect(0,0,W,H);
-    cx.globalCompositeOperation=hell()?"source-over":"lighter";
+    cx.globalCompositeOperation=hell()||wasser()?"source-over":"lighter";
     for(let i=P.length-1;i>=0;i--){
       const p=P[i]; p.t+=dt; if(p.t>=p.life){ P.splice(i,1); continue; }
       const k=dt/16; p.x+=p.vx*k; p.y+=p.vy*k; p.vx*=0.985; p.vy*=0.985; p.rot+=0.04*k;
       const q=1-p.t/p.life, r=p.r*(0.4+q*0.8);
       cx.globalAlpha=Math.min(1,q*1.4); cx.fillStyle=p.c;
-      if(wasser()){ cx.strokeStyle=p.c; cx.lineWidth=1.1; cx.beginPath(); cx.arc(p.x,p.y,r*1.7,0,6.283); cx.stroke(); }   // Luftblasen statt Sterne
+      if(wasser()) blase(p,r,q);
       else if(p.st) funkel(p.x,p.y,r,p.rot);
       else { cx.shadowColor=p.c; cx.shadowBlur=hell()?0:8; cx.beginPath(); cx.arc(p.x,p.y,r,0,6.283); cx.fill(); cx.shadowBlur=0; }
     }
@@ -647,6 +666,12 @@ $("#reset").addEventListener("click", e => {
   }
   host.addEventListener("pointermove", e => {
     const x=e.clientX, y=e.clientY;
+    if(wasser()){   // eine Blase je 11 px Weg, nicht bei jedem Zittern
+      if(!last) last={x:x,y:y};
+      const dx=x-last.x, dy=y-last.y, d=Math.hypot(dx,dy), n=Math.min(6,Math.floor(d/11)); if(!n) return;
+      for(let k=1;k<=n;k++) neuBlase(last.x+dx*k/n+(Math.random()-0.5)*14, last.y+dy*k/n+(Math.random()-0.5)*14, dx/n, dy/n);
+      last={x:x,y:y}; if(!raf) raf=requestAnimationFrame(frame); return;
+    }
     if(last){
       const dx=x-last.x, dy=y-last.y, d=Math.hypot(dx,dy), n=Math.min(8, Math.ceil(d/7));
       for(let k=1;k<=n;k++) neu(last.x+dx*k/n+(Math.random()-0.5)*4, last.y+dy*k/n+(Math.random()-0.5)*4, dx/n, dy/n);
