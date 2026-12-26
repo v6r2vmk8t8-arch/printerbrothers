@@ -179,9 +179,13 @@ def fuselage_full():
     cuts.append(diamond_z(STAND_X, 0.0, 2 * 2.15 + 0.1, 15.0, 27.0))
     cuts.append(diamond_z(TAIL_X, 0.0, 2 * (1.1 + CL), 20.0, z_bot(TAIL_X) + 1.8))
     cuts.append(diamond_z(ANT_X, 0.0, 2 * (0.7 + CL), z_top(ANT_X) - 2.6, 60))
-    # Kanzel-Auflage (flach, Wände 45° nach außen)
+    # Kanzel-Auflage: Umriss folgt der Kanzel (vorne schmaler), Wände 45° nach außen
     x0, x1, ch, zc = CANOPY
-    cuts.append(Manifold.hull(box(x0, x1, -ch, ch, zc, zc + 0.01) + box(x0, x1, -ch - 20, ch + 20, zc + 20, zc + 20.01)))
+    secs = []
+    for x in np.linspace(x0, x1, 14):
+        hb = canopy_half_width(x)
+        secs.append([(x, sg * w, z) for sg in (-1, 1) for w, z in ((hb, zc), (hb + 20, zc + 20))])
+    cuts.append(Manifold.batch_boolean([Manifold.hull_points(a + b) for a, b in zip(secs, secs[1:])], OpType.Add))
     # flache Auflagen für Auspuff, Lader-Einlass (links), Ölkühler
     x0, x1, z0, z1, yy = EXH
     for sg in (-1, 1):
@@ -483,14 +487,22 @@ def shaft():
 
 
 # ---------------------------------------------------------------- Kanzel, Ständer
+def canopy_half_width(x):
+    """halbe Breite der Kanzel-Auflage an Stelle x (vorne verjüngt, wie die Kanzel)."""
+    x0, x1, ch, _ = CANOPY
+    k = (x - x0) / (x1 - x0)
+    return ch * float(np.interp(k, [0, 0.15, 1.0], [0.82, 1.0, 1.0]))
+
+
 def canopy():
     x0, x1, ch, zc = CANOPY
     xs = np.linspace(x0, x1, 27)
     secs = []
     for x in xs:
         k = (x - x0) / (x1 - x0)
-        h = float(np.interp(k, [0, 0.16, 0.25, 0.7, 1.0], [0.3, 6.6, 7.4, 7.2, 2.3]))
-        hb = ch * float(np.interp(k, [0, 0.15, 1.0], [0.82, 1.0, 1.0])) - 0.1
+        # vorne und hinten so hoch wie die Rumpfoberkante -> keine Stufe zur Auflage
+        h = float(np.interp(k, [0, 0.16, 0.25, 0.7, 1.0], [2.2, 6.6, 7.4, 7.2, 2.3]))
+        hb = canopy_half_width(x) - 0.1
         ht = min(hb - 1.0, max(hb - 2.6, 0.5))
         secs.append([(x, -hb, zc), (x, hb, zc), (x, ht, zc + h), (x, -ht, zc + h)])
     c = Manifold.batch_boolean([Manifold.hull_points(a + b) for a, b in zip(secs, secs[1:])], OpType.Add)
@@ -615,22 +627,33 @@ LABELS = {"A": "A  RUMPF", "B": "B  FLÜGEL", "C": "C  PROPELLER", "D": "D  KANZ
 SPRUE_TAGS = {}
 
 
+# schlanker Spritzling: dünnerer Rahmen/Läufer, kleinere Nummernschilder -> weniger Material, kürzere Druckzeit
+STYLE = dict(BAR=2.0, BH=1.6, RUN_R=1.0, TAG_R=4.0, TAG_TXT=3.6, TAG_TXT3=3.0, TAG_H=0.6, LABEL=(40.0, 7.5, 3.8),
+             TXT_BOLD=True, TXT_GROW=0.2)   # Schriftstriche ca. 0,9 mm = 2 Düsenbahnen, sonst verschluckt der Slicer sie
+
+
 def build_sprue(kind):
+    with K.sprue_style(**STYLE):
+        return _build_sprue(kind)
+
+
+def _build_sprue(kind):
     W = 170.0
-    placed, runners, used_h = K.pack(kit(kind), W, 176.0, gap=4.6)
-    H = used_h + 3.0 + 12.0
+    b = K.BAR / 2
+    placed, runners, used_h = K.pack(kit(kind), W, 176.0, gap=4.0, bar=K.BAR)
+    H = used_h + K.BAR + K.LABEL[1] + 3.0
     if runners:
         y_r = runners[0][0][1]
         row = sorted((m.bounding_box() for m, _ in placed if m.bounding_box()[4] < y_r), key=lambda bb: bb[0])
         for b0, b1 in zip(row, row[1:]):
             if b1[0] - b0[3] > 10.0:
                 x = (b0[3] + b1[0]) / 2
-                runners.append(((x, 1.5), (x, y_r)))
+                runners.append(((x, b), (x, y_r)))
     from shapely.geometry import LineString
     allfp = [K.footprint(m) for m, _ in placed]
-    ys = sorted([1.5, H - 1.5] + [r[0][1] for r in runners if r[0][1] == r[1][1]])
+    ys = sorted([b, H - b] + [r[0][1] for r in runners if r[0][1] == r[1][1]])
     for (m, nr), fp in zip(placed, allfp):
-        lines = [LineString(r) for r in runners] + [LineString([(1.5, 1.5), (W - 1.5, 1.5), (W - 1.5, H - 1.5), (1.5, H - 1.5), (1.5, 1.5)])]
+        lines = [LineString(r) for r in runners] + [LineString([(b, b), (W - b, b), (W - b, H - b), (b, H - b), (b, b)])]
         if min(fp.distance(ln) for ln in lines) <= 24:
             continue
         bb = m.bounding_box()

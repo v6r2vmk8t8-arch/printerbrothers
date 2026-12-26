@@ -1,6 +1,6 @@
 """Fotorealistische Shop-Bilder (Blender Cycles) für die Modellbausätze.
 
-  python3 3d-druck/src/shop_fotos.py sternfalke|doppeldecker [nur=1,2,3,4] [proben=128] [größe=1400] [datei=foto]
+  python3 3d-druck/src/shop_fotos.py sternfalke|doppeldecker|me109 [nur=1,2,3,4] [proben=128] [größe=1400] [datei=foto]
 
 Braucht das Python-Modul bpy (pip install bpy). Szene: Holztisch, Fensterlicht, Tiefenschärfe,
 PLA-Material mit feinen Druckschichten. Bilder -> <bausatz-ordner>/<name>_foto-<n>.jpg
@@ -24,15 +24,21 @@ MM = 0.001                       # Modell in mm -> Blender in m
 
 # ---------------------------------------------------------------- Bausatz-Daten
 def kit_data(kit):
-    if kit == "sternfalke":
-        import bauanleitung_sternfalke as B
-        import pb_sternfalke_bausatz as D
+    if kit in ("sternfalke", "me109"):
+        if kit == "sternfalke":
+            import bauanleitung_sternfalke as B
+            import pb_sternfalke_bausatz as D
+        else:
+            import bauanleitung_me109 as B
+            import pb_me109_bausatz as D
         P = D.assembled()
-        ship, stand = D.tilted_on_stand(P, 10.0)
+        ship, stand = D.tilted_on_stand(P, 10.0 if kit == "sternfalke" else 8.0)
         sprue_col = {k: v[0] for k, v in B.SPRUE_COL.items()}
         kinds = "ABCD"
         tilt_parts = ship
         ground = {n: m for n, m in P.items()}
+        if kit == "me109":                       # steht auf Rädern und Spornrad (Heck unten)
+            ground = {n: m.rotate((0, 11.0, 0)) for n, m in P.items()}
         page = D.OUT / f"{D.NAME}_bauanleitung_seite1.png"
         page2 = D.OUT / f"{D.NAME}_bauanleitung_seite7.png"
         stand_col = "#2E2E2E"
@@ -48,8 +54,11 @@ def kit_data(kit):
         page2 = D.OUT / f"{D.NAME}_bauanleitung_seite6.png"
         stand_col = "#2E2E2E"
     col = {n: B.color(n)[0] for n in P}
-    if kit == "sternfalke":
-        col = {n: {B.GREY: "#8F969D", "#C9CDD1": "#A9AFB5"}.get(c, c) for n, c in col.items()}
+    if kit in ("sternfalke", "me109"):
+        # jedes Teil in der Farbe seines Gießasts (so wie es wirklich gedruckt wird), auch Kanzel und Ständer
+        sprue_col = {k: {B.GREY: "#8F969D"}.get(c, c) for k, c in sprue_col.items()}
+        col = {n: sprue_col[n[0]] for n in list(P) + list(stand)}
+        stand_col = sprue_col["D"]
     return dict(D=D, B=B, P=P, tilt=tilt_parts, stand=stand, ground=ground, col=col, sprue_col=sprue_col,
                 kinds=kinds, page=page, page2=page2, stand_col=stand_col)
 
@@ -237,19 +246,21 @@ def shots(kit, only, size, samples):
     K = kit_data(kit)
     D = K["D"]
     out = []
-    canopy = {n for n in K["P"] if n.startswith("D1")} if kit == "sternfalke" else {n for n in K["P"] if n.startswith("B7")}
+    canopy = set() if kit != "doppeldecker" else {n for n in K["P"] if n.startswith("B7")}
     colf = lambda n: K["col"].get(n, K["stand_col"])
     stood = dict(K["tilt"]); stood.update(K["stand"])
 
     if 1 in only:
         sc = setup_scene(size, samples)
         c, h = place(stood, colf, 0.0, rotz=-25)
-        camera(sc, c, 16, -70 if kit == "sternfalke" else -152, 0.5 if kit == "sternfalke" else 0.56, lens=85, fstop=7.1)
+        camera(sc, c, 16, -152 if kit == "doppeldecker" else -70, 0.56 if kit == "doppeldecker" else 0.5, lens=85, fstop=7.1)
         out.append((1, sc))
         render(sc, D, 1)
     if 2 in only:
         sc = setup_scene(size, samples)
         offs = {"A": (-92, 72, -6), "B": (86, 78, 9), "C": (-84, -92, 4), "D": (88, -96, -12)}
+        if kit == "me109":
+            offs = {"A": (-96, 66, -4), "B": (97, 74, 5), "C": (-93, -80, 3), "D": (96, -90, -5)}
         if len(K["kinds"]) == 3:
             offs = {"A": (-90, 55, -6), "B": (90, 60, 8), "C": (0, -105, 3)}
         for k in K["kinds"]:
@@ -261,7 +272,7 @@ def shots(kit, only, size, samples):
     if 3 in only:
         sc = setup_scene(size, samples)
         c, h = place(K["ground"], colf, 0.0, rotz=0)
-        az = -150 if kit == "sternfalke" else -150
+        az = -140 if kit == "me109" else -150
         camera(sc, c, 10, az, 0.4, lens=70, fstop=6.3)
         render(sc, D, 3)
     if 4 in only:

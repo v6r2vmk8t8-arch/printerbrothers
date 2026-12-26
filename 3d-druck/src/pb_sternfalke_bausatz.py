@@ -158,8 +158,14 @@ def fuselage_full():
     cuts.append(diamond_z(0.0, 0.0, 1.65, 0.0, 3.4).rotate((0, 90, 0)).translate((NOSE_X - 0.1, 0, 20.8)))   # Nasen-Passstift (Raute)
     # Kanzel-Auflage, Rückenfinne, Passstifte
     x0, x1, ch, zc = CANOPY
-    # Kanzel-Auflage mit nach außen geneigten Wänden (45°): flacher Boden bei zc, kein Überhang beim Liegend-Druck
-    cuts.append(Manifold.hull(box(x0, x1, -ch, ch, zc, zc + 0.01) + box(x0, x1, -ch - 20, ch + 20, zc + 20, zc + 20.01)))
+    # Kanzel-Auflage: Umriss folgt der Kanzel (spitz-oval), Wände 45° nach außen -> kein Überhang beim Liegend-Druck
+    secs = []
+    for x in np.linspace(x0, x1, 25):
+        hb = canopy_half_width(x) + 0.25
+        secs.append([(x, sg * w, z) for sg in (-1, 1) for w, z in ((hb, zc), (hb + 20, zc + 20))])
+    ends = [secs[0] + [(x0 - 20, 0, zc + 20)], secs[-1] + [(x1 + 20, 0, zc + 20)]]     # Enden ebenfalls 45° auslaufen lassen
+    cuts.append(Manifold.batch_boolean([Manifold.hull_points(a + b) for a, b in zip(secs, secs[1:])]
+                                       + [Manifold.hull_points(e) for e in ends], OpType.Add))
     for x in FIN_PINS:
         cuts.append(diamond_z(x, 0.0, 2 * (FIN_PIN + CL), z_top(x) - 3.4, 60))
     for x, z in DOWELS:
@@ -367,12 +373,19 @@ def laser():
 
 
 # ---------------------------------------------------------------- Kanzel, Landebeine, Ständer
+def canopy_half_width(x):
+    """halbe Breite der Kanzel an der Auflage (Stelle x)."""
+    x0, x1, ch, _ = CANOPY
+    k = min(max((x - x0) / (x1 - x0), 0.0), 1.0)
+    return (ch - 0.25) * min(1, (k / 0.35) ** 0.6, ((1 - k) / 0.2) ** 0.7) + 0.05
+
+
 def canopy():
     x0, x1, ch, zc = CANOPY
     st = []
     for x in np.linspace(x0, x1, 24):
         k = (x - x0) / (x1 - x0)
-        hw = (ch - 0.25) * min(1, (k / 0.35) ** 0.6, ((1 - k) / 0.2) ** 0.7) + 0.05
+        hw = canopy_half_width(x)
         h = 8.0 * min(1, (k / 0.45) ** 0.8, ((1 - k) / 0.35) ** 0.9) + 0.4
         st.append((x, 0.0, hw, zc - h, zc + h))
     c = K.loft(st, n=56, expo=2.6) ^ box(x0 - 1, x1 + 1, -20, 20, zc, 60)
