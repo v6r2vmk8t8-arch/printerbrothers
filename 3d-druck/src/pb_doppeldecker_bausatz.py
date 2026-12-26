@@ -587,7 +587,7 @@ def extra_tags(placed, W, H, runners, tags):
     """Nummernschilder, für die K.sprue keinen Platz fand: freie Stelle auf Rahmen/Läufer nahe am Teil suchen."""
     from shapely.geometry import LineString, Point
     from shapely.ops import unary_union
-    b = 1.5
+    b = K.BAR / 2
     lines = [LineString([(b, b), (W - b, b), (W - b, H - b), (b, H - b), (b, b)])] + [LineString(r) for r in runners]
     allfp = unary_union([K.footprint(m) for m, _ in placed])
     have = {nr for nr, _, _ in tags}
@@ -600,7 +600,7 @@ def extra_tags(placed, W, H, runners, tags):
         for ln in lines:
             for d in np.arange(2, ln.length - 2, 0.5):
                 q = ln.interpolate(d)
-                if q.y > H - 12 and q.x < 56:                      # Rahmenschild
+                if q.y > H - K.LABEL[1] - 3 and q.x < K.LABEL[0] + 10:   # Rahmenschild
                     continue
                 if allfp.distance(q) <= K.TAG_R + 0.9 or any(np.hypot(q.x - tx, q.y - ty) <= 2 * K.TAG_R + 1.5 for _, tx, ty in tags):
                     continue
@@ -611,8 +611,8 @@ def extra_tags(placed, W, H, runners, tags):
             print(f"  !! {nr}: kein Platz für Nummernschild"); continue
         q = best[1]
         tags.append((nr, q.x, q.y)); have.add(nr)
-        add.append(Manifold.cylinder(2.2, K.TAG_R, K.TAG_R, 48).translate((q.x, q.y, 0))
-                   + K.text_relief(nr, 5.0 if len(nr) < 3 else 4.3, q.x, q.y, 2.2 - 0.01, 0.8, bold=True))
+        add.append(Manifold.cylinder(K.BH, K.TAG_R, K.TAG_R, 48).translate((q.x, q.y, 0))
+                   + K.text_relief(nr, K.TAG_TXT if len(nr) < 3 else K.TAG_TXT3, q.x, q.y, K.BH - 0.01, K.TAG_H, bold=True))
     return Manifold.batch_boolean(add, OpType.Add) if add else Manifold()
 
 

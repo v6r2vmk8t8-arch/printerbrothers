@@ -615,22 +615,32 @@ LABELS = {"A": "A  RUMPF", "B": "B  FLÜGEL", "C": "C  PROPELLER", "D": "D  KANZ
 SPRUE_TAGS = {}
 
 
+# schlanker Spritzling: dünnerer Rahmen/Läufer, kleinere Nummernschilder -> weniger Material, kürzere Druckzeit
+STYLE = dict(BAR=2.0, BH=1.6, RUN_R=1.0, TAG_R=3.6, TAG_TXT=3.6, TAG_TXT3=3.0, TAG_H=0.6, LABEL=(34.0, 6.5, 3.2))
+
+
 def build_sprue(kind):
+    with K.sprue_style(**STYLE):
+        return _build_sprue(kind)
+
+
+def _build_sprue(kind):
     W = 170.0
-    placed, runners, used_h = K.pack(kit(kind), W, 176.0, gap=4.6)
-    H = used_h + 3.0 + 12.0
+    b = K.BAR / 2
+    placed, runners, used_h = K.pack(kit(kind), W, 176.0, gap=4.0, bar=K.BAR)
+    H = used_h + K.BAR + K.LABEL[1] + 3.0
     if runners:
         y_r = runners[0][0][1]
         row = sorted((m.bounding_box() for m, _ in placed if m.bounding_box()[4] < y_r), key=lambda bb: bb[0])
         for b0, b1 in zip(row, row[1:]):
             if b1[0] - b0[3] > 10.0:
                 x = (b0[3] + b1[0]) / 2
-                runners.append(((x, 1.5), (x, y_r)))
+                runners.append(((x, b), (x, y_r)))
     from shapely.geometry import LineString
     allfp = [K.footprint(m) for m, _ in placed]
-    ys = sorted([1.5, H - 1.5] + [r[0][1] for r in runners if r[0][1] == r[1][1]])
+    ys = sorted([b, H - b] + [r[0][1] for r in runners if r[0][1] == r[1][1]])
     for (m, nr), fp in zip(placed, allfp):
-        lines = [LineString(r) for r in runners] + [LineString([(1.5, 1.5), (W - 1.5, 1.5), (W - 1.5, H - 1.5), (1.5, H - 1.5), (1.5, 1.5)])]
+        lines = [LineString(r) for r in runners] + [LineString([(b, b), (W - b, b), (W - b, H - b), (b, H - b), (b, b)])]
         if min(fp.distance(ln) for ln in lines) <= 24:
             continue
         bb = m.bounding_box()

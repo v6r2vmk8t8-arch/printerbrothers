@@ -411,22 +411,40 @@ def place(m, x, y, rot=0.0):
 
 
 TAG_R = 5.0   # Nummernschild-Radius am Läufer
+# Spritzling-Stil (ein Bausatz kann ihn für seinen eigenen Aufbau umstellen, siehe sprue_style)
+BAR, BH, RUN_R = 3.0, 2.2, 1.4          # Rahmenbreite, Rahmen-/Läuferhöhe, halbe Läuferbreite
+TAG_TXT, TAG_TXT3, TAG_H = 5.0, 4.3, 0.8 # Schrift Nummernschild (2-/3-stellig), Schrifthöhe
+LABEL = (46.0, 9.0, 4.2)                 # Rahmenschild Breite, Höhe, Schriftgröße
+
+
+class sprue_style:
+    """with K.sprue_style(BAR=2.0, ...): Spritzling-Stil nur innerhalb des Blocks ändern."""
+    def __init__(self, **kw):
+        self.kw = kw
+
+    def __enter__(self):
+        g = globals()
+        self.old = {k: g[k] for k in self.kw}
+        g.update(self.kw)
+
+    def __exit__(self, *a):
+        globals().update(self.old)
 
 
 def sprue(parts, W, H, runners, label):
     """parts: [(Manifold, 'A1')]; runners: Liste von Linien [(x0,y0),(x1,y1)] zusätzlich zum Rahmen."""
-    BAR, BH = 3.0, 2.2
     frame = CrossSection.square((W, H)) - CrossSection.square((W - 2 * BAR, H - 2 * BAR)).translate((BAR, BAR))
     lines = [LineString([(BAR / 2, BAR / 2), (W - BAR / 2, BAR / 2), (W - BAR / 2, H - BAR / 2), (BAR / 2, H - BAR / 2), (BAR / 2, BAR / 2)])]
     grid = frame
     for (x0, y0), (x1, y1) in runners:
         ln = LineString([(x0, y0), (x1, y1)])
         lines.append(ln)
-        grid = grid + poly([tuple(c) for c in list(ln.buffer(1.4, cap_style=2).exterior.coords)[:-1]])   # Drehrichtung egal
+        grid = grid + poly([tuple(c) for c in list(ln.buffer(RUN_R, cap_style=2).exterior.coords)[:-1]])   # Drehrichtung egal
     grid_m = Manifold.extrude(grid.offset(-0.5, JoinType.Round).offset(0.5, JoinType.Round), BH)
     # Rahmenschild mit Bezeichnung (oben links auf dem Rahmen)
-    tag = Manifold.extrude(CrossSection.square((46, 9)).offset(0, JoinType.Round), BH).translate((6, H - 10.5, 0))
-    grid_m = grid_m + tag + text_relief(label, 4.2, 29, H - 6.0, BH - 0.01, 0.7)
+    lw, lh, ls = LABEL
+    tag = Manifold.extrude(CrossSection.square((lw, lh)).offset(0, JoinType.Round), BH).translate((6, H - lh - BAR / 2, 0))
+    grid_m = grid_m + tag + text_relief(label, ls, 6 + lw / 2, H - lh / 2 - BAR / 2, BH - 0.01, 0.7)
     gates, tags, fps = [], [], {}
     allfp = unary_union([footprint(m) for m, _ in parts])
     for m, nr in parts:
@@ -463,7 +481,7 @@ def sprue(parts, W, H, runners, label):
         # Nummernschild: flache Scheibe, Nummer fett und 0.8 mm erhaben (lesbar mit 0.4er Düse)
         # Scheibe so hoch wie der Läufer, Nummer liegt OBEN drauf (sonst verdeckt der Läufer sie)
         tag_m.append(Manifold.cylinder(BH, TAG_R, TAG_R, 48).translate((x, y, 0))
-                     + text_relief(nr, 5.0 if len(nr) < 3 else 4.3, x, y, BH - 0.01, 0.8, bold=True))
+                     + text_relief(nr, TAG_TXT if len(nr) < 3 else TAG_TXT3, x, y, BH - 0.01, TAG_H, bold=True))
     grid_m = grid_m + Manifold.batch_boolean(tag_m, OpType.Add)
     missing = sorted({nr for _, nr in parts} - {nr for nr, _, _ in tags})
     if missing:
@@ -524,8 +542,8 @@ def pack(parts, W, H, gap=5.5, bar=3.0):
             placed.append((m.translate((xx, y + (rh - h) / 2, 0)), nr))
         y += rh + gap
         if items:
-            runners.append(((bar, y + 1.4), (W - bar, y + 1.4)))
-            y += 2.8 + gap
+            runners.append(((bar, y + RUN_R), (W - bar, y + RUN_R)))
+            y += 2 * RUN_R + gap
     if y > H - bar - 9:
         raise RuntimeError(f"Rahmen zu niedrig: brauche {y + bar + 9:.0f} mm")
     return placed, runners, y
