@@ -1,0 +1,249 @@
+/* Lernlandkarte – Design „Orbit“ (seit 16.12.2026 Standard, gesetzt über <html data-look="orbit"> in index.html).
+   Überschreibt den älteren Zauber-Stil aus index.html. Ohne data-look erscheint wieder der alte Stil. */
+
+/* =========================================================
+   Gemeinsam für beide Entwürfe: ruhiger, erwachsener
+   ========================================================= */
+:root[data-look]{--mono:'JetBrains Mono',ui-monospace,Menlo,monospace}
+:root[data-look] h1,:root[data-look] h2,:root[data-look] h3,:root[data-look] h4,:root[data-look] .score,:root[data-look] .nm{font-variation-settings:normal}
+:root[data-look] h1{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--ink);filter:none;font-weight:600;letter-spacing:-.03em}
+:root[data-look] .eyebrow{font:500 .74rem/1.3 var(--mono);letter-spacing:.14em;color:var(--muted);opacity:1}
+:root[data-look="orbit"] .eyebrow::before{content:"[ "}
+:root[data-look="orbit"] .eyebrow::after{content:" ]"}
+:root[data-look] .avwrap{animation:none}
+:root[data-look] .avwrap::after{display:none}
+:root[data-look] .avwrap::before{inset:-6px;background:conic-gradient(from 0deg,var(--accent) 0 22%,transparent 22%);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 2px),#000 calc(100% - 1.5px));mask:radial-gradient(closest-side,transparent calc(100% - 2px),#000 calc(100% - 1.5px));filter:none;animation:spin 6s linear infinite}
+:root[data-look] .avwrap svg{box-shadow:0 0 0 1px var(--line),0 0 0 5px var(--bg)}
+:root[data-look] .rank{border-radius:2px;border-color:var(--line);background:none}
+:root[data-look] .rank b{font:500 .78rem/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}
+:root[data-look] .rank small{font:500 .74rem/1.4 var(--mono)}
+:root[data-look] .rank svg{filter:none;width:20px;height:20px}
+:root[data-look] .progress span{font:500 .78rem var(--mono);letter-spacing:.04em}
+:root[data-look] .bar{height:3px;border-radius:0;box-shadow:none}
+:root[data-look] .bar i{border-radius:0;background:var(--accent)}
+:root[data-look] .bar i::after{display:none}
+:root[data-look] .search input{font-size:.92rem}
+:root[data-look] :focus-visible{outline-color:var(--accent)}
+:root[data-look] .nm{font-weight:600;font-size:14px;letter-spacing:-.01em;stroke-width:4px}
+:root[data-look] .ct{font:500 11px var(--mono);letter-spacing:.06em;fill:var(--muted)}
+:root[data-look] .panel::before{display:none}
+:root[data-look] .panel h2{font-weight:600;letter-spacing:-.025em}
+:root[data-look] .back{font:600 .8rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink);border-radius:4px;border-width:1px;box-shadow:none}
+:root[data-look] .back:hover{color:var(--ink)}
+:root[data-look] a{color:var(--accent)}
+:root[data-look] .badge,:root[data-look] .chip{font:500 .72rem var(--mono);letter-spacing:.05em;text-transform:uppercase}
+:root[data-look] .badge.ok{color:var(--c,var(--accent));border-color:color-mix(in oklab,var(--c,var(--accent)) 55%,transparent);background:color-mix(in oklab,var(--c,var(--accent)) 10%,transparent)}
+:root[data-look] .tbcard.ok{border-color:color-mix(in oklab,var(--c,var(--accent)) 55%,transparent);box-shadow:none}
+:root[data-look] .rk.on{border-color:color-mix(in oklab,var(--accent) 45%,transparent);background:color-mix(in oklab,var(--accent) 8%,transparent)}
+:root[data-look] .rk.on svg{filter:none}
+:root[data-look] .rk.cur{box-shadow:0 0 0 1px var(--accent)}
+:root[data-look] .go{box-shadow:none;letter-spacing:.01em}
+:root[data-look] #fqTop{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none;font-weight:600}
+:root[data-look] #fqTop svg{color:var(--fq)}
+:root[data-look] #fqTop:hover{border-color:var(--fq)}
+:root[data-look] .rund{background:transparent;backdrop-filter:none}
+:root[data-look] .fqbox::after{display:none}
+:root[data-look] .fqbox b{font-family:var(--display);font-weight:600}
+:root[data-look] .sky b{display:none}
+:root[data-look] .sky i.g{background:#fff;box-shadow:none}
+:root[data-look] .loading svg{filter:none}
+:root[data-look] .ibox::before{display:none}
+:root[data-look] .ibox{box-shadow:0 30px 80px rgba(0,0,0,.45)}
+:root[data-look] .ibox h2{font-family:var(--display);font-weight:600;letter-spacing:-.025em}
+
+/* Ton-Schalter oben (einstieg.js) */
+.tonbtn{font:500 .74rem var(--mono,monospace)!important;letter-spacing:.1em;text-transform:uppercase}
+.tonbtn .eq{display:inline-flex;gap:2px;align-items:flex-end;height:12px}
+.tonbtn .eq i{display:block;width:2px;background:currentColor;height:4px}
+.tonbtn.an .eq i{animation:eq 1s ease-in-out infinite alternate}
+.tonbtn.an .eq i:nth-child(2){animation-delay:-.4s}.tonbtn.an .eq i:nth-child(3){animation-delay:-.7s}.tonbtn.an .eq i:nth-child(4){animation-delay:-.2s}
+.tonbtn b{font-weight:500;color:var(--accent)}
+.tonbtn .lsp{display:none;width:20px;height:20px}
+.tonbtn .lsp .w{display:none}.tonbtn.an .lsp .w{display:inline}.tonbtn.an .lsp .x{display:none}
+@keyframes eq{from{height:3px}to{height:12px}}
+
+/* =========================================================
+   Entwurf A „Orbit“: schwarz-weiß, klar, eine Signalfarbe
+   ========================================================= */
+:root[data-look="orbit"]{
+  --bg:#07080B; --surface:#0E1015; --surface-2:#14171E; --ink:#EEF0F4; --muted:#8B91A0; --line:#22262F;
+  --accent:#FF5B37; --gold:#FF5B37; --gold-2:#FF8A6E; --on-c:#0A0A0A; --ok:#5BE39B; --bad:#FF6B6B;
+  --deep:7 8 11; --hi:255 255 255;
+  --display:'Space Grotesk','Helvetica Neue',Arial,sans-serif;
+  --magic:'Space Grotesk','Helvetica Neue',Arial,sans-serif;
+  --body:'Inter','Helvetica Neue',Arial,sans-serif;
+}
+:root[data-look="orbit"][data-theme="light"]{
+  --bg:#F3F3F0; --surface:#FFFFFF; --surface-2:#F7F7F4; --ink:#0B0C0F; --muted:#5A5F6B; --line:#DEDED8;
+  --accent:#E8431E; --gold:#E8431E; --gold-2:#C0360F; --on-c:#FFFFFF; --deep:255 255 255; --hi:20 20 30;
+}
+:root[data-look="orbit"] body{-webkit-font-smoothing:antialiased}
+:root[data-look="orbit"] .sky{background:radial-gradient(900px 600px at 80% -10%,rgba(255,91,55,.10),transparent 60%),#07080B}
+:root[data-look="orbit"] .sky i{opacity:.35;box-shadow:none}
+:root[data-look="orbit"][data-theme="light"] .sky{background:#F3F3F0}
+:root[data-look="orbit"][data-theme="light"] .sky i{background:#0B0C0F;opacity:.12}
+:root[data-look="orbit"] h1{font-size:clamp(1.9rem,5vw,3.2rem)}
+:root[data-look="orbit"] .mapwrap,:root[data-look="orbit"][data-theme="light"] .mapwrap{border-radius:4px;background:transparent;border:1px solid var(--line);box-shadow:none;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:64px 64px;background-position:-1px -1px}
+:root[data-look="orbit"] .mapwrap{background-color:rgba(255,255,255,.01)}
+:root[data-look="orbit"] .panel,:root[data-look="orbit"][data-theme="light"] .panel{border-radius:4px;background:var(--surface);border:1px solid var(--line);box-shadow:none}
+:root[data-look="orbit"] .panel{border-top:1px solid var(--c,var(--accent))}
+:root[data-look="orbit"] .tbcard,:root[data-look="orbit"] details.tb,:root[data-look="orbit"] .res,:root[data-look="orbit"] .note,:root[data-look="orbit"] .search input,:root[data-look="orbit"] .rk{border-radius:2px}
+:root[data-look="orbit"] .go{border-radius:2px;background:var(--c,var(--accent));color:var(--on-c)}
+:root[data-look="orbit"] .go.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+:root[data-look="orbit"] .rund,:root[data-look="orbit"] .btn{border-radius:2px}
+:root[data-look="orbit"] .badge,:root[data-look="orbit"] .chip{border-radius:2px}
+:root[data-look="orbit"] .fqbox{border-radius:2px;border-width:1px;background:transparent}
+:root[data-look="orbit"] .ibox{border-radius:4px;border-color:var(--line);background:var(--surface)}
+:root[data-look="orbit"] .pb-sync{border-radius:2px!important}
+
+/* =========================================================
+   Einstieg: Ton-Wahl und Ladeanimation (einstieg.js)
+   ========================================================= */
+.ein{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:var(--bg);color:var(--ink);font-family:var(--body);transition:opacity .7s ease,visibility .7s;padding:24px;padding-top:calc(24px + env(safe-area-inset-top,0px));padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+.ein.weg{opacity:0;visibility:hidden}
+.ein canvas{position:absolute;inset:0;width:100%;height:100%}
+.ein .eb{position:relative;display:grid;justify-items:center;gap:22px;text-align:center}
+.ein .kh{width:54px;height:54px;color:var(--ink)}
+.ein .hint{margin:0;font:500 .8rem/1.4 var(--mono,monospace);letter-spacing:.18em;text-transform:uppercase}
+.ein .wahl{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px 22px}
+.ein .wahl button{display:inline-flex;align-items:center;gap:10px;font:500 .95rem var(--mono,monospace);letter-spacing:.12em;text-transform:uppercase;color:var(--ink);background:none;border:0;padding:12px 6px;min-height:44px;cursor:pointer}
+.ein .wahl button svg{width:20px;height:20px}
+.ein .wahl button::after{content:"_";animation:blink 1s steps(1) infinite;color:var(--accent)}
+.ein .wahl button:hover,.ein .wahl button:focus-visible{color:var(--accent)}
+.ein .wahl .dot{width:4px;height:4px;border-radius:50%;background:var(--muted)}
+.ein .klein{margin:0;font-size:.82rem;color:var(--muted);max-width:32ch}
+@keyframes blink{50%{opacity:0}}
+/* Ladekreis */
+.ein .ring{position:relative;width:min(68vw,300px);aspect-ratio:1;display:grid;place-items:center}
+.ein .ring svg.kreis{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ein .ring .kreis circle{fill:none;stroke-width:1.2}
+.ein .ring .spur{stroke:var(--line)}
+.ein .ring .lauf{stroke:var(--ink);stroke-linecap:round;transition:stroke-dashoffset .25s linear}
+.ein .ring .kreis .sat{fill:var(--accent);stroke:none}
+.ein .marke{display:flex;align-items:center;gap:10px;font:600 1.35rem var(--display);letter-spacing:-.02em}
+.ein .marke svg{width:30px;height:30px}
+.ein .stand{position:absolute;left:0;right:0;bottom:calc(9vh + env(safe-area-inset-bottom,0px));display:grid;gap:4px;justify-items:center}
+.ein .stand span{font:500 .78rem var(--mono,monospace);letter-spacing:.12em;color:var(--muted)}
+.ein .stand b{font:500 1.1rem var(--mono,monospace);font-variant-numeric:tabular-nums}
+.ein .skip{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;font:500 .74rem var(--mono,monospace);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);background:none;border:0;padding:12px;cursor:pointer}
+.ein .skip:hover{color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.ein .wahl button::after{animation:none}}
+
+/* Feinschliff: Vorschlag „Als Nächstes“, Bewegungspausen-Knopf */
+:root[data-look] .weiter small{font:500 .7rem var(--mono);letter-spacing:.14em}
+:root[data-look] .weiter:hover{transform:none;box-shadow:none;border-color:var(--c)}
+:root[data-look="orbit"] .weiter{border-radius:2px;background:transparent}
+:root[data-look="orbit"] .bwgchip{border-radius:2px;background:transparent;font-weight:600}
+
+/* Handy: Knöpfe oben umbrechen statt über den Rand zu laufen */
+:root[data-look] .tbtns{flex-wrap:wrap}
+@media (max-width:640px){
+  :root[data-look] #fqTop{flex:1 1 100%}
+  :root[data-look] .tonbtn{flex:1 1 auto}
+  :root[data-look] .eyebrow{font-size:.66rem;letter-spacing:.08em}
+}
+:root[data-look] .rank svg,:root[data-look] .rk svg{fill:var(--accent)}
+@media (max-width:360px){:root[data-look] .eyebrow{font-size:.6rem;letter-spacing:.04em}}
+
+/* =========================================================
+   Entwurf A „Orbit“: Galaxien (app.js → orbitKnoten)
+   ========================================================= */
+:root[data-look="orbit"] .node .fl{animation:none}
+.ogal .oarm{fill:none;stroke:var(--c);stroke-width:.9;stroke-linecap:round;opacity:.38}
+.ogal .oarm.an{opacity:1;stroke-width:1.3;stroke:color-mix(in oklab,var(--c) 70%,#fff)}
+.ogal .od{fill:var(--ink);opacity:calc(var(--o,.5)*.7)}
+.ogal .od.c{fill:var(--c)}
+.ogal .od.an{opacity:var(--o,.7)}
+.ogal .os{fill:var(--ink);opacity:.55}
+.ogal .os.an{opacity:1;animation:twinkle 2.4s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+.node .oglow{fill:var(--c);opacity:calc(.1 + .45*var(--f,0));filter:url(#blur)}
+.node .okern{fill:color-mix(in oklab,var(--c) 30%,var(--bg));stroke:var(--c);stroke-width:1;opacity:.95}
+.node .ohalo{opacity:calc(.55 + .45*var(--f,0))}
+.node .obahn{fill:none;stroke:var(--c);stroke-width:1;opacity:.28}
+.node .obog{fill:none;stroke:color-mix(in oklab,var(--c) 70%,#fff);stroke-width:2;stroke-linecap:round}
+.node .obogw{fill:none;stroke:var(--c);stroke-width:6;stroke-linecap:round;opacity:.75;filter:url(#oglow)}
+.node .osatw{fill:var(--c);opacity:.7;filter:url(#oglow)}
+.node.full .obahn{opacity:0}
+.node.full .ohalo{animation:leuchten 3.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+:root[data-theme="light"] .node .obog{stroke:var(--c)}
+:root[data-theme="light"] .node .obogw{opacity:.4}
+.node .osat{fill:var(--accent);stroke:var(--bg);stroke-width:1.5}
+.node.full .osat{fill:var(--c)}
+#map .onic{color:var(--ink);opacity:.95;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+:root[data-theme="light"] #map .onic{color:#fff;opacity:1}
+.node .onr{font:500 11px var(--mono);letter-spacing:.14em;fill:var(--c);text-anchor:middle}
+.node .onm{font:600 16px var(--display);letter-spacing:-.015em;fill:var(--ink);text-anchor:middle}
+.node .oct{font:500 11px var(--mono);letter-spacing:.12em;fill:var(--muted);text-anchor:middle}
+.node:hover .obahn,.node.sel .obahn{opacity:.6}
+.node:hover .oglow,.node.sel .oglow{opacity:.3}
+.node:focus-visible .onm{text-decoration:underline}
+:root[data-theme="light"] .ogal .od{fill:var(--c)}
+:root[data-theme="light"] .ogal .os{fill:var(--c)}
+:root[data-theme="light"] .node .okern{fill:var(--c)}
+:root[data-theme="light"] .node .oglow{opacity:calc(.05 + .1*var(--f,0))}
+:root[data-look="orbit"] .panel input,:root[data-look="orbit"] .panel select,:root[data-look="orbit"] .panel textarea{border-radius:2px}
+@media (max-width:400px){.ein .wahl{flex-direction:column;gap:4px}.ein .wahl .dot{display:none}}
+
+/* Im Fach: Fachfarbe statt Orange (app.js setzt --c am Panel) */
+:root[data-look] .panel a{color:var(--c)}
+:root[data-look] .panel :focus-visible{outline-color:var(--c)}
+:root[data-look] .panel input:focus,:root[data-look] .panel textarea:focus{border-color:var(--c)}
+:root[data-look] .items input{accent-color:var(--c)}
+:root[data-look="orbit"] .bwg .karte{border-radius:4px}
+:root[data-look] .bwg .kick{font:500 .74rem var(--mono);letter-spacing:.16em}
+:root[data-look] .bwg h2{font-family:var(--display);font-weight:600;font-variation-settings:normal;letter-spacing:-.02em}
+:root[data-look="orbit"] .bwg .zahl{border-radius:2px;font-family:var(--mono)}
+:root[data-look="orbit"] .fqchip{border-radius:2px}
+:root[data-look="orbit"] .fqchip.on{box-shadow:none}
+
+/* =========================================================
+   Klassisch (bunter Zauber-Stil, seit 16.12. wieder Standard: <html> ohne data-look)
+   Überschriften feiner und eleganter; Einstieg und Ton-Schalter passend weich und golden.
+   ========================================================= */
+:root:not([data-look]) h1,:root:not([data-look]) h2,:root:not([data-look]) .panel h2,:root:not([data-look]) .score,
+:root:not([data-look]) .fqbox b,:root:not([data-look]) .fqrang .pl,:root:not([data-look]) .ibox h2,:root:not([data-look]) .bwg h2,
+:root:not([data-look]) .bwg .fertig b{font-weight:500;font-variation-settings:'SOFT' 0;letter-spacing:-.012em}
+:root:not([data-look]) h1{font-weight:540;letter-spacing:-.02em}
+:root:not([data-look]) h3,:root:not([data-look]) h4,:root:not([data-look]) details.tb summary{font-variation-settings:'SOFT' 0;font-weight:600}
+:root:not([data-look]) .qtext{font-variation-settings:'SOFT' 0;font-weight:500}
+:root:not([data-look]) .nm{font-weight:600;font-variation-settings:'SOFT' 0;letter-spacing:.005em}
+:root:not([data-look]) .tonbtn{font:700 .8rem var(--body)!important;letter-spacing:.02em;text-transform:none}
+:root:not([data-look]) .tonbtn b{font-weight:700;color:var(--gold-2)}
+:root:not([data-look]) .ein{background:radial-gradient(1000px 700px at 50% 30%,#1F1E4A,#0B0A22 70%)}
+:root:not([data-look])[data-theme="light"] .ein{background:radial-gradient(1000px 700px at 50% 30%,#FFF9EA,#F6F0E1 70%)}
+:root:not([data-look]) .ein .hint{font:700 .82rem/1.4 var(--body);letter-spacing:.12em;color:var(--gold-2)}
+:root:not([data-look]) .ein .wahl{gap:12px}
+:root:not([data-look]) .ein .wahl button{font:700 1rem var(--body);letter-spacing:.02em;text-transform:none;padding:12px 22px;border-radius:999px;border:1px solid rgba(190,180,255,.28);background:rgba(255,255,255,.05);color:var(--ink)}
+:root:not([data-look]) .ein .wahl button::after{content:none}
+:root:not([data-look]) .ein .wahl button:hover,:root:not([data-look]) .ein .wahl button:focus-visible{border-color:var(--gold);color:var(--gold-2)}
+:root:not([data-look]) .ein .wahl .dot{display:none}
+:root:not([data-look]) .ein .ring .lauf{stroke:var(--gold);stroke-width:2}
+:root:not([data-look]) .ein .ring .spur{stroke:rgba(190,180,255,.18)}
+:root:not([data-look]) .ein .ring .kreis .sat{fill:#FFF6D6}
+:root:not([data-look]) .ein .marke{font:540 1.6rem var(--magic);color:var(--gold-2);letter-spacing:-.01em}
+:root:not([data-look]) .ein .marke svg{color:var(--gold)}
+:root:not([data-look]) .ein .stand span,:root:not([data-look]) .ein .skip{font:700 .78rem var(--body);letter-spacing:.1em;text-transform:uppercase}
+:root:not([data-look]) .ein .stand b{font:600 1.2rem var(--magic)}
+:root:not([data-look]) .tbtns{flex-wrap:wrap}
+/* Handy: Ton-Schalter als runder Knopf wie ? und Hell/Dunkel (Balken bewegen sich, wenn der Ton an ist) */
+@media (max-width:640px){
+  :root:not([data-look]) .tbtns{flex-wrap:wrap}
+  :root:not([data-look]) .tonbtn{font-size:0!important;gap:0;justify-content:center}
+  :root:not([data-look]) .tonbtn b{display:none}
+  :root:not([data-look]) .tonbtn .eq{display:none}
+  :root:not([data-look]) .tonbtn .lsp{display:block}
+  :root:not([data-look]) .tonbtn.an{color:var(--gold-2)}
+  /* seit dem Themen-Knopf passen Freundschaftsquiz + 4 runde Knöpfe nicht mehr in eine Reihe */
+  :root:not([data-look]) #fqTop{flex:1 1 100%}
+}
+
+/* Themen-Knopf (themen.js): am Computer bleiben alle Knöpfe oben in einer Reihe */
+@media (min-width:641px){:root[data-look] .tbtns{flex-wrap:nowrap}}
+:root[data-look] .fqkid .fqrg svg{fill:var(--accent)}
+
+/* Profi: Umlaufbahn als geneigte, gestrichelte Ellipse (wie im ersten Orbit-Entwurf) */
+:root[data-look="orbit"] .node .obahn{stroke-dasharray:2 4;opacity:.5}
+:root[data-look="orbit"] .node:hover .obahn,:root[data-look="orbit"] .node.sel .obahn{stroke-dasharray:none;opacity:.6}
+/* Aufklapp-Knöpfe im Profi-Stil eckig */
+:root[data-look] .can summary,:root[data-look] .fold summary,:root[data-look] .lern .ueb summary{border-radius:4px;border-width:1px}

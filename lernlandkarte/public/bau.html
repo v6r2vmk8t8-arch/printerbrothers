@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Freundschaftsquiz – Fragen</title>
+</head>
+<body>
+<!-- Unsichtbarer Helfer für das Freundschaftsquiz (wird in einem iframe geladen):
+     lädt die Inhalte einer Schulstufe und stellt fertige Fragen zusammen.
+     Aufruf: bau.html?stufe=6  →  window.bereit (Promise) → window.faecher(), window.fragen(fach, thema, anzahl) -->
+<script src="stufen/stufen.js"></script>
+<script>
+(function () {
+  'use strict';
+  var nr = Number(new URLSearchParams(location.search).get('stufe'));
+  var st = window.LERN_STUFEN && LERN_STUFEN[nr];
+  window.LERN_PROFIL = { id: 'freund', name: 'Leo', stufe: nr };
+  window.LERN_STUFE = st;
+  window.bereit = new Promise(function (ok, fehler) {
+    if (!st || !st.bereit) return fehler(new Error('Schulstufe nicht verfügbar'));
+    var files = ['kit/lernkit.js', 'kit/lerngrafik.js'].concat(st.dateien.map(function (f) { return 'stufen/' + nr + '/' + f; }));
+    var i = 0;
+    (function next() {
+      if (i >= files.length) return ok();
+      var s = document.createElement('script');
+      s.src = files[i++]; s.async = false; s.onload = next;
+      s.onerror = function () { fehler(new Error('Laden fehlgeschlagen')); };
+      document.body.appendChild(s);
+    })();
+  });
+  function quizThemen(r) { return r.tb.filter(function (b) { return b.pool && b.pool.length; }); }
+  window.faecher = function () {
+    return DATA.filter(function (r) { return !r.orga && quizThemen(r).length; }).map(function (r) {
+      return { id: r.id, name: r.name, themen: quizThemen(r).map(function (b) { return { id: b.id, title: b.title }; }) };
+    });
+  };
+  function mat(item) {
+    var it = typeof item === 'function' ? item() : item;
+    if (it.n !== undefined) { var o = { q: it.q, n: String(it.n), e: it.e || '' }; if (it.dec) o.dec = true; if (it.u) o.u = it.u; return o; }
+    return { q: it.q, e: it.e || '', opts: shuf(it.o.map(function (t, i) { return { t: t, ok: i === 0 }; })) };
+  }
+  /* Fragen ziehen: gleichmäßig aus den gewählten Themen, keine doppelten Fragetexte */
+  window.fragen = function (fach, thema, anzahl) {
+    var r = DATA.find(function (x) { return x.id === fach; });
+    var tbs = quizThemen(r).filter(function (b) { return !thema || b.id === thema; });
+    var toepfe = tbs.map(function (b) { return shuf(b.pool); });
+    var out = [], gesehen = {}, runde = 0;
+    while (out.length < anzahl && runde < 400) {
+      toepfe = shuf(toepfe);
+      for (var k = 0; k < toepfe.length && out.length < anzahl; k++) {
+        var t = toepfe[k]; if (!t.length) continue;
+        var item = t.shift();
+        if (typeof item === 'function') t.push(item);           // Zufallsaufgaben dürfen öfter vorkommen
+        var q = mat(item);
+        if (gesehen[q.q]) continue;
+        gesehen[q.q] = 1; out.push(q);
+      }
+      runde++;
+    }
+    return out;
+  };
+})();
+</script>
+</body>
+</html>

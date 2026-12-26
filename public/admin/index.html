@@ -85,6 +85,13 @@ main{padding:20px 0 calc(140px + var(--badge-space))}
 .item-actions{display:flex;gap:6px;align-items:center}
 .order{display:flex;flex-direction:column;gap:2px}
 .order button{width:34px;height:26px;min-height:26px;padding:0;font-size:.8rem}
+/* Mehrfachauswahl */
+.selbox{width:26px;height:26px;border-radius:7px;border:2px solid var(--line-strong);display:grid;place-items:center;font-size:.9rem;font-weight:800;color:transparent;flex:none}
+.item.sel{border-color:var(--filament-line);background:var(--filament-soft)}
+.item.sel .selbox{border-color:var(--filament);background:var(--filament);color:var(--void)}
+.selbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + var(--badge-space) + env(safe-area-inset-bottom));z-index:20;display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;background:var(--plate);border:1px solid var(--line-strong);border-radius:16px;padding:8px 10px;box-shadow:0 14px 36px -12px rgba(0,0,0,.55);width:max-content;max-width:calc(100% - 20px)}
+.selbar .sel-count{font-weight:700;font-size:.9rem;padding:0 6px}
+#list.selecting{padding-bottom:90px}
 .empty{padding:40px 16px;text-align:center;color:var(--ink-soft);border:1px dashed var(--line-strong);border-radius:var(--r-md)}
 
 .fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + var(--badge-space) + env(safe-area-inset-bottom));z-index:20;box-shadow:0 12px 30px -10px rgba(57,255,20,.55);padding:14px 22px}
@@ -138,6 +145,31 @@ details.fgroup>summary::-webkit-details-marker{display:none}
 details.fgroup>summary::before{content:"▸ ";color:var(--ink-soft)}
 details.fgroup[open]>summary::before{content:"▾ "}
 details.fgroup .list{margin-top:8px}
+/* Dateitypen: Filter-Chips + Farbe je Endung */
+.ftypes{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 14px}
+.ftypes button{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:4px 12px;border-radius:99px;border:1px solid var(--line-strong);background:none;color:var(--ink-soft);font-weight:600;font-size:.82rem;cursor:pointer}
+.ftypes button i{width:9px;height:9px;border-radius:50%;background:var(--x,var(--ink-soft))}
+.ftypes button small{font-weight:500;opacity:.75}
+.ftypes button[aria-pressed=true]{border-color:var(--x,var(--ink-soft));color:var(--ink);background:color-mix(in srgb,var(--x,var(--ink-soft)) 16%,transparent)}
+.ftypes button[data-ext=""][aria-pressed=true]{--x:var(--filament)}
+.frow{border-left:4px solid var(--x,var(--line-strong))}
+.fext{display:inline-block;min-width:44px;text-align:center;margin-right:8px;padding:1px 7px;border-radius:5px;font:700 .68rem/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em;color:var(--void);background:var(--x,var(--ink-soft));vertical-align:1px}
+.x-stl{--x:#39FF14}.x-3mf{--x:#3FA9FF}.x-png{--x:#C084FC}.x-jpg,.x-jpeg{--x:#F472B6}.x-pdf{--x:#FF5A5A}
+.x-step,.x-stp{--x:#FF7A2F}.x-obj{--x:#FFD21F}.x-zip{--x:#B9C8BE}.x-gcode{--x:#2DD4BF}.x-scad,.x-f3d{--x:#7DD3FC}
+/* Filament-Auswahl im Produkt-Editor */
+.fpick{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+.fpick button{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:4px 12px 4px 6px;border-radius:99px;border:1px solid var(--line-strong);background:none;color:var(--ink-soft);font-size:.82rem;font-weight:600;cursor:pointer}
+.fpick.mats button{padding-left:12px}
+.fpick-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
+.fpick-head small{opacity:.75}
+#fFils button[aria-pressed=false],#mFils button[aria-pressed=false]{opacity:.5;text-decoration:line-through}
+.linkbtn{background:none;border:0;padding:0;color:var(--filament);font:inherit;text-decoration:underline;cursor:pointer}
+.fpick button .swatch{width:22px;height:22px}
+.fpick button[aria-pressed=true]{border-color:var(--filament-line);background:var(--filament-soft);color:var(--ink)}
+.fpick button[aria-pressed=true]::after{content:"✓";color:var(--filament)}
+.fpick button.na{opacity:.5}
+.fpick-sum{font-size:.8rem;color:var(--ink-soft);margin:0 0 16px}
+.fpick-sum b{color:var(--filament)}
 .tabs{overflow-x:auto;scrollbar-width:none}
 .tabs button{flex:1 0 auto !important;padding:0 12px}
 .badge-new{min-width:18px;height:18px;border-radius:9px;background:var(--pla, #FF7A2F);color:#000;font-size:.7rem;display:inline-grid;place-items:center;padding:0 5px}
@@ -251,6 +283,7 @@ details.fgroup .list{margin-top:8px}
       <button type="button" role="tab" id="tabFiles" aria-selected="false">3D-Dateien</button>
       <button type="button" role="tab" id="tabOrders" aria-selected="false"><span class="badge-new" id="ordersNew" hidden></span>Bestellungen</button>
       <button type="button" role="tab" id="tabReviews" aria-selected="false"><span class="badge-new" id="reviewsNew" hidden></span>Bewertungen</button>
+      <button type="button" role="tab" id="tabLernen" aria-selected="false">Lernen</button>
       <button type="button" role="tab" id="tabSettings" aria-selected="false">Einstellungen</button>
     </div>
 
@@ -260,6 +293,7 @@ details.fgroup .list{margin-top:8px}
           <h1>Produkte</h1>
           <p id="countInfo">Lädt …</p>
         </div>
+        <button class="btn btn-ghost btn-sm" type="button" id="selBtn">Auswählen</button>
       </div>
       <div class="list" id="list"></div>
     </section>
@@ -290,6 +324,12 @@ details.fgroup .list{margin-top:8px}
         <button class="btn btn-ghost btn-sm" type="button" id="reviewsReload">Aktualisieren</button></div>
       <p class="hint" style="margin:-6px 0 14px">Neue Bewertungen erscheinen erst im Shop, wenn ihr sie freigebt.</p>
       <div class="list" id="reviewsList"></div>
+    </section>
+
+    <section id="lernenPane" hidden>
+      <div class="intro"><div><h1>Lernen</h1><p>Die Lernlandkarte hat jetzt eine eigene Seite mit eigenem Admin-Bereich.</p></div></div>
+      <p><a class="btn btn-primary btn-sm" href="https://lernlandkarte-at.netlify.app/admin/" target="_blank" rel="noopener">Lernlandkarte-Admin öffnen</a></p>
+      <p class="hint">Kinder, Links und QR-Codes werden dort verwaltet. Die alten Links der Kinder leiten automatisch auf die neue Seite um.</p>
     </section>
 
     <section id="settingsPane" hidden>
@@ -328,7 +368,8 @@ details.fgroup .list{margin-top:8px}
           <p id="filesInfo">Lädt …</p>
         </div>
       </div>
-      <input type="search" id="fileSearch" class="file-search" placeholder="Suchen, z. B. kaffee, ring, 17mm …" aria-label="Dateien durchsuchen">
+      <input type="search" id="fileSearch" class="file-search" autocomplete="off" placeholder="Suchen, z. B. kaffee, ring, 17mm …" aria-label="Dateien durchsuchen">
+      <div class="ftypes" id="fileTypes" role="group" aria-label="Nach Dateityp filtern"></div>
       <div class="files-head">
         <h2 class="files-h">Eigene Dateien</h2>
         <button class="btn btn-primary btn-sm" type="button" id="uploadBtn">+ Dateien hochladen</button>
@@ -346,6 +387,12 @@ details.fgroup .list{margin-top:8px}
   </main>
 
   <button class="btn btn-primary fab" id="addBtn" type="button">+ Neues Produkt</button>
+  <div class="selbar" id="selBar" hidden>
+    <span class="sel-count" id="selCount">0 ausgewählt</span>
+    <button class="btn btn-ghost btn-sm" type="button" id="selAll">Alle</button>
+    <button class="btn btn-primary btn-sm" type="button" id="selMatBtn" disabled>Weiter →</button>
+    <button class="btn btn-ghost btn-sm" type="button" id="selDone">Fertig</button>
+  </div>
 </div>
 
 <!-- ============ EDITOR ============ -->
@@ -385,6 +432,17 @@ details.fgroup .list{margin-top:8px}
     </div>
   </div>
   <div class="parts" id="fParts"></div>
+  <div class="field" style="margin-bottom:0">
+    <span style="font-size:.85rem;color:var(--ink-soft);font-weight:500">Wählbare Filamente</span>
+  </div>
+  <div id="fFilWrap">
+    <p class="hint" style="margin:2px 0 0" id="fMatHint">Filamentart:</p>
+    <div class="fpick mats" id="fMats" role="group" aria-label="Erlaubte Filamentarten"></div>
+    <p class="hint fpick-head" style="margin:6px 0 0">Farben <small>– angetippt = abwählen; neue Filamente sind automatisch dabei</small>
+      <span><button type="button" class="linkbtn" id="fFilAll">Alle</button> · <button type="button" class="linkbtn" id="fFilNone">Keine</button></span></p>
+    <div class="fpick" id="fFils" role="group" aria-label="Erlaubte Filamentfarben"></div>
+    <p class="fpick-sum" id="fFilSum"></p>
+  </div>
   <label class="switch" style="margin-bottom:8px"><input type="checkbox" id="fNote"> Kund:innen können etwas dazuschreiben</label>
   <label class="field" id="fNoteLabelWrap" hidden>
     <span>Was sollen sie eintragen?</span>
@@ -440,6 +498,12 @@ details.fgroup .list{margin-top:8px}
       <input type="text" id="gHex" maxlength="7" placeholder="#FF7A2F" class="mono" autocomplete="off" spellcheck="false" aria-label="Farbcode">
     </div>
   </div>
+  <label class="field">
+    <span>Filamentart</span>
+    <input type="text" id="gMat" maxlength="20" list="matList" placeholder="PLA" autocomplete="off">
+    <datalist id="matList"></datalist>
+  </label>
+  <p class="hint">Tipp: Filamentart „Lack“ – jede Lack-Farbe kostet im Shop <b>+1,50 €</b> pro Stück.</p>
   <label class="switch" style="margin-bottom:8px"><input type="checkbox" id="gTrans"> Transluzent (durchscheinend)</label>
   <label class="switch"><input type="checkbox" id="gAvail" checked> Vorrätig – im Shop wählbar</label>
 
@@ -449,6 +513,30 @@ details.fgroup .list{margin-top:8px}
     <div class="right">
       <button class="btn btn-ghost" type="button" id="filCancelBtn">Abbrechen</button>
       <button class="btn btn-primary" type="submit" id="filSaveBtn">Speichern</button>
+    </div>
+  </div>
+</form>
+
+<!-- ============ FARBEN FÜR MEHRERE PRODUKTE ============ -->
+<form class="sheet" id="matSheet" aria-hidden="true" novalidate>
+  <div class="sheet-head">
+    <h2 id="matSheetTitle">Farben</h2>
+    <button class="btn btn-ghost icon-btn" type="button" id="matSheetClose" aria-label="Schließen">✕</button>
+  </div>
+  <p class="hint" style="margin:0 0 10px">In welchen Farben kann man die ausgewählten Produkte bestellen? Gilt für alle ausgewählten Produkte.</p>
+  <p class="hint" style="margin:0" id="mMatHint">Filamentart <small style="opacity:.75">– nichts angetippt = alle Arten</small></p>
+  <div class="fpick mats" id="mMats" role="group" aria-label="Erlaubte Filamentarten"></div>
+  <p class="hint fpick-head" style="margin:6px 0 0">Farben <small>– angetippt = abwählen; neue Filamente sind automatisch dabei</small>
+    <span><button type="button" class="linkbtn" id="mFilAll">Alle</button> · <button type="button" class="linkbtn" id="mFilNone">Keine</button></span></p>
+  <div class="fpick" id="mFils" role="group" aria-label="Erlaubte Filamentfarben"></div>
+  <p class="fpick-sum" id="mSum"></p>
+  <p class="hint" id="matSheetNote" style="margin:-8px 0 14px" hidden></p>
+  <p class="error" id="matSheetError" hidden></p>
+  <div class="sheet-foot">
+    <span></span>
+    <div class="right">
+      <button class="btn btn-ghost" type="button" id="matCancelBtn">Abbrechen</button>
+      <button class="btn btn-primary" type="submit" id="matSaveBtn">Für alle übernehmen</button>
     </div>
   </div>
 </form>
@@ -505,11 +593,11 @@ details.fgroup .list{margin-top:8px}
   }
 
   /* ---------- Login ---------- */
-  function showApp(){ $('loginView').hidden = true; $('appView').hidden = false; refresh(); refreshFilaments(); refreshOrders(); refreshReviews(); }
+  function showApp(){ $('loginView').hidden = true; $('appView').hidden = false; refresh(); refreshFilaments(); refreshOrders(); refreshReviews(); if(location.hash === '#lernen') setTab('lernen'); }
   function logout(){
     pw = ''; store('pbpw');
     $('appView').hidden = true; $('loginView').hidden = false;
-    closeSheet(true); closeFilSheet(true);
+    closeSheet(true); closeFilSheet(true); closeMatSheet(true); if(selecting) setSelecting(false);
     $('pw').value = ''; $('pw').focus();
   }
   $('loginForm').addEventListener('submit', function(e){
@@ -546,9 +634,10 @@ details.fgroup .list{margin-top:8px}
       list.innerHTML = '<div class="empty">Noch keine Produkte. Tippe unten auf „+ Neues Produkt“.</div>';
       return;
     }
+    list.classList.toggle('selecting', selecting);
     products.forEach(function(p, i){
       var el = document.createElement('div');
-      el.className = 'item' + (p.visible === false ? ' hidden-item' : '');
+      el.className = 'item' + (p.visible === false ? ' hidden-item' : '') + (selecting && selIds.indexOf(p.id) >= 0 ? ' sel' : '');
       el.innerHTML =
         '<div class="thumb">' + thumbHTML(p) + '</div>' +
         '<div class="meta"><b></b><div class="sub"><span class="mono"></span>' +
@@ -558,31 +647,149 @@ details.fgroup .list{margin-top:8px}
           (p.note ? '<span class="tag" style="color:var(--pla);border-color:var(--pla-line, rgba(255,122,47,.32));background:none">✎ Kundentext</span>' : '') +
           (p.logo ? '<span class="tag" style="color:var(--filament);border-color:var(--filament-line);background:none">◆ Firmenlogo</span>' : '') +
           (p.linkUrl ? '<span class="tag" style="color:var(--data);border-color:var(--line-strong);background:none">📄 Link</span>' : '') +
+          ((p.materials || []).length || (p.noFilaments || []).length ? '<span class="tag" style="color:var(--filament);border-color:var(--filament-line);background:none">◐ ' +
+            escH([(p.materials || []).join(', '), (p.noFilaments || []).length ? p.noFilaments.length + ' abgewählt' : ''].filter(Boolean).join(' · ')) + '</span>' : '') +
           ((p.options || []).length ? '<span class="tag" style="color:var(--data);border-color:var(--line-strong);background:none">☰ ' + p.options.map(function(o){ return o.name; }).join(', ').replace(/[<>&]/g, '') + '</span>' : '') +
           (!p.image && p.icon ? '<span class="tag" style="color:var(--data);border-color:var(--line-strong);background:none">noch kein Foto</span>' : '') +
         '</div></div>' +
+        (selecting ? '<div class="item-actions"><span class="selbox" aria-hidden="true">✓</span></div>' :
         '<div class="item-actions">' +
           '<div class="order">' +
             '<button class="btn btn-ghost" type="button" data-act="up" aria-label="Nach oben"' + (i === 0 ? ' disabled' : '') + '>▲</button>' +
             '<button class="btn btn-ghost" type="button" data-act="down" aria-label="Nach unten"' + (i === products.length - 1 ? ' disabled' : '') + '>▼</button>' +
           '</div>' +
           '<span class="chev" aria-hidden="true">›</span>' +
-        '</div>';
+        '</div>');
       el.querySelector('.meta b').textContent = p.name;
       el.querySelector('.meta .mono').textContent = euro(p.price);
       el.querySelectorAll('button[data-act]').forEach(function(b){ b.dataset.i = i; });
       el.dataset.i = i;
-      el.setAttribute('role','button'); el.tabIndex = 0;
-      el.setAttribute('aria-label', p.name + ' bearbeiten');
+      el.setAttribute('role', selecting ? 'checkbox' : 'button'); el.tabIndex = 0;
+      if(selecting) el.setAttribute('aria-checked', String(selIds.indexOf(p.id) >= 0));
+      el.setAttribute('aria-label', selecting ? p.name + ' auswählen' : p.name + ' bearbeiten');
       list.appendChild(el);
     });
+    updateSelBar();
   }
 
+  /* ---------- Mehrere Produkte auswählen (z. B. Filamentarten für alle festlegen) ---------- */
+  var selecting = false, selIds = [];
+  function setSelecting(on){
+    selecting = on; selIds = [];
+    $('selBtn').textContent = on ? 'Abbrechen' : 'Auswählen';
+    renderList();
+  }
+  function updateSelBar(){
+    selIds = selIds.filter(function(id){ return products.some(function(p){ return p.id === id; }); });
+    $('selBar').hidden = !selecting || tab !== 'products';
+    $('addBtn').hidden = (selecting && tab === 'products') || ['files','orders','settings','reviews','lernen'].indexOf(tab) >= 0;
+    $('selCount').textContent = selIds.length + ' ausgewählt';
+    $('selAll').textContent = selIds.length === products.length && products.length ? 'Keine' : 'Alle';
+    $('selMatBtn').disabled = !selIds.length;
+  }
+  function toggleSel(i){
+    var id = products[i].id, k = selIds.indexOf(id);
+    if(k >= 0) selIds.splice(k, 1); else selIds.push(id);
+    renderList();
+  }
+  $('selBtn').addEventListener('click', function(){ if(!busy) setSelecting(!selecting); });
+  $('selDone').addEventListener('click', function(){ setSelecting(false); });
+  $('selAll').addEventListener('click', function(){
+    selIds = selIds.length === products.length ? [] : products.map(function(p){ return p.id; });
+    renderList();
+  });
+
+  var bulkMats = [], bulkOff = [];
+  function selectedProducts(){ return products.filter(function(p){ return selIds.indexOf(p.id) >= 0; }); }
+  function bulkMatOk(f){ return !bulkMats.length || bulkMats.indexOf(matOf(f)) >= 0; }
+  function renderBulkMats(){
+    var mats = allMats();
+    bulkMats.forEach(function(m){ if(mats.indexOf(m) < 0) mats.push(m); });
+    $('mMatHint').hidden = $('mMats').hidden = mats.length < 2 && !bulkMats.length;
+    $('mMats').innerHTML = mats.map(function(m){
+      return '<button type="button" data-mat="' + escH(m) + '" aria-pressed="' + (bulkMats.indexOf(m) >= 0) + '">' + escH(m) + '</button>';
+    }).join('');
+    $('mFils').innerHTML = filaments.length ? filaments.map(function(f){
+      if(!bulkMatOk(f)) return '';   // Art abgewählt → Farbe ausblenden
+      return '<button type="button" data-fil="' + escH(f.id) + '" aria-pressed="' + (bulkOff.indexOf(f.id) < 0) + '"' +
+        (f.available === false ? ' class="na" title="gerade nicht vorrätig"' : '') + '>' + swatchHTML(f) + escH(f.name) +
+        (mats.length > 1 ? ' <small style="opacity:.7">' + escH(matOf(f)) + '</small>' : '') + '</button>';
+    }).join('') : '<span class="hint">Noch keine Filamente angelegt (Reiter „Filamente“).</span>';
+    var ok = filaments.filter(function(f){ return f.available !== false && bulkMatOk(f) && bulkOff.indexOf(f.id) < 0; });
+    $('mSum').innerHTML = !bulkMats.length && !bulkOff.length
+      ? 'Alles ausgewählt → <b>alle vorrätigen Filamente</b> sind wählbar, neue kommen automatisch dazu (' + filaments.filter(function(f){ return f.available !== false; }).length + ').'
+      : (ok.length ? 'Im Shop wählbar: <b>' + ok.length + (ok.length === 1 ? ' Filament' : ' Filamente') + '</b> – ' + ok.map(function(f){ return escH(f.name + ' · ' + matOf(f)); }).join(', ')
+                   : '<span style="color:var(--danger)">Achtung: Keine der gewählten Farben ist gerade vorrätig – im Shop gibt es dann keine Farbauswahl.</span>');
+  }
+  function openMatSheet(){
+    var sel = selectedProducts(); if(!sel.length) return;
+    // gleiche Einstellung bei allen → vorbelegen, sonst mit „alles erlaubt“ beginnen
+    var key = function(p){ return (p.materials || []).slice().sort().join('|') + '#' + (p.noFilaments || []).slice().sort().join('|'); };
+    var same = sel.every(function(p){ return key(p) === key(sel[0]); });
+    bulkMats = same ? (sel[0].materials || []).slice() : [];
+    bulkOff = same ? (sel[0].noFilaments || []).filter(function(id){ return filaments.some(function(f){ return f.id === id; }); }) : [];
+    $('matSheetTitle').textContent = 'Farben für ' + sel.length + (sel.length === 1 ? ' Produkt' : ' Produkte');
+    $('matSheetNote').textContent = 'Die ausgewählten Produkte haben bisher unterschiedliche Farben – nach dem Speichern gilt bei allen die neue Auswahl.';
+    $('matSheetNote').hidden = same;
+    $('matSheetError').hidden = true;
+    renderBulkMats();
+    $('sheetBg').classList.add('open');
+    $('matSheet').classList.add('open');
+    $('matSheet').setAttribute('aria-hidden','false');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeMatSheet(force){
+    if(busy && !force) return;
+    if(!$('matSheet').classList.contains('open')) return;
+    $('sheetBg').classList.remove('open');
+    $('matSheet').classList.remove('open');
+    $('matSheet').setAttribute('aria-hidden','true');
+    document.body.style.overflow = '';
+  }
+  $('selMatBtn').addEventListener('click', openMatSheet);
+  $('matSheetClose').addEventListener('click', function(){ closeMatSheet(); });
+  $('matCancelBtn').addEventListener('click', function(){ closeMatSheet(); });
+  $('mMats').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-mat]'); if(!b) return;
+    var m = b.dataset.mat, i = bulkMats.indexOf(m);
+    if(i >= 0) bulkMats.splice(i, 1); else bulkMats.push(m);
+    renderBulkMats();
+  });
+  $('mFils').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-fil]'); if(!b) return;
+    var id = b.dataset.fil, i = bulkOff.indexOf(id);
+    if(i >= 0) bulkOff.splice(i, 1); else bulkOff.push(id);
+    renderBulkMats();
+  });
+  $('mFilAll').addEventListener('click', function(){
+    bulkOff = bulkOff.filter(function(id){ var f = filaments.find(function(x){ return x.id === id; }); return f && !bulkMatOk(f); });
+    renderBulkMats();
+  });
+  $('mFilNone').addEventListener('click', function(){
+    filaments.forEach(function(f){ if(bulkMatOk(f) && bulkOff.indexOf(f.id) < 0) bulkOff.push(f.id); });
+    renderBulkMats();
+  });
+  $('matSheet').addEventListener('submit', function(e){
+    e.preventDefault();
+    if(busy) return;
+    var n = selIds.length, mats = bulkMats.slice(), off = bulkOff.slice();
+    var next = products.map(function(p){
+      return selIds.indexOf(p.id) >= 0 ? Object.assign({}, p, { materials: mats.slice(), noFilaments: off.slice(), filaments: [] }) : p;
+    });
+    $('matSaveBtn').disabled = true;
+    save(next, 'Farben für ' + n + (n === 1 ? ' Produkt' : ' Produkte') + ' gespeichert ✓')
+      .then(function(){ closeMatSheet(true); setSelecting(false); }, function(ex){
+        $('matSheetError').textContent = ex.message; $('matSheetError').hidden = false;
+      })
+      .then(function(){ $('matSaveBtn').disabled = false; });
+  });
+
   $('list').addEventListener('keydown', function(e){
-    if((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('item')){ e.preventDefault(); openSheet(Number(e.target.dataset.i)); }
+    if((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('item')){ e.preventDefault(); selecting ? toggleSel(Number(e.target.dataset.i)) : openSheet(Number(e.target.dataset.i)); }
   });
   $('list').addEventListener('click', function(e){
     if(busy) return;
+    if(selecting){ var r = e.target.closest('.item'); if(r) toggleSel(Number(r.dataset.i)); return; }
     var b = e.target.closest('button[data-act]');
     if(!b){ var row = e.target.closest('.item'); if(row) openSheet(Number(row.dataset.i)); return; }
     var i = Number(b.dataset.i), act = b.dataset.act;
@@ -658,6 +865,14 @@ details.fgroup .list{margin-top:8px}
     renderOpts(Array.isArray(p.options) ? p.options : []);
     partNames = Array.isArray(p.parts) && p.parts.length ? p.parts.slice(0, MAX_COLORS) : [''];
     renderParts();
+    // abgewählte Farben; eine alte Erlaubt-Liste wird hier gleich umgerechnet
+    offFils = (Array.isArray(p.noFilaments) ? p.noFilaments : []).slice();
+    if(Array.isArray(p.filaments) && p.filaments.length) filaments.forEach(function(f){
+      if(p.filaments.indexOf(f.id) < 0 && offFils.indexOf(f.id) < 0) offFils.push(f.id);
+    });
+    offFils = offFils.filter(function(id){ return filaments.some(function(f){ return f.id === id; }); });   // gelöschte ignorieren
+    selMats = Array.isArray(p.materials) ? p.materials.slice() : [];
+    renderFilPick();
     $('deleteBtn').hidden = i < 0;
     $('sheetError').hidden = true;
     dropPhotos();
@@ -685,8 +900,8 @@ details.fgroup .list{margin-top:8px}
   });
   $('sheetClose').addEventListener('click', function(){ closeSheet(); });
   $('cancelBtn').addEventListener('click', function(){ closeSheet(); });
-  $('sheetBg').addEventListener('click', function(){ closeSheet(); closeFilSheet(); });
-  document.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ closeSheet(); closeFilSheet(); } });
+  $('sheetBg').addEventListener('click', function(){ closeSheet(); closeFilSheet(); closeMatSheet(); });
+  document.addEventListener('keydown', function(e){ if(e.key === 'Escape'){ closeSheet(); closeFilSheet(); closeMatSheet(); } });
 
   /* ---------- Farbteile (1–4 Farben pro Produkt) ---------- */
   function readParts(){
@@ -716,6 +931,51 @@ details.fgroup .list{margin-top:8px}
     h.textContent = 'Namen sind optional – sie helfen beim Auswählen im Warenkorb.';
     box.appendChild(h);
   }
+  /* ---------- Wählbare Filamente: alle, außer den abgewählten (neue sind automatisch dabei) ---------- */
+  var offFils = [], selMats = [];
+  function matOk(f){ return !selMats.length || selMats.indexOf(matOf(f)) >= 0; }
+  function filAllowed(f){ return offFils.indexOf(f.id) < 0 && matOk(f); }
+  function renderFilPick(){
+    var mats = allMats();
+    selMats.forEach(function(m){ if(mats.indexOf(m) < 0) mats.push(m); });   // gespeicherte, aber gerade keine Farbe davon
+    $('fMatHint').hidden = $('fMats').hidden = mats.length < 2 && !selMats.length;
+    $('fMats').innerHTML = mats.map(function(m){
+      return '<button type="button" data-mat="' + escH(m) + '" aria-pressed="' + (selMats.indexOf(m) >= 0) + '">' + escH(m) + '</button>';
+    }).join('');
+    $('fFils').innerHTML = filaments.length ? filaments.map(function(f){
+      var hidden = selMats.length && selMats.indexOf(matOf(f)) < 0;   // Art abgewählt → Farbe ausblenden
+      if(hidden) return '';
+      return '<button type="button" data-fil="' + escH(f.id) + '" aria-pressed="' + (offFils.indexOf(f.id) < 0) + '"' +
+        (f.available === false ? ' class="na" title="gerade nicht vorrätig"' : '') + '>' + swatchHTML(f) + escH(f.name) +
+        (mats.length > 1 ? ' <small style="opacity:.7">' + escH(matOf(f)) + '</small>' : '') + '</button>';
+    }).join('') : '<span class="hint">Noch keine Filamente angelegt (Reiter „Filamente“).</span>';
+    var ok = filaments.filter(function(f){ return f.available !== false && filAllowed(f); });
+    $('fFilSum').innerHTML = !offFils.length && !selMats.length
+      ? 'Alle ausgewählt → <b>alle vorrätigen Filamente</b> sind wählbar, neue kommen automatisch dazu (' + filaments.filter(function(f){ return f.available !== false; }).length + ').'
+      : (ok.length ? 'Im Shop wählbar: <b>' + ok.length + (ok.length === 1 ? ' Filament' : ' Filamente') + '</b> – ' + ok.map(function(f){ return escH(f.name); }).join(', ')
+                   : '<span style="color:var(--danger)">Achtung: Keine der gewählten Farben ist gerade vorrätig – im Shop gibt es dann keine Farbauswahl.</span>');
+  }
+  $('fMats').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-mat]'); if(!b) return;
+    var m = b.dataset.mat, i = selMats.indexOf(m);
+    if(i >= 0) selMats.splice(i, 1); else selMats.push(m);
+    renderFilPick();
+  });
+  $('fFils').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-fil]'); if(!b) return;
+    var id = b.dataset.fil, i = offFils.indexOf(id);
+    if(i >= 0) offFils.splice(i, 1); else offFils.push(id);
+    renderFilPick();
+  });
+  $('fFilAll').addEventListener('click', function(){
+    offFils = offFils.filter(function(id){ var f = filaments.find(function(x){ return x.id === id; }); return f && !matOk(f); });
+    renderFilPick();
+  });
+  $('fFilNone').addEventListener('click', function(){
+    filaments.forEach(function(f){ if(matOk(f) && offFils.indexOf(f.id) < 0) offFils.push(f.id); });
+    renderFilPick();
+  });
+
   /* ---------- Auswahl-Optionen (z. B. Größe, Muster) ---------- */
   function renderOpts(list){
     var box = $('fOpts');
@@ -852,6 +1112,8 @@ details.fgroup .list{margin-top:8px}
         note: $('fNote').checked,
         noteLabel: $('fNote').checked ? ($('fNoteLabel').value.trim() || 'Dein Text') : '',
         options: readOpts(),
+        filaments: [], noFilaments: offFils.slice(),
+        materials: selMats.slice(),
         logo: $('fLogo').checked,
         linkLabel: $('fLinkUrl').value.trim() ? ($('fLinkLabel').value.trim() || 'Anleitung (PDF)') : '',
         linkUrl: $('fLinkUrl').value.trim(),
@@ -890,13 +1152,16 @@ details.fgroup .list{margin-top:8px}
     $('reviewsPane').hidden = t !== 'reviews';
     if(t === 'reviews') refreshReviews();
     $('settingsPane').hidden = t !== 'settings';
+    $('tabLernen').setAttribute('aria-selected', String(t === 'lernen'));
+    $('lernenPane').hidden = t !== 'lernen';
     if(t === 'orders') refreshOrders();
     if(t === 'settings') loadSettingsForm();
     $('productsPane').hidden = t !== 'products';
     $('filamentsPane').hidden = t !== 'filaments';
     $('filesPane').hidden = t !== 'files';
     $('addBtn').textContent = t === 'filaments' ? '+ Neues Filament' : '+ Neues Produkt';
-    $('addBtn').hidden = t === 'files' || t === 'orders' || t === 'settings' || t === 'reviews';  // dort stört der schwebende Knopf
+    $('addBtn').hidden = t === 'files' || t === 'orders' || t === 'settings' || t === 'reviews' || t === 'lernen';  // dort stört der schwebende Knopf
+    updateSelBar();
     if(t === 'files' && !filesLoaded) refreshFiles();
     window.scrollTo(0, 0);
   }
@@ -906,6 +1171,7 @@ details.fgroup .list{margin-top:8px}
   $('tabOrders').addEventListener('click', function(){ setTab('orders'); });
   $('tabSettings').addEventListener('click', function(){ setTab('settings'); });
   $('tabReviews').addEventListener('click', function(){ setTab('reviews'); });
+  $('tabLernen').addEventListener('click', function(){ setTab('lernen'); });
 
   /* ---------- Bewertungen ---------- */
   var reviews = [];
@@ -1052,13 +1318,40 @@ details.fgroup .list{margin-top:8px}
       files = { claude: d.claude || [], eigene: d.eigene || [] }; filesLoaded = true; renderFiles();
     }).catch(function(e){ $('filesInfo').textContent = e.message; });
   }
+  function extOf(name){ var m = /\.([a-z0-9]+)$/i.exec(name || ''); var e = m ? m[1].toLowerCase() : ''; return e === 'jpeg' ? 'jpg' : e; }
+  var fileExt = '';   // aktiver Typ-Filter ('' = alle)
+  var openFolders = []; // von euch aufgeklappte Ordner – nur bis zum Neuladen, danach ist wieder alles zu
+  try { fileExt = localStorage.getItem('pbFileExt') || ''; } catch(e){}
+  function renderTypes(){
+    var count = {};
+    files.eigene.concat(files.claude).forEach(function(f){ var e = extOf(f.name); if(e) count[e] = (count[e] || 0) + 1; });
+    var order = ['stl','3mf','png','jpg','pdf','step','stp','obj','zip','gcode','scad','f3d'];
+    var exts = Object.keys(count).sort(function(a, b){
+      var ia = order.indexOf(a), ib = order.indexOf(b);
+      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b);
+    });
+    if(fileExt && !count[fileExt]) fileExt = '';
+    var total = files.eigene.length + files.claude.length;
+    $('fileTypes').innerHTML = [''].concat(exts).map(function(e){
+      return '<button type="button" class="' + (e ? 'x-' + e : '') + '" data-ext="' + e + '" aria-pressed="' + (e === fileExt) + '">' +
+        '<i></i>' + (e ? e.toUpperCase() : 'Alle') + ' <small>' + (e ? count[e] : total) + '</small></button>';
+    }).join('');
+  }
+  $('fileTypes').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-ext]'); if(!b) return;
+    fileExt = b.dataset.ext;
+    try { localStorage.setItem('pbFileExt', fileExt); } catch(ex){}
+    renderFiles();
+  });
   function fileRow(f, quelle, label){
     var el = document.createElement('div');
-    el.className = 'frow';
+    var ext = extOf(f.name);
+    el.className = 'frow' + (ext ? ' x-' + ext : '');
     el.innerHTML = '<div><div class="fname"></div><div class="fmeta"></div><div class="fbar" hidden><i></i></div></div>' +
       '<div class="facts"><button class="btn btn-ghost" type="button" data-act="dl">Laden</button>' +
       (quelle === 'eigene' ? '<button class="btn btn-ghost" type="button" data-act="del" aria-label="Löschen">✕</button>' : '') + '</div>';
     el.querySelector('.fname').textContent = label || f.name;
+    if(ext) el.querySelector('.fname').insertAdjacentHTML('afterbegin', '<span class="fext">' + escH(ext.toUpperCase()) + '</span>');
     el.querySelector('.fmeta').textContent = fsize(f.size) + ' · ' + fdate(f.uploaded);
     el.querySelector('[data-act="dl"]').addEventListener('click', function(){ downloadFile(quelle, f, el); });
     var del = el.querySelector('[data-act="del"]');
@@ -1067,10 +1360,12 @@ details.fgroup .list{margin-top:8px}
   }
   function renderFiles(){
     var s = $('fileSearch').value.trim().toLowerCase();
-    var hit = function(t){ return !s || t.toLowerCase().indexOf(s) >= 0; };
-    var own = files.eigene.filter(function(f){ return hit(f.name); });
-    var cl = files.claude.filter(function(f){ return hit(f.pfad); });
-    $('filesInfo').textContent = files.eigene.length + ' eigene · ' + files.claude.length + ' von Claude';
+    renderTypes();
+    var hit = function(t, name){ return (!s || t.toLowerCase().indexOf(s) >= 0) && (!fileExt || extOf(name) === fileExt); };
+    var own = files.eigene.filter(function(f){ return hit(f.name, f.name); });
+    var cl = files.claude.filter(function(f){ return hit(f.pfad, f.name); });
+    $('filesInfo').textContent = files.eigene.length + ' eigene · ' + files.claude.length + ' von Claude' +
+      (fileExt ? ' – gefiltert: ' + (own.length + cl.length) + ' × ' + fileExt.toUpperCase() : '');
     // Eigene Dateien: zugeklappt (bleibt offen, wenn ihr sie geöffnet habt); bei Suche automatisch offen
     $('ownSummary').textContent = s ? 'Eigene Dateien – ' + own.length + ' Treffer' : 'Alle eigenen Dateien (' + files.eigene.length + ')';
     if(s) $('ownGroup').open = own.length > 0; else if(ownOpenBySearch) $('ownGroup').open = ownUserOpen;
@@ -1087,7 +1382,14 @@ details.fgroup .list{margin-top:8px}
     var keys = Object.keys(groups).sort(function(a, b){ return a === 'Hauptordner' ? -1 : b === 'Hauptordner' ? 1 : a.localeCompare(b, 'de'); });
     if(!keys.length) cbox.innerHTML = '<div class="empty">' + (s ? 'Nichts gefunden.' : 'Noch keine Dateien abgeglichen.') + '</div>';
     keys.forEach(function(g){
-      var d = document.createElement('details'); d.className = 'fgroup'; if(s || keys.length === 1) d.open = true;
+      var d = document.createElement('details'); d.className = 'fgroup';
+      // Ordner bleiben so, wie ihr sie auf-/zugeklappt habt; nur beim Suchen gehen alle Treffer-Ordner auf
+      d.open = !!s || openFolders.indexOf(g) >= 0;
+      d.addEventListener('toggle', function(){
+        if(s) return;   // Aufklappen durch die Suche nicht merken
+        var i = openFolders.indexOf(g);
+        if(d.open && i < 0) openFolders.push(g); else if(!d.open && i >= 0) openFolders.splice(i, 1);
+      });
       d.innerHTML = '<summary></summary><div class="list"></div>';
       d.querySelector('summary').textContent = g + ' (' + groups[g].length + ')';
       groups[g].forEach(function(f){ d.querySelector('.list').appendChild(fileRow(f, 'claude', f.name)); });
@@ -1152,6 +1454,12 @@ details.fgroup .list{margin-top:8px}
   $('fileInput').addEventListener('change', function(){ if(this.files && this.files.length) uploadFiles(this.files); this.value = ''; });
 
   /* ---------- Filamente ---------- */
+  function matOf(f){ return (f && f.material) || 'PLA'; }
+  function allMats(){
+    var out = [];
+    filaments.forEach(function(f){ if(out.indexOf(matOf(f)) < 0) out.push(matOf(f)); });
+    return out;
+  }
   function swatchHTML(f, extra){
     return '<span class="swatch' + (f.translucent ? ' clear' : '') + (extra ? ' ' + extra : '') + '" style="--c:' + f.hex + '"></span>';
   }
@@ -1163,7 +1471,8 @@ details.fgroup .list{margin-top:8px}
     var list = $('filList');
     list.innerHTML = '';
     var avail = filaments.filter(function(f){ return f.available !== false; });
-    $('filCountInfo').textContent = filaments.length + ' Farben · ' + avail.length + ' vorrätig';
+    $('filCountInfo').textContent = filaments.length + ' Farben · ' + avail.length + ' vorrätig' +
+      (allMats().length > 1 ? ' · ' + allMats().join(', ') : '');
     $('tabDots').innerHTML = avail.slice(0, 6).map(function(f){
       return '<i style="background:' + f.hex + '"></i>';
     }).join('');
@@ -1177,6 +1486,7 @@ details.fgroup .list{margin-top:8px}
       el.innerHTML =
         '<div class="thumb">' + swatchHTML(f) + '</div>' +
         '<div class="meta"><b></b><div class="sub"><span class="mono">' + f.hex + '</span>' +
+          '<span class="tag" style="color:var(--ink);border-color:var(--line-strong);background:var(--plate-3)">' + escH(matOf(f)) + (/^lack/i.test(matOf(f)) ? ' · +1,50 €' : '') + '</span>' +
           (f.translucent ? '<span class="tag" style="color:var(--data);border-color:var(--line-strong);background:none">transluzent</span>' : '') +
           (f.available === false ? '<span class="tag">nicht vorrätig</span>' : '') +
         '</div></div>' +
@@ -1230,12 +1540,13 @@ details.fgroup .list{margin-top:8px}
     sw.style.setProperty('--c', hex);
     sw.className = 'swatch' + ($('gTrans').checked ? ' clear' : '');
     $('filPrevName').textContent = $('gName').value.trim() || 'Neue Farbe';
-    $('filPrevHex').textContent = hex + ($('gTrans').checked ? ' · transluzent' : '');
+    $('filPrevHex').textContent = hex + ' · ' + ($('gMat').value.trim() || 'PLA') + ($('gTrans').checked ? ' · transluzent' : '');
   }
   $('gColor').addEventListener('input', function(){ $('gHex').value = this.value.toUpperCase(); updateFilPreview(); });
   $('gHex').addEventListener('input', function(){ var h = normHex(this.value); if(h) $('gColor').value = h.toLowerCase(); updateFilPreview(); });
   $('gName').addEventListener('input', updateFilPreview);
   $('gTrans').addEventListener('change', updateFilPreview);
+  $('gMat').addEventListener('input', updateFilPreview);
 
   function openFilSheet(i){
     filEditIndex = i;
@@ -1245,6 +1556,10 @@ details.fgroup .list{margin-top:8px}
     $('gHex').value = f.hex;
     $('gColor').value = f.hex.toLowerCase();
     $('gTrans').checked = !!f.translucent;
+    $('gMat').value = i >= 0 ? matOf(f) : '';
+    $('matList').innerHTML = allMats().concat(['PLA','PLA Matt','PLA Silk','PETG','TPU','ABS','ASA','Lack'])
+      .filter(function(m, k, a){ return a.indexOf(m) === k; })
+      .map(function(m){ return '<option value="' + escH(m) + '">'; }).join('');
     $('gAvail').checked = f.available !== false;
     $('filDeleteBtn').hidden = i < 0;
     $('filSheetError').hidden = true;
@@ -1274,7 +1589,7 @@ details.fgroup .list{margin-top:8px}
     if(!name){ err.textContent = 'Bitte einen Namen eingeben.'; err.hidden = false; $('gName').focus(); return; }
     if(!hex){ err.textContent = 'Bitte einen gültigen Farbcode eingeben, z. B. #FF7A2F'; err.hidden = false; $('gHex').focus(); return; }
     var old = filEditIndex >= 0 ? filaments[filEditIndex] : {};
-    var item = { id: old.id, name: name, hex: hex, translucent: $('gTrans').checked, available: $('gAvail').checked };
+    var item = { id: old.id, name: name, hex: hex, material: $('gMat').value.trim() || 'PLA', translucent: $('gTrans').checked, available: $('gAvail').checked };
     var next = filaments.slice();
     if(filEditIndex >= 0) next[filEditIndex] = item; else next.push(item);
     var btn = $('filSaveBtn');

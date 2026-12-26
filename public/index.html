@@ -563,6 +563,19 @@ header.nav{
 .gal-btn:disabled{ visibility:hidden; }
 .product-art:hover .gal-btn, .gal-btn:focus-visible{ opacity:1; }
 @media (hover:none){ .gal-btn{ display:none; } }
+/* Bild-Vergrößerung (Klick auf ein Produktfoto) */
+.product-art.photo img{ cursor:zoom-in; }
+.lightbox{ position:fixed; inset:0; z-index:200; display:none; align-items:center; justify-content:center; background:rgba(3,5,6,0.92); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); touch-action:pan-y; }
+.lightbox.open{ display:flex; animation:lbIn .18s ease-out; }
+@keyframes lbIn{ from{ opacity:0; } to{ opacity:1; } }
+.lightbox img{ max-width:min(94vw, 1400px); max-height:86vh; object-fit:contain; border-radius:var(--r-md); box-shadow:0 30px 80px -20px rgba(0,0,0,0.7); user-select:none; -webkit-user-drag:none; }
+.lb-btn{ position:absolute; width:48px; height:48px; border-radius:50%; border:1px solid rgba(236,241,238,0.25); background:rgba(3,5,6,0.6); color:#ECF1EE; font-size:1.4rem; line-height:1; cursor:pointer; display:grid; place-items:center; }
+.lb-btn:hover, .lb-btn:focus-visible{ border-color:var(--filament); color:var(--filament); outline:none; }
+.lb-close{ top:16px; right:16px; }
+.lb-prev{ left:16px; top:50%; transform:translateY(-50%); } .lb-next{ right:16px; top:50%; transform:translateY(-50%); }
+.lb-count{ position:absolute; bottom:18px; left:0; right:0; text-align:center; color:#ECF1EE; font-family:"Azeret Mono", monospace; font-size:0.8rem; letter-spacing:0.06em; opacity:0.8; }
+.lightbox.single .lb-prev, .lightbox.single .lb-next, .lightbox.single .lb-count{ display:none; }
+@media (max-width:640px){ .lb-prev, .lb-next{ top:auto; bottom:8px; transform:none; } }
 .product h3{ font-size:1.08rem; font-variation-settings:"wdth" 106; }
 .product-desc{ color:var(--ink-soft); font-size:0.9rem; margin:0; flex:1; }
 .product-link{
@@ -653,6 +666,9 @@ header.nav{
 .rev-list p{ margin:0.3rem 0 0; overflow-wrap:anywhere; }
 .rev-list .reply{ margin-top:0.4rem; padding-left:0.8rem; border-left:2px solid var(--filament-line); color:var(--ink-soft); }
 .rev-form{ display:flex; flex-direction:column; gap:0.7rem; border-top:1px solid var(--line); padding-top:1rem; }
+.rev-form[hidden]{ display:none; }
+.rev-done{ display:flex; flex-direction:column; gap:1rem; border-top:1px solid var(--line); padding-top:1rem; }
+.rev-done[hidden]{ display:none; }
 .rev-form h3{ font-size:0.95rem; text-transform:uppercase; }
 .rev-stars{ border:0; margin:0; padding:0; display:flex; flex-direction:row-reverse; justify-content:flex-end; gap:0.15rem; }
 .rev-stars legend{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
@@ -824,6 +840,7 @@ header.nav{
 .product-colors .swatch{ width:14px; height:14px; margin-left:-4px; box-shadow:inset 0 0 0 1px rgba(var(--ink-rgb),0.24), 0 0 0 2px var(--plate); }
 .product-colors .swatch:first-child{ margin-left:0; }
 
+.lack-note{ font-size:0.75rem; opacity:0.7; font-weight:400; }
 .cart-colors{ display:flex; flex-direction:column; gap:0.6rem; margin-top:0.65rem; }
 .color-slot-head{
   display:flex; justify-content:space-between; gap:0.5rem; margin-bottom:0.35rem;
@@ -1391,8 +1408,18 @@ footer{ border-top:1px solid var(--line); padding-block:3.25rem calc(3.25rem + 6
     <p class="co-error" id="revError" role="alert" hidden></p>
     <button class="btn btn-primary" type="submit" id="revSubmit">Bewertung senden</button>
   </form>
-  <p class="rev-thanks" id="revThanks" hidden>Danke! Wir schauen uns eure Bewertung an und schalten sie dann frei.</p>
+  <div class="rev-done" id="revThanks" hidden>
+    <p class="rev-thanks">Danke! Wir schauen uns eure Bewertung an und schalten sie dann frei.</p>
+    <button class="btn btn-primary" type="button" id="revDoneClose">Schließen</button>
+  </div>
 </dialog>
+
+<!-- Benachrichtigung über neue Bewertungen (Netlify Forms); die Bewertung selbst ist da schon gespeichert -->
+<form name="bewertung" data-netlify="true" netlify-honeypot="bot-field" hidden>
+  <input name="produkt"><input name="sterne"><input name="name"><input name="verifiziert">
+  <textarea name="bewertung"></textarea>
+  <input name="bot-field">
+</form>
 
 <!-- Benachrichtigung über neue Bestellungen (Netlify Forms, mit Logo-Dateien) -->
 <form name="bestellung" data-netlify="true" netlify-honeypot="bot-field" enctype="multipart/form-data" hidden>
@@ -1571,21 +1598,44 @@ footer{ border-top:1px solid var(--line); padding-block:3.25rem calc(3.25rem + 6
     return null;
   }
   function partsOf(p){ return p && p.parts && p.parts.length ? p.parts : ['']; }
+  function matOf(f){ return (f && f.material) || 'PLA'; }
+  /* Filamente, die bei diesem Produkt wählbar sind (im Admin festgelegt; leer = alle) */
+  function filsFor(p){
+    var ids = (p && p.filaments) || [], off = (p && p.noFilaments) || [], mats = (p && p.materials) || [];
+    return FILAMENTS.filter(function(f){
+      return (!ids.length || ids.indexOf(f.id) >= 0) && off.indexOf(f.id) < 0 && (!mats.length || mats.indexOf(matOf(f)) >= 0);
+    });
+  }
+  function allowed(p, fid){ return filsFor(p).some(function(f){ return f.id === fid; }); }
+  /* Filamentart nur anzeigen, wenn es überhaupt mehrere Arten gibt */
+  function manyMats(){
+    for(var i = 1; i < FILAMENTS.length; i++) if(matOf(FILAMENTS[i]) !== matOf(FILAMENTS[0])) return true;
+    return false;
+  }
+  function filName(f){ return f.name + (manyMats() ? ' · ' + matOf(f) : ''); }
+  /* Lack-Farben: +1,50 € je gewählter Farbe pro Stück (der Server rechnet das genauso nach) */
+  var LACK_SURCHARGE = 1.5;
+  function isLack(f){ return !!f && /^lack/i.test(matOf(f)); }
+  function lackCount(line){ return line.colors.filter(function(fid){ return isLack(filById(fid)); }).length; }
+  function unitPrice(line){ return PRODUCTS[line.id].price + lackCount(line) * LACK_SURCHARGE; }
+  function filTitle(f){ return filName(f) + (isLack(f) ? ' (+' + formatPrice(LACK_SURCHARGE) + ')' : ''); }
   function partLabel(p, i){
     var parts = partsOf(p);
     return parts[i] || (parts.length > 1 ? 'Farbe ' + (i + 1) : 'Farbe');
   }
   function defaultColors(p){
-    return partsOf(p).map(function(_, i){ return FILAMENTS.length ? FILAMENTS[i % FILAMENTS.length].id : null; });
+    var fs = filsFor(p), plain = fs.filter(function(f){ return !isLack(f); });
+    if(plain.length) fs = plain;              // Lack (Aufpreis) nie automatisch vorauswählen
+    return partsOf(p).map(function(_, i){ return fs.length ? fs[i % fs.length].id : null; });
   }
   function swStyle(f){ return '--c:' + esc(f.hex); }
   function swClass(f){ return f.translucent ? ' clear' : ''; }
   function colorSummary(line){
     var p = PRODUCTS[line.id];
-    if(!FILAMENTS.length) return '';
+    if(!filsFor(p).length) return '';
     return line.colors.map(function(fid, i){
       var f = filById(fid);
-      var name = f ? f.name : '–';
+      var name = f ? filName(f) : '–';
       return partsOf(p).length > 1 ? partLabel(p, i) + ': ' + name : name;
     }).join(' · ');
   }
@@ -1612,14 +1662,14 @@ footer{ border-top:1px solid var(--line); padding-block:3.25rem calc(3.25rem + 6
         return (typeof v === 'number' && v >= 0 && v < o.values.length) ? v : 0;
       });
       var def = defaultColors(p);
-      l.colors = def.map(function(d, i){ return filById(l.colors[i]) ? l.colors[i] : d; });
+      l.colors = def.map(function(d, i){ return allowed(p, l.colors[i]) ? l.colors[i] : d; });
       var k = keyOf(l);
       if(byKey[k]) byKey[k].qty += l.qty;
       else { byKey[k] = l; out.push(l); }
     });
     lines = out;
   }
-  function cartTotal(){ return lines.reduce(function(s,l){ return s + PRODUCTS[l.id].price * l.qty; }, 0); }
+  function cartTotal(){ return lines.reduce(function(s,l){ return s + unitPrice(l) * l.qty; }, 0); }
   function cartCount(){ return lines.reduce(function(s,l){ return s + l.qty; }, 0); }
 
   function imagesOf(p){
@@ -1639,13 +1689,15 @@ footer{ border-top:1px solid var(--line); padding-block:3.25rem calc(3.25rem + 6
     return '<svg viewBox="' + vb + '" aria-hidden="true"><use href="#' + icon + '"></use></svg>';
   }
   function cardColorsHTML(p){
-    if(!FILAMENTS.length) return '';
+    var fs = filsFor(p);
+    if(!fs.length) return '';
     var n = partsOf(p).length;
+    var mats = (p.materials || []).length ? ' · ' + p.materials.join(', ') : '';
     return '<div class="product-colors">' +
-      '<span class="dots" aria-hidden="true">' + FILAMENTS.slice(0, 8).map(function(f){
+      '<span class="dots" aria-hidden="true">' + fs.slice(0, 8).map(function(f){
         return '<i class="swatch' + swClass(f) + '" style="' + swStyle(f) + '"></i>';
       }).join('') + '</span>' +
-      '<span>' + (n > 1 ? n + ' Farben wählbar' : 'Farbe wählbar') + '</span>' +
+      '<span>' + (fs.length === 1 ? esc(filName(fs[0])) : (n > 1 ? n + ' Farben wählbar' : 'Farbe wählbar') + esc(mats)) + '</span>' +
     '</div>';
   }
 
@@ -1658,7 +1710,8 @@ footer{ border-top:1px solid var(--line); padding-block:3.25rem calc(3.25rem + 6
       if(!p || !p.id) return;
       next[p.id] = { name:p.name, price:Number(p.price) || 0, image:imagesOf(p)[0] || null, icon:p.icon || null, parts: Array.isArray(p.parts) && p.parts.length ? p.parts : [''],
         note: p.note === true, noteLabel: p.noteLabel || 'Dein Text', logo: p.logo === true,
-        options: (Array.isArray(p.options) ? p.options : []).filter(function(o){ return o && o.name && Array.isArray(o.values) && o.values.length; }) };
+        options: (Array.isArray(p.options) ? p.options : []).filter(function(o){ return o && o.name && Array.isArray(o.values) && o.values.length; }),
+        filaments: Array.isArray(p.filaments) ? p.filaments : [], noFilaments: Array.isArray(p.noFilaments) ? p.noFilaments : [], materials: Array.isArray(p.materials) ? p.materials : [] };
       var el = document.createElement('article');
       el.className = 'product reveal';
       el.style.setProperty('--i', i % 3);
@@ -1766,6 +1819,7 @@ footer{ border-top:1px solid var(--line); padding-block:3.25rem calc(3.25rem + 6
   });
   if(revDialog){
     document.getElementById('revClose').addEventListener('click', function(){ revDialog.close(); });
+    document.getElementById('revDoneClose').addEventListener('click', function(){ revDialog.close(); });
     revDialog.addEventListener('click', function(e){ if(e.target === revDialog) revDialog.close(); });
     revForm.addEventListener('submit', function(e){
       e.preventDefault();
@@ -1778,7 +1832,15 @@ footer{ border-top:1px solid var(--line); padding-block:3.25rem calc(3.25rem + 6
       btn.disabled = true; err.hidden = true;
       fetch('/api/bewertungen', { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify(data) })
         .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(b){ if(!r.ok || !b.ok) throw new Error(b.error || 'Fehler ' + r.status); return b; }); })
-        .then(function(){ revForm.hidden = true; document.getElementById('revThanks').hidden = false; })
+        .then(function(b){
+          revForm.hidden = true; document.getElementById('revThanks').hidden = false;
+          var p = PRODUCTS[data.productId] || {}, fd = new FormData();
+          fd.append('form-name', 'bewertung'); fd.append('produkt', p.name || data.productId);
+          fd.append('sterne', data.stars + ' / 5'); fd.append('name', data.name);
+          fd.append('verifiziert', b.verified ? 'ja (' + data.order + ')' : 'nein');
+          fd.append('bewertung', data.text + '\n\nFreigeben im Admin unter „Bewertungen“.');
+          fetch('/', { method:'POST', body:fd }).catch(function(){});
+        })
         .catch(function(ex){ err.textContent = ex.message; err.hidden = false; })
         .then(function(){ btn.disabled = false; });
     });
@@ -1801,6 +1863,60 @@ footer{ border-top:1px solid var(--line); padding-block:3.25rem calc(3.25rem + 6
     prev.addEventListener('click', function(){ go(-1); });
     next.addEventListener('click', function(){ go(1); });
   }
+
+  /* Bild-Vergrößerung: Klick auf ein Produktfoto öffnet es groß, bei mehreren Fotos mit Blättern */
+  var lb = document.createElement('div');
+  lb.className = 'lightbox';
+  lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true'); lb.setAttribute('aria-label', 'Foto vergrößert');
+  lb.innerHTML = '<img alt="">' +
+    '<button class="lb-btn lb-close" type="button" aria-label="Schließen">✕</button>' +
+    '<button class="lb-btn lb-prev" type="button" aria-label="Vorheriges Foto">‹</button>' +
+    '<button class="lb-btn lb-next" type="button" aria-label="Nächstes Foto">›</button>' +
+    '<div class="lb-count"></div>';
+  document.body.appendChild(lb);
+  var lbImg = lb.querySelector('img'), lbList = [], lbK = 0, lbBack = null;
+  function lbShow(k){
+    lbK = (k + lbList.length) % lbList.length;
+    lbImg.src = lbList[lbK].src; lbImg.alt = lbList[lbK].alt;
+    lb.querySelector('.lb-count').textContent = (lbK + 1) + ' / ' + lbList.length;
+  }
+  function lbOpen(imgs, k){
+    lbList = imgs; lbBack = document.activeElement;
+    lb.classList.toggle('single', imgs.length < 2);
+    lbShow(k);
+    lb.classList.add('open');
+    document.documentElement.style.overflow = 'hidden';
+    lb.querySelector('.lb-close').focus({ preventScroll:true });
+  }
+  function lbClose(){
+    lb.classList.remove('open');
+    document.documentElement.style.overflow = '';
+    if(lbBack && lbBack.focus) lbBack.focus({ preventScroll:true });
+  }
+  document.addEventListener('click', function(e){
+    var img = e.target.closest && e.target.closest('.product-art.photo img');
+    if(!img) return;
+    var imgs = Array.prototype.slice.call(img.closest('.product-art').querySelectorAll('img'));
+    lbOpen(imgs, imgs.indexOf(img));
+  });
+  lb.addEventListener('click', function(e){
+    if(e.target.closest('.lb-prev')) lbShow(lbK - 1);
+    else if(e.target.closest('.lb-next')) lbShow(lbK + 1);
+    else if(e.target !== lbImg) lbClose();
+  });
+  document.addEventListener('keydown', function(e){
+    if(!lb.classList.contains('open')) return;
+    if(e.key === 'Escape'){ e.stopPropagation(); lbClose(); }
+    else if(e.key === 'ArrowLeft' && lbList.length > 1) lbShow(lbK - 1);
+    else if(e.key === 'ArrowRight' && lbList.length > 1) lbShow(lbK + 1);
+  }, true);
+  var lbX = null;
+  lb.addEventListener('touchstart', function(e){ lbX = e.touches.length === 1 ? e.touches[0].clientX : null; }, { passive:true });
+  lb.addEventListener('touchend', function(e){
+    if(lbX === null || lbList.length < 2) return;
+    var dx = e.changedTouches[0].clientX - lbX; lbX = null;
+    if(Math.abs(dx) > 50) lbShow(lbK + (dx < 0 ? 1 : -1));
+  });
 
   /* Farbzeile auf den Karten (neu) setzen – z. B. wenn die Filamente nachladen */
   function decorateCards(){
@@ -1849,17 +1965,18 @@ footer{ border-top:1px solid var(--line); padding-block:3.25rem calc(3.25rem + 6
 
   function colorPickerHTML(line, li){
     var p = PRODUCTS[line.id];
-    if(!FILAMENTS.length) return '';
+    var fs = filsFor(p);
+    if(!fs.length) return '';
     return '<div class="cart-colors">' + partsOf(p).map(function(_, slot){
       var sel = filById(line.colors[slot]);
       var label = esc(partLabel(p, slot));
       return '<div class="color-slot">' +
-        '<div class="color-slot-head"><span>' + label + '</span><b>' + esc(sel ? sel.name : '') + '</b></div>' +
+        '<div class="color-slot-head"><span>' + label + '</span><b>' + esc(sel ? filTitle(sel) : '') + '</b></div>' +
         '<div class="swatches" role="radiogroup" aria-label="' + label + ' für ' + esc(p.name) + '">' +
-          FILAMENTS.map(function(f){
+          fs.map(function(f){
             var on = sel && f.id === sel.id;
             return '<button type="button" class="sw' + swClass(f) + '" style="' + swStyle(f) + '" role="radio"' +
-              ' aria-checked="' + on + '" tabindex="' + (on ? 0 : -1) + '" aria-label="' + esc(f.name) + '" title="' + esc(f.name) + '"' +
+              ' aria-checked="' + on + '" tabindex="' + (on ? 0 : -1) + '" aria-label="' + esc(filTitle(f)) + '" title="' + esc(filTitle(f)) + '"' +
               ' data-action="color" data-line="' + li + '" data-slot="' + slot + '" data-fil="' + esc(f.id) + '"></button>';
           }).join('') +
         '</div>' +
@@ -1901,7 +2018,8 @@ footer{ border-top:1px solid var(--line); padding-block:3.25rem calc(3.25rem + 6
           '<div class="cart-item-art">' + artHTML(p) + '</div>' +
           '<div class="cart-item-info">' +
             '<div class="cart-item-name">' + n + '</div>' +
-            '<div class="cart-item-price">' + formatPrice(p.price) + '</div>' +
+            '<div class="cart-item-price">' + formatPrice(unitPrice(line)) +
+              (lackCount(line) ? ' <small class="lack-note">inkl. ' + formatPrice(lackCount(line) * LACK_SURCHARGE) + ' Lack</small>' : '') + '</div>' +
             optionPickerHTML(line, li) +
             colorPickerHTML(line, li) +
             (p.note ? '<label class="cart-note"><span>' + esc(p.noteLabel) + '</span>' +
@@ -1951,7 +2069,7 @@ footer{ border-top:1px solid var(--line); padding-block:3.25rem calc(3.25rem + 6
      Kombination, werden beide zusammengelegt. Fokus bleibt auf dem Farbfeld. */
   function setColor(li, slot, fid){
     var line = lines[li];
-    if(!line || !filById(fid)) return;
+    if(!line || !allowed(PRODUCTS[line.id], fid)) return;
     line.colors[slot] = fid;
     renderCart();
     var idx = lines.indexOf(line);
@@ -1995,7 +2113,7 @@ footer{ border-top:1px solid var(--line); padding-block:3.25rem calc(3.25rem + 6
         (p.note ? '<small class="checkout-note' + (line.note ? '' : ' missing') + '">' + esc(p.noteLabel) + ': ' +
           (line.note ? '„' + esc(line.note) + '“' : 'noch nicht eingetragen') + '</small>' : '') +
         (p.logo && line.logo ? '<small class="checkout-note">Eigenes Logo: ' + esc(line.logo.name) + '</small>' : '') +
-        '</span><span>' + formatPrice(p.price * line.qty) + '</span>';
+        '</span><span>' + formatPrice(unitPrice(line) * line.qty) + '</span>';
       listEl.appendChild(row);
     });
     renderChoices();
@@ -2083,7 +2201,7 @@ footer{ border-top:1px solid var(--line); padding-block:3.25rem calc(3.25rem + 6
       items: lines.map(function(l){
         var p = PRODUCTS[l.id];
         return { id:l.id, qty:l.qty,
-          colors: l.colors.map(function(fid){ var f = filById(fid); return f ? f.name : ''; }),
+          colors: l.colors.map(function(fid){ var f = filById(fid); return f ? f.name + ' · ' + matOf(f) : ''; }),
           opts: optsOf(p).map(function(o, i){ return o.values[(l.opts || [])[i] || 0]; }),
           note: l.note || '', logo: l.logo ? l.logo.name : '' };
       }),

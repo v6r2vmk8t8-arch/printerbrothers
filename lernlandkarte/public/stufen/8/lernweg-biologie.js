@@ -1,0 +1,188 @@
+/* Lernwege Biologie und Umweltbildung, 8. Schulstufe (Aufbau siehe stufen/5/lernweg.js) */
+(function () {
+  /* Kreuzungsschema: Anlagen der Eltern (z. B. "Rr","rr") */
+  var kreuz = function (a, b, text) {
+    var z = function (x, y) { return x < y ? x + y : y + x; }, A = a.split(''), B = b.split('');
+    return '<table><tr><th></th><th>' + B[0] + '</th><th>' + B[1] + '</th></tr>' + A.map(function (x) {
+      return '<tr><th>' + x + '</th>' + B.map(function (y) { var g = z(x, y); return '<td><b>' + g + '</b> ' + (/R/.test(g) ? 'rot' : 'weiß') + '</td>'; }).join('') + '</tr>';
+    }).join('') + '</table><p>' + text + '</p>';
+  };
+
+window.LERN_WEG = Object.assign(window.LERN_WEG || {}, {
+
+"biologie.genetik": {
+  schritte: [
+    { t: "Der Bauplan in jeder Zelle",
+      html: `<p>In fast jeder deiner Zellen steckt ein Faden, der ausgerollt etwa <b>zwei Meter</b> lang ist: die <b>DNA</b>. Sie sieht aus wie eine verdrehte Strickleiter, eine <b>Doppelhelix</b>, und liegt gut verpackt im <b>Zellkern</b>.</p>`,
+      wid: ["ordne", { l: "Von groß nach klein", w: ["Mensch", "Zelle", "Zellkern", "Chromosom", "DNA", "Gen"], e: "Ein Gen ist ein Abschnitt der DNA." }],
+      merk: "<b>DNA</b> im Zellkern, Form: <b>Doppelhelix</b>. <b>Gen</b> = DNA-Abschnitt für ein Merkmal. Mensch: <b>46 Chromosomen</b> (23 Paare).",
+      kurz: "Die DNA liegt im Zellkern und hat die Form einer Doppelhelix. Ein Gen ist ein DNA-Abschnitt mit der Information für ein Merkmal. Der Mensch hat 46 Chromosomen (23 Paare).",
+      frage: { q: "Stell dir die DNA als Kochbuch vor. Was ist dann ein Gen?",
+        o: ["ein Rezept", "das ganze Buch", "die Küche"],
+        f: [, "Das ist die gesamte DNA.", "Das wäre eher die Zelle."],
+        e: "Ein Gen ist die Anleitung für ein Merkmal." } },
+    { t: "Dominant und rezessiv",
+      html: `<p><b>Gregor Mendel</b>, ein Mönch, zählte im Klostergarten Tausende <b>Erbsen</b>. Er merkte: Für jedes Merkmal hat ein Lebewesen <b>zwei Anlagen</b>, eine von jedem Elternteil. Die <b>dominante</b> (Großbuchstabe) setzt sich durch, die <b>rezessive</b> (Kleinbuchstabe) versteckt sich.</p>`,
+      wid: ["wahl", { l: "Kreuze Blumen: R = rot (dominant), r = weiß", w: [["Rr × Rr", kreuz("Rr", "Rr", "3 von 4 rot, 1 von 4 weiß. Zwei rote Eltern können also weiße Nachkommen haben!")], ["RR × rr", kreuz("RR", "rr", "Alle rot, aber jede trägt das versteckte r.")], ["Rr × rr", kreuz("Rr", "rr", "Halb rot, halb weiß.")]] }],
+      merk: "Rezessiv zeigt sich nur, wenn <b>beide</b> Anlagen rezessiv sind: rr.",
+      kurz: "Gregor Mendel entdeckte mit Erbsen die Regeln der Vererbung. Dominant: Das Merkmal setzt sich durch. Rezessiv: Es zeigt sich nur, wenn beide Anlagen rezessiv sind.",
+      frage: { q: "Eine Blume ist weiß. Weiß ist rezessiv. Welche Anlagen hat sie?",
+        o: ["rr", "Rr", "RR"],
+        f: [, "Dann würde sich das R durchsetzen: rot.", "Dann wäre sie rot."],
+        e: "nur mit zweimal r" } },
+    { t: "Mädchen oder Bub?",
+      html: `<p>Ein Chromosomenpaar bestimmt das biologische Geschlecht: Frauen haben in der Regel <b>XX</b>, Männer <b>XY</b>. Die Eizelle bringt immer ein X mit, die Samenzelle ein X <b>oder</b> ein Y.</p>`,
+      wid: ["wahl", { l: "Welche Samenzelle trifft auf die Eizelle?", w: [["mit X", "<p>Eizelle X + Samenzelle X = <b>XX</b>: ein Mädchen</p>"], ["mit Y", "<p>Eizelle X + Samenzelle Y = <b>XY</b>: ein Bub</p>"]] }],
+      merk: "<b>XX</b> weiblich, <b>XY</b> männlich. Die <b>Samenzelle</b> entscheidet.",
+      kurz: "Geschlechtschromosomen: Frau XX, Mann XY. Die Samenzelle trägt X oder Y und bestimmt das Geschlecht.",
+      frage: { q: "Eine Familie hat drei Mädchen. Wie groß ist die Chance, dass das vierte Kind ein Bub wird?",
+        o: ["etwa 1/2", "sicher", "fast null"],
+        f: [, "Jede Befruchtung ist ein neuer Zufall.", "Die früheren Kinder spielen keine Rolle."],
+        e: "Jedes Mal etwa 50 : 50" } },
+    { t: "Zellen teilen sich",
+      html: `<p>Du wächst, und Wunden heilen, weil sich Zellen teilen. Bei der <b>Mitose</b> entstehen zwei gleiche Zellen mit 46 Chromosomen. Bei der <b>Meiose</b> entstehen Ei- und Samenzellen mit nur <b>23</b>. Warum die Hälfte? Weil 23 + 23 wieder 46 ergibt!</p>`,
+      wid: ["sortier", { l: "Mitose oder Meiose?", k: ["Mitose", "Meiose"], w: [["Eine Schürfwunde heilt.", 0, "neue, gleiche Hautzellen"], ["Eizellen entstehen.", 1, "halber Satz"], ["Haare wachsen.", 0, "gleiche Zellen"], ["Samenzellen entstehen.", 1, "23 Chromosomen"]] }],
+      merk: "<b>Mitose</b>: Körperzellen, 46. <b>Meiose</b>: Keimzellen, <b>halber Satz</b>, 23.",
+      kurz: "Mitose: gleiche Körperzellen mit 46 Chromosomen. Meiose: Keimzellen mit halbem Chromosomensatz (23).",
+      frage: { q: "Was wäre, wenn Keimzellen auch 46 Chromosomen hätten?",
+        o: ["Das Kind hätte 92.", "Das Kind hätte 23.", "Nichts wäre anders."],
+        f: [, "46 + 46 ist mehr.", "Doch, die Zahl würde sich jedes Mal verdoppeln."],
+        e: "46 + 46 = 92, darum die Meiose" } },
+    { t: "Wenn sich etwas ändert",
+      html: `<p>Beim Abschreiben der DNA passieren manchmal Fehler: <b>Mutationen</b>. Viele merkt man nie, manche schaden, wenige nützen. Bei <b>Trisomie 21</b> ist das Chromosom 21 dreimal da. Menschen mit Down-Syndrom lernen oft langsamer, gehen aber zur Schule, arbeiten und haben Freunde wie du.</p><p>Heute können Menschen DNA auch gezielt ändern: <b>Gentechnik</b>. Mit der Genschere <b>CRISPR/Cas9</b> geht das sehr genau. <b>Emmanuelle Charpentier und Jennifer Doudna</b> bekamen dafür 2020 den Nobelpreis.</p>`,
+      wid: ["wahl", { l: "Gentechnik: Was spricht dafür, was dagegen?", w: [["dafür", "<p>Medikamente wie Insulin, Heilung von Erbkrankheiten, Pflanzen, die Trockenheit aushalten</p>"], ["dagegen", "<p>Folgen für die Natur sind schwer abzuschätzen, große Firmen bestimmen über Saatgut.</p>"], ["Streitfrage", "<p>Darf man Babys verändern? In Österreich ist das <b>verboten</b>.</p>"]] }],
+      merk: "<b>Mutation</b> = Veränderung der Erbinformation. <b>Gentechnik</b> = gezielte Veränderung. <b>CRISPR</b>: Charpentier und Doudna.",
+      kurz: "Mutation: Veränderung der Erbinformation. Trisomie 21: Chromosom 21 dreimal vorhanden. Gentechnik: gezielte Veränderung der Erbinformation. Die Genschere CRISPR/Cas9 entwickelten Emmanuelle Charpentier und Jennifer Doudna.",
+      frage: { q: "Was unterscheidet Gentechnik von einer Mutation?",
+        o: ["Gentechnik ist Absicht, eine Mutation meist Zufall.", "Mutationen gibt es nur im Labor.", "Es ist dasselbe."],
+        f: [, "Mutationen passieren ständig in der Natur.", "Wer entscheidet, was sich ändert?"],
+        e: "gezielt oder zufällig" } }
+  ],
+  ueben: [
+    { s:0, q:"Wie viele Chromosomenpaare hat ein Mensch in einer Körperzelle?", n:23, u:"Paare", tipp:["46 Chromosomen","46 : 2"], e:"46 : 2 = 23" },
+    { s:1, q:"Rr × Rr: Wie viel Prozent der Nachkommen sind im Schnitt weiß (rr)?", n:25, u:"%", tipp:["1 von 4 Feldern","1/4 in Prozent"], e:"1/4 = 25 %" },
+    { s:2, q:"Welche Geschlechtschromosomen kann eine Samenzelle tragen?", o:["X oder Y","immer X","immer Y"], f:[,"Das gilt für die Eizelle.","Dann gäbe es nur Buben."], tipp:["Der Vater hat XY."], e:"eines von beiden" },
+    { s:3, q:"Wie viele Chromosomen hat eine Eizelle?", n:23, tipp:["halber Satz","46 : 2"], e:"Meiose halbiert: 23" },
+    { s:4, q:"Bei welcher Veränderung ist ein Chromosom dreimal vorhanden?", o:["Trisomie 21","Mitose","Doppelhelix"], f:[,"Das ist eine Zellteilung.","Das ist die Form der DNA."], tipp:["tri = drei"], e:"Trisomie" }
+  ],
+  zu: [0, 0, 0, 1, 0, 1, 2, 2, 4, 4, 3, 4, 4]
+},
+
+"biologie.evolution": {
+  schritte: [
+    { t: "Darwins große Idee",
+      html: `<p>Auf den Galápagos-Inseln sah der junge <b>Charles Darwin</b> Finken mit ganz verschiedenen Schnäbeln: dicke für Nüsse, spitze für Insekten. Seine Erklärung: Wer besser zur Umgebung passt, überlebt eher und hat <b>mehr Junge</b>. Das heißt <b>natürliche Selektion</b>.</p>`,
+      wid: ["ordne", { l: "So werden dunkle Falter häufiger", w: ["Manche Falter sind hell, manche dunkel.", "Die Baumstämme sind vom Ruß schwarz.", "Vögel sehen und fressen vor allem die hellen.", "Die dunklen haben mehr Nachkommen.", "Nach vielen Generationen sind die meisten dunkel."], e: "Das ist in England wirklich passiert: der Birkenspanner." }],
+      merk: "<b>Natürliche Selektion</b>: Besser Angepasste überleben und vermehren sich eher. Begründer: <b>Charles Darwin</b>.",
+      kurz: "Charles Darwin begründete die Evolutionstheorie. Natürliche Selektion: Besser angepasste Lebewesen überleben und vermehren sich eher.",
+      frage: { q: "Wie kam die Giraffe zu ihrem langen Hals?",
+        o: ["Tiere mit längerem Hals hatten mehr Nachkommen.", "Sie hat sich angestrengt und ihn gestreckt.", "Sie hat es sich gewünscht."],
+        f: [, "Was man trainiert, vererbt man nicht.", "Evolution hat keinen Plan."],
+        e: "Selektion über viele Generationen" } },
+    { t: "Woher wissen wir das?",
+      html: `<p>Es gibt viele Spuren. <b>Fossilien</b> sind versteinerte Reste. Der <b>Archaeopteryx</b> hatte Federn wie ein Vogel, aber Zähne und Krallen wie ein Saurier: eine Übergangsform. Und schau deinen Arm an: Fledermausflügel und Walflosse haben <b>denselben Bauplan</b>!</p>`,
+      wid: ["sortier", { l: "Welcher Beleg ist das?", k: ["Fossil", "homologe Organe", "DNA"], w: [["Ammonit im Kalkstein", 0, "versteinertes Meerestier"], ["Menschenarm und Walflosse", 1, "gleicher Grundbauplan"], ["Mensch und Schimpanse: rund 98 % gleich", 2, "Ähnlichkeit der Erbinformation"], ["Abdruck eines Archaeopteryx", 0, "gefunden in Bayern"], ["Vogelflügel und Fledermausflügel: gleiche Knochen", 1, "die Armknochen sind homolog"]] }],
+      merk: "Belege: <b>Fossilien</b>, Übergangsformen (<b>Archaeopteryx</b>), <b>homologe Organe</b>, DNA.",
+      kurz: "Fossilien sind versteinerte Überreste oder Spuren. Archaeopteryx ist eine Übergangsform zwischen Reptilien und Vögeln. Homologe Organe haben den gleichen Grundbauplan.",
+      frage: { q: "Warum sind Fledermausflügel und Menschenarm so ähnlich gebaut?",
+        o: ["Sie haben gemeinsame Vorfahren.", "Fledermäuse haben uns nachgemacht.", "Es ist Zufall."],
+        f: [, "So funktioniert Vererbung nicht.", "Knochen für Knochen gleich? Kaum."],
+        e: "gleicher Bauplan → verwandt" } },
+    { t: "Arten und Stammbäume",
+      html: `<p>Hund und Pudel können miteinander Junge haben, Hund und Katze nicht. Zu einer <b>Art</b> gehören alle, die sich miteinander <b>fruchtbar</b> fortpflanzen können. Ein <b>Stammbaum</b> zeigt, wer gemeinsame Vorfahren hat.</p>`,
+      wid: ["sortier", { l: "Gleiche Art?", k: ["ja", "nein"], w: [["Dackel und Schäferhund", 0, "beide sind Hunde"], ["Pferd und Esel", 1, "Ihr Junges, das Maultier, ist fast immer unfruchtbar."], ["zwei Menschen aus verschiedenen Kontinenten", 0, "Alle Menschen sind eine Art."], ["Löwe und Hauskatze", 1, "verwandt, aber verschiedene Arten"]] }],
+      merk: "<b>Art</b>: kann miteinander <b>fruchtbare</b> Nachkommen haben. <b>Stammbaum</b>: zeigt Verwandtschaft und gemeinsame Vorfahren.",
+      kurz: "Eine Art: Lebewesen, die sich miteinander fruchtbar fortpflanzen können. Ein Stammbaum zeigt Verwandtschaft und gemeinsame Vorfahren.",
+      frage: { q: "Stammt der Mensch vom Schimpansen ab?",
+        o: ["Nein, beide haben gemeinsame Vorfahren.", "Ja, direkt.", "Nein, sie sind gar nicht verwandt."],
+        f: [, "Schimpansen sind eher unsere Cousins.", "Doch, sehr nah sogar."],
+        e: "Wie Cousins mit denselben Großeltern" } },
+    { t: "Eine sehr lange Geschichte",
+      html: `<p>Pack die ganze Erdgeschichte in <b>ein Jahr</b>: Die Dinosaurier sterben am 26. Dezember aus, und den Homo sapiens gibt es erst seit der letzten halben Stunde vor Silvester-Mitternacht!</p>`,
+      wid: ["ordne", { l: "Vom Ältesten zum Jüngsten", w: ["Entstehung der Erde (4,6 Milliarden Jahre)", "erstes Leben im Meer (über 3,5 Milliarden)", "Ende der Dinosaurier (66 Millionen)", "Homo sapiens (300 000 Jahre)", "Ötzi (5 300 Jahre)"], e: "Zwischen Dinosauriern und Menschen liegen 65 Millionen Jahre." }],
+      merk: "Dinosaurier starben vor rund <b>66 Millionen</b> Jahren aus. <b>Homo sapiens</b>: seit rund <b>300 000</b> Jahren.",
+      kurz: "Die Dinosaurier starben vor rund 66 Millionen Jahren aus, vermutlich nach einem Asteroideneinschlag. Den Homo sapiens gibt es seit rund 300 000 Jahren.",
+      frage: { q: "Im Film reitet ein Mensch auf einem Dinosaurier. Geht das?",
+        o: ["Nein, dazwischen liegen viele Millionen Jahre.", "Ja, früher war das üblich.", "Ja, aber nur in Afrika."],
+        f: [, "Sie haben einander nie getroffen.", "Auch dort nicht."],
+        e: "66 Millionen gegen 0,3 Millionen Jahre" } },
+    { t: "Der Mensch und Funde bei uns",
+      html: `<p>Der <b>Homo sapiens</b> entstand in <b>Afrika</b>. Von dort wanderten Gruppen in alle Welt. Wir alle haben also afrikanische Vorfahren.</p>`,
+      wid: ["karten", { l: "Zwei berühmte Funde", w: [["Venus von Willendorf", "11 cm große Steinfigur aus der Wachau, rund 30 000 Jahre alt, heute im Naturhistorischen Museum in Wien"], ["Ötzi", "Gletschermumie, rund 5 300 Jahre alt, 1991 beim Wandern in den Ötztaler Alpen entdeckt, liegt heute in Bozen"], ["Was verrät Ötzi?", "Er hatte Tätowierungen, ein Kupferbeil und starb durch einen Pfeil."]] }],
+      merk: "Homo sapiens: aus <b>Afrika</b>. <b>Venus von Willendorf</b> (Wachau), <b>Ötzi</b> (Ötztaler Alpen).",
+      kurz: "Der Homo sapiens entstand in Afrika. Die Venus von Willendorf wurde in der Wachau gefunden. Ötzi ist eine rund 5 300 Jahre alte Gletschermumie aus den Ötztaler Alpen.",
+      frage: { q: "Was ist älter?",
+        o: ["die Venus von Willendorf", "Ötzi", "beide gleich alt"],
+        f: [, "Er ist rund 5 300 Jahre alt.", "Dazwischen liegen etwa 25 000 Jahre."],
+        e: "30 000 gegen 5 300 Jahre" } }
+  ],
+  ueben: [
+    { s:0, q:"In einer kalten Gegend überleben Hasen mit dickerem Fell eher. Wie heißt das?", o:["natürliche Selektion","Mutation","Meiose"], f:[,"So entsteht das dicke Fell vielleicht zuerst. Hier geht es ums Überleben.","Das ist eine Zellteilung."], tipp:["Die Natur wählt aus."], e:"Selektion = Auslese" },
+    { s:1, q:"Was hatte der Archaeopteryx von den Vögeln?", o:["Federn","Zähne","Krallen am Flügel"], f:[,"Die hatte er von den Reptilien.","Die hatte er von den Reptilien."], tipp:["Was hat heute nur ein Vogel?"], e:"Federn" },
+    { s:2, q:"Was zeigt ein Stammbaum?", o:["gemeinsame Vorfahren","Baumarten","das Wetter der Urzeit"], f:[,"Er heißt nur so.","Nein."], tipp:["Denk an deinen Familienstammbaum."], e:"Verwandtschaft" },
+    { s:3, q:"Vor wie vielen Millionen Jahren starben die Dinosaurier aus?", n:66, u:"Mio. Jahre", tipp:["eine Schnapszahl"], e:"rund 66 Millionen" },
+    { s:4, q:"Wo entstand der Homo sapiens?", o:["in Afrika","in Europa","in Asien"], f:[,"Hierher kam er erst später.","Dorthin wanderte er aus."], tipp:["Dort findet man die ältesten Knochen."], e:"Afrika" }
+  ],
+  zu: [0, 0, 1, 1, 4, 3, 3, 1, 2, 4, 4, 2]
+},
+
+"biologie.oekologie": {
+  schritte: [
+    { t: "Alles hängt zusammen",
+      html: `<p>Ein Teich ist mehr als Wasser: Frösche, Algen, Libellen, Licht, Steine. Lebewesen und Lebensraum zusammen bilden ein <b>Ökosystem</b>. Zieh an einem Faden, und alles bewegt sich.</p>`,
+      wid: ["wahl", { l: "Was passiert im Teich, wenn …", w: [["… die Frösche fehlen?", "<p>Es gibt mehr Mücken. Der Storch findet kein Futter.</p>"], ["… Dünger hineinfließt?", "<p>Algen wuchern, das Wasser wird trüb, den Fischen fehlt Sauerstoff.</p>"], ["… Sonne fehlt?", "<p>Ohne Licht wachsen keine Pflanzen, und niemand hat mehr zu fressen.</p>"]] }],
+      merk: "<b>Ökosystem</b> = Lebensgemeinschaft + Lebensraum + Wechselwirkungen.",
+      kurz: "Ein Ökosystem ist die Lebensgemeinschaft und ihr Lebensraum mit allen Wechselwirkungen.",
+      frage: { q: "Was ist kein Ökosystem?",
+        o: ["ein einzelner Fuchs", "ein Wald", "eine Wiese"],
+        f: [, "Bäume, Tiere und Boden wirken zusammen.", "Gräser, Insekten und Boden wirken zusammen."],
+        e: "Ein Tier allein ist noch keine Lebensgemeinschaft." } },
+    { t: "Kraft aus Licht",
+      html: `<p>Pflanzen kochen sich ihr Essen selbst, mit Sonnenlicht! In den grünen Blättern machen sie aus <b>Wasser</b> und <b>Kohlenstoffdioxid</b> <b>Traubenzucker</b>. Der „Abfall“ dabei ist unser <b>Sauerstoff</b>.</p>`,
+      wid: ["sortier", { l: "Geht hinein oder kommt heraus?", k: ["hinein", "heraus"], w: [["Licht", 0, "die Energie"], ["Wasser", 0, "über die Wurzeln"], ["Sauerstoff", 1, "zum Atmen für uns"], ["Kohlenstoffdioxid", 0, "aus der Luft"], ["Traubenzucker", 1, "Nahrung für die Pflanze"]] }],
+      merk: "<b>Photosynthese</b>: Wasser + CO₂ + Licht → <b>Traubenzucker + Sauerstoff</b>. Dafür braucht es Chlorophyll (Blattgrün).",
+      kurz: "Bei der Photosynthese entstehen aus Wasser und Kohlenstoffdioxid mit Licht und Chlorophyll Traubenzucker und Sauerstoff.",
+      frage: { q: "Eine Pflanze steht wochenlang im dunklen Keller. Warum geht sie ein?",
+        o: ["Ohne Licht kann sie keinen Zucker herstellen.", "Ihr ist langweilig.", "Im Keller gibt es keine Luft."],
+        f: [, "Nett gedacht!", "Luft gibt es dort schon."],
+        e: "Sie verhungert ohne Licht." } },
+    { t: "Wer frisst wen?",
+      html: `<p>Gras → Hase → Fuchs. Pflanzen sind die <b>Produzenten</b>: Sie stellen Nahrung her. Tiere sind <b>Konsumenten</b>. Und wer räumt auf? Pilze, Bakterien und Regenwürmer: die <b>Destruenten</b>. Sie machen aus totem Material neue Mineralstoffe für die Pflanzen.</p>`,
+      wid: ["sortier", { l: "Welche Rolle haben sie?", k: ["Produzent", "Konsument", "Destruent"], w: [["Buche", 0, "stellt Zucker her"], ["Reh", 1, "frisst Pflanzen"], ["Schimmelpilz", 2, "zersetzt"], ["Wolf", 1, "frisst andere Tiere"], ["Bodenbakterien", 2, "unsichtbar, aber unverzichtbar"], ["Alge", 0, "auch im Wasser gibt es Produzenten"]] }],
+      merk: "<b>Produzenten</b>: grüne Pflanzen. <b>Konsumenten</b>: Tiere. <b>Destruenten</b>: Zersetzer.",
+      kurz: "Produzenten sind grüne Pflanzen, Konsumenten sind Tiere, Destruenten zersetzen totes Material zu Mineralstoffen. Nahrungskette: wer wen frisst, zum Beispiel Gras → Hase → Fuchs.",
+      frage: { q: "Was wäre ohne Destruenten?",
+        o: ["Laub und tote Tiere würden sich türmen.", "Es gäbe mehr Mineralstoffe.", "Nichts würde sich ändern."],
+        f: [, "Im Gegenteil: Der Nachschub würde fehlen.", "Doch, der Kreislauf wäre unterbrochen."],
+        e: "Sie schließen den Kreislauf." } },
+    { t: "Vielfalt ist stark",
+      html: `<p>In einem Mischwald frisst der Borkenkäfer nur die Fichten. In einer <b>Monokultur</b> frisst er alles. <b>Biodiversität</b> heißt Vielfalt: an Arten, an Genen, an Lebensräumen.</p><p>Manche Arten bringt der Mensch in neue Gebiete: <b>Neobiota</b>. Die meisten sind harmlos, einige verdrängen heimische Arten.</p>`,
+      wid: ["karten", { l: "Warum sie wichtig sind", w: [["Bienen", "bestäuben Äpfel, Marillen, Kürbisse und viele andere Nutzpflanzen"], ["Moore", "speichern riesige Mengen Kohlenstoff. Trocknet man sie aus, wird CO₂ frei."], ["Drüsiges Springkraut", "ein Neophyt: Er überwuchert Bachufer."], ["Regenwurm", "lockert den Boden und macht Humus"]] }],
+      merk: "<b>Biodiversität</b> = Vielfalt. <b>Monokultur</b> = nur eine Pflanzenart. <b>Neobiota</b> = vom Menschen eingebrachte Arten.",
+      kurz: "Biodiversität: Vielfalt an Arten, Genen und Lebensräumen. Monokultur: großflächiger Anbau einer einzigen Art. Neobiota: vom Menschen in neue Gebiete gebrachte Arten. Moore speichern Kohlenstoff, Bienen bestäuben Nutzpflanzen.",
+      frage: { q: "Warum ist ein Mischwald widerstandsfähiger als ein reiner Fichtenwald?",
+        o: ["Ein Schädling trifft nicht alle Bäume.", "Mischwälder brauchen kein Wasser.", "Fichten sind giftig."],
+        f: [, "Alle Bäume brauchen Wasser.", "Nein, das sind sie nicht."],
+        e: "Vielfalt verteilt das Risiko." } },
+    { t: "Natur schützen",
+      html: `<p>In Österreich gibt es <b>sechs Nationalparks</b>. Dort darf die Natur auf großen Flächen tun, was sie will: Bäume fallen um und bleiben liegen, darin wohnen Käfer und Pilze.</p>`,
+      wid: ["karten", { l: "Österreichs Nationalparks", w: [["Hohe Tauern", "der größte, mit Großglockner, Steinadler und Bartgeier"], ["Donau-Auen", "zwischen Wien und Bratislava, Heimat des Eisvogels"], ["Neusiedler See – Seewinkel", "Paradies für Zugvögel"], ["Gesäuse", "wilde Enns und steile Felsen in der Steiermark"], ["Kalkalpen", "großer Wald in Oberösterreich, dort leben Luchse"], ["Thayatal", "Wildkatzen an der Grenze zu Tschechien"]] }],
+      merk: "<b>Nationalpark</b>: Natur sich selbst überlassen und Arten schützen.",
+      kurz: "Ein Nationalpark will Natur sich selbst überlassen und Arten schützen.",
+      frage: { q: "Im Nationalpark liegt ein toter Baum. Was macht man?",
+        o: ["liegen lassen, er ist Lebensraum", "sofort wegräumen", "anmalen"],
+        f: [, "Dann verlieren Käfer und Pilze ihr Zuhause.", "Bitte nicht!"],
+        e: "Totholz ist voller Leben." } }
+  ],
+  ueben: [
+    { s:0, q:"Was gehört zu einem Ökosystem?", o:["Lebewesen und ihr Lebensraum","nur die Tiere","nur Wasser und Steine"], f:[,"Da fehlt noch einiges.","Da fehlt das Leben."], tipp:["Denk an den Teich."], e:"alles zusammen" },
+    { s:1, q:"Welches Gas nehmen Pflanzen bei der Photosynthese auf?", o:["Kohlenstoffdioxid","Sauerstoff","Stickstoff"], f:[,"Den geben sie ab.","Den brauchen sie dafür nicht."], tipp:["Wir atmen es aus."], e:"CO₂" },
+    { s:2, q:"Alge → Wasserfloh → Forelle → Reiher: Wer ist der Produzent?", o:["die Alge","der Wasserfloh","der Reiher"], f:[,"Er frisst Algen.","Er steht ganz am Ende."], tipp:["Wer ist grün?"], e:"die Alge" },
+    { s:3, q:"Ein Feld, kilometerweit nur Mais. Was ist das?", o:["eine Monokultur","ein Biotop","ein Nationalpark"], f:[,"Dort leben viele Arten.","Dort wird nichts angebaut."], tipp:["mono = eins"], e:"Monokultur" },
+    { s:4, q:"Wie viele Nationalparks hat Österreich?", n:6, tipp:["mehr als fünf, weniger als sieben"], e:"sechs" }
+  ],
+  zu: [0, 2, 2, 1, 1, 2, 3, 3, 3, 3, 3, 4]
+}
+
+});
+})();
