@@ -74,7 +74,7 @@
         p: 'Mit dem <b>Freundschaftsquiz</b> forderst du Freunde heraus – alle bekommen dieselben Fragen. Unter <b>Meine Freunde</b> findest du deinen <b>Freundes-Link</b> mit QR-Code. Zeig ihn einem Kind aus deiner Klasse. Nimmt es an, seid ihr Freunde und könnt euch einladen. Die <b>Schulstufe</b> änderst du ganz oben bei <b>„ändern“</b>, Figur und Farbe mit einem Tipp auf <b>deinen Avatar</b>. Dein Fortschritt wird automatisch gespeichert.' },
       { kick: 'Schritt 6', t: 'Dein Thema, Ton und Licht',
         bild: '<div class="igal"><span style="--c:var(--gold)" title="Ton">' + ic('lautsprecher') + '</span><span style="--c:var(--gold)" title="Thema">' + ic('palette') + '</span><span style="--c:var(--gold)" title="Hell / Dunkel">' + ic('helldunkel') + '</span></div>',
-        p: 'Oben gibt es drei runde Knöpfe: den <b>Lautsprecher</b> für Musik und Töne, die <b>Farbpalette</b> für dein Thema (<b>Bunt</b>, <b>Professionell</b> oder <b>Unterwasser</b>, dein Fortschritt bleibt) und <b>Sonne/Mond</b> für hell oder dunkel.' }
+        p: 'Oben gibt es drei runde Knöpfe: den <b>Lautsprecher</b> für Musik und Töne, die <b>Farbpalette</b> für dein Thema (<b>Bunt</b>, <b>Professionell</b> oder <b>Unterwasser</b>, dein Fortschritt bleibt) und die <b>Hintergrundmusik</b> sowie <b>Sonne/Mond</b> für hell oder dunkel.' }
     ];
   }
 
