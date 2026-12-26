@@ -1,6 +1,6 @@
 """Fotorealistische Vorschau der gefalteten Verpackung (Blender Cycles).
 
-  python3 3d-druck/src/verpackung_foto.py sternfalke|doppeldecker|formel|alle [proben=96] [größe=1400]
+  python3 3d-druck/src/verpackung_foto.py sternfalke|doppeldecker|me109|formel|alle [proben=96] [größe=1400]
 
 Nutzt die Flächenbilder aus verpackung.py und die Szene aus shop_fotos.py.
 alle -> zusätzlich ein Bild mit allen drei Schachteln gestapelt.
@@ -91,10 +91,10 @@ def shot_kit(kit, size, samples):
     sc = F.setup_scene(size, samples)
     H = box(kit, -45, -25, 0, 14)
     K = None
-    if kit in ("sternfalke", "doppeldecker"):
+    if kit in ("sternfalke", "doppeldecker", "me109"):
         K = F.kit_data(kit)
         stood = dict(K["tilt"]); stood.update(K["stand"])
-        F.place(stood, lambda n: K["col"].get(n, K["stand_col"]), 0.0, rotz=-35 if kit == "sternfalke" else 25, dx=105, dy=95)
+        F.place(stood, lambda n: K["col"].get(n, K["stand_col"]), 0.0, rotz=25 if kit == "doppeldecker" else -35, dx=105, dy=95)
     F.camera(sc, (0.0, 0.01, 0.03), 24, -72, 0.68, lens=55, fstop=8.0, focus=(-0.045, -0.07, H * MM))
     folder = V.ROOT / "3d-druck" / V.KITS[kit]["dir"]
     path = folder / f"{V.KITS[kit]['stem']}_verpackung_foto.jpg"
