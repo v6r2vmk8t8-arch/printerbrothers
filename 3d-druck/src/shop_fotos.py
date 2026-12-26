@@ -55,7 +55,10 @@ def kit_data(kit):
         stand_col = "#2E2E2E"
     col = {n: B.color(n)[0] for n in P}
     if kit in ("sternfalke", "me109"):
-        col = {n: {B.GREY: "#8F969D", "#C9CDD1": "#A9AFB5"}.get(c, c) for n, c in col.items()}
+        # jedes Teil in der Farbe seines Gießasts (so wie es wirklich gedruckt wird), auch Kanzel und Ständer
+        sprue_col = {k: {B.GREY: "#8F969D"}.get(c, c) for k, c in sprue_col.items()}
+        col = {n: sprue_col[n[0]] for n in list(P) + list(stand)}
+        stand_col = sprue_col["D"]
     return dict(D=D, B=B, P=P, tilt=tilt_parts, stand=stand, ground=ground, col=col, sprue_col=sprue_col,
                 kinds=kinds, page=page, page2=page2, stand_col=stand_col)
 
@@ -243,7 +246,7 @@ def shots(kit, only, size, samples):
     K = kit_data(kit)
     D = K["D"]
     out = []
-    canopy = {n for n in K["P"] if n.startswith("D1")} if kit != "doppeldecker" else {n for n in K["P"] if n.startswith("B7")}
+    canopy = set() if kit != "doppeldecker" else {n for n in K["P"] if n.startswith("B7")}
     colf = lambda n: K["col"].get(n, K["stand_col"])
     stood = dict(K["tilt"]); stood.update(K["stand"])
 
