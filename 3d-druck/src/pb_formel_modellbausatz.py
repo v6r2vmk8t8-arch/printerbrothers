@@ -341,15 +341,23 @@ def stand():
     return base
 
 
+TXT_GROW = 0.0      # Schrift-Konturen um so viel mm aufdicken (dünne Striche werden sonst vom Slicer verschluckt)
+TXT_BOLD = False    # Rahmenschild-Schrift fett
+
+
 def text_relief(s, size, x, y, z, h=0.8, bold=False):
     from build123d import Align, BuildPart, BuildSketch, FontStyle, Text, extrude
+    bold = bold or TXT_BOLD
     with BuildPart() as bp:
         with BuildSketch():
             Text(s, size, font_style=FontStyle.BOLD if bold else FontStyle.REGULAR, align=(Align.CENTER, Align.CENTER))
         extrude(amount=h)
     v, f = bp.part.tessellate(0.02, 0.2)
     m = from_arrays(np.array([[p.X, p.Y, p.Z] for p in v]), np.array(f))
+    if TXT_GROW > 0:                          # Kontur in 2D aufdicken, dann neu extrudieren
+        m = Manifold.extrude(m.slice(h / 2).offset(TXT_GROW, JoinType.Round, circular_segments=16), h)
     return m.translate((x, y, z))
+
 
 
 # ---------------------------------------------------------------- Zusammenbau (Fahrlage)

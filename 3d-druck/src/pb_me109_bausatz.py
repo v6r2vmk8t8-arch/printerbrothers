@@ -616,7 +616,8 @@ SPRUE_TAGS = {}
 
 
 # schlanker Spritzling: dünnerer Rahmen/Läufer, kleinere Nummernschilder -> weniger Material, kürzere Druckzeit
-STYLE = dict(BAR=2.0, BH=1.6, RUN_R=1.0, TAG_R=3.6, TAG_TXT=3.6, TAG_TXT3=3.0, TAG_H=0.6, LABEL=(34.0, 6.5, 3.2))
+STYLE = dict(BAR=2.0, BH=1.6, RUN_R=1.0, TAG_R=4.0, TAG_TXT=3.6, TAG_TXT3=3.0, TAG_H=0.6, LABEL=(40.0, 7.5, 3.8),
+             TXT_BOLD=True, TXT_GROW=0.2)   # Schriftstriche ca. 0,9 mm = 2 Düsenbahnen, sonst verschluckt der Slicer sie
 
 
 def build_sprue(kind):
