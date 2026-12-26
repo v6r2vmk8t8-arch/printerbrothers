@@ -134,10 +134,24 @@
   for (var i = 0; i < 160; i++) sterne.push({ x: Math.random() * 2 - 1, y: Math.random() * 2 - 1, z: Math.random() });
   var farbe = getComputedStyle(root).getPropertyValue('--ink').trim() || '#fff';
   var akz = getComputedStyle(root).getPropertyValue('--accent').trim() || '#f60';
+  /* Thema Unterwasser: statt der Sterne steigen Luftblasen auf */
+  function blasen(w, h) {
+    g2.strokeStyle = farbe;
+    for (var i = 0; i < 70; i++) {
+      var s = sterne[i], r = 2 + s.z * 9;
+      s.y -= (0.0012 + s.z * 0.0028) * tempo * 1.6; if (s.y < -1.1) { s.y = 1.1; s.x = Math.random() * 2 - 1; }
+      var x = w / 2 + s.x * w / 2 + Math.sin(s.y * 9 + i) * 8, y = h / 2 + s.y * h / 2;
+      g2.globalAlpha = 0.2 + s.z * 0.35; g2.lineWidth = 1.2;
+      g2.beginPath(); g2.arc(x, y, r, 0, 6.283); g2.stroke();
+      g2.beginPath(); g2.arc(x, y, r * 0.62, 3.4, 4.4); g2.stroke();
+    }
+    g2.globalAlpha = 1;
+  }
   function male() {
     if (!lauf) return;
     var w = innerWidth, h = innerHeight, cx = w / 2, cy = h / 2;
     g2.clearRect(0, 0, w, h);
+    if (root.dataset.welt === 'wasser') { blasen(w, h); requestAnimationFrame(male); return; }
     for (var i = 0; i < sterne.length; i++) {
       var s = sterne[i], z0 = s.z;
       s.z -= 0.0025 * tempo; if (s.z <= 0.02) { s.x = Math.random() * 2 - 1; s.y = Math.random() * 2 - 1; s.z = 1; continue; }

@@ -18,11 +18,10 @@
 
   /* ---------- Hell / Dunkel ---------- */
   (function thema() {
-    var btn = document.getElementById('themeBtn'), meta = document.querySelector('meta[name=theme-color]');
+    var btn = document.getElementById('themeBtn');
     function setze(t) {
       document.documentElement.dataset.theme = t;
-      var pro = document.documentElement.dataset.look === 'orbit';
-      if (meta) meta.content = t === 'light' ? (pro ? '#F3F3F0' : '#F6F0E1') : (pro ? '#07080B' : '#0B0A22');
+      if (window.LK_THEMEN) LK_THEMEN.leiste();   // Farbe der Browser-Leiste
       btn.setAttribute('aria-label', t === 'light' ? 'Dunkles Nacht-Schema einschalten' : 'Helles Tag-Schema einschalten');
     }
     setze(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');

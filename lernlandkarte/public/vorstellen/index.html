@@ -70,9 +70,9 @@ ol.steps p{margin:0;color:#D3CFEE}
 .extra p{color:#D3CFEE}
 .extra ul.dots li::marker{color:var(--c)}
 .extra img{width:100%;height:auto;border-radius:20px;border:1px solid var(--line);box-shadow:0 18px 40px rgba(0,0,0,.45)}
-.extra.themen{grid-template-columns:1fr 380px}
+.extra.themen{grid-template-columns:1fr minmax(0,1.25fr)}
 .extra.themen h2{margin-top:0}
-.tbilder{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tbilder{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .tbilder figure{margin:0}
 .tbilder figcaption{font-size:.92rem;color:var(--muted);margin-top:8px;text-align:center}
 ul.dots{margin:0;padding-left:1.1em}
@@ -113,7 +113,7 @@ footer{margin-top:40px;font-size:.9rem;color:var(--muted);text-align:center}
   .fqgrid img{max-width:260px;margin:0 auto}
   .extra{grid-template-columns:1fr 170px}
   .extra.themen{grid-template-columns:1fr}
-  .tbilder{max-width:420px}
+  .tbilder{max-width:600px}
 }
 @media (max-width:560px){
   body{font-size:16px}
@@ -121,7 +121,7 @@ footer{margin-top:40px;font-size:.9rem;color:var(--muted);text-align:center}
   .grid4,.two,.anfrage .row2{grid-template-columns:1fr}
   .extra{grid-template-columns:1fr}
   .extra img{max-width:240px;margin:0 auto}
-  .tbilder{max-width:none}
+  .tbilder{max-width:none;gap:8px}.tbilder img{border-radius:10px}.tbilder figcaption{font-size:.78rem}
   .tbilder img{max-width:100%}
 }
 /* Drucken: hell, kompakt, ohne Knöpfe */
@@ -221,18 +221,20 @@ h3{font-variation-settings:'SOFT' 0;font-weight:600}
 <section aria-labelledby="themenh">
   <div class="card extra themen" style="--c:var(--gold)">
     <div>
-      <p class="kick">Zwei Themen zur Wahl</p>
-      <h2 id="themenh">Bunt oder professionell</h2>
+      <p class="kick">Drei Themen zur Wahl</p>
+      <h2 id="themenh">Bunt, professionell oder unter Wasser</h2>
       <p>Jedes Kind sucht sich aus, wie seine Lernlandkarte aussieht. Gewechselt wird jederzeit über den Knopf mit der Farbpalette, ganz oben neben Ton und Hell/Dunkel.</p>
       <ul class="dots">
         <li><b>Bunt:</b> Zauber-Universum mit warmen Farben und runden Tierfiguren</li>
         <li><b>Professionell:</b> schlicht und klar, schwarz-weiß, kantige Figuren, der Fortschritt läuft als Umlaufbahn um jede Galaxie</li>
-        <li>Beide Themen gibt es hell und dunkel</li>
+        <li><b>Unterwasser:</b> jedes Fach ein Korallenriff, mit jedem geschafften Thema blüht eine Koralle auf, die Tiere tragen Taucherhelm</li>
+        <li>Alle Themen gibt es hell und dunkel</li>
       </ul>
     </div>
     <div class="tbilder">
       <figure><img src="img/karte.webp" width="585" height="1266" loading="lazy" alt="Die Lernlandkarte im Thema Bunt mit Spiralgalaxien und Tier-Avatar."><figcaption>Bunt</figcaption></figure>
       <figure><img src="img/profi.webp" width="585" height="1266" loading="lazy" alt="Die Lernlandkarte im Thema Professionell: schwarz-weiß, klare Schrift, Umlaufbahnen um die Galaxien."><figcaption>Professionell</figcaption></figure>
+      <figure><img src="img/unterwasser.webp" width="585" height="1266" loading="lazy" alt="Die Lernlandkarte im Thema Unterwasser: Korallenriffe, Fische und ein Löwe mit Taucherhelm."><figcaption>Unterwasser</figcaption></figure>
     </div>
   </div>
 </section>

@@ -2,8 +2,10 @@
    Knopf „Thema“ oben neben Ton und Hell/Dunkel öffnet ein Fenster mit allen Themen.
    Jedes Thema zeigt ein Vorschaubild der Startseite: /themen/<id>-hell.webp und -dunkel.webp (Handy-Ansicht, 480 px breit).
    Die Wahl bleibt im Gerät (localStorage „lernkarte-look“) und gilt für App und Admin.
-   Neues Thema dazu: Eintrag in THEMEN ergänzen (look = Wert für <html data-look>, leer = Grundstil)
-   und die Farben/Formen in look.css unter :root[data-look="…"] festlegen. */
+   Neues Thema dazu: Eintrag in THEMEN ergänzen und die Farben/Formen in look.css festlegen.
+     look = Wert für <html data-look>: schlichte Themen mit eigener Schrift und eigenen Formen (Professionell)
+     welt = Wert für <html data-welt>: baut auf „Bunt“ auf und tauscht Farben und Bilder (Unterwasser, siehe wasser.js)
+   Damit das Thema schon vor dem ersten Bild da ist, auch die kleinen Skripte oben in index.html und admin/index.html ergänzen. */
 (function () {
   'use strict';
   var LS = 'lernkarte-look', root = document.documentElement;
@@ -11,40 +13,46 @@
     { id: 'bunt', look: '', name: 'Bunt', text: 'Zauber-Universum, warme Farben, runde Tierfiguren.',
       bg: '#0B0A22', bgHell: '#F6F0E1', akzent: '#F6C744', schrift: "'Fraunces',Georgia,serif", ecke: '14px' },
     { id: 'profi', look: 'orbit', name: 'Professionell', text: 'Schlicht und klar, schwarz-weiß, kantige Figuren.',
-      bg: '#07080B', bgHell: '#F3F3F0', akzent: '#FF5B37', schrift: "'Space Grotesk','Helvetica Neue',Arial,sans-serif", ecke: '3px' }
+      bg: '#07080B', bgHell: '#F3F3F0', akzent: '#FF5B37', schrift: "'Space Grotesk','Helvetica Neue',Arial,sans-serif", ecke: '3px' },
+    { id: 'wasser', look: '', welt: 'wasser', name: 'Unterwasser', text: 'Korallenriffe, Fische und Tiere mit Taucherhelm.',
+      bg: '#031A2B', bgHell: '#D7F1F4', akzent: '#5FE0D3', schrift: "'Fraunces',Georgia,serif", ecke: '14px' }
   ];
   var SCHRIFT_PROFI = '/fonts/profi.css';
   function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
   function thema(id) { for (var i = 0; i < THEMEN.length; i++) if (THEMEN[i].id === id) return THEMEN[i]; return THEMEN[0]; }
-  function aktuell() { var l = root.dataset.look || ''; for (var i = 0; i < THEMEN.length; i++) if (THEMEN[i].look === l) return THEMEN[i]; return THEMEN[0]; }
+  function aktuell() { var l = root.dataset.look || '', w = root.dataset.welt || ''; for (var i = 0; i < THEMEN.length; i++) if (THEMEN[i].look === l && (THEMEN[i].welt || '') === w) return THEMEN[i]; return THEMEN[0]; }
   function schrift() {
     if (document.getElementById('schriftProfi')) return;
     var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = SCHRIFT_PROFI; l.id = 'schriftProfi';
     document.head.appendChild(l);
   }
 
+  function leiste() {   // Farbe der Browser-Leiste am Handy
+    var t = aktuell(), meta = document.querySelector('meta[name=theme-color]');
+    if (meta) meta.content = root.dataset.theme === 'light' ? t.bgHell : t.bg;
+  }
   function setze(id) {
     var t = thema(id);
     if (t.look) { root.dataset.look = t.look; if (t.id === 'profi') schrift(); } else delete root.dataset.look;
+    if (t.welt) root.dataset.welt = t.welt; else delete root.dataset.welt;
     ls(LS, t.id);
-    var meta = document.querySelector('meta[name=theme-color]');
-    if (meta) meta.content = root.dataset.theme === 'light' ? t.bgHell : t.bg;
+    leiste();
     if (typeof window.drawMap === 'function') window.drawMap();
     if (window.LERN_AVATARE_NEU) LERN_AVATARE_NEU();
     if (window.LK_TON) LK_TON.klick && LK_TON.klick(true);
     document.dispatchEvent(new CustomEvent('lk-thema', { detail: t.id }));
   }
-  window.LK_THEMEN = { liste: THEMEN, setze: setze, aktuell: function () { return aktuell().id; } };
+  window.LK_THEMEN = { liste: THEMEN, setze: setze, leiste: leiste, aktuell: function () { return aktuell().id; } };
 
   /* ---------- Fenster ---------- */
   var css = document.createElement('style');
   css.textContent =
-    '.tdlg{border:1px solid var(--line);border-radius:20px;background:var(--surface);color:var(--ink);padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-shadow:0 20px 60px rgba(0,0,0,.5)}' +
+    '.tdlg{border:1px solid var(--line);border-radius:20px;background:var(--surface);color:var(--ink);padding:0;width:min(680px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-shadow:0 20px 60px rgba(0,0,0,.5)}' +
     '.tdlg::backdrop{background:rgba(5,4,20,.6);backdrop-filter:blur(3px)}' +
     '.tdlg .tin{display:flex;flex-direction:column;gap:16px;padding:20px}' +
     '.tdlg h2{margin:0;font-family:var(--magic);font-size:1.35rem}' +
     '.tdlg .tsub{margin:-8px 0 0;color:var(--muted);font-size:.92rem}' +
-    '.tdlg .tliste{display:grid;grid-template-columns:1fr 1fr;gap:12px}' +
+    '.tdlg .tliste{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}' +
     '.tdlg .tk{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;border:2px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface-2);transition:border-color .15s,transform .15s}' +
     '.tdlg .tk:hover{transform:translateY(-2px)}' +
     '.tdlg .tk:focus-visible{outline:3px solid var(--gold);outline-offset:2px}' +
@@ -62,7 +70,8 @@
     ':root[data-look="orbit"] .tdlg .tk{border-radius:4px;border-width:1px}' +
     ':root[data-look="orbit"] .tdlg .tk[aria-checked="true"]{box-shadow:0 0 0 1px var(--gold)}' +
     ':root[data-look="orbit"] .tdlg h2{font-family:var(--display);font-weight:600;letter-spacing:-.02em}' +
-    '@media (max-width:420px){.tdlg .tin{padding:14px;gap:12px}.tdlg .tliste{gap:8px}.tdlg .ttx{padding:8px 10px 10px}.tdlg .ttx small{font-size:.74rem}.tdlg .ttx b{font-size:.94rem;gap:4px}}' +
+    /* Handy: Themen untereinander, Bild links */
+    '@media (max-width:560px){.tdlg .tin{padding:14px;gap:12px}.tdlg .tliste{grid-template-columns:1fr;gap:8px}.tdlg .tk{flex-direction:row;align-items:center}.tdlg .tbild{flex:none;width:104px;aspect-ratio:1;border-bottom:0;border-right:1px solid var(--line)}.tdlg .ttx{padding:8px 38px 8px 12px}}' +
     '@media (max-height:700px){.tdlg .tmehr{display:none}}';
   document.head.appendChild(css);
 

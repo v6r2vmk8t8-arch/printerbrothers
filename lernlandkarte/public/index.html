@@ -7,8 +7,8 @@
 <meta name="referrer" content="no-referrer">
 <title>Lernlandkarte</title>
 <meta name="theme-color" content="#0B0A22">
-<script>/* Hell/Dunkel und Thema (Bunt / Professionell) vor dem ersten Bild setzen, siehe themen.js */
-try{var d=document.documentElement,m=document.querySelector('meta[name=theme-color]'),t=localStorage.getItem('lernkarte-thema'),l=localStorage.getItem('lernkarte-look');if(t==='light'||t==='dark')d.dataset.theme=t;var p=l==='profi';if(p){d.dataset.look='orbit';var k=document.createElement('link');k.rel='stylesheet';k.id='schriftProfi';k.href='/fonts/profi.css';document.head.appendChild(k);}m.content=d.dataset.theme==='light'?(p?'#F3F3F0':'#F6F0E1'):(p?'#07080B':'#0B0A22');}catch(e){}</script>
+<script>/* Hell/Dunkel und Thema (Bunt / Professionell / Unterwasser) vor dem ersten Bild setzen, siehe themen.js */
+try{var d=document.documentElement,m=document.querySelector('meta[name=theme-color]'),t=localStorage.getItem('lernkarte-thema'),l=localStorage.getItem('lernkarte-look');if(t==='light'||t==='dark')d.dataset.theme=t;var p=l==='profi';if(p){d.dataset.look='orbit';var k=document.createElement('link');k.rel='stylesheet';k.id='schriftProfi';k.href='/fonts/profi.css';document.head.appendChild(k);}var w=l==='wasser';if(w)d.dataset.welt='wasser';m.content=d.dataset.theme==='light'?(p?'#F3F3F0':w?'#D7F1F4':'#F6F0E1'):(p?'#07080B':w?'#031A2B':'#0B0A22');}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Lernkarte">
@@ -552,6 +552,7 @@ details.tb summary .n{font:600 .82rem var(--body);color:var(--muted);font-varian
 </form>
 <script src="avatare.js"></script>
 <script src="themen.js"></script>
+<script src="wasser.js"></script>
 <script src="stufen/stufen.js"></script>
 <script src="anfrage.js"></script>
 <script src="start.js"></script>
