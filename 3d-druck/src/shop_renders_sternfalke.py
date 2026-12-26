@@ -39,7 +39,7 @@ def main():
     P = D.assembled()
     q = 90
     ship, stand = D.tilted_on_stand(P, 10.0)
-    sc = B.scene(ship, [(D.to_tm(m), "#3A3A3A", 0.35) for m in stand.values()])
+    sc = B.scene(ship, [(D.to_tm(m),) + B.SPRUE_COL["D"] for m in stand.values()])
     S.render(sc, 20, -40, fill=0.9).save(D.OUT / f"{D.NAME}_shop-1.jpg", quality=q)
 
     S.render(B.scene(P), 14, -140, fill=0.88).save(D.OUT / f"{D.NAME}_shop-3.jpg", quality=q)
