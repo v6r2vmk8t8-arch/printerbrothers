@@ -57,7 +57,7 @@
     '.tdlg .ttx small{color:var(--muted);font-size:.8rem;line-height:1.35}' +
     '.tdlg .tk{position:relative}.tdlg .thak{display:none;position:absolute;top:8px;right:8px;width:24px;height:24px;padding:4px;border-radius:50%;background:var(--gold);color:var(--on-c,#1E1B3A);box-shadow:0 2px 8px rgba(0,0,0,.3)}' +
     '.tdlg .tk[aria-checked="true"] .thak{display:block}' +
-    '.tdlg .tmus{display:grid;gap:10px}.tdlg h3{margin:0;font-family:var(--magic);font-size:1.1rem}' +
+    '.tdlg .tmus{display:grid;gap:10px}.tdlg .tmus .tliste{grid-template-columns:1fr 1fr}.tdlg h3{margin:0;font-family:var(--magic);font-size:1.1rem}' +
     '.tdlg .tmus .tk{border-radius:14px;flex-direction:row;align-items:center}.tdlg .tmus .ttx{padding-right:38px}' +
     '.tdlg .ttonaus{margin:0;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.9rem;color:var(--muted)}.tdlg .ttonaus[hidden]{display:none}' +
     ':root[data-look="orbit"] .tdlg h3{font-family:var(--display);font-weight:600}' +
