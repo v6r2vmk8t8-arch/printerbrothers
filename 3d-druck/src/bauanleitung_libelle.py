@@ -132,7 +132,7 @@ def page_sprue(kind):
     proj = S.render.project
     S.SIZE = old
     pg = Image.new("RGB", (W, H), "white"); d = ImageDraw.Draw(pg)
-    header(d, f"Teileübersicht Spritzling {kind}", f"{SPRUE_NAMES[kind]} – {len(placed)} Teile")
+    header(d, f"Teileübersicht Spritzling {kind}", f"{SPRUE_NAMES[kind]} – {getattr(D, "n_parts", len)(placed)} Teile")
     x0, y0 = (W - isz) // 2, 220
     pg.paste(im, (x0, y0))
     seen = {}
@@ -165,7 +165,7 @@ STEP_ROT = {}
 def step_block(pg, d, P, k, step, done, y0):
     title, new, need, text = step
     elev, azim = VIEWS.get(title, (26, -52))
-    d.text((90, y0), str(k), font=font(120, True), fill=RED)
+    d.text((90, y0 if k < 10 else y0 + 24), str(k), font=font(120 if k < 10 else 90, True), fill=RED)
     d.text((240, y0 + 30), title, font=font(60, True), fill=INK)
     d.line((90, y0 + 150, W - 90, y0 + 150), fill="#E2E2E2", width=3)
     size = 880
