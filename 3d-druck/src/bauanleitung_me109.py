@@ -76,14 +76,8 @@ def steps(P):
 
 
 def color(n):
-    k = nr_of(n)
-    if k == "D1":
-        return SMOKE, 0.25
-    if k in ("A3", "C1"):
-        return RED, 0.5
-    if k[0] in "AB":
-        return GREY, 0.45
-    return DARK, 0.4
+    """jedes Teil in der Farbe seines Gießasts – so, wie es wirklich gedruckt wird."""
+    return SPRUE_COL[nr_of(n)[0]]
 
 
 def scene(P, extra=()):
