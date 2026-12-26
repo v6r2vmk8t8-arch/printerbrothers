@@ -208,7 +208,7 @@ def finish_block(pg, d, P, y0):
     d.text((240, y0 + 30), "Fertig!", font=font(60, True), fill=INK)
     d.line((90, y0 + 150, W - 90, y0 + 150), fill="#E2E2E2", width=3)
     ship, stand = D.tilted_on_stand(P, 10.0)
-    sc = scene(ship, [(D.to_tm(m), DARK, 0.35) for m in stand.values()])
+    sc = scene(ship, [(D.to_tm(m),) + SPRUE_COL["D"] for m in stand.values()])
     im = S.render(sc, 18, -40, fill=0.92, bg=("#FFFFFF", "#F1F1F1")).resize((880, 880))
     pg.paste(im, (70, y0 + 175))
     rx = 990

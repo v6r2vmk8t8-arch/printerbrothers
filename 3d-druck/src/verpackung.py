@@ -1,6 +1,6 @@
 """Faltschachtel aus 3 A4-Blättern für die Modellbausätze (Druck-PDF + Vorschau).
 
-  python3 3d-druck/src/verpackung.py [sternfalke|doppeldecker|me109|formel|alle]
+  python3 3d-druck/src/verpackung.py [sternfalke|doppeldecker|me109|libelle|formel|alle]
 
 Aufbau (Innenmaß B x B x H, B = 184 mm; H je nach Bausatz):
   Blatt 1  Mantel oben:  Klebelasche | DECKEL | VORDERSEITE | Klebelasche
@@ -40,6 +40,9 @@ KITS = {
     "me109": dict(name="PB ME 109", sub="Jagdflugzeug ca. 1:60 · Modellbausatz", teile=44, aeste="ABCD", H=45.0,
                   masse="Länge 15 cm · Spannweite 16 cm", dir="me109-bausatz", stem="pb-me109-bausatz",
                   pdf="/anleitungen/pb-me109-bauanleitung.pdf", foto="schachtel-1", foto2="foto-2"),
+    "libelle": dict(name="PB LIBELLE", sub="Vierflügel-Jäger mit Klappflügeln · Modellbausatz", teile=44, aeste="ABCD", H=45.0,
+                    masse="Länge 18 cm · Spannweite 19 cm", dir="libelle-bausatz", stem="pb-libelle-bausatz",
+                    pdf="/anleitungen/pb-libelle-bauanleitung.pdf", foto="schachtel-1", foto2="foto-2"),
     "formel": dict(name="FORMEL PB", sub="Rennwagen · Modellbausatz", teile=43, aeste="AB", H=30.0,
                    masse="Länge 11 cm · Breite 6 cm", dir="formel-modellbausatz", stem="pb-formel-modellbausatz",
                    pdf="/anleitungen/formel-pb-bauanleitung.pdf", foto="shop-1", foto2="spritzlinge"),

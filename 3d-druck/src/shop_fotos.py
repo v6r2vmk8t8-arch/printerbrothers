@@ -1,6 +1,6 @@
 """Fotorealistische Shop-Bilder (Blender Cycles) für die Modellbausätze.
 
-  python3 3d-druck/src/shop_fotos.py sternfalke|doppeldecker|me109 [nur=1,2,3,4] [proben=128] [größe=1400] [datei=foto]
+  python3 3d-druck/src/shop_fotos.py sternfalke|doppeldecker|me109|libelle [nur=1,2,3,4] [proben=128] [größe=1400] [datei=foto]
 
 Braucht das Python-Modul bpy (pip install bpy). Szene: Holztisch, Fensterlicht, Tiefenschärfe,
 PLA-Material mit feinen Druckschichten. Bilder -> <bausatz-ordner>/<name>_foto-<n>.jpg
@@ -24,15 +24,19 @@ MM = 0.001                       # Modell in mm -> Blender in m
 
 # ---------------------------------------------------------------- Bausatz-Daten
 def kit_data(kit):
-    if kit in ("sternfalke", "me109"):
+    if kit in ("sternfalke", "me109", "libelle"):
         if kit == "sternfalke":
             import bauanleitung_sternfalke as B
             import pb_sternfalke_bausatz as D
+        elif kit == "libelle":
+            import bauanleitung_libelle as B
+            import pb_libelle_bausatz as D
         else:
             import bauanleitung_me109 as B
             import pb_me109_bausatz as D
         P = D.assembled()
-        ship, stand = D.tilted_on_stand(P, 10.0 if kit == "sternfalke" else 8.0)
+        PS = D.assembled(flug=True) if kit == "libelle" else P      # Libelle: auf dem Ständer in Flug-Stellung (X)
+        ship, stand = D.tilted_on_stand(PS, 10.0 if kit == "sternfalke" else 8.0)
         sprue_col = {k: v[0] for k, v in B.SPRUE_COL.items()}
         kinds = "ABCD"
         tilt_parts = ship
@@ -54,7 +58,7 @@ def kit_data(kit):
         page2 = D.OUT / f"{D.NAME}_bauanleitung_seite6.png"
         stand_col = "#2E2E2E"
     col = {n: B.color(n)[0] for n in P}
-    if kit in ("sternfalke", "me109"):
+    if kit in ("sternfalke", "me109", "libelle"):
         # jedes Teil in der Farbe seines Gießasts (so wie es wirklich gedruckt wird), auch Kanzel und Ständer
         sprue_col = {k: {B.GREY: "#8F969D"}.get(c, c) for k, c in sprue_col.items()}
         col = {n: sprue_col[n[0]] for n in list(P) + list(stand)}
@@ -253,7 +257,7 @@ def shots(kit, only, size, samples):
     if 1 in only:
         sc = setup_scene(size, samples)
         c, h = place(stood, colf, 0.0, rotz=-25)
-        camera(sc, c, 16, -152 if kit == "doppeldecker" else -70, 0.56 if kit == "doppeldecker" else 0.5, lens=85, fstop=7.1)
+        camera(sc, c, 16, -152 if kit == "doppeldecker" else -70, {"doppeldecker": 0.56, "libelle": 0.64}.get(kit, 0.5), lens=85, fstop=7.1)
         out.append((1, sc))
         render(sc, D, 1)
     if 2 in only:
@@ -273,7 +277,7 @@ def shots(kit, only, size, samples):
         sc = setup_scene(size, samples)
         c, h = place(K["ground"], colf, 0.0, rotz=0)
         az = -140 if kit == "me109" else -150
-        camera(sc, c, 10, az, 0.4, lens=70, fstop=6.3)
+        camera(sc, c, 14 if kit == "libelle" else 10, az, 0.52 if kit == "libelle" else 0.4, lens=70, fstop=6.3)
         render(sc, D, 3)
     if 4 in only:
         sc = setup_scene(size, samples)
