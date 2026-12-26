@@ -57,24 +57,24 @@
       { kick: 'Willkommen', t: 'Hallo ' + e(PROFIL.name) + '!',
         bild: LERN_AVATAR(a.figur, a.farbe).replace('<svg', '<svg class="big"'),
         p: 'Das ist deine Lernlandkarte für die <b>' + e(STUFE.titel) + '</b>. Hier lernst du alles für deine Prüfung – in deinem eigenen Tempo. Wir zeigen dir kurz, wie es geht.' },
-      { kick: 'Schritt 1', t: 'Jedes Fach ist eine Galaxie',
+      { kick: 'Schritt 1', t: 'Jedes Fach ist ' + wort('eine Galaxie', 'ein Riff'),
         bild: '<div class="igal">' + faecher.map(function (r) { return '<span style="--c:var(--c-' + r.id + ')" title="' + e(r.name) + '">' + ic(r.id) + '</span>'; }).join('') + '</div>',
-        p: 'Du hast <b>' + faecher.length + ' Fächer</b>. Tippe auf eine Galaxie – die Reihenfolge bestimmst du selbst.' },
+        p: 'Du hast <b>' + faecher.length + ' Fächer</b>. Tippe auf ' + wort('eine Galaxie', 'ein Riff') + ' – die Reihenfolge bestimmst du selbst.' },
       { kick: 'Schritt 2', t: 'Lernen, üben, Quiz',
         bild: '<div class="iflow"><span><i>' + ic('book') + '</i>Lernstoff</span>' + ic('arrow-right') + '<span><i>' + ic('pencil') + '</i>Übungen</span>' + ic('arrow-right') + '<span><i>' + ic('star') + '</i>Quiz</span></div>',
         p: 'In jedem Thema liest du zuerst den <b>Lernstoff</b>, dann machst du <b>Übungen</b> (die Lösungen kannst du aufklappen). Wenn du dich sicher fühlst, startest du das <b>Quiz</b>.' },
-      { kick: 'Schritt 3', t: 'Galaxien erhellen, Ränge sammeln',
+      { kick: 'Schritt 3', t: wort('Galaxien erhellen', 'Korallen wachsen lassen') + ', Ränge sammeln',
         bild: '<div class="irang">' + RAENGE.map(function (r) { return '<span>' + rangIc(r.id) + e(r.n) + '</span>'; }).join('') + '</div>',
-        p: 'Ab <b>80 %</b> richtigen Antworten ist ein Thema geschafft und die Galaxie leuchtet vom Kern aus ein Stück weiter auf. Mit jedem geschafften Quiz kommst du dem nächsten Rang näher. Es zählen alle Schulstufen zusammen, auch Wiederholen, die Aufgabe des Tages und Freundschaftsquiz. Für das <b>Universum</b> brauchst du 500 geschaffte Quizze. Du kannst jedes Quiz so oft machen, wie du willst.' },
+        p: 'Ab <b>80 %</b> richtigen Antworten ist ein Thema geschafft und ' + wort('die Galaxie leuchtet vom Kern aus ein Stück weiter auf', 'in deinem Riff blüht eine neue Koralle auf') + '. Mit jedem geschafften Quiz kommst du dem nächsten Rang näher. Es zählen alle Schulstufen zusammen, auch Wiederholen, die Aufgabe des Tages und Freundschaftsquiz. Für das <b>Universum</b> brauchst du 500 geschaffte Quizze. Du kannst jedes Quiz so oft machen, wie du willst.' },
       { kick: 'Schritt 4', t: 'Lerntricks und Bewegungspausen',
         bild: '<div class="igal"><span style="--c:var(--c-lerntricks)" title="Lerntricks">' + ic('lerntricks') + '</span><span style="--c:var(--c-sachunterricht)" title="Bewegung">' + ic('bewegung') + '</span></div>',
-        p: 'In der Galaxie <b>Lerntricks</b> findest du Tipps, wie du dir Sachen leichter merkst und besser lernst – ohne Quiz, zum Ausprobieren und Abhaken. Wenn du eine Weile gelernt hast, kommt eine kurze <b>Bewegungspause</b>: aufstehen, hüpfen, durchatmen.' },
+        p: wort('In der Galaxie', 'Im Riff') + ' <b>Lerntricks</b> findest du Tipps, wie du dir Sachen leichter merkst und besser lernst – ohne Quiz, zum Ausprobieren und Abhaken. Wenn du eine Weile gelernt hast, kommt eine kurze <b>Bewegungspause</b>: aufstehen, hüpfen, durchatmen.' },
       { kick: 'Schritt 5', t: 'Freunde und dein Profil',
         bild: '<div class="iduo"><span class="fqic">' + ic('trophy') + '</span><span class="iav">' + LERN_AVATAR(a.figur, a.farbe) + '<i>' + ic('pencil') + '</i></span></div>',
         p: 'Mit dem <b>Freundschaftsquiz</b> forderst du Freunde heraus – alle bekommen dieselben Fragen. Unter <b>Meine Freunde</b> findest du deinen <b>Freundes-Link</b> mit QR-Code. Zeig ihn einem Kind aus deiner Klasse. Nimmt es an, seid ihr Freunde und könnt euch einladen. Die <b>Schulstufe</b> änderst du ganz oben bei <b>„ändern“</b>, Figur und Farbe mit einem Tipp auf <b>deinen Avatar</b>. Dein Fortschritt wird automatisch gespeichert.' },
       { kick: 'Schritt 6', t: 'Dein Thema, Ton und Licht',
         bild: '<div class="igal"><span style="--c:var(--gold)" title="Ton">' + ic('lautsprecher') + '</span><span style="--c:var(--gold)" title="Thema">' + ic('palette') + '</span><span style="--c:var(--gold)" title="Hell / Dunkel">' + ic('helldunkel') + '</span></div>',
-        p: 'Oben gibt es drei runde Knöpfe: den <b>Lautsprecher</b> für Musik und Töne, die <b>Farbpalette</b> für dein Thema (<b>Bunt</b> oder <b>Professionell</b>, dein Fortschritt bleibt) und <b>Sonne/Mond</b> für hell oder dunkel.' }
+        p: 'Oben gibt es drei runde Knöpfe: den <b>Lautsprecher</b> für Musik und Töne, die <b>Farbpalette</b> für dein Thema (<b>Bunt</b>, <b>Professionell</b> oder <b>Unterwasser</b>, dein Fortschritt bleibt) und die <b>Hintergrundmusik</b> sowie <b>Sonne/Mond</b> für hell oder dunkel.' }
     ];
   }
 

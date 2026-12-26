@@ -1,8 +1,9 @@
 /* Lernlandkarte – gezeichnete Avatare (keine Fotos). 10 Figuren × 8 Farben, je Thema ein eigener Zeichenstil:
      „Bunt“ (Zauber-Stil): weiche, freundliche Tiere mit großen Augen, Glanz und dunklem Sticker-Rand.
      „Professionell“ (Orbit, <html data-look="orbit">): flache, kantige Figuren aus wenigen Flächen.
+     „Unterwasser“ (<html data-welt="wasser">): die bunten Figuren als Taucher mit Glashelm und Messingkragen.
    Die gespeicherte Figur (z. B. „loewe“) bleibt gleich, nur die Zeichnung wechselt mit dem Thema.
-   LERN_AVATAR(figur, farbe, größe, stil) → SVG-Text (stil: 'bunt' | 'profi', sonst das aktuelle Thema).
+   LERN_AVATAR(figur, farbe, größe, stil) → SVG-Text (stil: 'bunt' | 'profi' | 'wasser', sonst das aktuelle Thema).
    LERN_AVATARE_NEU() zeichnet alle Avatare auf der Seite im aktuellen Thema neu.
    Wird von der Lern-App und vom Admin-Bereich verwendet. */
 (function () {
@@ -350,7 +351,7 @@
 
   var STARS = [[14, 30, 1.2], [84, 20, 1.4], [22, 78, 1], [88, 66, 1.1], [70, 10, .9], [10, 56, .9]];
   var uid = 0;
-  function stilJetzt() { return document.documentElement.dataset.look === 'orbit' ? 'profi' : 'bunt'; }
+  function stilJetzt() { return document.documentElement.dataset.look === 'orbit' ? 'profi' : document.documentElement.dataset.welt === 'wasser' ? 'wasser' : 'bunt'; }
   function attr(figur, farbe, stil, name, size) {
     return ' class="lern-av" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"' + (size ? ' width="' + size + '" height="' + size + '"' : '') +
       ' role="img" aria-label="' + name + '" data-fig="' + figur + '" data-farbe="' + farbe + '" data-stil="' + stil + '"';
@@ -374,6 +375,26 @@
       '</g>' +
       '<circle cx="50" cy="50" r="49" fill="none" stroke="' + l + '" stroke-opacity=".4" stroke-width="1.5"/></svg>';
   }
+  /* Thema „Unterwasser“: bunte Figur im Taucherhelm */
+  function taucher(figur, farbe, size) {
+    var f = FIG[figur] || FIG.eule, c = FARBEN[farbe] || FARBEN.violett;
+    var l = mix(c, '#ffffff', 0.55), d = mix(c, '#000000', 0.28), id = 'av' + (++uid);
+    return '<svg' + attr(figur, farbe, 'wasser', f.name, size) + '>' +
+      '<defs><linearGradient id="' + id + 'b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2FA9C2"/><stop offset="1" stop-color="#06405E"/></linearGradient>' +
+      '<linearGradient id="' + id + 'm" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#B9791F"/><stop offset=".35" stop-color="#FFE2A0"/><stop offset="1" stop-color="#B9791F"/></linearGradient>' +
+      '<clipPath id="' + id + 'c"><circle cx="50" cy="50" r="50"/></clipPath><clipPath id="' + id + 'g"><circle cx="50" cy="46" r="39"/></clipPath></defs>' +
+      '<circle cx="50" cy="50" r="50" fill="url(#' + id + 'b)"/><g clip-path="url(#' + id + 'c)">' +
+      '<path d="M20 0L34 0L22 100L-16 100Z M56 0L64 0L92 100L62 100Z" fill="#fff" opacity=".1"/>' +
+      '<ellipse cx="50" cy="104" rx="36" ry="22" fill="' + d + '"/>' +
+      '<circle cx="50" cy="46" r="39" fill="' + mix(c, '#0A3A55', 0.62) + '"/>' +
+      '<g clip-path="url(#' + id + 'g)"><g transform="translate(11 6.5) scale(.78)">' + f.svg(c, l, d) + '</g></g>' +
+      /* Glas: Rand, großer und kleiner Glanz */
+      '<circle cx="50" cy="46" r="39" fill="#BDF3FF" fill-opacity=".08" stroke="#E6FBFF" stroke-width="2.4" stroke-opacity=".9"/>' +
+      '<path d="M17 42A33.5 33.5 0 0 1 34 16.5" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".75"/><circle cx="41" cy="13.5" r="2" fill="#fff" opacity=".75"/>' +
+      '<path d="M22 79Q50 91 78 79L81 88Q50 102 19 88Z" fill="url(#' + id + 'm)" stroke="#7A4D10" stroke-width=".8"/>' +
+      '<circle cx="30" cy="87.5" r="1.7" fill="#7A4D10"/><circle cx="50" cy="91" r="1.7" fill="#7A4D10"/><circle cx="70" cy="87.5" r="1.7" fill="#7A4D10"/>' +
+      '</g><circle cx="50" cy="50" r="49" fill="none" stroke="#A9F5EA" stroke-opacity=".5" stroke-width="1.5"/></svg>';
+  }
   function profi(figur, farbe, size) {
     var f = PROFI[figur] || PROFI.eule, c = FARBEN[farbe] || FARBEN.violett;
     var l = mix(c, '#ffffff', 0.5), d = mix(c, '#000000', 0.35), id = 'av' + (++uid);
@@ -391,7 +412,7 @@
   }
   function avatar(figur, farbe, size, stil) {
     figur = FIG[figur] ? figur : 'eule'; farbe = FARBEN[farbe] ? farbe : 'violett';
-    return (stil || stilJetzt()) === 'profi' ? profi(figur, farbe, size) : bunt(figur, farbe, size);
+    return ({ profi: profi, wasser: taucher }[stil || stilJetzt()] || bunt)(figur, farbe, size);
   }
   /* Nach einem Themenwechsel: alle Avatare auf der Seite neu zeichnen (Größe und Klassen bleiben) */
   function neu() {

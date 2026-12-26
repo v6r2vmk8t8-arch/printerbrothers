@@ -30,6 +30,9 @@ const qkey = (r,b) => "q."+r.id+"."+b.id;
 const ckey = (r,b,i) => "c."+r.id+"."+b.id+"."+i;
 const nb = s => { s = window.nbUnits ? nbUnits(s) : s; return window.bruchAuto ? bruchAuto(s) : s; };
 function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+/* Im Thema Unterwasser sind die Fächer Riffe statt Galaxien (themen.js, wasser.js) */
+const wasser = () => document.documentElement.dataset.welt==="wasser";
+const wort = (galaxie,riff) => wasser() ? riff : galaxie;
 const reduceMotion = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function cnt(r){
@@ -58,9 +61,9 @@ function wahlHtml(){
   if(!WAHL.length) return "";
   const an=WAHL.filter(r => done[wahlKey(r.id)]), aus=WAHL.filter(r => !done[wahlKey(r.id)]);
   const zeile=(r,ein) => '<div class="wahl" style="--c:var(--c-'+r.id+')"><span class="tile">'+ic(r.id)+'</span><span class="wtxt"><b>'+esc(r.name)+'</b><span>'+
-    (ein ? 'Ist auf deiner Karte. Ausblenden löscht nichts.' : esc(r.wozu || 'Lernst du '+r.name+' in der Schule? Dann hol dir die Galaxie auf deine Karte.'))+
+    (ein ? 'Ist auf deiner Karte. Ausblenden löscht nichts.' : esc(r.wozu || 'Lernst du '+r.name+' in der Schule? Dann hol dir '+wort('die Galaxie','das Riff')+' auf deine Karte.'))+
     '</span></span><button type="button" class="go ghost" data-wahl="'+r.id+'" aria-label="'+esc(r.name)+(ein?' ausblenden':' hinzufügen')+'">'+(ein?'Ausblenden':'Hinzufügen')+'</button></div>';
-  return '<h3>Wahlfächer</h3>'+(an.length ? '' : '<p class="muted small">Hast du in der Schule ein Wahlfach? Dann hol dir die Galaxie dazu auf deine Karte.</p>')+an.map(r => zeile(r,true)).join("")+
+  return '<h3>Wahlfächer</h3>'+(an.length ? '' : '<p class="muted small">Hast du in der Schule ein Wahlfach? Dann hol dir '+wort('die Galaxie','das Riff')+' dazu auf deine Karte.</p>')+an.map(r => zeile(r,true)).join("")+
     (aus.length ? '<details class="can wahlmehr"'+(wahlOffen?' open':'')+'><summary>Wahlfach hinzufügen ('+aus.length+')</summary>'+aus.map(r => zeile(r,false)).join("")+'</details>' : '');
 }
 let wahlOffen=false;   // aufgeklappt lassen, wenn die Startseite neu gezeichnet wird
@@ -141,7 +144,7 @@ function sparkle(el, n, big){
   let x=innerWidth/2, y=innerHeight/3;
   if(el){ const b=el.getBoundingClientRect(); x=b.left+b.width/2; y=b.top+b.height/2; }
   const fx=document.createElement("div"); fx.className="fx"; fx.setAttribute("aria-hidden","true");
-  const cols=["#F6C744","#FFE08A","#fff","#B197FC","#3BC9DB","#F783AC"];
+  const cols=wasser() ? ["#5FE0D3","#A9F5EA","#fff","#8FD8FF","#FF9E8A","#FFD98A"] : ["#F6C744","#FFE08A","#fff","#B197FC","#3BC9DB","#F783AC"];
   let s="";
   for(let i=0;i<n;i++){
     const a=Math.random()*Math.PI*2, d=(big?120:50)+Math.random()*(big?260:90);
@@ -325,6 +328,7 @@ function drawMap(){
     const sel=(state.region===r.id && state.view!=="home" && state.view!=="search");
     s+='<g class="node'+(sel?" sel":"")+(full?" full":"")+'" tabindex="0" role="button" data-id="'+r.id+'" aria-label="'+esc(r.name)+', '+c.d+' von '+c.t+' geschafft" style="--c:var(--c-'+r.id+');--f:'+f.toFixed(2)+'">';
     s+='<g class="fl" style="--dl:-'+(i*0.9).toFixed(1)+'s">';
+    if(wasser() && window.LK_RIFF){ s+=LK_RIFF(r,i,x,y,R,c,f,full,esc)+'</g></g>'; return; }
     if(ORBIT){ s+=orbitKnoten(r,i,x,y,R,c,f,full)+'</g></g>'; return; }
     s+='<radialGradient id="kern'+i+'"><stop offset="0" style="stop-color:#fff;stop-opacity:.95"/><stop offset=".16" style="stop-color:var(--c);stop-opacity:.85"/><stop offset=".5" style="stop-color:var(--c);stop-opacity:.22"/><stop offset="1" style="stop-color:var(--c);stop-opacity:0"/></radialGradient>';
     if(full) s+='<radialGradient id="aura'+i+'"><stop offset="0" style="stop-color:#fff;stop-opacity:.5"/><stop offset=".3" style="stop-color:var(--c);stop-opacity:.4"/><stop offset=".65" style="stop-color:var(--c);stop-opacity:.12"/><stop offset="1" style="stop-color:var(--c);stop-opacity:0"/></radialGradient><circle class="aura" cx="'+x+'" cy="'+y+'" r="'+(R*2)+'" fill="url(#aura'+i+')"/>';
@@ -373,12 +377,12 @@ function homeHtml(){
   } else h+='<div class="weiter fertig"><span class="tile">'+ic('star')+'</span><span class="wtxt"><b>Alle Quizze geschafft!</b><span>'+(rg.next ? 'Bis zum Rang '+rg.next.n+' fehlen noch '+rg.need+'. Wiederhole Quizze, spiel Freundschaftsquiz oder tippe oben auf deine Figur und mach in einer anderen Schulstufe weiter.' : 'Du bist ein Universum. Wiederholen hält das Wissen frisch.')+'</span></span></div>';
   if(window.BEWEGUNG) h+=BEWEGUNG.chip();
   h+='<h3>So funktioniert’s</h3><ol class="steps">'+
-     '<li>'+ic('target')+'<span><b>Galaxie wählen</b>Jedes Fach ist eine Galaxie – die Reihenfolge bestimmst du.</span></li>'+
+     '<li>'+ic('target')+'<span><b>'+wort('Galaxie','Riff')+' wählen</b>Jedes Fach ist '+wort('eine Galaxie','ein Korallenriff')+' – die Reihenfolge bestimmst du.</span></li>'+
      '<li>'+ic('book')+'<span><b>Lernen und üben</b>Lernstoff lesen, Übungen mit Lösungen machen.</span></li>'+
-     '<li>'+ic('star')+'<span><b>Quiz schaffen</b>Ab 80 % richtig ist ein Thema geschafft – deine Galaxie leuchtet ein Stück weiter auf.</span></li>'+
-     (DATA.some(r=>r.id==='lerntricks')?'<li>'+ic('lerntricks')+'<span><b>Lerntricks und Bewegung</b>In der Galaxie Lerntricks lernst du, wie Lernen leichter geht. Zwischendurch kommt eine kurze Bewegungspause.</span></li>':'')+
+     '<li>'+ic('star')+'<span><b>Quiz schaffen</b>Ab 80 % richtig ist ein Thema geschafft – '+wort('deine Galaxie leuchtet ein Stück weiter auf','in deinem Riff blüht eine neue Koralle auf')+'.</span></li>'+
+     (DATA.some(r=>r.id==='lerntricks')?'<li>'+ic('lerntricks')+'<span><b>Lerntricks und Bewegung</b>'+wort('In der Galaxie','Im Riff')+' Lerntricks lernst du, wie Lernen leichter geht. Zwischendurch kommt eine kurze Bewegungspause.</span></li>':'')+
      (window.FQ?'<li>'+ic('users')+'<span><b>Freunde</b>Unter „Meine Freunde“ ist dein Freundes-Link mit QR-Code. Zeig ihn einem anderen Kind. Nimmt es an, könnt ihr euch zum Freundschaftsquiz einladen.</span></li>':'')+
-     '<li>'+ic('palette')+'<span><b>Thema wählen</b>Mit der Farbpalette oben wechselst du zwischen Bunt und Professionell. Dein Fortschritt bleibt gleich.</span></li></ol>'+
+     '<li>'+ic('palette')+'<span><b>Thema wählen</b>Mit der Farbpalette oben wechselst du zwischen Bunt, Professionell und Unterwasser. Dein Fortschritt bleibt gleich.</span></li></ol>'+
      '<button class="linkbtn" type="button" data-intro>'+ic('play')+'Einführung noch einmal ansehen</button>';
   h+=wahlHtml()+(window.FQ ? FQ.homeBox() : '')+
   '<h3>Deine Ränge</h3>'+
@@ -473,7 +477,7 @@ function resultHtml(qz,r,b){
   h+='<h2>'+esc(b.title)+'</h2>';
   h+='<p class="score">'+qz.score+' von '+qz.qs.length+'</p>'+starsHtml(qz.score,N);
   h+='<div class="fb '+(ok?"ok":"bad")+'" role="status"><b class="'+(ok?"ok":"bad")+'">'+(ok?ic('check-circle')+"Geschafft!":ic('retry')+"Noch nicht ganz.")+'</b><p>'+(ok?"Dieser Teilbereich zählt jetzt als geschafft. Dein bester Versuch: "+rec.best+" von "+N+".":"Ab "+PASS+" richtigen Antworten ist der Teilbereich geschafft. Schau dir die Fehler an und versuch es gleich noch einmal.")+'</p>'+
-    (qz.islandFull?'<p><b>Die Galaxie '+esc(r.name)+' leuchtet jetzt!</b> Alle Teilbereiche sind geschafft.</p>':'')+
+    (qz.islandFull?'<p><b>'+wort('Die Galaxie '+esc(r.name)+' leuchtet jetzt!','Das Riff '+esc(r.name)+' steht in voller Blüte!')+'</b> Alle Teilbereiche sind geschafft.</p>':'')+
     (ok?'<p>'+(qz.zaehlt?'+1 Quiz für deinen Rang.':'Für deinen Rang hat dieses Quiz heute schon gezählt. Morgen zählt es wieder.')+'</p>':'')+
     (qz.newRank?'<p><b>Neuer Rang: '+esc(qz.newRank.n)+'!</b></p>':'')+'</div>';
   const wrong=qz.res.filter(x => !x.ok);
@@ -537,11 +541,13 @@ function home(){
 }
 
 /* ---------- Kopf ---------- */
+function fuerZeile(){ $("#for").textContent = "Für "+PROFIL.name+": "+wort("Galaxien","Riffe")+" erkunden, Lernstoff lesen und mit Quizfragen zeigen, was du schon kannst."; }
+document.addEventListener("lk-thema", () => { fuerZeile(); if(state.view==="home") drawPanel(false); });
 (function head(){
   const a=PROFIL.avatar||{};
   $("#av").innerHTML = window.LERN_AVATAR ? LERN_AVATAR(a.figur, a.farbe) : "";
   $("#eyebrow").textContent = STUFE.schule+" · "+STUFE.titel;
-  $("#for").textContent = "Für "+PROFIL.name+": Galaxien erkunden, Lernstoff lesen und mit Quizfragen zeigen, was du schon kannst.";
+  fuerZeile();
   document.title = "Lernlandkarte · "+PROFIL.name;
   if(!window.LERN_ZUGANG || !LERN_ZUGANG.admin) $("#reset").hidden = true;
 })();
@@ -621,17 +627,38 @@ $("#reset").addEventListener("click", e => {
     for(let k=0;k<8;k++){ const rr=k%2?r*0.28:r*2.4, a=k*Math.PI/4; cx.lineTo(Math.cos(a)*rr, Math.sin(a)*rr); }
     cx.closePath(); cx.fill(); cx.restore();
   }
+  /* Thema Unterwasser: Blubberblasen, die aufsteigen, etwas schaukeln, größer werden und am Ende platzen */
+  function neuBlase(x,y,dx,dy){
+    if(P.length>=90) P.shift();
+    P.push({x:x, y:y, vx:-dx*0.02+(Math.random()-0.5)*0.35, vy:-0.35-Math.random()*0.75, t:0, life:1100+Math.random()*1300,
+      r:Math.random()<0.2 ? 8+Math.random()*6 : 2.5+Math.random()*5, c:"", rot:Math.random()*6.283});
+  }
+  function blase(p,r,q){
+    const g=1-q, R=p.r*(0.55+0.45*Math.min(1,g*3)), x=p.x+Math.sin(p.rot*1.6)*p.r*0.5, y=p.y, rand=hell()?"14,133,146":"205,247,255";
+    if(q<0.1){   // platzt: kurzer Ring mit Tröpfchen
+      const k=1-q/0.1; cx.globalAlpha=(1-k)*0.9; cx.strokeStyle="rgb("+rand+")"; cx.lineWidth=1.2; cx.beginPath();
+      for(let a=0;a<6;a++){ const w=a*1.047+p.rot, i=R*(1+k*0.3), o=R*(1.25+k*0.5); cx.moveTo(x+Math.cos(w)*i,y+Math.sin(w)*i); cx.lineTo(x+Math.cos(w)*o,y+Math.sin(w)*o); }
+      cx.stroke(); return;
+    }
+    cx.globalAlpha=hell()?0.85:0.9;
+    const v=cx.createRadialGradient(x-R*0.3,y-R*0.35,R*0.1,x,y,R);
+    v.addColorStop(0,"rgba(255,255,255,"+(hell()?0.75:0.28)+")"); v.addColorStop(0.65,"rgba("+rand+",0.06)"); v.addColorStop(1,"rgba("+rand+",0.38)");
+    cx.fillStyle=v; cx.beginPath(); cx.arc(x,y,R,0,6.283); cx.fill();
+    cx.strokeStyle="rgba("+rand+",0.8)"; cx.lineWidth=Math.max(0.8,R*0.1); cx.stroke();
+    cx.fillStyle="#fff"; cx.beginPath(); cx.arc(x-R*0.38,y-R*0.4,Math.max(0.7,R*0.17),0,6.283); cx.fill();
+  }
   let vorher=0;
   function frame(now){
     const dt=Math.min(50, now-(vorher||now)); vorher=now;
     cx.setTransform(dpr,0,0,dpr,0,0); cx.clearRect(0,0,W,H);
-    cx.globalCompositeOperation=hell()?"source-over":"lighter";
+    cx.globalCompositeOperation=hell()||wasser()?"source-over":"lighter";
     for(let i=P.length-1;i>=0;i--){
       const p=P[i]; p.t+=dt; if(p.t>=p.life){ P.splice(i,1); continue; }
       const k=dt/16; p.x+=p.vx*k; p.y+=p.vy*k; p.vx*=0.985; p.vy*=0.985; p.rot+=0.04*k;
       const q=1-p.t/p.life, r=p.r*(0.4+q*0.8);
       cx.globalAlpha=Math.min(1,q*1.4); cx.fillStyle=p.c;
-      if(p.st) funkel(p.x,p.y,r,p.rot);
+      if(wasser()) blase(p,r,q);
+      else if(p.st) funkel(p.x,p.y,r,p.rot);
       else { cx.shadowColor=p.c; cx.shadowBlur=hell()?0:8; cx.beginPath(); cx.arc(p.x,p.y,r,0,6.283); cx.fill(); cx.shadowBlur=0; }
     }
     cx.globalAlpha=1;
@@ -639,6 +666,12 @@ $("#reset").addEventListener("click", e => {
   }
   host.addEventListener("pointermove", e => {
     const x=e.clientX, y=e.clientY;
+    if(wasser()){   // eine Blase je 11 px Weg, nicht bei jedem Zittern
+      if(!last) last={x:x,y:y};
+      const dx=x-last.x, dy=y-last.y, d=Math.hypot(dx,dy), n=Math.min(6,Math.floor(d/11)); if(!n) return;
+      for(let k=1;k<=n;k++) neuBlase(last.x+dx*k/n+(Math.random()-0.5)*14, last.y+dy*k/n+(Math.random()-0.5)*14, dx/n, dy/n);
+      last={x:x,y:y}; if(!raf) raf=requestAnimationFrame(frame); return;
+    }
     if(last){
       const dx=x-last.x, dy=y-last.y, d=Math.hypot(dx,dy), n=Math.min(8, Math.ceil(d/7));
       for(let k=1;k<=n;k++) neu(last.x+dx*k/n+(Math.random()-0.5)*4, last.y+dy*k/n+(Math.random()-0.5)*4, dx/n, dy/n);

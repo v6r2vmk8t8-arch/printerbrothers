@@ -247,3 +247,108 @@
 :root[data-look="orbit"] .node:hover .obahn,:root[data-look="orbit"] .node.sel .obahn{stroke-dasharray:none;opacity:.6}
 /* Aufklapp-Knöpfe im Profi-Stil eckig */
 :root[data-look] .can summary,:root[data-look] .fold summary,:root[data-look] .lern .ueb summary{border-radius:4px;border-width:1px}
+
+
+/* =========================================================
+   Thema „Unterwasser“ (<html data-welt="wasser">, ohne data-look: Formen und Schrift wie „Bunt“)
+   Szene und Riffe zeichnet wasser.js. [data-theme] steht überall dabei, damit die Regeln
+   Vorrang vor den Hell/Dunkel-Regeln in index.html haben.
+   ========================================================= */
+:root[data-welt="wasser"][data-theme]{
+  --bg:#031A2B; --surface:#0A2C42; --surface-2:#103A53; --ink:#EAF8FB; --muted:#A3C8D6; --line:#20506B;
+  --accent:#5FE0D3; --gold:#5FE0D3; --gold-2:#A9F5EA; --contour:rgba(150,230,240,.09); --on-c:#04202C;
+  --deep:3 26 43; --hi:190 240 255; --fels0:#3B6E86; --fels1:#1B4660; --blass:#7FA6B5;
+}
+:root[data-welt="wasser"][data-theme="light"]{
+  --bg:#D7F1F4; --surface:#F9FEFE; --surface-2:#E3F4F6; --ink:#0A2E3E; --muted:#3F6373; --line:#AFD8DE;
+  --accent:#17A2AE; --gold:#0E8592; --gold-2:#055F6B; --contour:rgba(10,90,110,.12); --on-c:#04202C;
+  --deep:240 252 253; --hi:10 80 100; --fels0:#D9C9A4; --fels1:#B9C9B8; --blass:#8DB0B8;
+}
+/* Wasser: oben hell, unten tief */
+:root[data-welt="wasser"][data-theme] .sky{background:radial-gradient(900px 520px at 50% -12%,rgba(120,232,240,.42),transparent 70%),linear-gradient(180deg,#0E6E8C 0%,#0A4D6E 26%,#06304B 58%,#031A2B 100%)}
+:root[data-welt="wasser"][data-theme="light"] .sky{background:radial-gradient(900px 520px at 50% -12%,#FFFFFF,transparent 70%),linear-gradient(180deg,#C9F3F4 0%,#A5E4EA 45%,#8FD3DF 78%,#A9D9D6 100%)}
+/* aus den Sternen werden aufsteigende Luftblasen */
+:root[data-welt="wasser"][data-theme] .sky i{width:calc(var(--s)*4.6);height:calc(var(--s)*4.6);background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.9) 0 12%,rgba(255,255,255,.12) 34%,rgba(200,245,255,.28) 100%);box-shadow:none;opacity:.35;animation:blub calc(var(--d)*4.5) linear calc(var(--dl)*4) infinite}
+:root[data-welt="wasser"][data-theme="light"] .sky i{background:radial-gradient(circle at 32% 30%,#fff 0 14%,rgba(255,255,255,.35) 40%,rgba(255,255,255,.75) 100%)}
+:root[data-welt="wasser"] .sky i:nth-child(3n){display:none}
+:root[data-welt="wasser"] .sky b{display:none}
+@keyframes blub{0%{opacity:0;transform:translate(0,22vh) scale(.7)}15%{opacity:.6}50%{transform:translate(8px,-14vh) scale(.9)}85%{opacity:.5}100%{opacity:0;transform:translate(-4px,-50vh) scale(1.1)}}
+.meer{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.meer .strahl{position:absolute;top:-12%;left:12%;width:15vw;min-width:70px;height:95%;background:linear-gradient(180deg,rgba(190,250,255,.22),transparent 85%);clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);transform-origin:50% 0;transform:rotate(14deg);animation:strahl 11s ease-in-out infinite alternate}
+.meer .strahl:nth-child(2){left:34%;width:9vw;transform:rotate(5deg);animation-duration:14s;animation-delay:-5s}
+.meer .strahl:nth-child(3){left:56%;width:18vw;transform:rotate(-6deg);animation-duration:17s;animation-delay:-9s}
+.meer .strahl:nth-child(4){left:80%;width:10vw;transform:rotate(-15deg);animation-delay:-3s}
+:root[data-theme="light"] .meer .strahl{background:linear-gradient(180deg,rgba(255,255,255,.75),transparent 85%)}
+@keyframes strahl{from{opacity:.35}to{opacity:1}}
+.meer .zug{position:absolute;left:0;fill:#8FDCEB;opacity:.2;animation:zug 70s linear infinite}
+.meer .z3{top:38%;width:130px;opacity:.13;animation-duration:150s;animation-delay:-60s}
+:root[data-theme="light"] .meer .zug{fill:#0B6E80;opacity:.16}
+@keyframes zug{from{transform:translateX(-220px)}to{transform:translateX(calc(100vw + 40px))}}
+.meer .schwarm{position:absolute;left:0;opacity:.62;will-change:transform}
+.meer .schwarm svg{display:block;width:100%;height:auto;overflow:visible}
+.meer .a1{fill:#FFD27A}.meer .a2{fill:#8BE6F2}.meer .a3{fill:#FF9E8A}
+:root[data-theme="light"] .meer .schwarm{opacity:.6}
+:root[data-theme="light"] .meer .a1{fill:#EE8F2F}:root[data-theme="light"] .meer .a2{fill:#1688A0}:root[data-theme="light"] .meer .a3{fill:#E2607A}
+.meer .fi{animation:flosse 1.1s ease-in-out infinite alternate}
+@keyframes flosse{from{transform:translate(-2px,2px) scaleX(.9)}to{transform:translate(3px,-2px) scaleX(1.05)}}
+.meer .grund{position:absolute;left:0;bottom:0;width:100%;height:min(26vh,220px)}
+.meer .g1{fill:#06283E}.meer .g2{fill:#0B4A55}.meer .g3{fill:#041D2F}
+:root[data-theme="light"] .meer .g1{fill:#8CCBD0}:root[data-theme="light"] .meer .g2{fill:#5FB3A6}:root[data-theme="light"] .meer .g3{fill:#EBDDB8}
+.meer .tang{transform-box:fill-box;transform-origin:50% 100%;animation:wiegen 7s ease-in-out infinite alternate}
+@keyframes wiegen{from{transform:rotate(-3deg)}to{transform:rotate(3.5deg)}}
+/* Karte und Kästen */
+:root[data-welt="wasser"][data-theme] .mapwrap{background:linear-gradient(180deg,rgba(90,215,230,.14),rgba(3,26,43,.38) 75%);border-color:rgba(150,235,245,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 60px rgba(80,210,225,.1)}
+:root[data-welt="wasser"][data-theme="light"] .mapwrap{background:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.3) 80%);border-color:rgba(255,255,255,.9);box-shadow:0 10px 30px rgba(10,90,110,.12)}
+:root[data-welt="wasser"][data-theme] .panel{background:linear-gradient(180deg,rgba(14,56,80,.94),rgba(8,38,58,.96));border-color:rgba(150,235,245,.2)}
+:root[data-welt="wasser"][data-theme="light"] .panel{background:linear-gradient(180deg,#FCFFFF,#F0FAFB);border-color:#BFE1E6;box-shadow:0 12px 34px rgba(10,90,110,.14)}
+:root[data-welt="wasser"][data-theme] h1{background:linear-gradient(180deg,#FFFFFF 15%,#A9F5EA 60%,#4FCFD6);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 2px 10px rgba(3,26,43,.5))}
+:root[data-welt="wasser"][data-theme="light"] h1{background:linear-gradient(180deg,#0E8592 10%,#06586F 80%);-webkit-background-clip:text;background-clip:text;filter:none}
+:root[data-welt="wasser"][data-theme] :is(.for,.progress span,.rank small,.foot){color:color-mix(in oklab,var(--ink) 82%,var(--muted))}
+:root[data-welt="wasser"][data-theme] .rank{background:color-mix(in oklab,var(--surface) 72%,transparent)}
+:root[data-welt="wasser"][data-theme] .rank svg,:root[data-welt="wasser"][data-theme] .rk.on svg{filter:none}
+:root[data-welt="wasser"][data-theme="light"] :is(.rank,.rk) svg{fill:#D79A12}
+:root[data-welt="wasser"] .avwrap::before{background:conic-gradient(from 0deg,#5FE0D3,#FF9E8A,#FFD98A,#5FE0D3)}
+:root[data-welt="wasser"] .avwrap::after{background:radial-gradient(closest-side,rgba(95,224,211,.35),transparent)}
+:root[data-welt="wasser"][data-theme] .rk.on{border-color:color-mix(in oklab,var(--gold) 40%,transparent);background:color-mix(in oklab,var(--gold) 9%,transparent)}
+:root[data-welt="wasser"][data-theme] .rk.cur{box-shadow:0 0 0 2px var(--gold)}
+:root[data-welt="wasser"][data-theme] .tbcard.ok{box-shadow:none}
+:root[data-welt="wasser"][data-theme] .badge.ok{border-color:color-mix(in oklab,var(--gold) 50%,transparent);background:color-mix(in oklab,var(--gold) 12%,transparent)}
+:root[data-welt="wasser"][data-theme] .dot.ok{box-shadow:none}
+:root[data-welt="wasser"][data-theme] .score{text-shadow:none}
+/* Riffe */
+.f0{stop-color:color-mix(in oklab,var(--c) 22%,var(--fels0,#3B6E86))}
+.f1{stop-color:var(--fels1,#1B4660)}
+.f2{stop-color:var(--fels1,#1B4660);stop-opacity:0}
+.gras{fill:none;stroke:#3FA58B;stroke-width:2.2;stroke-linecap:round;opacity:.75}
+:root[data-theme="light"] .gras{stroke:#4FA887}
+.kor{--k:color-mix(in oklab,var(--blass) 60%,var(--c));opacity:.75}
+.kor.an{--k:var(--c);opacity:1;transform-origin:0 0;animation:wiegen 6s ease-in-out infinite alternate}
+.kor.t1.an{--k:color-mix(in oklab,var(--c) 18%,#FF7F9F)}
+.kor.t2.an{--k:color-mix(in oklab,var(--c) 14%,#FFC04D)}
+.kor .kf{fill:var(--k)}
+.kor .kf.rand{stroke:color-mix(in oklab,var(--k) 72%,#04202C);stroke-width:.8}
+.kor .kl{fill:none;stroke:var(--k);stroke-linecap:round;stroke-linejoin:round}
+.kor .kl.hell{stroke:color-mix(in oklab,var(--k) 55%,#fff);opacity:.8}
+.kor .kh{fill:color-mix(in oklab,var(--k) 40%,#fff)}
+.kor .kd{fill:color-mix(in oklab,var(--k) 45%,#04202C)}
+.node .blase{fill:color-mix(in oklab,var(--c) 34%,#06283E);stroke:color-mix(in oklab,var(--c) 45%,#fff);stroke-width:1.6}
+.node .blaseg{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;opacity:.65}
+:root[data-welt="wasser"][data-theme="light"] .node .blase{fill:#fff;stroke:var(--c)}
+:root[data-welt="wasser"][data-theme="light"] .node .blaseg{stroke:var(--c);opacity:.35}
+:root[data-welt="wasser"][data-theme] .node.full .glow{opacity:.3}
+:root[data-welt="wasser"][data-theme] .bar i{background:linear-gradient(90deg,var(--c,#22B5BF),color-mix(in oklab,var(--c,#22B5BF) 70%,#7FF0E4))}
+.node .kreisel{fill:#FFD98A}
+:root[data-theme="light"] .node .kreisel{fill:#F08A3C}
+.node .kreisel .hin{animation:hin 9s ease-in-out infinite;transform-origin:inherit}
+@keyframes hin{0%{transform:translateX(-26px)}46%{transform:translateX(26px)}50%{transform:translateX(26px) scaleX(-1)}96%{transform:translateX(-26px) scaleX(-1)}100%{transform:translateX(-26px)}}
+/* Funkenregen als Luftblasen, Ladebild */
+:root[data-welt="wasser"] .fx i{clip-path:none;border-radius:50%;background:radial-gradient(circle at 32% 30%,#fff 0 16%,color-mix(in oklab,var(--col) 55%,transparent) 60%,var(--col))}
+:root[data-welt="wasser"] .loading svg{filter:none}
+:root[data-welt="wasser"][data-theme] .ein{background:radial-gradient(900px 620px at 50% -5%,#1788A3,#07395A 52%,#031A2B)}
+:root[data-welt="wasser"][data-theme="light"] .ein{background:radial-gradient(900px 620px at 50% -5%,#FFFFFF,#BFEDF1 55%,#93D6E0)}
+:root[data-welt="wasser"][data-theme] .ein .wahl button{border-color:color-mix(in oklab,var(--ink) 35%,transparent)}
+:root[data-welt="wasser"][data-theme] .ein .ring .spur{stroke:color-mix(in oklab,var(--ink) 20%,transparent)}
+:root[data-welt="wasser"][data-theme] .ein .ring .kreis .sat{fill:var(--ink)}
+:root[data-welt="wasser"][data-theme] .ein :is(.klein,.stand span,.skip){color:var(--ink)}
+:root[data-welt="wasser"][data-theme] .idlg::backdrop,:root[data-welt="wasser"][data-theme] :is(.tdlg,.pdlg)::backdrop{background:rgba(3,26,43,.68)}
+:root[data-welt="wasser"][data-theme="light"] .idlg::backdrop,:root[data-welt="wasser"][data-theme="light"] :is(.tdlg,.pdlg)::backdrop{background:rgba(8,70,90,.5)}

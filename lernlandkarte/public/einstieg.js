@@ -1,7 +1,7 @@
 /* Lernlandkarte – Einstieg mit Ton-Wahl und Ladekreis.
    1. Beim ersten Mal: Ton an oder aus wählen (Standard: aus, Wahl bleibt im Gerät).
    2. Ladekreis mit Prozent, bis die Karte bereit ist (einmal pro Sitzung, antippen = überspringen).
-   3. Ton-Schalter oben in der Kopfzeile. Ton = leise Weltraum-Musik (Klangteppich + zufällige Glockentöne)
+   3. Ton-Schalter oben in der Kopfzeile. Ton = leise Hintergrundmusik (Auswahl in musik.js)
       und Signaltöne (Klick, richtig, falsch, geschafft), alles ohne Audiodateien.
    Vorschau: ?ein=zeigen zeigt den Einstieg erneut (auch die Ton-Frage). */
 (function () {
@@ -19,38 +19,23 @@
     if (ctx) return ctx;
     var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
     ctx = new AC(); master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
-    var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; lp.connect(master);
-    [110, 164.8, 246.9, 329.6].forEach(function (f, i) {   // A2, E3, H3, E4: ruhiger Quint-Klang
-      var o = ctx.createOscillator(), g = ctx.createGain(), l = ctx.createOscillator(), lg = ctx.createGain();
-      o.type = i ? 'sine' : 'triangle'; o.frequency.value = f; o.detune.value = (i % 2 ? 6 : -5);
-      g.gain.value = 0.05 / (i + 1);
-      l.frequency.value = 0.05 + i * 0.03; lg.gain.value = 0.03 / (i + 1); l.connect(lg); lg.connect(g.gain);
-      o.connect(g); g.connect(lp); o.start(); l.start();
-    });
-    // Hall: zwei Echos für die Glockentöne
-    hall = ctx.createGain(); hall.gain.value = 1; hall.connect(master);
-    var dl = ctx.createDelay(1.5), fb = ctx.createGain(); dl.delayTime.value = 0.48; fb.gain.value = 0.38;
-    hall.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(master);
     return ctx;
   }
-  /* Musik: langsame, zufällige Glockentöne aus einer Pentatonik (klingt immer harmonisch, wiederholt sich nie gleich) */
-  var hall = null, takt = null, SKALA = [329.6, 370, 440, 493.9, 554.4, 659.3, 740, 880, 987.8];
-  function glocke(f, laut, t) {
-    var o = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain();
-    o.type = 'sine'; o.frequency.value = f; o2.type = 'sine'; o2.frequency.value = f * 2.01;
-    var g2 = ctx.createGain(); g2.gain.value = 0.25; o2.connect(g2); g2.connect(g);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(laut, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 3.2);
-    o.connect(g); g.connect(hall); o.start(t); o2.start(t); o.stop(t + 3.3); o2.stop(t + 3.3);
-  }
+  /* Hintergrundmusik: Stücke stehen in musik.js, die Wahl bleibt im Gerät */
+  var MUSIK = 'lernkarte-musik', STUECKE = window.LK_MUSIK || [], stueck = null, takt = null;
+  function musikWahl() { var w = ls(MUSIK); return (STUECKE.filter(function (m) { return m.id === w; })[0] || STUECKE[0] || {}).id; }
   function musik(v) {
     clearTimeout(takt); if (!v || !ctx) return;
-    (function weiter() {
-      if (!an) return;
-      var t = ctx.currentTime + 0.05, n = Math.random() < 0.3 ? 2 : 1;
-      for (var k = 0; k < n; k++) glocke(SKALA[Math.floor(Math.random() * SKALA.length)], 0.06 + Math.random() * 0.03, t + k * 0.42);
-      takt = setTimeout(weiter, 1800 + Math.random() * 2600);
-    })();
+    var id = musikWahl(), alt = stueck;
+    if (!id) return;
+    if (!alt || alt.id !== id) {
+      if (alt) { alt.s.aus.gain.setTargetAtTime(0, ctx.currentTime, 0.3); setTimeout(alt.s.ende, 2000); }
+      stueck = { id: id, s: STUECKE.filter(function (m) { return m.id === id; })[0].baue(ctx) };
+      stueck.s.aus.gain.value = 0; stueck.s.aus.gain.setTargetAtTime(1, ctx.currentTime, 0.3); stueck.s.aus.connect(master);
+    }
+    (function weiter() { if (!an) return; stueck.s.plane(ctx.currentTime + 2.5); takt = setTimeout(weiter, 700); })();
   }
+  function setzeMusik(id) { ls(MUSIK, id); musik(an); }
   function setzeTon(v, merken) {
     an = v; if (merken) ls(TON, v ? 'an' : 'aus');
     // iPhone: Ohne das bleibt Web Audio stumm, solange der Lautlos-Schalter an ist. Wer hier „Ton an“ wählt, will ihn hören.
@@ -92,7 +77,8 @@
     else if (art === 'geschafft') { [523, 659, 784, 1047].forEach(function (f, i) { ton(f, t + i * 0.11, 0.6, 0.08); }); ton(1568, t + 0.48, 0.9, 0.04, 'sine'); }
     else if (art === 'fertig') { ton(523, t, 0.3, 0.06); ton(659, t + 0.12, 0.45, 0.06); }
   }
-  window.LK_TON = { klick: klick, signal: signal, pause: pause, an: function () { return an; } };
+  window.LK_TON = { klick: klick, signal: signal, pause: pause, an: function () { return an; },
+    schalte: function (v) { setzeTon(v, true); }, musik: musikWahl, setzeMusik: setzeMusik };
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('button,.node,a'); if (!b || b.id === 'tonBtn' || b.classList.contains('opt')) return;
     klick(b.classList && (b.classList.contains('go') || b.classList.contains('node')));
@@ -113,7 +99,12 @@
 
   /* ---------- Überlagerung ---------- */
   var gewaehlt = ls(TON);
-  if (ss(SES) && !zeigen) { document.addEventListener('DOMContentLoaded', schalter); return; }
+  document.addEventListener('DOMContentLoaded', function () { schalter(); if (gewaehlt === 'an') {
+    // Browser erlauben Ton erst nach einer Berührung: beim ersten Antippen weich einblenden
+    var einmal = function () { setzeTon(true, false); removeEventListener('pointerdown', einmal, true); };
+    addEventListener('pointerdown', einmal, true); var b = document.getElementById('tonBtn'); if (b) { b.classList.add('an'); b.querySelector('b').textContent = 'an'; }
+  } });
+  if (ss(SES) && !zeigen) return;   // Einstieg nur einmal pro Sitzung
   ss(SES, '1');
 
   var MARKE = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="5" fill="currentColor"/><ellipse cx="16" cy="16" rx="13" ry="5.5" fill="none" stroke="currentColor" stroke-width="1.4" transform="rotate(-24 16 16)"/><circle cx="27.4" cy="10.9" r="2" fill="var(--accent)"/></svg>';
@@ -134,10 +125,24 @@
   for (var i = 0; i < 160; i++) sterne.push({ x: Math.random() * 2 - 1, y: Math.random() * 2 - 1, z: Math.random() });
   var farbe = getComputedStyle(root).getPropertyValue('--ink').trim() || '#fff';
   var akz = getComputedStyle(root).getPropertyValue('--accent').trim() || '#f60';
+  /* Thema Unterwasser: statt der Sterne steigen Luftblasen auf */
+  function blasen(w, h) {
+    g2.strokeStyle = farbe;
+    for (var i = 0; i < 70; i++) {
+      var s = sterne[i], r = 2 + s.z * 9;
+      s.y -= (0.0012 + s.z * 0.0028) * tempo * 1.6; if (s.y < -1.1) { s.y = 1.1; s.x = Math.random() * 2 - 1; }
+      var x = w / 2 + s.x * w / 2 + Math.sin(s.y * 9 + i) * 8, y = h / 2 + s.y * h / 2;
+      g2.globalAlpha = 0.2 + s.z * 0.35; g2.lineWidth = 1.2;
+      g2.beginPath(); g2.arc(x, y, r, 0, 6.283); g2.stroke();
+      g2.beginPath(); g2.arc(x, y, r * 0.62, 3.4, 4.4); g2.stroke();
+    }
+    g2.globalAlpha = 1;
+  }
   function male() {
     if (!lauf) return;
     var w = innerWidth, h = innerHeight, cx = w / 2, cy = h / 2;
     g2.clearRect(0, 0, w, h);
+    if (root.dataset.welt === 'wasser') { blasen(w, h); requestAnimationFrame(male); return; }
     for (var i = 0; i < sterne.length; i++) {
       var s = sterne[i], z0 = s.z;
       s.z -= 0.0025 * tempo; if (s.z <= 0.02) { s.x = Math.random() * 2 - 1; s.y = Math.random() * 2 - 1; s.z = 1; continue; }
@@ -196,9 +201,4 @@
   }
 
   if (!gewaehlt || zeigen) tonFrage(laden); else laden();
-  document.addEventListener('DOMContentLoaded', function () { schalter(); if (gewaehlt === 'an') {
-    // Browser erlauben Ton erst nach einer Berührung: beim ersten Antippen weich einblenden
-    var einmal = function () { setzeTon(true, false); removeEventListener('pointerdown', einmal, true); };
-    addEventListener('pointerdown', einmal, true); var b = document.getElementById('tonBtn'); if (b) { b.classList.add('an'); b.querySelector('b').textContent = 'an'; }
-  } });
 })();

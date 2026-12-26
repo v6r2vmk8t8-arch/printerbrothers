@@ -55,7 +55,7 @@ input,select{font:inherit;padding:9px 11px;border-radius:10px;border:1px solid v
 </style>
 <script>/* Thema aus der Lern-App übernehmen (gleiches Gerät, siehe /themen.js) */
 try{var t0=localStorage.getItem('lernkarte-thema');document.documentElement.dataset.theme=t0==='light'?'light':'dark';}catch(e){}
-try{if(localStorage.getItem('lernkarte-look')==='profi'){document.documentElement.dataset.look='orbit';var k=document.createElement('link');k.rel='stylesheet';k.id='schriftProfi';k.href='/fonts/profi.css';document.head.appendChild(k);}}catch(e){}</script>
+try{if(localStorage.getItem('lernkarte-look')==='wasser')document.documentElement.dataset.welt='wasser';if(localStorage.getItem('lernkarte-look')==='profi'){document.documentElement.dataset.look='orbit';var k=document.createElement('link');k.rel='stylesheet';k.id='schriftProfi';k.href='/fonts/profi.css';document.head.appendChild(k);}}catch(e){}</script>
 <style>
 /* Thema „Professionell“ (Orbit): schwarz-weiß, Signal-Orange, klare Schrift, eckige Formen */
 :root[data-look="orbit"]{--bg:#07080B;--surface:#0E1015;--surface-2:#14171E;--ink:#EEF0F4;--muted:#8B91A0;--line:#22262F;--gold:#FF5B37;--ok:#5BE39B;--bad:#FF6B6B;
@@ -79,6 +79,13 @@ try{if(localStorage.getItem('lernkarte-look')==='profi'){document.documentElemen
 :root[data-look="orbit"][data-theme="light"]{--bg:#F3F3F0;--surface:#FFFFFF;--surface-2:#F7F7F4;--ink:#0B0C0F;--muted:#5A5F6B;--line:#DEDED8;--gold:#E8431E;--ok:#2B8A3E;--bad:#C92A2A}
 :root[data-look="orbit"][data-theme="light"] body{background:radial-gradient(900px 600px at 80% -10%,rgba(232,67,30,.07),transparent 60%),var(--bg)}
 :root[data-look="orbit"][data-theme="light"] .btn.pri{color:#FFFFFF}
+/* Thema „Unterwasser“ (gleiche Farben wie die Lern-App) */
+:root[data-welt="wasser"][data-theme]{--bg:#031A2B;--surface:#0A2C42;--surface-2:#103A53;--ink:#EAF8FB;--muted:#A3C8D6;--line:#20506B;--gold:#5FE0D3}
+:root[data-welt="wasser"][data-theme] body{background:radial-gradient(1100px 520px at 50% -10%,#0E6E8C,transparent 75%),var(--bg)}
+:root[data-welt="wasser"][data-theme] .btn.pri{color:#04202C}
+:root[data-welt="wasser"][data-theme="light"]{--bg:#D7F1F4;--surface:#F9FEFE;--surface-2:#E3F4F6;--ink:#0A2E3E;--muted:#3F6373;--line:#AFD8DE;--gold:#0B7683}
+:root[data-welt="wasser"][data-theme="light"] body{background:linear-gradient(180deg,#F1FCFC,#BFE9EE);background-attachment:fixed}
+:root[data-welt="wasser"][data-theme="light"] .btn.pri{color:#FFFFFF}
 /* Umschalter oben rechts: Thema + Hell/Dunkel */
 .umsch{display:flex;justify-content:flex-end;gap:8px;margin:0 0 10px}
 .umsch .btn{padding:6px 12px;font-size:.9rem;white-space:nowrap}
@@ -114,26 +121,28 @@ try{if(localStorage.getItem('lernkarte-look')==='profi'){document.documentElemen
   </section>
 </main>
 <script>
-/* Umschalter: Thema (Bunt/Professionell) und Hell/Dunkel – gleiche Speicher-Schlüssel wie die Lern-App */
+/* Umschalter: Thema (Bunt → Professionell → Unterwasser) und Hell/Dunkel – gleiche Speicher-Schlüssel wie die Lern-App */
 (function(){
   var d = document.documentElement, lb = document.getElementById('lookUm'), hb = document.getElementById('hellUm');
   var SONNE = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>';
   var MOND = '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>';
-  function profi(){ return d.dataset.look === 'orbit'; }
+  var THEMEN = [{id:'bunt', name:'Bunt', hell:'#F6F0E1', dunkel:'#0B0A22'}, {id:'profi', name:'Professionell', hell:'#F3F3F0', dunkel:'#07080B'}, {id:'wasser', name:'Unterwasser', hell:'#D7F1F4', dunkel:'#031A2B'}];
+  function nr(){ return d.dataset.look === 'orbit' ? 1 : d.dataset.welt === 'wasser' ? 2 : 0; }
   function hell(){ return d.dataset.theme === 'light'; }
   function beschrifte(){
-    document.querySelector('meta[name=theme-color]').content = profi() ? (hell() ? '#F3F3F0' : '#07080B') : (hell() ? '#F6F0E1' : '#0B0A22');
-    lb.querySelector('span').innerHTML = '<i class="vor">Thema: </i>' + (profi() ? 'Professionell' : 'Bunt');
-    lb.title = 'Thema wechseln'; lb.setAttribute('aria-label', 'Thema wechseln, jetzt ' + (profi() ? 'Professionell' : 'Bunt'));
+    document.querySelector('meta[name=theme-color]').content = THEMEN[nr()][hell() ? 'hell' : 'dunkel'];
+    lb.querySelector('span').innerHTML = '<i class="vor">Thema: </i>' + THEMEN[nr()].name;
+    lb.title = 'Thema wechseln'; lb.setAttribute('aria-label', 'Thema wechseln, jetzt ' + THEMEN[nr()].name);
     hb.querySelector('svg').innerHTML = hell() ? MOND : SONNE;
     hb.querySelector('span').textContent = hell() ? 'Dunkel' : 'Hell';
     hb.setAttribute('aria-label', hell() ? 'Zu dunkel wechseln' : 'Zu hell wechseln');
   }
   lb.addEventListener('click', function(){
-    var p = !profi();
+    var t = THEMEN[(nr() + 1) % THEMEN.length], p = t.id === 'profi';
+    if(t.id === 'wasser') d.dataset.welt = 'wasser'; else delete d.dataset.welt;
     if(p){ d.dataset.look = 'orbit'; if(!document.getElementById('schriftProfi')){ var k = document.createElement('link'); k.rel = 'stylesheet'; k.id = 'schriftProfi'; k.href = '/fonts/profi.css'; document.head.appendChild(k); } }
     else delete d.dataset.look;
-    try{ localStorage.setItem('lernkarte-look', p ? 'profi' : 'bunt'); }catch(e){}
+    try{ localStorage.setItem('lernkarte-look', t.id); }catch(e){}
     if(window.LERN_AVATARE_NEU) LERN_AVATARE_NEU();
     beschrifte();
   });
