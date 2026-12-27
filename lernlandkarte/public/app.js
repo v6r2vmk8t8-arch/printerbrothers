@@ -367,7 +367,7 @@ function weiter(){
 }
 function homeHtml(){
   const rg=rang(), w=weiter();
-  if(STUFE.kurs) return STUFE.home(w);   // Kurs im Admin-Bereich (stufen/<id>/kurs.js)
+  if(STUFE.kurs) return STUFE.home(w);   // Kurs für Erwachsene (stufen/<id>/kurs.js)
   let h='<h2>Willkommen, '+esc(PROFIL.name)+'!</h2>';
   if(window.FQ && FQ.einlBox) h+=FQ.einlBox();
   if(window.TAG) h+=TAG.box();
@@ -547,10 +547,10 @@ document.addEventListener("lk-thema", () => { fuerZeile(); if(state.view==="home
 (function head(){
   const a=PROFIL.avatar||{};
   $("#av").innerHTML = window.LERN_AVATAR ? LERN_AVATAR(a.figur, a.farbe) : "";
-  $("#eyebrow").textContent = STUFE.schule+" · "+STUFE.titel;
+  $("#eyebrow").textContent = (STUFE.kurs ? LK_KURS.bereich : STUFE.schule)+" · "+STUFE.titel;
   fuerZeile();
   document.title = "Lernlandkarte · "+(STUFE.kurs ? STUFE.titel : PROFIL.name);
-  if(STUFE.kurs){ $("#rank").hidden=true; $("#q").placeholder=STUFE.suche; $("#footInfo").textContent="Dein Fortschritt wird auf diesem Gerät gespeichert."; return; }
+  if(STUFE.kurs){ $("#rank").hidden=true; $("#q").placeholder=STUFE.suche; if(!window.LERN_ZUGANG) $("#footInfo").textContent="Dein Fortschritt wird auf diesem Gerät gespeichert."; return; }
   if(!window.LERN_ZUGANG || !LERN_ZUGANG.admin) $("#reset").hidden = true;
 })();
 

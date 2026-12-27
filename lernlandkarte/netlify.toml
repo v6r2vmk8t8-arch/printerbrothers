@@ -19,6 +19,12 @@
   to = "/index.html"
   status = 200
 
+# Dieselben Kurse für angemeldete Erwachsene (/kurs/claude/, …), Zugang über das Familien-Konto
+[[redirects]]
+  from = "/kurs/*"
+  to = "/index.html"
+  status = 200
+
 # Kinderseiten: nicht in Suchmaschinen, Links nicht weitergeben
 [[headers]]
   for = "/*"

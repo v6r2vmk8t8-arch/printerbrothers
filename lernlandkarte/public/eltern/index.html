@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<title>Für Eltern · Lernlandkarte</title>
+<title>Familien-Konto · Lernlandkarte</title>
 <meta name="theme-color" content="#0B0A22">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <!-- Hell/Dunkel wie in der App (lernkarte-thema), sonst wie das Gerät. Ohne Web-Schriften von fremden Servern. -->
@@ -39,6 +39,7 @@ input,select{font:inherit;font-weight:400;padding:10px 12px;border-radius:10px;b
 .ok-box input{width:22px;height:22px;min-height:0;margin:2px 0 0;flex:none;accent-color:var(--gold)}
 .kid{display:flex;gap:12px;align-items:center}
 .kid .av{width:56px;height:56px;flex:none}.kid .av svg{width:100%;height:100%;border-radius:50%}
+.ini{display:grid;place-items:center;border:2px solid var(--gold);border-radius:50%;font:700 1.3rem var(--display)}
 .tag{display:inline-block;font-size:.82rem;border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin:3px 4px 0 0;color:var(--muted)}
 .off{opacity:.65}
 .pick{display:flex;flex-wrap:wrap;gap:6px}
@@ -62,7 +63,7 @@ input,select{font:inherit;font-weight:400;padding:10px 12px;border-radius:10px;b
 <body>
 <main>
   <nav class="top"><a class="btn klein" href="/vorstellen/">Lernlandkarte</a><a class="btn klein" href="/datenschutz/">Datenschutz</a></nav>
-  <h1>Für Eltern</h1>
+  <h1 id="titel">Familien-Konto</h1>
 
   <!-- Freundes-Link oder Quiz-Einladung wurde auf diesem Gerät geöffnet und wartet (gemerkt von start.js) -->
   <section class="card wartet" id="wartet" hidden>
@@ -73,12 +74,12 @@ input,select{font:inherit;font-weight:400;padding:10px 12px;border-radius:10px;b
 
   <!-- Anmelden -->
   <section id="anmelden" hidden>
-    <p class="muted">Mit dem Familien-Konto legt ihr selbst Lernlandkarten für eure Kinder an. Kostenlos, ohne Passwort: Ihr bekommt einen Anmelde-Link per E-Mail.</p>
+    <p class="muted">Mit dem Familien-Konto legt ihr selbst Lernlandkarten für eure Kinder an<span class="nurErw" hidden> oder lernt selbst in den Kursen für Erwachsene</span>. Kostenlos, ohne Passwort: Ihr bekommt einen Anmelde-Link per E-Mail.</p>
     <form class="card" id="anmeldeForm" novalidate>
       <h2>Anmelden oder neu registrieren</h2>
       <label class="f">E-Mail-Adresse<input type="email" id="email" autocomplete="email" inputmode="email" maxlength="120" required></label>
       <label class="ok-box"><input type="checkbox" id="einw" required>
-        <span>Ich bin Elternteil oder erziehungsberechtigt und stimme den <a href="/datenschutz/" target="_blank">Datenschutz-Hinweisen</a> zu.</span></label>
+        <span>Ich bin mindestens 18 Jahre alt und stimme den <a href="/datenschutz/" target="_blank">Datenschutz-Hinweisen</a> zu. Kinder lege ich nur an, wenn ich Elternteil oder erziehungsberechtigt bin.</span></label>
       <button class="btn pri" type="submit" id="anmeldeBtn">Anmelde-Link schicken</button>
       <p class="small" id="anmeldeMsg" role="status"></p>
     </form>
@@ -89,6 +90,7 @@ input,select{font:inherit;font-weight:400;padding:10px 12px;border-radius:10px;b
         <li>Kind hinzufügen: Vorname oder Spitzname, Schulstufe und eine Figur.</li>
         <li>Auf „Lernlandkarte öffnen“ tippen oder den QR-Code mit dem Gerät des Kindes scannen. Fertig.</li>
       </ol>
+      <p class="small nurErw" hidden><b>Selbst lernen?</b> Nach dem Anmelden auf „+ Ich möchte selbst lernen“ tippen.</p>
       <p class="small muted">Kinder brauchen keine E-Mail und kein Passwort. Wir speichern nur, was die Lernlandkarte braucht.</p>
     </div>
   </section>
@@ -109,9 +111,23 @@ input,select{font:inherit;font-weight:400;padding:10px 12px;border-radius:10px;b
   <!-- Familien-Konto -->
   <section id="konto" hidden>
     <p class="muted">Angemeldet als <b id="kontoMail"></b></p>
+    <h2 class="nurErw" style="margin-top:18px" hidden>Kinder</h2>
     <div class="acts"><button class="btn pri" id="add" type="button">+ Kind hinzufügen</button></div>
     <div class="card" id="editor" hidden></div>
     <div id="list"></div>
+    <!-- Erwachsene, die selbst lernen (Kurse siehe /stufen/kurse.js) -->
+    <section class="nurErw" id="erwachsene" style="margin:22px 0" hidden>
+      <h2>Erwachsene</h2>
+      <p class="small muted">Kurse für Erwachsene, ab 18 Jahren. Kinder sehen sie auf ihrer Karte nicht.</p>
+      <div id="erwList"></div>
+      <div class="acts"><button class="btn" id="erwAdd" type="button">+ Ich möchte selbst lernen</button></div>
+      <form class="card" id="erwForm" hidden novalidate>
+        <h2 id="erwT">Selbst lernen</h2>
+        <label class="f">Vorname oder Spitzname<input id="erwName" maxlength="40" autocomplete="off"></label>
+        <label class="ok-box" id="erw18box"><input type="checkbox" id="erw18"><span>Ich bin mindestens 18 Jahre alt.</span></label>
+        <div class="acts"><button class="btn pri" type="submit">Speichern</button><button class="btn" type="button" id="erwAb">Abbrechen</button><button class="btn warn" type="button" id="erwWeg" hidden>Profil löschen</button></div>
+      </form>
+    </section>
     <details class="card" id="verbinden">
       <summary><b>Euer Kind hat schon eine Lernlandkarte, fehlt hier aber?</b></summary>
       <p class="small muted">Nur nötig, wenn euer Kind oben nicht in der Liste steht. Dann bekommt ihr von uns einen Verbindungs-Code. Damit holt ihr das Kind samt Fortschritt in euer Familien-Konto.</p>
@@ -121,12 +137,13 @@ input,select{font:inherit;font-weight:400;padding:10px 12px;border-radius:10px;b
     <div class="card">
       <h2>Euer Konto</h2>
       <div class="acts"><button class="btn" type="button" id="export">Meine Daten herunterladen</button><button class="btn" type="button" id="abmelden">Abmelden</button><button class="btn warn" type="button" id="loeschen">Konto löschen</button></div>
-      <p class="small muted">„Konto löschen“ löscht das Familien-Konto, alle Kinder und den ganzen Fortschritt endgültig.</p>
+      <p class="small muted">„Konto löschen“ löscht das Familien-Konto, alle Profile und den ganzen Fortschritt endgültig.</p>
     </div>
   </section>
 </main>
 <script src="/avatare.js"></script>
 <script src="/stufen/stufen.js"></script>
+<script src="/stufen/kurse.js"></script>
 <script>
 (function(){
   'use strict';
@@ -135,7 +152,10 @@ input,select{font:inherit;font-weight:400;padding:10px 12px;border-radius:10px;b
   try { sitzung = localStorage.getItem(KEY) || ''; } catch(e){}
   function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return '&#' + c.charCodeAt(0) + ';'; }); }
   function toast(t, err){ var d = document.createElement('div'); d.className = 'toast' + (err ? ' err' : ''); d.setAttribute('role', 'status'); d.textContent = t; document.body.appendChild(d); setTimeout(function(){ d.remove(); }, 3000); }
-  function zeige(id){ ['anmelden', 'gesendet', 'laden', 'konto'].forEach(function(x){ $(x).hidden = x !== id; }); ansicht = id; wartet(); }
+  /* Bereich für Erwachsene: nur, wenn ein Kurs offen ist (oder als Vorschau im Admin) */
+  var ERW = LK_KURSE.liste.length > 0;
+  document.querySelectorAll('.nurErw').forEach(function(x){ x.hidden = !ERW; });
+  function zeige(id){ ['anmelden', 'gesendet', 'laden', 'konto'].forEach(function(x){ $(x).hidden = x !== id; }); $('titel').textContent = id === 'konto' && ERW ? 'Wer lernt?' : 'Familien-Konto'; ansicht = id; wartet(); }
   /* Wartet eine Freundschafts-Anfrage oder Quiz-Einladung? Dann sagen, wie es weitergeht. */
   var ansicht = '';
   function wartet(){
@@ -181,7 +201,8 @@ input,select{font:inherit;font-weight:400;padding:10px 12px;border-radius:10px;b
   function laden(){
     return api('/ich').then(function(d){
       kids = d.kinder; maxKinder = d.maxKinder || 5;
-      $('kontoMail').textContent = d.email; zeige('konto'); zeichne();
+      $('kontoMail').textContent = d.email; erw = d.erwachsene || []; maxErw = d.maxErwachsene || 4; zeige('konto'); zeichne(); zeichneErw();
+      if(location.hash === '#erwachsene' && ERW){ history.replaceState(null, '', location.pathname); if(!erw.length) erwForm(null); else $('erwachsene').scrollIntoView({ block: 'start' }); }
     });
   }
   /* Mehrere Schulstufen: zeigen, wo die Quizze geschafft wurden */
@@ -253,6 +274,42 @@ input,select{font:inherit;font-weight:400;padding:10px 12px;border-radius:10px;b
       }
     };
   }
+  /* ---------- Erwachsene ---------- */
+  var erw = [], maxErw = 4, erwJetzt = null;
+  function zeichneErw(){
+    $('erwAdd').hidden = erw.length >= maxErw || !$('erwForm').hidden;
+    $('erwList').innerHTML = erw.map(function(x){
+      var n = Object.keys(x.kurse).length;
+      return '<div class="card" data-erw="' + esc(x.id) + '"><div class="kid"><div class="av ini" aria-hidden="true">' + esc(Array.from(x.name)[0].toUpperCase()) + '</div><div><b>' + esc(x.name) + '</b><br><span class="tag">' +
+        (n ? n + (n === 1 ? ' Kurs' : ' Kurse') + ' begonnen' : 'noch nicht begonnen') + '</span></div></div>' +
+        '<div class="acts"><a class="btn pri" href="/erwachsene/#wer=' + esc(x.id) + '" aria-label="Kurse von ' + esc(x.name) + ' öffnen">Kurse öffnen</a><button class="btn" type="button" data-e="edit">Bearbeiten</button></div></div>';
+    }).join('');
+  }
+  function erwForm(x){
+    erwJetzt = x; $('erwForm').hidden = false; $('erwT').textContent = x ? x.name + ' bearbeiten' : 'Selbst lernen';
+    $('erwName').value = x ? x.name : ''; $('erw18').checked = false; $('erw18box').hidden = !!x; $('erwWeg').hidden = !x;
+    zeichneErw(); $('erwForm').scrollIntoView({ block: 'center' }); $('erwName').focus({ preventScroll: true });
+  }
+  function erwZu(){ $('erwForm').hidden = true; zeichneErw(); }
+  $('erwAdd').onclick = function(){ erwForm(null); };
+  $('erwAb').onclick = erwZu;
+  $('erwList').addEventListener('click', function(e){
+    var b = e.target.closest('[data-e]'); if(!b) return;
+    erwForm(erw.filter(function(x){ return x.id === b.closest('[data-erw]').dataset.erw; })[0]);
+  });
+  $('erwForm').onsubmit = function(e){
+    e.preventDefault();
+    var name = $('erwName').value.trim(), x = erwJetzt, b = $('erwForm').querySelector('[type=submit]');
+    if(!name) return toast('Bitte einen Namen eingeben.', 1);
+    if(!x && !$('erw18').checked) return toast('Bitte bestätigen, dass du mindestens 18 bist.', 1);
+    b.disabled = true;
+    (x ? api('/erwachsene/' + x.id, { method: 'PATCH', body: JSON.stringify({ name: name }) }) : api('/erwachsene', { method: 'POST', body: JSON.stringify({ name: name, ab18: true }) }))
+      .then(function(){ $('erwForm').hidden = true; toast('Gespeichert ✓'); return laden(); }).catch(function(y){ toast(y.message, 1); }).then(function(){ b.disabled = false; });
+  };
+  $('erwWeg').onclick = function(){
+    var x = erwJetzt; if(!x || !confirm('„' + x.name + '“ und den ganzen Fortschritt in den Kursen endgültig löschen?')) return;
+    api('/erwachsene/' + x.id, { method: 'DELETE' }).then(function(){ $('erwForm').hidden = true; toast('Gelöscht'); return laden(); }).catch(function(y){ toast(y.message, 1); });
+  };
   $('add').onclick = function(){ editor(null); };
   $('list').addEventListener('click', function(e){
     var b = e.target.closest('button[data-a]'); if(!b) return;
@@ -282,7 +339,7 @@ input,select{font:inherit;font-weight:400;padding:10px 12px;border-radius:10px;b
     api('/abmelden', { method: 'POST' }).catch(function(){}).then(function(){ merke(''); zeige('anmelden'); toast('Abgemeldet'); });
   };
   $('loeschen').onclick = function(){
-    if(!confirm('Das Familien-Konto, alle Kinder und den ganzen Fortschritt endgültig löschen? Die Links und QR-Codes der Kinder funktionieren dann nicht mehr.')) return;
+    if(!confirm('Das Familien-Konto, alle Profile und den ganzen Fortschritt endgültig löschen? Die Links und QR-Codes der Kinder funktionieren dann nicht mehr.')) return;
     api('/ich', { method: 'DELETE' }).then(function(){ merke(''); zeige('anmelden'); toast('Konto gelöscht'); }).catch(function(x){ toast(x.message, 1); });
   };
 

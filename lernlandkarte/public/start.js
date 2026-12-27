@@ -1,7 +1,8 @@
 /* Lernlandkarte – Start: Wer lernt hier? Dann die Inhalte der passenden Schulstufe laden.
    Zugang für Kinder:  /#t=<persönlicher Schlüssel>   (der Schlüssel bleibt im Gerät gespeichert)
    Zugang für Admin:   /?p=<profil-id>   (Admin-Passwort aus /admin/, sessionStorage "lkpw")
-   Kurse für Admin:    /admin/kurs/<id>/ (dieselbe Seite, siehe netlify.toml und stufen/<id>/kurs.js) */
+   Kurse für Admin:    /admin/kurs/<id>/ (dieselbe Seite, siehe netlify.toml und stufen/<id>/kurs.js)
+   Kurse für Erwachsene: /kurs/<id>/     (Anmeldung im Familien-Konto, Auswahl auf /erwachsene/, siehe stufen/kurse.js) */
 (function () {
   'use strict';
   var TOKEN_LS = 'lernkarte-schluessel', PROFIL_LS = 'lernkarte-profil', ALLE_LS = 'lernkarte-profile';
@@ -93,7 +94,7 @@
     window.LERN_PROFIL = profil;
     window.LERN_STUFE = st;
     window.LERN_ZUGANG = zugang;
-    var files = st.kurs ? ['kit/lernkit.js'].concat(st.dateien.map(function (f) { return 'stufen/' + st.nr + '/' + f; }), ['app.js', 'lernweg.js', 'lernweg-text.js'], st.bausteine) :
+    var files = st.kurs ? ['kit/lernkit.js'].concat(st.dateien.map(function (f) { return 'stufen/' + st.nr + '/' + f; }), ['app.js', 'lernweg.js', 'lernweg-text.js'], st.bausteine, zugang ? ['abgleich.js', 'sync.js'] : []) :
       ['kit/lernkit.js', 'kit/lerngrafik.js', 'kit/chemie.js', 'kit/bilder.js', 'kit/kunst.js'].concat(st.dateien.map(function (f) { return 'stufen/' + st.nr + '/' + f; }), ['stufen/lerntricks.js', 'unterstuetzen.js', 'tagesaufgabe.js', 'app.js', 'lernweg.js', 'lernweg-mathe.js', 'lernweg-text.js', 'sprechen.js'].concat(st.bausteine || [], ['abgleich.js', 'sync.js', 'freunde.js', 'bewegung.js', 'profil.js', 'intro.js']));
     document.getElementById('loading').hidden = true;
     document.getElementById('app').hidden = false;
@@ -104,6 +105,31 @@
   var pid = q.get('p'), pw = '';
   try { pw = sessionStorage.getItem('lkpw') || ''; } catch (e) {}
 
+  /* ---------- Kurse für Erwachsene mit Familien-Konto; Fortschritt am Server (k/<id>.<kurs>.json) ----------
+     LK_KURS sagt den Kursen (stufen/<id>/kurs.js), wohin „Zurück“ führt und wo der Fortschritt liegt. */
+  var ekurs = (location.pathname.match(/^\/kurs\/([\w-]+)\/?$/) || [])[1];
+  if (ekurs) {
+    var sitz = ls('lernkarte-eltern'), wer = ls('lernkarte-erwachsen');
+    if (!sitz || !wer) return location.replace('/erwachsene/');
+    loadScripts(['stufen/kurse.js'], function () {
+      if (!LK_KURSE.offen(ekurs)) return location.replace('/erwachsene/');
+      var kopf = { 'x-eltern-token': sitz };
+      fetch('/api/lernen/eltern/ich', { headers: kopf }).then(function (r) {
+        if (r.status === 401) return location.replace('/erwachsene/');
+        if (!r.ok) throw r.status;
+        return r.json().then(function (d) {
+          var e = d.erwachsene.filter(function (x) { return x.id === wer; })[0];
+          if (!e) return location.replace('/erwachsene/');
+          window.LK_KURS = { bereich: 'Kurs für Erwachsene', zurueck: '/erwachsene/', zurueckText: 'Zurück zu den Kursen', speicher: 'Dein Fortschritt wird in deinem Konto gespeichert.' };
+          loadScripts(['stufen/' + ekurs + '/kurs.js'], function () {
+            start({ id: e.id, name: e.name, stufe: ekurs, avatar: { figur: 'eule', farbe: 'violett' } }, { admin: false, url: '/api/lernen/eltern/erwachsene/' + e.id + '/kurs/' + ekurs, headers: kopf });
+          });
+        });
+      }).catch(function () { gate('Keine Verbindung', 'Der Kurs braucht zum Öffnen Internet. Bitte später noch einmal versuchen.'); });
+    });
+    return;
+  }
+
   /* ---------- Kurse für Erwachsene, nur mit Admin-Passwort; Fortschritt bleibt im Gerät ----------
      Neuer Kurs: Ordner stufen/<id>/ mit kurs.js (setzt LERN_STUFEN[<id>] mit nr: <id>, kurs: true), id hier eintragen, Karte in admin/index.html */
   var KURSE = ['claude', 'englisch-b2', 'physiologie'], kurs = (location.pathname.match(/^\/admin\/kurs\/([\w-]+)\/?$/) || [])[1];
@@ -113,6 +139,7 @@
     fetch('/api/lernen/status', { headers: { 'x-admin-password': pw } }).then(function (r) {
       if (r.status === 401) return location.replace('/admin/?weiter=' + kurs);
       if (!r.ok) throw r.status;
+      window.LK_KURS = { bereich: 'Nur im Admin-Bereich', zurueck: '/admin/', zurueckText: 'Zurück zum Admin-Bereich', speicher: 'Dein Fortschritt bleibt nur auf <b>diesem Gerät</b>.' };
       loadScripts(['stufen/' + kurs + '/kurs.js'], function () { start({ id: 'admin-kurs', name: 'Admin', stufe: kurs, avatar: { figur: 'eule', farbe: 'violett' } }, null); });
     }).catch(function () { gate('Keine Verbindung', 'Der Kurs braucht zum Öffnen Internet. Bitte später noch einmal versuchen.'); });
     return;

@@ -129,11 +129,19 @@ speichert das Kind nur die eigene Karte. Fortschritt liegt auf dem Server (Netli
 - **Kurs „Claude verstehen“ (nur Admin):** `/admin/kurs/claude/`, Knopf unten im Admin-Bereich unter „Für Erwachsene“. Dieselbe Seite wie die Karte
   (Weiterleitung in `lernlandkarte/netlify.toml`), `start.js` prüft das Admin-Passwort. Inhalte: `stufen/claude/` (Übersicht, Stand und Quellen in `kurs.js`, Prompt-Vorlagen in `prompten.js`).
   Der Fortschritt bleibt nur im Gerät. Auf den Karten der Kinder und im Offline-Speicher kommt der Kurs nicht vor.
+- **Bereich für Erwachsene (eine App, zwei Eingänge):** Startseite `/vorstellen/` mit „Schule“ und „Erwachsene“, Kursübersicht `/erwachsene/`, Kurse unter `/kurs/<id>/`.
+  Erwachsene legen im Familien-Konto (`/eltern/`) mit „+ Ich möchte selbst lernen“ ein eigenes Profil an (ab 18, höchstens 4 pro Konto). Der Fortschritt liegt am Server
+  (`k/<id>.<kurs>.json`), einen persönlichen Link gibt es nicht. Kinder sehen den Bereich auf ihrer Karte nicht. Das Thema (Standard „Professionell“) ist getrennt von dem der Kinder gemerkt.
+  - **Kurs freigeben:** in `lernlandkarte/public/stufen/kurse.js` beim Kurs `offen: true` setzen und deployen. Solange kein Kurs offen ist, ist der ganze Bereich verborgen;
+    nur wer im selben Browser-Tab im Admin angemeldet ist, sieht ihn als Vorschau. Die Lerndateien selbst sind nicht geheim, nur nicht verlinkt.
+  - **Neuer Kurs:** Ordner `stufen/<id>/` mit `kurs.js`, eintragen in `stufen/kurse.js`, `start.js` (KURSE) und `netlify/functions/lernen.mjs` (KURSE).
+    „Zurück“ und der Hinweis zum Speichern kommen aus `LK_KURS` (`start.js`).
+  - **Vor der Freigabe von „Claude verstehen“:** Der Bereich „Praxis“ und einzelne Beispiele handeln von unserem eigenen Projekt und müssen vorher allgemein geschrieben werden.
+- **Kurs „Englisch B2“ (nur Admin):** `/admin/kurs/englisch-b2/`, Vorbereitung auf den Englisch-Nachweis fürs Physiotherapie-Studium. Inhalte: `stufen/englisch-b2/` (Übersicht, Stand und Quellen in `kurs.js`),
+  Aufnahmen: `stimme/englisch-b2.json` (Karteikarten, `sprache/aufnehmen.py`) und `stimme/b2/` (Hörtexte, `sprache/aufnehmen_b2.py`). Fristen und anerkannte Nachweise der FHs jährlich prüfen.
 - **Kurs „Physiologie“ (nur Admin):** `/admin/kurs/physiologie/`, Vorbereitung auf die Aufnahmeprüfung Physiotherapie. 34 Themen und 2 Probetests in `stufen/physiologie/`:
   `zelle.js`, `bewegung.js`, `nerven.js` decken die Prüfungskapitel ab (bei jedem Thema steht das Buchkapitel), `kreislauf.js` und `stoffwechsel.js` sind Ergänzung.
   Zeichnungen in `bausteine.js`, Probetests in `fertig.js`, Aufnahmeverfahren mit Stand und Quellen in `kurs.js` (jedes Jahr prüfen).
-- **Kurs „Englisch B2“ (nur Admin):** `/admin/kurs/englisch-b2/`, Vorbereitung auf den Englisch-Nachweis fürs Physiotherapie-Studium. Inhalte: `stufen/englisch-b2/` (Übersicht, Stand und Quellen in `kurs.js`),
-  Aufnahmen: `stimme/englisch-b2.json` (Karteikarten, `sprache/aufnehmen.py`) und `stimme/b2/` (Hörtexte, `sprache/aufnehmen_b2.py`). Fristen und anerkannte Nachweise der FHs jährlich prüfen.
 - **Mein Profil:** Ein Klick auf den Avatar oben links (Stift-Symbol) oder auf „8. Schulstufe · ändern“ daneben öffnet ein Fenster, in dem das Kind selbst
   Figur, Farbe und Schulstufe ändert (Datei `lernlandkarte/public/profil.js`, Schnittstelle `PATCH /api/lernen/me`). Den Namen
   ändert nur der Admin. Der Fortschritt gehört zur Schulstufe: Beim Wechsel (auch im Admin) wird der bisherige als
