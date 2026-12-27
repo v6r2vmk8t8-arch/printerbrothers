@@ -116,7 +116,7 @@
       var el = b.querySelector('.bwgfig'), ansage = b.querySelector('.ansage'), f = PROFIL.avatar && PROFIL.avatar.farbe;
       var fb = (window.LERN_FARBEN || []).filter(function (x) { return x.id === f; })[0];
       var geht = window.FIGUR3D && FIGUR3D.zeige(el, ART[u.t] || 'jack', {
-        farbe: fb ? fb.hex : '#8B5CF6', akzent: hexVon('--c-lerntricks'), hell: document.documentElement.getAttribute('data-theme') === 'light',
+        figur: PROFIL.avatar && PROFIL.avatar.figur, taucher: document.documentElement.getAttribute('data-welt') === 'wasser', farbe: fb ? fb.hex : '#8B5CF6', akzent: hexVon('--c-lerntricks'), hell: document.documentElement.getAttribute('data-theme') === 'light',
         still: !!(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches),
         text: ansage && function (t) { ansage.textContent = t; }
       });
