@@ -1,4 +1,5 @@
-/* Kurs „Claude verstehen“ – Bausteine zum Anfassen: claudeapp (nachgezeichnetes Fenster), wort (nächstes Wort), kontext (Schreibtisch), auftrag */
+/* Kurs „Claude verstehen“ – Bausteine zum Anfassen: claudeapp (nachgezeichnetes Fenster), wort (nächstes Wort), kontext (Schreibtisch), auftrag,
+   vergleich {w: [[Name, vorher, nachher]]}, vorlage {w: [[Name, Text]]} mit Kopier-Knopf */
 (function () {
   'use strict';
   var T = WEG.teile, chips = WEG.h.chips, regler = WEG.h.regler;
@@ -71,6 +72,30 @@
       satz(['Claude muss raten: Wofür? An wen? Wie lang?', 'Schon besser. Einiges muss Claude noch raten.', 'Fast alles klar. Ein Baustein fehlt noch.', '<b>Das besteht den Kollegen-Test.</b>'][n]);
   } };
 
+  /* ---------- Vorher / Nachher ---------- */
+  T.vergleich = { start: { a: 0, n: 0, alt: 0 }, html: function (s, d) {
+    if (s.a !== s.alt) { s.alt = s.a; s.n = 0; }
+    var x = d.w[s.a];
+    return klein('Wie würdest du es besser sagen? Überleg kurz, dann aufdecken.') + chips('a', d.w, s.a, function (y) { return y[0]; }) +
+      '<div class="cauf"><p><small>Vorher</small>„' + x[1] + '“</p>' + (s.n ? '<p role="status"><small>Besser</small><b>„' + x[2] + '“</b></p>' : '') + '</div>' +
+      (s.n ? '' : '<div class="nextrow"><button type="button" class="go ghost" data-w="wid" data-k="n" data-v="1">Bessere Fassung zeigen</button></div>');
+  } };
+
+  /* ---------- Vorlagen zum Kopieren ---------- */
+  T.vorlage = { start: { a: 0 }, html: function (s, d) {
+    return klein('Wofür brauchst du Claude gerade?') + chips('a', d.w, s.a, function (x) { return x[0]; }) +
+      '<div class="cprompt" id="cvorlage">' + d.w[s.a][1].replace(/\[[^\]]+\]/g, '<mark>$&</mark>') + '</div>' +
+      '<div class="nextrow"><button type="button" class="go ghost" data-ckopie>Vorlage kopieren</button></div><p class="wsatz" role="status" id="ckopiert"></p>';
+  } };
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('[data-ckopie]')) return;
+    var el = document.getElementById('cvorlage');
+    function sag(t) { document.getElementById('ckopiert').textContent = t; }
+    function hand() { var r = document.createRange(); r.selectNodeContents(el); var g = getSelection(); g.removeAllRanges(); g.addRange(r); sag('Der Text ist markiert. Kopiere ihn jetzt selbst.'); }
+    if (!navigator.clipboard) return hand();
+    navigator.clipboard.writeText(el.textContent).then(function () { sag('Kopiert. Füge die Vorlage bei Claude ein und ersetze die Klammern.'); }, hand);
+  });
+
   var css = document.createElement('style');
   css.textContent = [
     '.capp{display:grid;grid-template-columns:minmax(0,43fr) minmax(0,57fr);border:1.5px solid var(--line);border-radius:14px;overflow:hidden;min-height:370px;background:var(--surface)}',
@@ -87,6 +112,7 @@
     '.panel .cleg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.88rem;margin:8px 0 0}.cleg span{display:inline-flex;align-items:center;gap:6px}.cleg i{width:14px;height:14px;border-radius:4px}',
     '.cregler{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:end}.cregler .wchips{margin-top:8px}',
     '.cauf{margin-top:12px;padding:12px 14px;border:1.5px solid color-mix(in oklab,var(--c) 45%,var(--line));border-radius:14px;background:var(--surface)}.panel .cauf p{margin:0 0 8px}.panel .cauf p:last-child{margin:0}.cauf small{display:block;color:var(--c);font-weight:700}',
+    '.cprompt{margin:12px 0;padding:12px 14px;border:1.5px solid var(--line);border-left:4px solid var(--c);border-radius:12px;background:var(--surface-2);white-space:pre-line;overflow-wrap:anywhere;font-size:.96rem;line-height:1.5}.cprompt mark{background:color-mix(in oklab,var(--c) 24%,var(--surface));color:var(--ink);border-radius:5px;padding:0 3px}',
     ':root[data-look="orbit"] :is(.capp,.capp button,.cfeld,.cwahl button,.ctisch,.ctisch i,.cauf){border-radius:2px}'
   ].join('\n');
   document.head.appendChild(css);
