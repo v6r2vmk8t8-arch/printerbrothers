@@ -1,6 +1,7 @@
 // Sammelt alle fremdsprachigen Texte, die in der Karte einen „Anhören“-Knopf haben, und schreibt sie als JSON auf stdout:
 //   { "3": [Texte der 3. Stufe], …, "uhr": [alle Uhrzeiten des Bausteins „uhr“] }
 // dazu "fr-7", "it-7", "es-7", "fr-8", …: Karteikarten der Wahlfächer Französisch, Italienisch und Spanisch.
+// und "englisch-b2": Karteikarten des Kurses „Englisch B2“.
 // Gebraucht von aufnehmen.py. Gefunden werden Karteikarten mit s: 'en-GB' in stufen/<n>/lernweg-englisch.js.
 import { existsSync, readFileSync } from "node:fs";
 
@@ -32,6 +33,15 @@ for (const n of [7, 8]) for (const [kurz, fach] of [["fr", "franzoesisch"], ["it
   const texte = new Set();
   for (const weg of Object.values(window.LERN_WEG)) for (const s of weg.schritte) if (s.wid && s.wid[0] === "karten" && s.wid[1].s) s.wid[1].w.forEach((k) => texte.add(k[0]));
   aus[`${kurz}-${n}`] = [...texte];
+}
+
+// Kurs „Englisch B2“ (Erwachsene): alle Karteikarten mit s: "en-GB"
+{
+  const ordner = new URL("stufen/englisch-b2/", pub), window = {}, texte = new Set();
+  const inhalt = ["pruefung", "grammatik", "wortschatz", "lesen", "schreiben", "probe"].map((d) => readFileSync(new URL(`${d}.js`, ordner), "utf8")).join("\n");
+  new Function("window", "LERN", "LERN_WEG", "DATA", "MC", basis + "\n" + inhalt)(window, window.LERN = {}, window.LERN_WEG = {}, [], () => ({}));
+  for (const weg of Object.values(window.LERN_WEG)) for (const s of weg.schritte) if (s.wid && s.wid[0] === "karten" && s.wid[1].s === "en-GB") s.wid[1].w.forEach((k) => texte.add(k[0]));
+  aus["englisch-b2"] = [...texte];
 }
 
 // Muss zu T.uhr in lernweg-text.js passen

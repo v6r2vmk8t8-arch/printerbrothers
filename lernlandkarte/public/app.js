@@ -443,7 +443,7 @@ function quizHtml(){
   let h=(qz.fq?'<span class="fqband">'+ic('trophy')+'Freundschaftsquiz'+(qz.uebung?' · Übung':'')+'</span>':'')+(qz.tag?'<span class="tagband">'+TAG.flamme+'Aufgabe des Tages'+(qz.wdh?' · Wiederholung':'')+'</span>':'')+'<div class="qhead"><button class="back" type="button" data-quit>'+ic('cross')+'Abbrechen</button><span class="muted small">'+(qz.fq?ic('trophy')+' '+esc(qz.fq.titel):esc(r.name)+' · '+esc(b.title))+'</span></div>';
   if(!qz.tag) h+='<div class="dots" aria-hidden="true">'+qz.qs.map((_,k) => '<span class="dot'+(k<qz.res.length?(qz.res[k].ok?" ok":" bad"):(k===qz.i?" cur":""))+'"></span>').join("")+'</div>';
   if(!qz.tag) h+='<p class="muted small" style="margin-top:8px">Frage '+(qz.i+1)+' von '+qz.qs.length+'</p>';
-  if(qz.txt) h+='<div class="passage">'+esc(qz.txt)+'</div>';
+  if(qz.txt) h+='<div class="passage">'+(STUFE.kurs ? qz.txt : esc(qz.txt))+'</div>';   // Kurse: eigener Text mit HTML, auch Hörtexte
   h+='<p class="qtext">'+nb(esc(q.q))+'</p>';
   const fb = qz.phase==="fb";
   if(q.opts){
