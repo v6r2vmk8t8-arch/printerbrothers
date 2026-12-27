@@ -12,7 +12,8 @@
     'book': 'This is a book.', 'bird': 'This is a bird.', 'pig': 'This is a pig.', 'fish': 'This is a fish.', 'chair': 'This is a chair.', 'door': 'This is a door.',
     'dress': 'This is a dress.', 'scarf': 'This is a scarf.', 'leg': 'This is my leg.', 'banana': 'This is a banana.', 'bedroom': 'This is my bedroom.',
     'head': 'My head.', 'egg': 'An egg.', 'cap': 'A cap.', 'garden': 'The garden.', 'bed': 'My bed.', 'hair': 'My hair.', 'arm': 'My arm.', 'desk': 'A desk.',
-    'jump': 'I jump.', 'Jump!': 'Jump, jump!'
+    'jump': 'I jump.', 'Jump!': 'Jump, jump!',
+    'the wrist': 'This is my wrist.', 'the rib': 'This rib is broken.', 'a tendon': 'This is a tendon.', 'bone marrow': 'This is bone marrow.', 'dizzy': 'I feel dizzy.'
   };
   var STOPP = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg>';
   var KANN = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
