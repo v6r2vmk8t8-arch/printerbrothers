@@ -367,7 +367,7 @@ function weiter(){
 }
 function homeHtml(){
   const rg=rang(), w=weiter();
-  if(STUFE.kurs) return STUFE.home(w);   // Kurs im Admin-Bereich (stufen/claude/kurs.js)
+  if(STUFE.kurs) return STUFE.home(w);   // Kurs im Admin-Bereich (stufen/<id>/kurs.js)
   let h='<h2>Willkommen, '+esc(PROFIL.name)+'!</h2>';
   if(window.FQ && FQ.einlBox) h+=FQ.einlBox();
   if(window.TAG) h+=TAG.box();

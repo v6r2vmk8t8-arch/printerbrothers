@@ -1,4 +1,4 @@
-/* Kurs „Claude verstehen“ – nur über den Admin-Bereich: /admin/claude/ (netlify.toml zeigt dort die normale Karte,
+/* Kurs „Claude verstehen“ – nur über den Admin-Bereich: /admin/kurs/claude/ (netlify.toml zeigt dort die normale Karte,
    start.js prüft das Admin-Passwort und lädt diese Datei). Kinder sehen den Kurs nirgends, er steht nicht in stufen.js.
    Inhalte: oberflaeche.js, logik.js, funktionen.js, prompten.js, praxis.js (Aufbau siehe ../wahl-basis.js), eigene Bausteine: bausteine.js.
    Der Fortschritt bleibt nur in diesem Gerät. Claude ändert sich oft: Beim Überarbeiten STAND anpassen und die Quellen neu lesen. */

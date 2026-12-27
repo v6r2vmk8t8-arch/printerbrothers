@@ -1,7 +1,7 @@
 /* Lernlandkarte – Start: Wer lernt hier? Dann die Inhalte der passenden Schulstufe laden.
    Zugang für Kinder:  /#t=<persönlicher Schlüssel>   (der Schlüssel bleibt im Gerät gespeichert)
    Zugang für Admin:   /?p=<profil-id>   (Admin-Passwort aus /admin/, sessionStorage "lkpw")
-   Kurs für Admin:     /admin/claude/    (dieselbe Seite, siehe netlify.toml und stufen/claude/kurs.js) */
+   Kurse für Admin:    /admin/kurs/<id>/ (dieselbe Seite, siehe netlify.toml und stufen/<id>/kurs.js) */
 (function () {
   'use strict';
   var TOKEN_LS = 'lernkarte-schluessel', PROFIL_LS = 'lernkarte-profil', ALLE_LS = 'lernkarte-profile';
@@ -104,13 +104,16 @@
   var pid = q.get('p'), pw = '';
   try { pw = sessionStorage.getItem('lkpw') || ''; } catch (e) {}
 
-  /* ---------- Kurs „Claude verstehen“, nur mit Admin-Passwort; Fortschritt bleibt im Gerät ---------- */
-  if (/^\/admin\/claude\/?$/.test(location.pathname)) {
-    if (!pw) return location.replace('/admin/?weiter=claude');
+  /* ---------- Kurse für Erwachsene, nur mit Admin-Passwort; Fortschritt bleibt im Gerät ----------
+     Neuer Kurs: Ordner stufen/<id>/ mit kurs.js (setzt LERN_STUFEN[<id>] mit nr: <id>, kurs: true), id hier eintragen, Karte in admin/index.html */
+  var KURSE = ['claude', 'englisch-b2', 'physiologie'], kurs = (location.pathname.match(/^\/admin\/kurs\/([\w-]+)\/?$/) || [])[1];
+  if (kurs) {
+    if (KURSE.indexOf(kurs) < 0) return gate('Kurs nicht gefunden', 'Diesen Kurs gibt es nicht. Bitte im Admin-Bereich auswählen.');
+    if (!pw) return location.replace('/admin/?weiter=' + kurs);
     fetch('/api/lernen/status', { headers: { 'x-admin-password': pw } }).then(function (r) {
-      if (r.status === 401) return location.replace('/admin/?weiter=claude');
+      if (r.status === 401) return location.replace('/admin/?weiter=' + kurs);
       if (!r.ok) throw r.status;
-      loadScripts(['stufen/claude/kurs.js'], function () { start({ id: 'admin-kurs', name: 'Admin', stufe: 'claude', avatar: { figur: 'eule', farbe: 'violett' } }, null); });
+      loadScripts(['stufen/' + kurs + '/kurs.js'], function () { start({ id: 'admin-kurs', name: 'Admin', stufe: kurs, avatar: { figur: 'eule', farbe: 'violett' } }, null); });
     }).catch(function () { gate('Keine Verbindung', 'Der Kurs braucht zum Öffnen Internet. Bitte später noch einmal versuchen.'); });
     return;
   }
