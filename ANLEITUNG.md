@@ -139,6 +139,9 @@ speichert das Kind nur die eigene Karte. Fortschritt liegt auf dem Server (Netli
   - **Vor der Freigabe von „Claude verstehen“:** Der Bereich „Praxis“ und einzelne Beispiele handeln von unserem eigenen Projekt und müssen vorher allgemein geschrieben werden.
 - **Kurs „Englisch B2“ (nur Admin):** `/admin/kurs/englisch-b2/`, Vorbereitung auf den Englisch-Nachweis fürs Physiotherapie-Studium. Inhalte: `stufen/englisch-b2/` (Übersicht, Stand und Quellen in `kurs.js`),
   Aufnahmen: `stimme/englisch-b2.json` (Karteikarten, `sprache/aufnehmen.py`) und `stimme/b2/` (Hörtexte, `sprache/aufnehmen_b2.py`). Fristen und anerkannte Nachweise der FHs jährlich prüfen.
+- **Kurs „Physiologie“ (nur Admin):** `/admin/kurs/physiologie/`, Vorbereitung auf die Aufnahmeprüfung Physiotherapie. 34 Themen und 2 Probetests in `stufen/physiologie/`:
+  `zelle.js`, `bewegung.js`, `nerven.js` decken die Prüfungskapitel ab (bei jedem Thema steht das Buchkapitel), `kreislauf.js` und `stoffwechsel.js` sind Ergänzung.
+  Zeichnungen in `bausteine.js`, Probetests in `fertig.js`, Aufnahmeverfahren mit Stand und Quellen in `kurs.js` (jedes Jahr prüfen).
 - **Mein Profil:** Ein Klick auf den Avatar oben links (Stift-Symbol) oder auf „8. Schulstufe · ändern“ daneben öffnet ein Fenster, in dem das Kind selbst
   Figur, Farbe und Schulstufe ändert (Datei `lernlandkarte/public/profil.js`, Schnittstelle `PATCH /api/lernen/me`). Den Namen
   ändert nur der Admin. Der Fortschritt gehört zur Schulstufe: Beim Wechsel (auch im Admin) wird der bisherige als

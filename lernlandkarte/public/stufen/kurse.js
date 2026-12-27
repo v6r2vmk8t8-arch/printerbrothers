@@ -12,6 +12,10 @@
     { id: 'alltag', name: 'Alltag', text: '' }
   ];
   var KURSE = [
+    { id: 'englisch-b2', regal: 'pruefung', name: 'Englisch B2', text: 'Grammatik, Fachwortschatz, Lesen, Hören, Schreiben und Sprechen für den Englisch-Nachweis.', themen: 24, farbe: 'tuerkis', offen: false,
+      icon: '<path d="M4 5h11v8H8.5L4 16.5zM18 9h2v11.5L16.5 17H10v-1"/>' },
+    { id: 'physiologie', regal: 'pruefung', name: 'Physiologie', text: 'Wie der Körper arbeitet, von der Zelle bis zum Kreislauf.', themen: 36, farbe: 'rot', offen: false,
+      icon: '<path d="M3 12h4l2.5-6 4.5 12 2.5-6H21"/>' },
     { id: 'claude', regal: 'ki', name: 'Claude verstehen', text: 'Oberfläche, Funktionen und gute Aufträge für den K.I.-Assistenten Claude.', themen: 18, farbe: 'lila', offen: false,
       icon: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM18.5 15.5v5M16 18h5"/>' }
   ];
