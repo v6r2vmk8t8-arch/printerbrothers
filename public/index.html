@@ -942,6 +942,25 @@ header.nav{
 
 /* ---------------- footer ---------------- */
 
+/* ---------- Werbekarte Lernlandkarte (vor der Fußzeile) ---------- */
+.llk{ padding-block:clamp(3rem, 6vw, 4.5rem); }
+.llk-card{ display:grid; grid-template-columns:minmax(0,300px) minmax(0,1fr); max-width:820px; margin-inline:auto;
+  background:var(--plate); border:1px solid var(--line); border-radius:var(--r-lg); overflow:hidden;
+  color:var(--ink); text-decoration:none; }
+.llk-card:hover{ border-color:var(--filament-line); }
+.llk-card:focus-visible{ outline:2px solid var(--filament); outline-offset:3px; }
+.llk-shot{ display:block; width:100%; height:100%; object-fit:cover; object-position:center top; }
+.llk-copy{ padding:1.6rem 1.75rem 1.75rem; }
+.llk-head{ display:flex; align-items:center; gap:0.9rem; margin-bottom:0.9rem; }
+.llk-head img{ width:52px; height:52px; border-radius:var(--r-md); flex:none; }
+.llk-head h2{ font-size:clamp(1.35rem, 2.4vw, 1.65rem); margin:0; }
+.llk-copy p{ color:var(--ink-soft); margin:0 0 1.25rem; max-width:48ch; }
+@media (max-width:680px){
+  .llk-card{ grid-template-columns:1fr; }
+  .llk-shot{ height:auto; aspect-ratio:5/3; }
+  .llk-copy{ padding:1.35rem 1.35rem 1.5rem; }
+}
+
 footer{ border-top:1px solid var(--line); padding-block:3.25rem calc(3.25rem + 60px); }
 .footer-inner{ display:flex; justify-content:space-between; align-items:center; gap:1.5rem; flex-wrap:wrap; }
 .footer-brand{
@@ -1351,6 +1370,24 @@ footer{ border-top:1px solid var(--line); padding-block:3.25rem calc(3.25rem + 6
           <p class="form-status" id="cf-status" role="status" hidden></p>
         </form>
       </div>
+    </div>
+  </section>
+
+  <!-- ==================== LERNLANDKARTE (Werbekarte) ==================== -->
+  <section class="llk" id="lernlandkarte" aria-label="Lernlandkarte">
+    <div class="wrap">
+      <a class="llk-card reveal" href="https://lernlandkarte-at.netlify.app/vorstellen/" target="_blank" rel="noopener">
+        <img class="llk-shot" src="images/lernlandkarte-vorschau.jpg" width="632" height="585" loading="lazy"
+             alt="Vorschau der Lern-App: Schulfächer als leuchtende Galaxien">
+        <div class="llk-copy">
+          <div class="llk-head">
+            <img src="images/lernlandkarte-logo.png" width="192" height="192" loading="lazy" alt="">
+            <h2>Lernlandkarte</h2>
+          </div>
+          <p>Auch von uns, aber ganz ohne Filament: die Lern-App für die 1. bis 8. Schulstufe. Jedes Schulfach ist eine Galaxie, mit Lernstoff, Übungen und Quiz nach österreichischem Lehrplan.</p>
+          <span class="btn btn-ghost">App ansehen ↗</span>
+        </div>
+      </a>
     </div>
   </section>
 
