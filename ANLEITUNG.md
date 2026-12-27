@@ -129,6 +129,9 @@ speichert das Kind nur die eigene Karte. Fortschritt liegt auf dem Server (Netli
 - **Kurs „Claude verstehen“ (nur Admin):** `/admin/kurs/claude/`, Knopf unten im Admin-Bereich unter „Für Erwachsene“. Dieselbe Seite wie die Karte
   (Weiterleitung in `lernlandkarte/netlify.toml`), `start.js` prüft das Admin-Passwort. Inhalte: `stufen/claude/` (Übersicht, Stand und Quellen in `kurs.js`, Prompt-Vorlagen in `prompten.js`).
   Der Fortschritt bleibt nur im Gerät. Auf den Karten der Kinder und im Offline-Speicher kommt der Kurs nicht vor.
+- **Kurs „Physiologie“ (nur Admin):** `/admin/kurs/physiologie/`, Vorbereitung auf die Aufnahmeprüfung Physiotherapie. 34 Themen und 2 Probetests in `stufen/physiologie/`:
+  `zelle.js`, `bewegung.js`, `nerven.js` decken die Prüfungskapitel ab (bei jedem Thema steht das Buchkapitel), `kreislauf.js` und `stoffwechsel.js` sind Ergänzung.
+  Zeichnungen in `bausteine.js`, Probetests in `fertig.js`, Aufnahmeverfahren mit Stand und Quellen in `kurs.js` (jedes Jahr prüfen).
 - **Mein Profil:** Ein Klick auf den Avatar oben links (Stift-Symbol) oder auf „8. Schulstufe · ändern“ daneben öffnet ein Fenster, in dem das Kind selbst
   Figur, Farbe und Schulstufe ändert (Datei `lernlandkarte/public/profil.js`, Schnittstelle `PATCH /api/lernen/me`). Den Namen
   ändert nur der Admin. Der Fortschritt gehört zur Schulstufe: Beim Wechsel (auch im Admin) wird der bisherige als
