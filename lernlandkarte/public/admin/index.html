@@ -118,6 +118,7 @@ try{if(localStorage.getItem('lernkarte-look')==='wasser')document.documentElemen
     <p class="small muted">Eltern, die sich selbst angemeldet haben. Sperren: Die Eltern können sich nicht mehr anmelden und die Links ihrer Kinder sind gesperrt.</p>
     <div id="familien"><p class="muted">Lädt …</p></div>
     <h2>Für Erwachsene</h2>
+    <p class="small muted">Vorschau für alle: <a href="/vorstellen/">Startseite mit zwei Eingängen</a> und <a href="/erwachsene/">Kursübersicht</a>. Andere sehen das erst, wenn ein Kurs freigegeben ist.</p>
     <div class="card"><b>Claude verstehen</b>
       <p class="small muted">Lerneinheit über Claude: Oberfläche, Logik, Funktionen und Praxis. Nur hier im Admin-Bereich, Kinder sehen sie auf ihrer Karte nicht.</p>
       <div class="acts"><a class="btn" href="/admin/kurs/claude/">Lerneinheit öffnen</a></div></div>
@@ -232,7 +233,7 @@ try{if(localStorage.getItem('lernkarte-look')==='wasser')document.documentElemen
       return '<div class="card' + (f.gesperrt ? ' off' : '') + '" data-fam="' + esc(f.id) + '"><b>' + esc(f.email) + '</b><br>' +
         '<span class="tag">seit ' + new Date(f.createdAt).toLocaleDateString('de-AT') + '</span>' +
         (f.lastLogin ? '<span class="tag">zuletzt ' + new Date(f.lastLogin).toLocaleDateString('de-AT') + '</span>' : '') +
-        '<span class="tag">' + (f.kinder.length ? esc(f.kinder.join(', ')) : 'noch keine Kinder') + '</span>' + (f.gesperrt ? '<span class="tag">gesperrt</span>' : '') +
+        '<span class="tag">' + (f.kinder.length ? esc(f.kinder.join(', ')) : 'noch keine Kinder') + '</span>' + (f.erwachsene ? '<span class="tag">' + f.erwachsene + (f.erwachsene === 1 ? ' Erwachsener' : ' Erwachsene') + '</span>' : '') + (f.gesperrt ? '<span class="tag">gesperrt</span>' : '') +
         '<div class="acts"><button class="btn" type="button" data-f="sperren">' + (f.gesperrt ? 'Entsperren' : 'Sperren') + '</button><button class="btn" type="button" data-f="loeschen">Löschen</button></div></div>';
     }).join('');
   }

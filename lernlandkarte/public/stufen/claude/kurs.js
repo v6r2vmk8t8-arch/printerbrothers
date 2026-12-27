@@ -1,7 +1,8 @@
-/* Kurs „Claude verstehen“ – nur über den Admin-Bereich: /admin/kurs/claude/ (netlify.toml zeigt dort die normale Karte,
+/* Kurs „Claude verstehen“ – über den Admin-Bereich: /admin/kurs/claude/ (netlify.toml zeigt dort die normale Karte,
    start.js prüft das Admin-Passwort und lädt diese Datei). Kinder sehen den Kurs nirgends, er steht nicht in stufen.js.
+   Für Erwachsene mit Familien-Konto: /kurs/claude/, sobald er in ../kurse.js auf offen: true steht. LK_KURS kommt aus start.js.
    Inhalte: oberflaeche.js, logik.js, funktionen.js, prompten.js, praxis.js (Aufbau siehe ../wahl-basis.js), eigene Bausteine: bausteine.js.
-   Der Fortschritt bleibt nur in diesem Gerät. Claude ändert sich oft: Beim Überarbeiten STAND anpassen und die Quellen neu lesen. */
+   Im Admin-Bereich bleibt der Fortschritt nur in diesem Gerät. Claude ändert sich oft: Beim Überarbeiten STAND anpassen und die Quellen neu lesen. */
 (function () {
   'use strict';
   var STAND = 'Dezember 2026';
@@ -41,9 +42,9 @@
           : '<div class="weiter fertig"><span class="tile">' + ic('star') + '</span><span class="wtxt"><b>Alle Themen geschafft!</b><span>Wiederholen hält das Wissen frisch.</span></span></div>') +
         '<h3>Gut zu wissen</h3><ul class="pts"><li>Stand: <b>' + STAND + '</b>. Claude ändert sich oft. Knöpfe können bei dir anders heißen oder woanders sitzen.</li>' +
         '<li>Claude ist laut Anbieter erst <b>ab 18 Jahren</b> erlaubt. Kinder sollen kein eigenes Konto benutzen.</li>' +
-        '<li>Dein Fortschritt bleibt nur auf <b>diesem Gerät</b>.</li></ul>' +
+        '<li>' + LK_KURS.speicher + '</li></ul>' +
         '<details class="fold"><summary>Quellen</summary><ul class="links">' + QUELLEN.map(function (q) { return '<li><a href="' + q[1] + '" target="_blank" rel="noopener">' + q[0] + '</a></li>'; }).join('') + '</ul></details>' +
-        '<p style="margin-top:18px"><a class="go ghost" href="/admin/" style="text-decoration:none">' + ic('arrow-left') + 'Zurück zum Admin-Bereich</a></p>';
+        '<p style="margin-top:18px"><a class="go ghost" href="' + LK_KURS.zurueck + '" style="text-decoration:none">' + ic('arrow-left') + LK_KURS.zurueckText + '</a></p>';
     }
   };
 })();

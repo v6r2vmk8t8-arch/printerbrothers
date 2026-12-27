@@ -48,6 +48,8 @@
 //   GET    /api/lernen/eltern/ich          → { email, kinder:[…] }      DELETE löscht Konto, Kinder und Fortschritt
 //   POST   /api/lernen/eltern/abmelden,  GET /api/lernen/eltern/export  (alle Daten als Datei)
 //   POST   /api/lernen/eltern/kinder ← { name, stufe, avatar }   PATCH/DELETE /api/lernen/eltern/kinder/<id>   GET …/<id>/qr
+//   POST   /api/lernen/eltern/erwachsene ← { name, ab18:true }   PATCH ← { name } / DELETE /api/lernen/eltern/erwachsene/<id>
+//   GET/PUT /api/lernen/eltern/erwachsene/<id>/kurs/<kurs>   Fortschritt in einem Kurs für Erwachsene (wie me/fortschritt, ohne Rang)
 //   POST   /api/lernen/eltern/verbinden ← { code }  holt ein bestehendes Kind ins Konto (Code vom Admin)
 // Admin dazu: GET /api/lernen/familien, PATCH (gesperrt) / DELETE /api/lernen/familien/<id>, POST /api/lernen/profile/<id>/verbinden → { code, bis }
 //
@@ -107,6 +109,7 @@ async function rangStand(p) {
 const rgKey = (id) => "rg/" + id + ".json";
 /* Der Rang ist nur Beiwerk: geht dabei etwas schief, muss das Speichern trotzdem klappen */
 const rangSicher = (p) => rangStand(p).catch((e) => { console.error("Rang:", e); return null; });
+const KURSE = ["claude", "englisch-b2", "physiologie"];        // Kurse für Erwachsene (siehe public/stufen/kurse.js)
 const FIGUREN = ["eule", "drache", "fuchs", "katze", "einhorn", "hase", "stern", "feuervogel", "loewe", "pinguin"];
 const FARBEN = ["violett", "blau", "tuerkis", "gruen", "gold", "orange", "rot", "rosa", "schwarz"];
 const PROFILE_KEY = "profile.json";
@@ -184,14 +187,18 @@ async function progress(req, p) {
   const alte = Number(new URL(req.url).searchParams.get("stufe")) || p.stufe;
   if (!STUFEN.includes(alte)) return json({ error: "Diese Schulstufe gibt es nicht." }, 400);
   const key = "p/" + p.id + (alte === p.stufe ? "" : ".s" + alte) + ".json";
+  // Eine noch offene Seite der vorigen Schulstufe darf den Fortschritt der neuen nicht überschreiben
+  const st = req.headers.get("x-lern-stufe");
+  if (req.method === "PUT" && st && Number(st) !== alte) return json({ error: "Die Schulstufe wurde geändert. Bitte die Seite neu laden.", stufe: p.stufe }, 409);
+  return ablage(req, key, async () => ({ rangStand: await rangSicher(p) }));
+}
+/* Einen Fortschritt lesen (GET) oder speichern (PUT). dazu() = weitere Felder der Antwort */
+async function ablage(req, key, dazu = async () => ({})) {
   if (req.method === "GET") {
     const rec = await store().get(key, { type: "json" });
-    return json({ data: rec?.data ?? null, updatedAt: rec?.updatedAt ?? null, rangStand: await rangSicher(p) });
+    return json({ data: rec?.data ?? null, updatedAt: rec?.updatedAt ?? null, ...(await dazu()) });
   }
   if (req.method === "PUT") {
-    // Eine noch offene Seite der vorigen Schulstufe darf den Fortschritt der neuen nicht überschreiben
-    const st = req.headers.get("x-lern-stufe");
-    if (st && Number(st) !== alte) return json({ error: "Die Schulstufe wurde geändert. Bitte die Seite neu laden.", stufe: p.stufe }, 409);
     const text = await req.text();
     if (text.length > MAX_BYTES) return json({ error: "Zu viele Daten." }, 413);
     const data = sanitize(JSON.parse(text));
@@ -201,7 +208,7 @@ async function progress(req, p) {
     if (basis && basis !== (alt?.updatedAt ?? "-")) return json({ data: alt?.data ?? null, updatedAt: alt?.updatedAt ?? null }, 412);
     const updatedAt = new Date().toISOString();
     await store().setJSON(key, { data, updatedAt });
-    return json({ ok: true, updatedAt, rangStand: await rangSicher(p) });
+    return json({ ok: true, updatedAt, ...(await dazu()) });
   }
   return json({ error: "Unbekannte Aktion." }, 405);
 }
@@ -582,9 +589,12 @@ async function freunde(req, p, rest, alle) {
    s/<hash>.json  : { fid, exp }              Sitzung im Browser der Eltern (180 Tage), Header "x-eltern-token"
    v/<CODE>.json  : { id, exp }               Verbindungs-Code vom Admin, um ein bestehendes Kind ins Familien-Konto zu holen (7 Tage)
    rl/…           : Zähler gegen zu viele Mails
-   Kinder einer Familie: Einträge in profile.json mit familie = fid. */
-const EINWILLIGUNG = "2026-12";
-const MAX_KINDER = 5;
+   Kinder einer Familie: Einträge in profile.json mit familie = fid.
+   Erwachsene, die selbst lernen: e/<fid>.json → erwachsene:[{ id, name, createdAt, ab18 }] (ab18 = Zeitpunkt der Bestätigung „mindestens 18“).
+   Sie haben keinen persönlichen Link, der Zugang ist die Anmeldung im Familien-Konto. Kinder sehen sie nirgends.
+   k/<id>.<kurs>.json : Fortschritt eines Erwachsenen in einem Kurs */
+const EINWILLIGUNG = "2026-12-27";   // Fassung des Textes beim Häkchen in /eltern/
+const MAX_KINDER = 5, MAX_ERWACHSENE = 4;
 const LINK_MIN = 30, SITZUNG_TAGE = 180, CODE_TAGE = 7;
 const hex = (s) => h(s).toString("hex");
 const fidVon = (email) => hex("eltern:" + email).slice(0, 32);
@@ -642,11 +652,54 @@ async function loescheFamilie(fam) {
   let list = await loadProfile();
   for (const p of list.filter((x) => x.familie === fam.id)) list = await loescheKind(list, p);
   const s = store();
+  for (const e of fam.erwachsene || []) await loescheKurse(e.id);
   for (const sh of fam.sitzungen || []) await s.delete("s/" + sh + ".json");
   await s.delete("rl/" + fam.id + ".json");
   await s.delete(famKey(fam.id));
 }
 const kindFuerEltern = async (req, p) => ({ ...pub(p), aktiv: p.aktiv, createdAt: p.createdAt, link: linkFor(req, p), ...(await summary(p)) });
+
+/* ---------- Erwachsene im Familien-Konto ---------- */
+const kursKey = (id, kurs) => "k/" + id + "." + kurs + ".json";
+const loescheKurse = (id) => Promise.all(KURSE.map((k) => store().delete(kursKey(id, k))));
+/* { id, name, kurse: { <kurs>: { geschafft, updatedAt } } }, nur begonnene Kurse */
+async function erwachsenerMitKursen(e) {
+  const recs = await Promise.all(KURSE.map((k) => store().get(kursKey(e.id, k), { type: "json" })));
+  const kurse = {};
+  recs.forEach((r, i) => {
+    if (r) kurse[KURSE[i]] = { geschafft: Object.entries(r.data || {}).filter(([k, v]) => k.startsWith("q.") && v?.passed).length, updatedAt: r.updatedAt };
+  });
+  return { id: e.id, name: e.name, kurse };
+}
+async function erwachsene(req, fam, rest) {
+  const s = store(), liste = fam.erwachsene || [];
+  if (rest === "" && req.method === "POST") {
+    if (liste.length >= MAX_ERWACHSENE) return json({ error: "Pro Konto gehen höchstens " + MAX_ERWACHSENE + " Erwachsene." }, 400);
+    const b = await req.json(), name = cleanName(b.name);
+    if (b.ab18 !== true) throw new Error("Bitte bestätigen, dass du mindestens 18 Jahre alt bist.");
+    const jetzt = new Date().toISOString();
+    const e = { id: "e-" + randomBytes(8).toString("hex"), name, createdAt: jetzt, ab18: jetzt };
+    fam.erwachsene = [...liste, e];
+    await s.setJSON(famKey(fam.id), fam);
+    return json(await erwachsenerMitKursen(e), 201);
+  }
+  const m = rest.match(/^\/(e-[a-f0-9]{16})(?:\/kurs\/([a-z0-9-]{2,40}))?$/);
+  const e = m && liste.find((x) => x.id === m[1]);
+  if (!e || (m[2] && !KURSE.includes(m[2]))) return json({ error: "Nicht gefunden." }, 404);
+  if (m[2]) return ablage(req, kursKey(e.id, m[2]));
+  if (req.method === "PATCH") {
+    e.name = cleanName((await req.json()).name);
+    await s.setJSON(famKey(fam.id), fam);
+    return json(await erwachsenerMitKursen(e));
+  }
+  if (req.method === "DELETE") {
+    fam.erwachsene = liste.filter((x) => x !== e);
+    await s.setJSON(famKey(fam.id), fam);
+    await loescheKurse(e.id);
+    return json({ ok: true });
+  }
+  return json({ error: "Unbekannte Aktion." }, 405);
+}
 
 async function eltern(req, rest) {
   const s = store();
@@ -654,7 +707,7 @@ async function eltern(req, rest) {
   if (rest === "/anmelden" && req.method === "POST") {
     const b = await req.json();
     const email = cleanEmail(b.email);
-    if (!b.einwilligung) throw new Error("Bitte bestätigen, dass du ein Elternteil bist, und den Datenschutz-Hinweisen zustimmen.");
+    if (!b.einwilligung) throw new Error("Bitte bestätigen, dass du mindestens 18 Jahre alt bist, und den Datenschutz-Hinweisen zustimmen.");
     if (!mailBereit()) return json({ error: "Die Anmeldung ist noch nicht eingerichtet. Bitte später noch einmal versuchen." }, 503);
     const fam = await s.get(famKey(fidVon(email)), { type: "json" });
     if (fam?.gesperrt || !(await mailErlaubt(email))) { await sleep(300); return json({ ok: true }); }
@@ -698,8 +751,10 @@ async function eltern(req, rest) {
   const meine = list.filter((x) => x.familie === fam.id).sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
 
   if (rest === "/ich" && req.method === "GET") {
-    return json({ email: fam.email, createdAt: fam.createdAt, maxKinder: MAX_KINDER, kinder: await Promise.all(meine.map((p) => kindFuerEltern(req, p))) });
+    return json({ email: fam.email, createdAt: fam.createdAt, maxKinder: MAX_KINDER, kinder: await Promise.all(meine.map((p) => kindFuerEltern(req, p))),
+      maxErwachsene: MAX_ERWACHSENE, erwachsene: await Promise.all((fam.erwachsene || []).map(erwachsenerMitKursen)) });
   }
+  if (rest === "/erwachsene" || rest.startsWith("/erwachsene/")) return erwachsene(req, fam, rest.slice(11));
   if (rest === "/abmelden" && req.method === "POST") {
     await s.delete(sk);
     fam.sitzungen = (fam.sitzungen || []).filter((x) => x !== hex(st));
@@ -719,7 +774,9 @@ async function eltern(req, rest) {
       fortschritt.rang = (await rangSicher(p))?.rang;
       kinder.push({ profil: { ...pub(p), aktiv: p.aktiv, createdAt: p.createdAt }, fortschritt });
     }
-    return json({ erstellt: new Date().toISOString(), konto: { email: fam.email, createdAt: fam.createdAt, lastLogin: fam.lastLogin, einwilligung: fam.einwilligung }, kinder },
+    const erw = await Promise.all((fam.erwachsene || []).map(async (e) => ({ profil: e,
+      kurse: Object.fromEntries((await Promise.all(KURSE.map(async (k) => [k, await s.get(kursKey(e.id, k), { type: "json" })]))).filter(([, r]) => r)) })));
+    return json({ erstellt: new Date().toISOString(), konto: { email: fam.email, createdAt: fam.createdAt, lastLogin: fam.lastLogin, einwilligung: fam.einwilligung }, kinder, erwachsene: erw },
       200, { "content-disposition": 'attachment; filename="lernlandkarte-daten.json"' });
   }
   if (rest === "/kinder" && req.method === "POST") {
@@ -802,7 +859,7 @@ async function admin(req, path) {
     const { blobs } = await store().list({ prefix: "e/" });
     const fams = (await Promise.all(blobs.map((b) => store().get(b.key, { type: "json" })))).filter(Boolean);
     return json(fams.map((f) => ({ id: f.id, email: f.email, createdAt: f.createdAt, lastLogin: f.lastLogin || null, gesperrt: !!f.gesperrt,
-      kinder: list.filter((p) => p.familie === f.id).map((p) => p.name) })).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))));
+      kinder: list.filter((p) => p.familie === f.id).map((p) => p.name), erwachsene: (f.erwachsene || []).length })).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))));
   }
   const fm = path.match(/^familien\/([a-f0-9]{32})$/);
   if (fm) {

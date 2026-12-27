@@ -9,7 +9,8 @@
    Damit das Thema schon vor dem ersten Bild da ist, auch die kleinen Skripte oben in index.html und admin/index.html ergänzen. */
 (function () {
   'use strict';
-  var LS = 'lernkarte-look', root = document.documentElement;
+  /* Kurse für Erwachsene (/kurs/…, /erwachsene/) merken sich ihr Thema getrennt, damit sie auf einem gemeinsamen Gerät die Karte der Kinder nicht umstellen */
+  var LS = /^\/(kurs|erwachsene)\//.test(location.pathname) ? 'lernkarte-look-erw' : 'lernkarte-look', root = document.documentElement;
   var THEMEN = [
     { id: 'bunt', look: '', name: 'Bunt', text: 'Zauber-Universum, warme Farben, runde Tierfiguren.',
       bg: '#0B0A22', bgHell: '#F6F0E1', akzent: '#F6C744', schrift: "'Fraunces',Georgia,serif", ecke: '14px' },
