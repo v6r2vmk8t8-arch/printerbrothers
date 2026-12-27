@@ -126,6 +126,14 @@ speichert das Kind nur die eigene Karte. Fortschritt liegt auf dem Server (Netli
   `stufen/wahl-basis.js` (Bauanleitung im Kopf der Datei), `stufen/zeichnen-basis.js` (Zeichnungen), `stufen/<nr>/<fach>.js` und
   `lernweg-wahl.js` (Bausteine zum Ausprobieren; für Mathematik, Physik und Chemie der Stufen 7 und 8: `lernweg-ms.js`, `lernweg-ms8.js`). Neues Wahlfach: Datei anlegen, in `stufen/stufen.js` bei `WAHLFAECHER` eintragen, Farbe
   `--c-<fach>` in `index.html` (hell und dunkel), Symbol in `kit/lernkit.js`.
+- **Kurs „Claude verstehen“ (nur Admin):** `/admin/kurs/claude/`, Knopf unten im Admin-Bereich unter „Für Erwachsene“. Dieselbe Seite wie die Karte
+  (Weiterleitung in `lernlandkarte/netlify.toml`), `start.js` prüft das Admin-Passwort. Inhalte: `stufen/claude/` (Übersicht, Stand und Quellen in `kurs.js`, Prompt-Vorlagen in `prompten.js`).
+  Der Fortschritt bleibt nur im Gerät. Auf den Karten der Kinder und im Offline-Speicher kommt der Kurs nicht vor.
+- **Kurs „Physiologie“ (nur Admin):** `/admin/kurs/physiologie/`, Vorbereitung auf die Aufnahmeprüfung Physiotherapie. 34 Themen und 2 Probetests in `stufen/physiologie/`:
+  `zelle.js`, `bewegung.js`, `nerven.js` decken die Prüfungskapitel ab (bei jedem Thema steht das Buchkapitel), `kreislauf.js` und `stoffwechsel.js` sind Ergänzung.
+  Zeichnungen in `bausteine.js`, Probetests in `fertig.js`, Aufnahmeverfahren mit Stand und Quellen in `kurs.js` (jedes Jahr prüfen).
+- **Kurs „Englisch B2“ (nur Admin):** `/admin/kurs/englisch-b2/`, Vorbereitung auf den Englisch-Nachweis fürs Physiotherapie-Studium. Inhalte: `stufen/englisch-b2/` (Übersicht, Stand und Quellen in `kurs.js`),
+  Aufnahmen: `stimme/englisch-b2.json` (Karteikarten, `sprache/aufnehmen.py`) und `stimme/b2/` (Hörtexte, `sprache/aufnehmen_b2.py`). Fristen und anerkannte Nachweise der FHs jährlich prüfen.
 - **Mein Profil:** Ein Klick auf den Avatar oben links (Stift-Symbol) oder auf „8. Schulstufe · ändern“ daneben öffnet ein Fenster, in dem das Kind selbst
   Figur, Farbe und Schulstufe ändert (Datei `lernlandkarte/public/profil.js`, Schnittstelle `PATCH /api/lernen/me`). Den Namen
   ändert nur der Admin. Der Fortschritt gehört zur Schulstufe: Beim Wechsel (auch im Admin) wird der bisherige als
@@ -239,6 +247,12 @@ wenn die Seite sichtbar ist und jemand etwas tut; nie mitten im Quiz oder beim T
 „In 5 Minuten“. Auf der Startseite startet der Knopf „Bewegungspause“ jederzeit eine Pause. Unter „Für Eltern“ lässt sich der
 Abstand (10–45 Minuten) einstellen oder abschalten – gespeichert im Gerät (`lernkarte-bewegung:<id>`). Übungen stehen in der
 Liste `UEBUNGEN` am Anfang der Datei.
+Vorgemacht wird jede Übung in 3D vom Avatar des Kindes im Sportgewand (`public/figur3d.js`): Bewegungen in `UEB`, Tierfiguren in
+`verkleide()`, Zuordnung `ART` in `bewegung.js`. Farbe wie im Profil, im Thema Unterwasser mit Taucherhelm (außer beim Trinken und bei
+„Überkreuz-Knie“). Ziehen dreht die Figur. Neuer Avatar in `avatare.js`: dort auch `KOPF` und `MUND` ergänzen, sonst erscheint die Eule.
+Die 3D-Teile werden erst bei der ersten Pause gestartet und liegen
+im Offline-Speicher. Geräte ohne 3D zeigen den großen Avatar, bei „Bewegung reduzieren“ steht die Figur still.
+`public/kit/three-klein.min.js` ist ein Auszug aus three.js (MIT-Lizenz), neu bauen siehe `figur3d/three-klein.js`.
 
 **Hell/Dunkel:** Der Knopf mit Sonne/Mond oben rechts schaltet zwischen Nacht- und Tag-Schema um (wird im Gerät gemerkt).
 

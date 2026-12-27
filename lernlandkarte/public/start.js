@@ -1,6 +1,7 @@
 /* Lernlandkarte – Start: Wer lernt hier? Dann die Inhalte der passenden Schulstufe laden.
    Zugang für Kinder:  /#t=<persönlicher Schlüssel>   (der Schlüssel bleibt im Gerät gespeichert)
-   Zugang für Admin:   /?p=<profil-id>   (Admin-Passwort aus /admin/, sessionStorage "lkpw") */
+   Zugang für Admin:   /?p=<profil-id>   (Admin-Passwort aus /admin/, sessionStorage "lkpw")
+   Kurse für Admin:    /admin/kurs/<id>/ (dieselbe Seite, siehe netlify.toml und stufen/<id>/kurs.js) */
 (function () {
   'use strict';
   var TOKEN_LS = 'lernkarte-schluessel', PROFIL_LS = 'lernkarte-profil', ALLE_LS = 'lernkarte-profile';
@@ -79,7 +80,7 @@
     (function next() {
       if (i >= list.length) return done();
       var s = document.createElement('script');
-      s.src = list[i++]; s.async = false;
+      s.src = '/' + list[i++]; s.async = false;
       s.onload = next;
       s.onerror = function () { gate('Das hat nicht geklappt', 'Ein Teil der Lernlandkarte konnte nicht geladen werden. Bitte die Seite neu laden.'); };
       document.body.appendChild(s);
@@ -92,7 +93,8 @@
     window.LERN_PROFIL = profil;
     window.LERN_STUFE = st;
     window.LERN_ZUGANG = zugang;
-    var files = ['kit/lernkit.js', 'kit/lerngrafik.js', 'kit/chemie.js', 'kit/bilder.js', 'kit/kunst.js'].concat(st.dateien.map(function (f) { return 'stufen/' + st.nr + '/' + f; }), ['stufen/lerntricks.js', 'unterstuetzen.js', 'tagesaufgabe.js', 'app.js', 'lernweg.js', 'lernweg-mathe.js', 'lernweg-text.js', 'sprechen.js'].concat(st.bausteine || [], ['abgleich.js', 'sync.js', 'freunde.js', 'bewegung.js', 'profil.js', 'intro.js']));
+    var files = st.kurs ? ['kit/lernkit.js'].concat(st.dateien.map(function (f) { return 'stufen/' + st.nr + '/' + f; }), ['app.js', 'lernweg.js', 'lernweg-text.js'], st.bausteine) :
+      ['kit/lernkit.js', 'kit/lerngrafik.js', 'kit/chemie.js', 'kit/bilder.js', 'kit/kunst.js'].concat(st.dateien.map(function (f) { return 'stufen/' + st.nr + '/' + f; }), ['stufen/lerntricks.js', 'unterstuetzen.js', 'tagesaufgabe.js', 'app.js', 'lernweg.js', 'lernweg-mathe.js', 'lernweg-text.js', 'sprechen.js'].concat(st.bausteine || [], ['abgleich.js', 'sync.js', 'freunde.js', 'bewegung.js', 'profil.js', 'intro.js']));
     document.getElementById('loading').hidden = true;
     document.getElementById('app').hidden = false;
     loadScripts(files, function () {});
@@ -101,6 +103,20 @@
   var q = new URLSearchParams(location.search), hp = hashParams();
   var pid = q.get('p'), pw = '';
   try { pw = sessionStorage.getItem('lkpw') || ''; } catch (e) {}
+
+  /* ---------- Kurse für Erwachsene, nur mit Admin-Passwort; Fortschritt bleibt im Gerät ----------
+     Neuer Kurs: Ordner stufen/<id>/ mit kurs.js (setzt LERN_STUFEN[<id>] mit nr: <id>, kurs: true), id hier eintragen, Karte in admin/index.html */
+  var KURSE = ['claude', 'englisch-b2', 'physiologie'], kurs = (location.pathname.match(/^\/admin\/kurs\/([\w-]+)\/?$/) || [])[1];
+  if (kurs) {
+    if (KURSE.indexOf(kurs) < 0) return gate('Kurs nicht gefunden', 'Diesen Kurs gibt es nicht. Bitte im Admin-Bereich auswählen.');
+    if (!pw) return location.replace('/admin/?weiter=' + kurs);
+    fetch('/api/lernen/status', { headers: { 'x-admin-password': pw } }).then(function (r) {
+      if (r.status === 401) return location.replace('/admin/?weiter=' + kurs);
+      if (!r.ok) throw r.status;
+      loadScripts(['stufen/' + kurs + '/kurs.js'], function () { start({ id: 'admin-kurs', name: 'Admin', stufe: kurs, avatar: { figur: 'eule', farbe: 'violett' } }, null); });
+    }).catch(function () { gate('Keine Verbindung', 'Der Kurs braucht zum Öffnen Internet. Bitte später noch einmal versuchen.'); });
+    return;
+  }
 
   /* ---------- Admin schaut sich ein Profil an ---------- */
   if (pid) {
