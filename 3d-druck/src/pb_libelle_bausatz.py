@@ -60,7 +60,8 @@ CREST_PINS = (70.0, 96.0)
 CREST_PIN = 0.9
 RINGS = {"C5": 108.0, "C6": 119.0, "C7": 129.0}
 EYE = (16.0, 7.8, 24.4, 4.6)          # x, Auflage-y, z, Radius
-PAD_Z = 17.2                           # flache Unterseite vorne (Bugzangen)
+PAD_Z = 17.2
+PLUG_HOLE = 1.1                        # Passstift-Loch Bugspitze/Triebwerk (Stift Ø2.0 -> Loch Ø2.2)                           # flache Unterseite vorne (Bugzangen)
 
 
 def interp(i, x):
@@ -282,12 +283,13 @@ def fuselage_full():
     lh = LEG_T / 2 + CL
     for x, y in LEGS:
         zb = z_bot(x, y)
-        cuts.append(diamond_z(x, y, 2 * lh, zb - 2, zb + 4.0) if y == 0 else roof_socket(x, y, lh, zb - 2, zb + 4.0))
-    cuts.append(diamond_z(STAND_X, 0.0, 2 * 2.15 + 0.1, 15.0, 26.0))
+        # mittige Löcher quadratisch wie Zapfen/Stab (die Brücke über der Teilungsfläche ist nur 2,7 bzw. 4,3 mm breit)
+        cuts.append(box(x - lh, x + lh, -lh, lh, zb - 2, zb + 4.0) if y == 0 else roof_socket(x, y, lh, zb - 2, zb + 4.0))
+    cuts.append(box(STAND_X - 2.0 - CL, STAND_X + 2.0 + CL, -2.0 - CL, 2.0 + CL, 15.0, 26.0))
     for x in CREST_PINS:
         cuts.append(diamond_z(x, 0.0, 2 * (CREST_PIN + CL), z_top(x) - 3.4, 60))
-    cuts.append(diamond_x(1.65, NOSE_X - 0.1, NOSE_X + 3.4, 0, nose_z()))
-    cuts.append(diamond_x(1.65, X_END - 3.4, X_END + 0.1, 0, ZH))
+    cuts.append(cyl_x(PLUG_HOLE, NOSE_X - 0.1, NOSE_X + 3.4, 0, nose_z(), 32))      # rund statt Raute: Stift sitzt satt
+    cuts.append(cyl_x(PLUG_HOLE, X_END - 3.4, X_END + 0.1, 0, ZH, 32))
     for x, z in DOWELS:
         cuts.append(K.cyl_y(K.DOWEL_HOLE, 6.2, x, z))
     return b - Manifold.batch_boolean(cuts, OpType.Add)
@@ -308,7 +310,7 @@ def nose():
         k = x / NOSE_X
         st.append((x, 0.0, 2.2 + (7.0 - 2.2) * k ** 0.6, 22.6 + (19.0 - 22.6) * k ** 0.7, 26.0 + (29.5 - 26.0) * k ** 0.6))
     n = K.loft(st, n=56, expo=EXPO)
-    return n - Manifold.cylinder(3.4, K.DOWEL_HOLE, K.DOWEL_HOLE, 24).rotate((0, 90, 0)).translate((NOSE_X - 3.3, 0, nose_z()))
+    return n - Manifold.cylinder(3.4, PLUG_HOLE, PLUG_HOLE, 32).rotate((0, 90, 0)).translate((NOSE_X - 3.3, 0, nose_z()))
 
 
 def crest():
@@ -360,7 +362,7 @@ def engine():
         e = e - Manifold.revolve(poly([(7.6, z), (9, z - 1.4), (9, z + 1.4)]), 96)
     for sg in (-1, 1):                                  # flache Auflagen für die Schwanzanhänge
         e = e - box(-3.2, 3.2, *sorted((sg * CERC_Y, sg * 20)), 10.0, L + 1)
-    e = e - Manifold.cylinder(3.4, K.DOWEL_HOLE, K.DOWEL_HOLE, 24).translate((0, 0, -0.1))
+    e = e - Manifold.cylinder(3.4, PLUG_HOLE, PLUG_HOLE, 32).translate((0, 0, -0.1))
     return e     # lokal: Achse z, Vorderseite z = 0 (gedruckt stehend)
 
 
