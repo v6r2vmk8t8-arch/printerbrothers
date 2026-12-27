@@ -8,7 +8,7 @@ was auch nach vielen Versuchen nicht erkannt wird, steht am Ende in der Liste un
   pip install piper-tts sherpa-onnx numpy      (dazu ffmpeg und node)
   Beide Modelle von https://github.com/k2-fsa/sherpa-onnx/releases in einen Ordner entpacken:
     tts-models/vits-piper-en_GB-cori-high.tar.bz2, asr-models/sherpa-onnx-whisper-small.en.tar.bz2
-  python3 sprache/aufnehmen.py <Ordner mit den Modellen> [3 5 6 uhr]
+  python3 sprache/aufnehmen.py <Ordner mit den Modellen> [3 5 6 uhr englisch-b2]
 
 Schon vorhandene Aufnahmen bleiben, nur neue Texte werden aufgenommen. Alles neu: public/stimme/ vorher leeren.
 """
@@ -61,6 +61,11 @@ SPRICH = {
     "desk": "A desk.",
     "jump": "I jump.",
     "Jump!": "Jump, jump!",
+    "the wrist": "This is my wrist.",
+    "the rib": "This rib is broken.",
+    "a tendon": "This is a tendon.",
+    "bone marrow": "This is bone marrow.",
+    "dizzy": "I feel dizzy.",
     # deutsches Wort im englischen Satz: Lautschrift, damit es deutsch klingt
     "What’s “Lineal” in English?": "What's [[lineˈɑːl]] in English?",
 }
