@@ -17,6 +17,11 @@ import bauanleitung_piratenschiff as B  # noqa: E402
 
 D, S, L = B.D, B.S, B.L
 
+# Im Shop sind 4 Farben wählbar -> Bilder zeigen genau diese 4 Farbgruppen (wie die Farbfelder beim Produkt)
+SHOP_COL = {"Rumpf & Aufbauten": ("AC", ("#8A4B2A", 0.3)), "Decks, Crew & Ständer": ("BGH", ("#D9B27C", 0.25)),
+            "Masten & Kanonen": ("DF", ("#2F3033", 0.35)), "Segel": ("E", ("#F1EAD8", 0.2))}
+B.SPRUE_COL.update({k: col for ks, col in SHOP_COL.values() for k in ks})
+
 
 def label(im, t):
     ImageDraw.Draw(im).text((40, 30), t, fill=(60, 55, 50), font=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 34))
