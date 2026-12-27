@@ -239,6 +239,10 @@ wenn die Seite sichtbar ist und jemand etwas tut; nie mitten im Quiz oder beim T
 „In 5 Minuten“. Auf der Startseite startet der Knopf „Bewegungspause“ jederzeit eine Pause. Unter „Für Eltern“ lässt sich der
 Abstand (10–45 Minuten) einstellen oder abschalten – gespeichert im Gerät (`lernkarte-bewegung:<id>`). Übungen stehen in der
 Liste `UEBUNGEN` am Anfang der Datei.
+Vorgemacht wird jede Übung von einer 3D-Figur (`public/figur3d.js`, ein Eintrag in `UEB` je Übung, Zuordnung `ART` in `bewegung.js`).
+Das T-Shirt hat die Avatar-Farbe des Kindes, ziehen dreht die Figur. Die 3D-Teile werden erst bei der ersten Pause gestartet und liegen
+im Offline-Speicher. Geräte ohne 3D zeigen den großen Avatar, bei „Bewegung reduzieren“ steht die Figur still.
+`public/kit/three-klein.min.js` ist ein Auszug aus three.js (MIT-Lizenz), neu bauen siehe `figur3d/three-klein.js`.
 
 **Hell/Dunkel:** Der Knopf mit Sonne/Mond oben rechts schaltet zwischen Nacht- und Tag-Schema um (wird im Gerät gemerkt).
 
