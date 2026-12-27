@@ -350,7 +350,7 @@ function drawMap(){
 }
 function updateTop(){
   const t=quizTotals(), rg=rang();
-  $("#pt").textContent = STUFE.nr+". Schulstufe: "+t.d+" von "+t.t+" Themen geschafft";
+  $("#pt").textContent = (STUFE.kurs ? "" : STUFE.nr+". Schulstufe: ")+t.d+" von "+t.t+" Themen geschafft";
   $("#pb").style.width = (t.t ? t.d/t.t*100 : 0)+"%";
   $("#rank").innerHTML = rangIc(rg.r.id)+'<div><b>Rang: '+rg.r.n+'</b><small>'+(rg.next?'noch '+rg.need+(rg.need===1?' Quiz':' Quizze')+' bis '+rg.next.n:'höchster Rang!')+'</small></div>';
 }
@@ -367,6 +367,7 @@ function weiter(){
 }
 function homeHtml(){
   const rg=rang(), w=weiter();
+  if(STUFE.kurs) return STUFE.home(w);   // Kurs im Admin-Bereich (stufen/claude/kurs.js)
   let h='<h2>Willkommen, '+esc(PROFIL.name)+'!</h2>';
   if(window.FQ && FQ.einlBox) h+=FQ.einlBox();
   if(window.TAG) h+=TAG.box();
@@ -478,8 +479,8 @@ function resultHtml(qz,r,b){
   h+='<p class="score">'+qz.score+' von '+qz.qs.length+'</p>'+starsHtml(qz.score,N);
   h+='<div class="fb '+(ok?"ok":"bad")+'" role="status"><b class="'+(ok?"ok":"bad")+'">'+(ok?ic('check-circle')+"Geschafft!":ic('retry')+"Noch nicht ganz.")+'</b><p>'+(ok?"Dieser Teilbereich zählt jetzt als geschafft. Dein bester Versuch: "+rec.best+" von "+N+".":"Ab "+PASS+" richtigen Antworten ist der Teilbereich geschafft. Schau dir die Fehler an und versuch es gleich noch einmal.")+'</p>'+
     (qz.islandFull?'<p><b>'+wort('Die Galaxie '+esc(r.name)+' leuchtet jetzt!','Das Riff '+esc(r.name)+' steht in voller Blüte!')+'</b> Alle Teilbereiche sind geschafft.</p>':'')+
-    (ok?'<p>'+(qz.zaehlt?'+1 Quiz für deinen Rang.':'Für deinen Rang hat dieses Quiz heute schon gezählt. Morgen zählt es wieder.')+'</p>':'')+
-    (qz.newRank?'<p><b>Neuer Rang: '+esc(qz.newRank.n)+'!</b></p>':'')+'</div>';
+    (ok && !STUFE.kurs?'<p>'+(qz.zaehlt?'+1 Quiz für deinen Rang.':'Für deinen Rang hat dieses Quiz heute schon gezählt. Morgen zählt es wieder.')+'</p>':'')+
+    (qz.newRank && !STUFE.kurs?'<p><b>Neuer Rang: '+esc(qz.newRank.n)+'!</b></p>':'')+'</div>';
   const wrong=qz.res.filter(x => !x.ok);
   if(wrong.length){
     h+='<h3>Das schauen wir uns noch einmal an</h3><ul class="review">';
@@ -541,14 +542,15 @@ function home(){
 }
 
 /* ---------- Kopf ---------- */
-function fuerZeile(){ $("#for").textContent = "Für "+PROFIL.name+": "+wort("Galaxien","Riffe")+" erkunden, Lernstoff lesen und mit Quizfragen zeigen, was du schon kannst."; }
+function fuerZeile(){ $("#for").textContent = STUFE.kurs ? STUFE.zeile : "Für "+PROFIL.name+": "+wort("Galaxien","Riffe")+" erkunden, Lernstoff lesen und mit Quizfragen zeigen, was du schon kannst."; }
 document.addEventListener("lk-thema", () => { fuerZeile(); if(state.view==="home") drawPanel(false); });
 (function head(){
   const a=PROFIL.avatar||{};
   $("#av").innerHTML = window.LERN_AVATAR ? LERN_AVATAR(a.figur, a.farbe) : "";
   $("#eyebrow").textContent = STUFE.schule+" · "+STUFE.titel;
   fuerZeile();
-  document.title = "Lernlandkarte · "+PROFIL.name;
+  document.title = "Lernlandkarte · "+(STUFE.kurs ? STUFE.titel : PROFIL.name);
+  if(STUFE.kurs){ $("#rank").hidden=true; $("#q").placeholder=STUFE.suche; $("#footInfo").textContent="Dein Fortschritt wird auf diesem Gerät gespeichert."; return; }
   if(!window.LERN_ZUGANG || !LERN_ZUGANG.admin) $("#reset").hidden = true;
 })();
 

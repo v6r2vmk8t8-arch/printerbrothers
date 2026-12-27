@@ -13,6 +13,12 @@
   directory = "netlify/functions"
   node_bundler = "esbuild"
 
+# Kurs „Claude verstehen“: dieselbe Seite wie die Karte, start.js prüft das Admin-Passwort
+[[redirects]]
+  from = "/admin/claude"
+  to = "/index.html"
+  status = 200
+
 # Kinderseiten: nicht in Suchmaschinen, Links nicht weitergeben
 [[headers]]
   for = "/*"

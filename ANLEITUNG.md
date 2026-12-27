@@ -126,6 +126,9 @@ speichert das Kind nur die eigene Karte. Fortschritt liegt auf dem Server (Netli
   `stufen/wahl-basis.js` (Bauanleitung im Kopf der Datei), `stufen/zeichnen-basis.js` (Zeichnungen), `stufen/<nr>/<fach>.js` und
   `lernweg-wahl.js` (Bausteine zum Ausprobieren; für Mathematik, Physik und Chemie der Stufen 7 und 8: `lernweg-ms.js`, `lernweg-ms8.js`). Neues Wahlfach: Datei anlegen, in `stufen/stufen.js` bei `WAHLFAECHER` eintragen, Farbe
   `--c-<fach>` in `index.html` (hell und dunkel), Symbol in `kit/lernkit.js`.
+- **Kurs „Claude verstehen“ (nur Admin):** `/admin/claude/`, Knopf unten im Admin-Bereich unter „Für Erwachsene“. Dieselbe Seite wie die Karte
+  (Weiterleitung in `lernlandkarte/netlify.toml`), `start.js` prüft das Admin-Passwort. Inhalte: `stufen/claude/` (Übersicht, Stand und Quellen in `kurs.js`).
+  Der Fortschritt bleibt nur im Gerät. Auf den Karten der Kinder und im Offline-Speicher kommt der Kurs nicht vor.
 - **Mein Profil:** Ein Klick auf den Avatar oben links (Stift-Symbol) oder auf „8. Schulstufe · ändern“ daneben öffnet ein Fenster, in dem das Kind selbst
   Figur, Farbe und Schulstufe ändert (Datei `lernlandkarte/public/profil.js`, Schnittstelle `PATCH /api/lernen/me`). Den Namen
   ändert nur der Admin. Der Fortschritt gehört zur Schulstufe: Beim Wechsel (auch im Admin) wird der bisherige als

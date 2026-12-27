@@ -12,7 +12,7 @@ const hier = dirname(fileURLToPath(import.meta.url));
 const pub = join(hier, "..", "public");
 
 // Nicht offline: braucht ohnehin Internet oder gehört nicht zur Karte
-const OHNE = [/^admin\//, /^eltern\//, /^vorstellen\//, /^werbung\//, /^sw\.js$/, /^icon-512\.png$/, /latin-ext\.woff2$/, /\.txt$/, /(^|\/)\./];
+const OHNE = [/^admin\//, /^eltern\//, /^vorstellen\//, /^werbung\//, /^stufen\/claude\//, /^sw\.js$/, /^icon-512\.png$/, /latin-ext\.woff2$/, /\.txt$/, /(^|\/)\./];
 
 const finger = (buf) => createHash("sha256").update(buf).digest("hex").slice(0, 16);
 const liste = {};

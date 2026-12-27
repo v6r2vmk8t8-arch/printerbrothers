@@ -117,6 +117,10 @@ try{if(localStorage.getItem('lernkarte-look')==='wasser')document.documentElemen
     <h2>Familien-Konten</h2>
     <p class="small muted">Eltern, die sich selbst angemeldet haben. Sperren: Die Eltern können sich nicht mehr anmelden und die Links ihrer Kinder sind gesperrt.</p>
     <div id="familien"><p class="muted">Lädt …</p></div>
+    <h2>Für Erwachsene</h2>
+    <div class="card"><b>Claude verstehen</b>
+      <p class="small muted">Lerneinheit über Claude: Oberfläche, Logik, Funktionen und Praxis. Nur hier im Admin-Bereich, Kinder sehen sie auf ihrer Karte nicht.</p>
+      <div class="acts"><a class="btn" href="/admin/claude/">Lerneinheit öffnen</a></div></div>
     <p class="small muted" style="margin-top:28px"><a href="/vorstellen/" style="color:var(--muted)">Seite zum Vorstellen für Freunde</a></p>
   </section>
 </main>
@@ -180,7 +184,7 @@ try{if(localStorage.getItem('lernkarte-look')==='wasser')document.documentElemen
   $('logout').onclick = logout;
   $('loginForm').onsubmit = function(e){
     e.preventDefault(); pw = $('pw').value; $('loginErr').hidden = true;
-    api('status').then(function(){ try { sessionStorage.setItem(PW_KEY, pw); } catch(x){} show(true); laden(); })
+    api('status').then(function(){ try { sessionStorage.setItem(PW_KEY, pw); } catch(x){} if(/[?&]weiter=claude/.test(location.search)) return location.replace('/admin/claude/'); show(true); laden(); })
       .catch(function(ex){ $('loginErr').textContent = ex.message; $('loginErr').hidden = false; show(false); });
   };
 
