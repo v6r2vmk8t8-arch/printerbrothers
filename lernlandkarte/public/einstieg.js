@@ -1,6 +1,6 @@
 /* Lernlandkarte – Einstieg mit Ton-Wahl und Ladekreis.
    1. Beim ersten Mal: Ton an oder aus wählen (Standard: aus, Wahl bleibt im Gerät).
-   2. Ladekreis mit Prozent, bis die Karte bereit ist (einmal pro Sitzung, antippen = überspringen).
+   2. Ladekreis mit Prozent, bis die Karte bereit ist (einmal pro Sitzung; Antippen des Hintergrunds beendet ihn sofort).
    3. Ton-Schalter oben in der Kopfzeile. Ton = leise Hintergrundmusik (Auswahl in musik.js)
       und Signaltöne (Klick, richtig, falsch, geschafft), alles ohne Audiodateien.
    Vorschau: ?ein=zeigen zeigt den Einstieg erneut (auch die Ton-Frage). */
@@ -107,7 +107,7 @@
   if (ss(SES) && !zeigen) return;   // Einstieg nur einmal pro Sitzung
   ss(SES, '1');
 
-  var MARKE = '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="5" fill="currentColor"/><ellipse cx="16" cy="16" rx="13" ry="5.5" fill="none" stroke="currentColor" stroke-width="1.4" transform="rotate(-24 16 16)"/><circle cx="27.4" cy="10.9" r="2" fill="var(--accent)"/></svg>';
+  var MARKE = '<img src="/icon.svg" width="84" height="84" alt="">';   // App-Symbol, in allen Themen gleich
   var KH = '<svg class="kh" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M8 30v-4a16 16 0 0 1 32 0v4"/><rect x="6" y="28" width="8" height="12" rx="3" fill="currentColor"/><rect x="34" y="28" width="8" height="12" rx="3" fill="currentColor"/></svg>';
   var LS_AN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
   var LS_AUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
@@ -173,8 +173,6 @@
     var stand = document.createElement('div'); stand.className = 'stand'; stand.setAttribute('role', 'status');
     stand.innerHTML = '<span>[ Karte wird geladen ]</span><b>0%</b>';
     el.appendChild(stand);
-    var skip = document.createElement('button'); skip.className = 'skip'; skip.type = 'button'; skip.textContent = 'Überspringen';
-    el.appendChild(skip);
     var lauf2 = el.querySelector('.lauf'), sat = el.querySelector('.sat'), zahl = stand.querySelector('b');
     var p = 0, t0 = performance.now(), fertig = false;
     function bereit() { var pn = document.getElementById('panel'); return pn && pn.children.length > 0; }
@@ -193,9 +191,8 @@
     function ende() {
       if (fertig) return; fertig = true; tempo = 3;
       setTimeout(function () { el.classList.add('weg'); }, still ? 0 : 250);
-      setTimeout(function () { lauf = false; el.remove(); }, 1100);
+      setTimeout(function () { lauf = false; el.remove(); document.dispatchEvent(new Event('lk-einstieg-ende')); }, 1100);   // darauf wartet die Einführung (intro.js)
     }
-    skip.addEventListener('click', ende);
     el.addEventListener('click', function (e) { if (e.target === el || e.target === cv) ende(); });
     requestAnimationFrame(schritt);
   }

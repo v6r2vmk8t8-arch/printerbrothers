@@ -75,9 +75,11 @@ damit niemand versehentlich die aktuellen Daten mit dem alten Stand überschreib
 Alte Adressen `printerbrothers.netlify.app/lernen/…` leiten weiterhin auf die neue Seite weiter (inklusive Link-Code).
 
 **Für neue Kinder:**
-- Beim ersten Öffnen zeigt die Karte eine **Einführung in 7 Schritten** (letzter Schritt: Ton, Thema wählen, Hell/Dunkel) (Datei `lernlandkarte/public/intro.js`).
-  Sie wird im Gerät gemerkt; der Knopf **?** oben rechts zeigt sie jederzeit wieder.
-- Die Startseite zeigt **„Als Nächstes“** (angefangenes Fach zuerst, sonst das erste offene Thema), den Knopf **„Bewegungspause“** und „So funktioniert’s“.
+- Beim ersten Öffnen kommt zuerst die Ton-Frage, dann eine **Einführung mit 3 kurzen Seiten** (Datei `lernlandkarte/public/intro.js`).
+  Sie wird im Gerät gemerkt; der Knopf **?** oben rechts zeigt sie wieder, dort mit 4 weiteren Seiten (Ränge, Pausen, Freunde, Aussehen).
+- Die **Zurück-Geste am Handy** geht in der App einen Schritt zurück (Quiz → Fach → Karte). Ein angefangenes Quiz fragt vorher nach.
+- Hinweise zu Lehrplan, Schulbüchern, Beitrag und Ideen stehen eingeklappt unter **„Für Eltern“**.
+- Die Startseite zeigt **„Als Nächstes“** (am Handy über der Karte; angefangenes Fach zuerst, sonst das erste offene Thema), den Knopf **„Bewegungspause“** und „So funktioniert’s“.
 - Das **Freundschaftsquiz** hat ein eigenes Farbschema (Rosa→Orange, Variablen `--fq`, `--fq-2`, `--fq-ink` in `index.html`),
   damit es sich von den normalen Quizzen abhebt.
 

@@ -498,6 +498,7 @@
     anfragen: function () { return frAnfragen().length; },
     resultHtml: resultHtml,
     finish: finish,
+    liste: function () { zeige('liste'); },
     back: function () { state.quiz = null; if (fs.quiz) { fs.mode = 'quiz'; state.view = 'freund'; render(); } else zeige('liste'); },
     key: function () { return state.view === 'freund' ? fs.mode : ''; }
   };

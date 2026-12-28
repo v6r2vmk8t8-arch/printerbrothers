@@ -121,13 +121,11 @@
 .ein .ring .spur{stroke:var(--line)}
 .ein .ring .lauf{stroke:var(--ink);stroke-linecap:round;transition:stroke-dashoffset .25s linear}
 .ein .ring .kreis .sat{fill:var(--accent);stroke:none}
-.ein .marke{display:flex;align-items:center;gap:10px;font:600 1.35rem var(--display);letter-spacing:-.02em}
-.ein .marke svg{width:30px;height:30px}
+.ein .marke{display:grid;justify-items:center;gap:12px;font:600 1.35rem var(--display);letter-spacing:-.02em}
+.ein .marke img{display:block;width:84px;height:84px}
 .ein .stand{position:absolute;left:0;right:0;bottom:calc(9vh + env(safe-area-inset-bottom,0px));display:grid;gap:4px;justify-items:center}
 .ein .stand span{font:500 .78rem var(--mono,monospace);letter-spacing:.12em;color:var(--muted)}
 .ein .stand b{font:500 1.1rem var(--mono,monospace);font-variant-numeric:tabular-nums}
-.ein .skip{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;font:500 .74rem var(--mono,monospace);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);background:none;border:0;padding:12px;cursor:pointer}
-.ein .skip:hover{color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.ein .wahl button::after{animation:none}}
 
 /* Feinschliff: Vorschlag „Als Nächstes“, Bewegungspausen-Knopf */
@@ -222,8 +220,7 @@
 :root:not([data-look]) .ein .ring .spur{stroke:rgba(190,180,255,.18)}
 :root:not([data-look]) .ein .ring .kreis .sat{fill:#FFF6D6}
 :root:not([data-look]) .ein .marke{font:540 1.6rem var(--magic);color:var(--gold-2);letter-spacing:-.01em}
-:root:not([data-look]) .ein .marke svg{color:var(--gold)}
-:root:not([data-look]) .ein .stand span,:root:not([data-look]) .ein .skip{font:700 .78rem var(--body);letter-spacing:.1em;text-transform:uppercase}
+:root:not([data-look]) .ein .stand span{font:700 .78rem var(--body);letter-spacing:.1em;text-transform:uppercase}
 :root:not([data-look]) .ein .stand b{font:600 1.2rem var(--magic)}
 :root:not([data-look]) .tbtns{flex-wrap:wrap}
 /* Handy: Ton-Schalter als runder Knopf wie ? und Hell/Dunkel (Balken bewegen sich, wenn der Ton an ist) */
@@ -349,6 +346,6 @@
 :root[data-welt="wasser"][data-theme] .ein .wahl button{border-color:color-mix(in oklab,var(--ink) 35%,transparent)}
 :root[data-welt="wasser"][data-theme] .ein .ring .spur{stroke:color-mix(in oklab,var(--ink) 20%,transparent)}
 :root[data-welt="wasser"][data-theme] .ein .ring .kreis .sat{fill:var(--ink)}
-:root[data-welt="wasser"][data-theme] .ein :is(.klein,.stand span,.skip){color:var(--ink)}
+:root[data-welt="wasser"][data-theme] .ein :is(.klein,.stand span){color:var(--ink)}
 :root[data-welt="wasser"][data-theme] .idlg::backdrop,:root[data-welt="wasser"][data-theme] :is(.tdlg,.pdlg)::backdrop{background:rgba(3,26,43,.68)}
 :root[data-welt="wasser"][data-theme="light"] .idlg::backdrop,:root[data-welt="wasser"][data-theme="light"] :is(.tdlg,.pdlg)::backdrop{background:rgba(8,70,90,.5)}
