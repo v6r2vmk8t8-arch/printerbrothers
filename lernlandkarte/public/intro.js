@@ -1,5 +1,5 @@
-/* Lernlandkarte – Einführung für neue Kinder (6 kurze Schritte).
-   Erscheint beim ersten Öffnen eines Profils automatisch, später über den „?“-Knopf oben oder
+/* Lernlandkarte – Einführung für neue Kinder.
+   Erscheint beim ersten Öffnen eines Profils automatisch (3 kurze Seiten), später ausführlicher über den „?“-Knopf oben oder
    „Einführung noch einmal ansehen“ auf der Startseite. Gemerkt im Gerät: lernkarte-intro:<id>. */
 (function () {
   'use strict';
@@ -50,32 +50,35 @@
 
   function e(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var a = PROFIL.avatar || {};
-  var faecher = DATA.filter(function (r) { return !r.orga; });
 
-  function schritte() {
-    return [
+  /* Beim ersten Öffnen nur die drei Seiten, die man zum Loslegen braucht; über „?“ kommen die übrigen dazu (alle = true) */
+  function schritte(alle) {
+    var kurz = [
       { kick: 'Willkommen', t: 'Hallo ' + e(PROFIL.name) + '!',
         bild: LERN_AVATAR(a.figur, a.farbe).replace('<svg', '<svg class="big"'),
-        p: 'Das ist deine Lernlandkarte für die <b>' + e(STUFE.titel) + '</b>. Hier lernst du alles für deine Prüfung – in deinem eigenen Tempo. Wir zeigen dir kurz, wie es geht.' },
-      { kick: 'Schritt 1', t: 'Jedes Fach ist ' + wort('eine Galaxie', 'ein Riff'),
-        bild: '<div class="igal">' + faecher.map(function (r) { return '<span style="--c:var(--c-' + r.id + ')" title="' + e(r.name) + '">' + ic(r.id) + '</span>'; }).join('') + '</div>',
-        p: 'Du hast <b>' + faecher.length + ' Fächer</b>. Tippe auf ' + wort('eine Galaxie', 'ein Riff') + ' – die Reihenfolge bestimmst du selbst.' },
-      { kick: 'Schritt 2', t: 'Lernen, üben, Quiz',
-        bild: '<div class="iflow"><span><i>' + ic('book') + '</i>Lernstoff</span>' + ic('arrow-right') + '<span><i>' + ic('pencil') + '</i>Übungen</span>' + ic('arrow-right') + '<span><i>' + ic('star') + '</i>Quiz</span></div>',
-        p: 'In jedem Thema liest du zuerst den <b>Lernstoff</b>, dann machst du <b>Übungen</b> (die Lösungen kannst du aufklappen). Wenn du dich sicher fühlst, startest du das <b>Quiz</b>.' },
-      { kick: 'Schritt 3', t: wort('Galaxien erhellen', 'Korallen wachsen lassen') + ', Ränge sammeln',
+        p: 'Das ist deine Lernlandkarte für die <b>' + e(STUFE.titel) + '</b>. Jedes Fach ist ' + wort('eine Galaxie', 'ein Riff') + '. Tippe auf ' + wort('eine', 'eines') + ' und such dir ein Thema aus.' },
+      { kick: 'So lernst du', t: 'Drei Schritte pro Thema',
+        bild: '<div class="iflow"><span><i>' + ic('bulb') + '</i>Verstehen</span>' + ic('arrow-right') + '<span><i>' + ic('pencil') + '</i>Ausprobieren</span>' + ic('arrow-right') + '<span><i>' + ic('star') + '</i>Zeigen</span></div>',
+        p: 'Erst <b>verstehen</b>, dann mit Tipps <b>ausprobieren</b>. Zum Schluss <b>zeigst</b> du im Quiz, was du kannst.' },
+      { kick: 'Los geht’s', t: wort('Bring Galaxien zum Leuchten', 'Lass Korallen wachsen'),
         bild: '<div class="irang">' + RAENGE.map(function (r) { return '<span>' + rangIc(r.id) + e(r.n) + '</span>'; }).join('') + '</div>',
-        p: 'Ab <b>80 %</b> richtigen Antworten ist ein Thema geschafft und ' + wort('die Galaxie leuchtet vom Kern aus ein Stück weiter auf', 'in deinem Riff blüht eine neue Koralle auf') + '. Mit jedem geschafften Quiz kommst du dem nächsten Rang näher. Es zählen alle Schulstufen zusammen, auch Wiederholen, die Aufgabe des Tages und Freundschaftsquiz. Für das <b>Universum</b> brauchst du 500 geschaffte Quizze. Du kannst jedes Quiz so oft machen, wie du willst.' },
-      { kick: 'Schritt 4', t: 'Lerntricks und Bewegungspausen',
-        bild: '<div class="igal"><span style="--c:var(--c-lerntricks)" title="Lerntricks">' + ic('lerntricks') + '</span><span style="--c:var(--c-sachunterricht)" title="Bewegung">' + ic('bewegung') + '</span></div>',
-        p: wort('In der Galaxie', 'Im Riff') + ' <b>Lerntricks</b> findest du Tipps, wie du dir Sachen leichter merkst und besser lernst – ohne Quiz, zum Ausprobieren und Abhaken. Wenn du eine Weile gelernt hast, kommt eine kurze <b>Bewegungspause</b>: aufstehen, hüpfen, durchatmen.' },
-      { kick: 'Schritt 5', t: 'Freunde und dein Profil',
-        bild: '<div class="iduo"><span class="fqic">' + ic('trophy') + '</span><span class="iav">' + LERN_AVATAR(a.figur, a.farbe) + '<i>' + ic('pencil') + '</i></span></div>',
-        p: 'Mit dem <b>Freundschaftsquiz</b> forderst du Freunde heraus – alle bekommen dieselben Fragen. Unter <b>Meine Freunde</b> findest du deinen <b>Freundes-Link</b> mit QR-Code. Zeig ihn einem Kind aus deiner Klasse. Nimmt es an, seid ihr Freunde und könnt euch einladen. Die <b>Schulstufe</b> änderst du ganz oben bei <b>„ändern“</b>, Figur und Farbe mit einem Tipp auf <b>deinen Avatar</b>. Dein Fortschritt wird automatisch gespeichert.' },
-      { kick: 'Schritt 6', t: 'Dein Thema, Ton und Licht',
-        bild: '<div class="igal"><span style="--c:var(--gold)" title="Ton">' + ic('lautsprecher') + '</span><span style="--c:var(--gold)" title="Thema">' + ic('palette') + '</span><span style="--c:var(--gold)" title="Hell / Dunkel">' + ic('helldunkel') + '</span></div>',
-        p: 'Oben gibt es drei runde Knöpfe: den <b>Lautsprecher</b> für Musik und Töne, die <b>Farbpalette</b> für dein Thema (<b>Bunt</b>, <b>Professionell</b> oder <b>Unterwasser</b>, dein Fortschritt bleibt) und die <b>Hintergrundmusik</b> sowie <b>Sonne/Mond</b> für hell oder dunkel.' }
+        p: 'Mit jedem geschafften Quiz ' + wort('leuchtet deine Galaxie heller', 'blüht dein Riff weiter auf') + ' und dein <b>Rang</b> steigt. Mehr erfährst du oben beim <b>?</b>.' }
     ];
+    if (!alle) return kurz;
+    return kurz.concat([
+      { kick: 'Gut zu wissen', t: 'Quiz und Ränge',
+        bild: '<div class="irang">' + RAENGE.map(function (r) { return '<span>' + rangIc(r.id) + e(r.n) + '</span>'; }).join('') + '</div>',
+        p: 'Ab <b>80 %</b> richtig ist ein Quiz geschafft. Du kannst es so oft machen, wie du willst. Für den Rang zählt jedes Quiz einmal am Tag.' },
+      { kick: 'Gut zu wissen', t: 'Lerntricks und Pausen',
+        bild: '<div class="igal"><span style="--c:var(--c-lerntricks)" title="Lerntricks">' + ic('lerntricks') + '</span><span style="--c:var(--c-sachunterricht)" title="Bewegung">' + ic('bewegung') + '</span></div>',
+        p: 'Bei <b>Lerntricks</b> findest du Tipps, wie du dir Sachen leichter merkst. Zwischendurch gibt es eine kurze <b>Bewegungspause</b>.' },
+      { kick: 'Gut zu wissen', t: 'Freunde',
+        bild: '<div class="iduo"><span class="fqic">' + ic('trophy') + '</span></div>',
+        p: 'Unter <b>Meine Freunde</b> ist dein <b>Freundes-Link</b>. Zeig ihn einem Kind aus deiner Klasse. Dann könnt ihr euch zum <b>Freundschaftsquiz</b> einladen.' },
+      { kick: 'Gut zu wissen', t: 'Mach es zu deiner Karte',
+        bild: '<div class="iduo"><span class="iav">' + LERN_AVATAR(a.figur, a.farbe) + '<i>' + ic('pencil') + '</i></span><div class="igal"><span style="--c:var(--gold)" title="Ton">' + ic('lautsprecher') + '</span><span style="--c:var(--gold)" title="Thema">' + ic('palette') + '</span><span style="--c:var(--gold)" title="Hell / Dunkel">' + ic('helldunkel') + '</span></div></div>',
+        p: 'Tippe auf <b>deine Figur</b>, um sie zu ändern. Oben stellst du <b>Ton</b>, <b>Aussehen</b> und <b>hell oder dunkel</b> ein.' }
+    ]);
   }
 
   var dlg = document.createElement('dialog');
@@ -93,8 +96,8 @@
       '<button class="go" type="button" data-i="' + (letzt ? 'ende' : 'weiter') + '" autofocus>' + (letzt ? 'Los geht’s!' : 'Weiter') + ic('arrow-right') + '</button></div></div>';
     var f = dlg.querySelector('[autofocus]'); if (f) f.focus();
   }
-  function open() {
-    S = schritte(); i = 0; zeichne();
+  function open(kurz) {
+    S = schritte(kurz !== true); i = 0; zeichne();
     if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
   }
   function ende() {
@@ -125,10 +128,14 @@
     tb.parentNode.insertBefore(hb, tb);
   }
 
-  window.LK_INTRO = { open: open };
+  window.LK_INTRO = { open: function () { open(); } };
 
   // Beim ersten Öffnen zeigen – nicht in der Admin-Ansicht und nicht, wenn gerade eine Quiz-Einladung oder Freundschafts-Anfrage offen ist (dann beim nächsten Öffnen)
   var gesehen = false, einladung = !!window.LK_EINLADUNG;
   try { gesehen = !!localStorage.getItem(KEY); } catch (x) {}
-  if (!gesehen && !einladung && !(window.LERN_ZUGANG && LERN_ZUGANG.admin)) setTimeout(open, 500);
+  if (!gesehen && !einladung && !(window.LERN_ZUGANG && LERN_ZUGANG.admin)) {
+    // Erst die Ton-Frage und den Ladekreis (einstieg.js) fertig werden lassen, sonst liegen zwei Fenster übereinander
+    var los = function () { setTimeout(function () { open(true); }, 500); };
+    if (document.querySelector('.ein')) document.addEventListener('lk-einstieg-ende', los, { once: true }); else los();
+  }
 })();

@@ -193,7 +193,7 @@
     function ende() {
       if (fertig) return; fertig = true; tempo = 3;
       setTimeout(function () { el.classList.add('weg'); }, still ? 0 : 250);
-      setTimeout(function () { lauf = false; el.remove(); }, 1100);
+      setTimeout(function () { lauf = false; el.remove(); document.dispatchEvent(new Event('lk-einstieg-ende')); }, 1100);   // darauf wartet die Einführung (intro.js)
     }
     skip.addEventListener('click', ende);
     el.addEventListener('click', function (e) { if (e.target === el || e.target === cv) ende(); });

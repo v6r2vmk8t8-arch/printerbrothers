@@ -93,6 +93,19 @@ h1{font:700 clamp(1.9rem,5vw,2.9rem)/1.1 var(--magic);letter-spacing:-.005em;bac
   .mapwrap{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px)}
 }
 @media (max-width:1039px){ .layout:not([data-view="home"]) .mapwrap{display:none} }
+/* Handy und Tablet: „Als Nächstes“ steht über der Karte, am Computer daneben im Panel */
+.jetzt .weiter{margin:0}
+.panel>.elterninfo,.panel>.can[data-falt]{margin-top:14px}
+@media (min-width:1040px){ .jetzt{display:none} }
+@media (max-width:1039px){ .layout:not([data-view="home"]) .jetzt,.jetzt:empty,.panel .weiter.imPanel{display:none} }
+/* Im Quiz nichts anbieten, was das Quiz ungefragt beenden würde */
+body[data-ansicht="quiz"] :is(.search,#fqTop){display:none}
+/* Nachfrage „Quiz wirklich beenden?“ */
+.qfrage{border:1px solid var(--line);border-radius:22px;padding:22px;width:min(400px,calc(100vw - 28px));background:var(--surface);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.qfrage::backdrop{background:rgba(5,4,20,.72)}
+.qfrage h2{font-size:1.3rem}
+.qfrage p{margin:8px 0 0}
+.qfrage .btnrow{margin-top:18px}
 .mapwrap{border-radius:22px;padding:8px;min-width:0;background:radial-gradient(120% 90% at 50% 0%,rgba(124,92,255,.16),rgb(var(--deep) / .35) 70%);border:1px solid rgba(190,180,255,.14);box-shadow:inset 0 0 60px rgba(124,92,255,.12)}
 #map{display:block;width:100%;height:auto;overflow:visible}
 .gal{animation:galspin 80s linear infinite;transform-box:view-box}
@@ -243,7 +256,7 @@ details.tb summary .n{font:600 .82rem var(--body);color:var(--muted);font-varian
 @keyframes pop{40%{transform:scale(1.03)}}
 @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .numrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
-.numrow input{font:600 1.3rem var(--body);width:9ch;max-width:100%;padding:10px 12px;border:2px solid color-mix(in oklab,var(--c,var(--accent)) 60%,var(--line));border-radius:12px;background:var(--surface);color:var(--ink);box-shadow:inset 0 2px 4px rgb(0 0 0 / .12);font-variant-numeric:tabular-nums}
+.numrow input{font:600 1.3rem var(--body);width:calc(13ch + 28px);max-width:100%;padding:10px 12px;border:2px solid color-mix(in oklab,var(--c,var(--accent)) 60%,var(--line));border-radius:12px;background:var(--surface);color:var(--ink);box-shadow:inset 0 2px 4px rgb(0 0 0 / .12);font-variant-numeric:tabular-nums}
 .numrow input:disabled{opacity:1}
 .numrow input::placeholder{color:var(--muted);opacity:.75;font-weight:500;font-size:1rem}
 .numrow input.right{border-color:var(--ok);animation:pop .4s ease}
@@ -295,6 +308,7 @@ details.tb summary .n{font:600 .82rem var(--body);color:var(--muted);font-varian
   .top{gap:14px}
   .who{gap:14px;width:100%}
   .who > div{min-width:0}
+  .for{display:none}
   h1{font-size:clamp(1.2rem,6.6vw,2.2rem)}
   .avwrap{width:clamp(56px,16vw,80px);height:clamp(56px,16vw,80px)}
   .eyebrow{font-size:.72rem;letter-spacing:.08em}
@@ -537,6 +551,7 @@ details.tb summary .n{font:600 .82rem var(--body);color:var(--muted);font-varian
   </header>
 
   <main class="layout" id="layout" data-view="home">
+    <section class="jetzt" id="jetzt" aria-label="Als Nächstes"></section>
     <section class="mapwrap" id="mapwrap" aria-label="Karte der Fächer"></section>
     <section class="panel" id="panel" aria-live="polite"></section>
   </main>
