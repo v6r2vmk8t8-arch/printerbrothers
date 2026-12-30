@@ -1,5 +1,6 @@
 """Vorschaubilder des Figuren-Regals -> 3d-druck/figuren-regal/pb-figuren-regal_bild-<n>.jpg"""
 import sys
+from multiprocessing import Pool
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -48,7 +49,7 @@ def teile(parts, klar, dx=0.0, dz=0.0):
     return [t for (n, _), t in zip(parts, szene(parts, dx, dz)) if (n in ("rahmen", "tuer")) == klar]
 
 
-def main():
+def main(nr):
     a, h = F.montage(2, True)
     z2 = F.BASE_H + F.CLEAR_H + F.SHELF_H
     inhalt = []
@@ -61,17 +62,18 @@ def main():
     # Tür der oberen Etage abgenommen und schräg davor
     offen = [t for t in a if t[0] != "tuer"] + [[t for t in a if t[0] == "tuer"][0]]
     weg = ("tuer", F.pane_mounted(z2, 1.6, 30, 0))
-    r1, r2 = F.rahmen(), F.tuer()
-    bilder = [
-        glas(teile(a, False) + inhalt, teile(a, True), 16, -112),
-        glas([t for o in orte for t in teile(b, False, *o)], [t for o in orte for t in teile(b, True, *o)], 18, -115),
-        S.render(teile(offen, False) + inhalt + teile(offen, True) + szene([weg]), 24, -118, fill=0.86),
-        S.render([(F.to_tm(r1), FARBE["rahmen"], 0.15), (F.to_tm(r2.translate((0, -65, 0))), FARBE["tuer"], 0.15)],
-                 50, -112, fill=0.86),
-    ]
-    for i, im in enumerate(bilder, 1):
-        im.save(F.OUT / f"pb-figuren-regal_bild-{i}.jpg", quality=88)
+    if nr == 1:
+        im = glas(teile(a, False) + inhalt, teile(a, True), 16, -112)
+    elif nr == 2:
+        im = glas([t for o in orte for t in teile(b, False, *o)], [t for o in orte for t in teile(b, True, *o)], 18, -115)
+    elif nr == 3:
+        im = S.render(teile(offen, False) + inhalt + teile(offen, True) + szene([weg]), 24, -118, fill=0.86)
+    else:   # Zwischenboden: links leere Vertiefung, daneben Ständer bündig eingelegt
+        im = S.render([(F.to_tm(F.zwischenboden()), GRAU, 0.15)]
+                      + [platte(x, F.SHELF_H, c) for x, c in zip(F.SLOT_X[1:], BUNT)], 40, -112, fill=0.86)
+    im.save(F.OUT / f"pb-figuren-regal_bild-{nr}.jpg", quality=88)
 
 
 if __name__ == "__main__":
-    main()
+    with Pool(4) as pool:
+        pool.map(main, [1, 2, 3, 4])

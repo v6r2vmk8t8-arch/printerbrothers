@@ -8,9 +8,11 @@ Teile (alle ohne Stützen druckbar, Lage wie exportiert):
   deckel        große Noppen zum Stapeln
   tuer          Fronttür (1x je Etage, transparent), einhängen: hoch, rein, runter
 Rundum geschlossen: Tür läuft oben/unten in Nuten und liegt seitlich in einem Falz des Rahmens (Staubschutz).
-  noppentest    kleine Probe mit 5 Noppen-Durchmessern
+  klartest      kleiner Winkel (ca. 5 g): Durchsicht liegend (Tür) und stehend (Rahmen), je zwei Dicken
+  staendertest  kleine Probe: eine Vertiefung zum Prüfen, ob der Ständer passt
 
-Plattenplatz: Mulde + 4x3-Noppenfeld für die mitgelieferte Platte 3x4 (Teil 88646/17836, 31.8 x 23.8 mm).
+Plattenplatz: glatte Vertiefung für den mitgelieferten Ständer 3x4 (Teil 88646/17836, 31.8 x 23.8 x 3.2 mm),
+genau so tief wie der Ständer -> eingelegt ist er bündig mit dem Boden.
 Hinweis: „LEGO“ ist eine geschützte Marke – im Shop z. B. „Figuren-Regal“ nennen.
 
 Benötigt manifold3d 3.x (wie die übrigen Skripte): pip install "manifold3d<4"
@@ -42,7 +44,7 @@ BIG_DEPTH = BIG_H + 0.5       # Buchsentiefe
 CONE_R = 5.0                  # Buchsendecke als 45°-Kegel bis zu diesem Radius (keine Stützen)
 
 # ------------------------------------------------ Höhen
-BASE_H, SHELF_H, TOP_H = 18.0, 7.0, 14.0
+BASE_H, SHELF_H, TOP_H = 20.0, 7.0, 14.0
 CLEAR_H = 58.0                # lichte Höhe je Etage
 
 # ------------------------------------------------ Wände und Nuten
@@ -61,14 +63,10 @@ FLANGE, FLANGE_T = 5.0, 1.6   # Anschlagleiste hinter den Türenden (Falz gegen 
 
 # ------------------------------------------------ Plattenplatz
 PLATE = (31.8, 23.8)
+PLATE_H = 3.2                 # Ständerhöhe ohne Noppen
 PLATE_PLAY = 0.25
 PLATE_FRONT = 5.0             # Platte sitzt vorne, der restliche Platz bleibt hinter der Figur
-POCKET = 1.2                  # Muldentiefe
-P = 8.0
-STUD_D = 4.9                  # Noppen-Ring-Test: 4.95 passt bei 4 Noppen; hier 12 Noppen -> etwas kleiner
-STUD_H = 1.7
-STUD_CH = 0.25
-TEST_D = [4.7, 4.8, 4.9, 5.0, 5.1]
+POCKET = PLATE_H              # Tiefe der Vertiefung = Ständerhöhe (bündig)
 
 X0, Y0 = -W / 2, -D / 2       # Front bei Y0
 WALL_X = [X0 + INSET + WALL / 2] + [(i - N / 2) * U for i in range(1, N)] + [-X0 - INSET - WALL / 2]
@@ -129,19 +127,16 @@ def pane_groove(depth):
 
 
 def upper_side(m, h):
-    """Oberseite: Wandnut, Scheibennut, Mulden mit Noppen."""
+    """Oberseite: Wandnut, Scheibennut, Vertiefungen für die Ständer."""
     m -= wall_groove().translate((0, 0, h - GROOVE))
     m -= pane_groove(PANE_LOW).translate((0, 0, h - PANE_LOW))
     for x in SLOT_X:
-        pw, pd = PLATE[0] + 2 * PLATE_PLAY, PLATE[1] + 2 * PLATE_PLAY
-        m -= rrect(pw, pd, 0.4).extrude(POCKET + 1).translate((x, SLOT_Y, h - POCKET))
-        m += stud_field(4, 3, STUD_D).translate((x, SLOT_Y, h - POCKET))
+        m -= vertiefung().translate((x, SLOT_Y, h - POCKET))
     return m
 
 
-def stud_field(nx, ny, d):
-    return Manifold.batch_boolean([cyl_ch(d, STUD_H, STUD_CH).translate(((i - (nx - 1) / 2) * P, (j - (ny - 1) / 2) * P, 0))
-                                   for i in range(nx) for j in range(ny)], OpType.Add)
+def vertiefung():
+    return rrect(PLATE[0] + 2 * PLATE_PLAY, PLATE[1] + 2 * PLATE_PLAY, 0.4).extrude(POCKET + 1)
 
 
 def lower_side(m):
@@ -187,16 +182,18 @@ def tuer():
     return m
 
 
-def noppentest():
-    """5 Felder 2x2, Markierung durch 1–5 Kerben an der Vorderkante."""
-    n = len(TEST_D)
-    m = slab(3.0, n * 20.0, 22.0, 1.0, 0.4)
-    for i, d in enumerate(TEST_D):
-        x = (i - (n - 1) / 2) * 20
-        m += stud_field(2, 2, d).translate((x, 1.5, 3.0))
-        for k in range(i + 1):
-            m -= box(-0.6, 0.6, -12, -8.6, -1, 4).translate((x + (k - i / 2) * 2.6, 0, 0))
-    return m
+def staendertest():
+    """Eine Vertiefung mit schmalem Rand."""
+    h = POCKET + 1.0
+    return slab(h, PLATE[0] + 5, PLATE[1] + 5, 1.0, 0.4) - vertiefung().translate((0, 0, h - POCKET))
+
+
+def klartest():
+    """Winkel: liegend 1.6 | 1.0 mm wie die Tür, stehend 2.0 | 1.2 mm wie der Rahmen (links dick, rechts dünn)."""
+    b, t, h = 44.0, 30.0, 30.0
+    m = box(0, b / 2 + 0.05, 0, t, 0, PANE_T) + box(b / 2, b, 0, t, 0, 1.0)
+    return m + box(0, b / 2 + 0.05, t - WALL, t, 0, h) + box(b / 2, b, t - WALL, t - WALL + 1.2, 0, h) \
+        + box(b / 2, b, t - WALL, t, 0, 1.0)
 
 
 def to_tm(m):
@@ -260,13 +257,18 @@ def pruefen():
     assert (s.translate((3.0, 0, h)) ^ d).volume() > 1, "Noppen greifen nicht"
     assert s.translate((N * U, 0, 0)).min_gap(s, 2) > 0.35
     teile = {"sockel": sockel(), "zwischenboden": zwischenboden(), "deckel": deckel(), "rahmen": rahmen(),
-             "tuer": tuer(), "noppentest": noppentest()}
+             "tuer": tuer(), "staendertest": staendertest(), "klartest": klartest()}
     for n, m in teile.items():
         assert len(m.decompose()) == 1, n
-    # Platte mit 1.5 mm Wand und Hohlraum im Fach
-    pl = box(-15.9, 15.9, -11.9, 11.9, 0, 3.2) - box(-14.4, 14.4, -10.4, 10.4, -1, 1.75)
-    hit = pl.translate((SLOT_X[0], SLOT_Y, BASE_H - POCKET)) ^ sockel()
-    assert 0 < hit.volume() < 1.5, hit.volume()     # gewollte Klemmung: Noppen 0.05 mm Übermaß
+    # Ständer in jeder Vertiefung: kollisionsfrei, liegt auf und schließt bündig ab
+    pl = box(-PLATE[0] / 2, PLATE[0] / 2, -PLATE[1] / 2, PLATE[1] / 2, 0, PLATE_H)
+    for teil, h0 in ((sockel(), BASE_H), (zwischenboden(), SHELF_H)):
+        for x in SLOT_X:
+            p = pl.translate((x, SLOT_Y, h0 - PLATE_H))
+            assert (p ^ teil).volume() < 0.01 and (p.translate((0, 0, -0.1)) ^ teil).volume() > 50
+            assert abs(p.bounding_box()[5] - teil.bounding_box()[5]) < 1e-6, "nicht bündig"
+    print(f"Boden unter dem Ständer: Sockel {BASE_H - POCKET - BIG_DEPTH - (BIG_D / 2 + BIG_PLAY - CONE_R):.1f} mm, "
+          f"Zwischenboden {SHELF_H - POCKET:.1f} mm")
     # Einhängeweg der Scheibe: schräg von vorne in die obere Nut, unten einschwenken, absenken
     zf = BASE_H
     rest = [m for n, m in a if n != "tuer"]
@@ -289,7 +291,8 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     teile = pruefen()
     namen = {"sockel": "druck1_sockel", "rahmen": "druck2_rahmen", "zwischenboden": "druck3_zwischenboden",
-             "deckel": "druck4_deckel", "tuer": "druck5_tuer", "noppentest": "druck0_noppentest"}
+             "deckel": "druck4_deckel", "tuer": "druck5_tuer", "staendertest": "druck0_staendertest",
+             "klartest": "druck0_klartest-transparent"}
     for n, f in namen.items():
         t = to_tm(teile[n])
         assert not check(t, n), n
