@@ -1,11 +1,13 @@
-"""Figuren-Regal: stapelbare Vitrine für Minifiguren im Klemmbaustein-Look (4 Figuren je Etage).
+"""Figuren-Regal: stapelbare Vitrine für Minifiguren im Klemmbaustein-Look (3 Figuren je Etage,
+mit Platz seitlich und hinten für Flügel, Umhänge, Schwänze und Waffen).
 
 Teile (alle ohne Stützen druckbar, Lage wie exportiert):
-  sockel        unten Buchsen für die großen Noppen, oben 4 Plattenplätze
-  rahmen        Rückwand + Seiten + Trennwände einer Etage (1x je Etage)
-  zwischenboden 4 Plattenplätze, trennt zwei Etagen
+  sockel        unten Buchsen für die großen Noppen, oben 3 Plattenplätze
+  rahmen        Rückwand + Seiten + Trennwände einer Etage (1x je Etage, transparent)
+  zwischenboden 3 Plattenplätze, trennt zwei Etagen
   deckel        große Noppen zum Stapeln
-  scheibe       optionale Frontscheibe (transparent), einhängen: hoch, rein, runter
+  tuer          Fronttür (1x je Etage, transparent), einhängen: hoch, rein, runter
+Rundum geschlossen: Tür läuft oben/unten in Nuten und liegt seitlich in einem Falz des Rahmens (Staubschutz).
   noppentest    kleine Probe mit 5 Noppen-Durchmessern
 
 Plattenplatz: Mulde + 4x3-Noppenfeld für die mitgelieferte Platte 3x4 (Teil 88646/17836, 31.8 x 23.8 mm).
@@ -29,15 +31,15 @@ from stl_tools import check  # noqa: E402
 OUT = ROOT / "3d-druck/figuren-regal"
 set_circular_segments(96)
 
-# ------------------------------------------------ großes Raster (Regal = Baustein 4x1)
-N = 4                   # Fächer nebeneinander
-U = 42.0                # Raster der großen Noppen = Fachbreite = Tiefe
+# ------------------------------------------------ großes Raster (Regal = Baustein 3x1)
+N = 3                   # Fächer nebeneinander
+U = 56.0                # Raster der großen Noppen = Fachbreite = Tiefe
 GAP = 0.2               # Spiel je Seite zwischen Nachbar-Regalen
 W, D = N * U - 2 * GAP, U - 2 * GAP
-BIG_D, BIG_H = 26.0, 5.0      # große Noppe
+BIG_D, BIG_H = 28.0, 5.0      # große Noppe
 BIG_PLAY = 0.2                # Spiel je Seite in der Buchse
 BIG_DEPTH = BIG_H + 0.5       # Buchsentiefe
-CONE_R = 4.0                  # Buchsendecke als 45°-Kegel bis zu diesem Radius (keine Stützen)
+CONE_R = 5.0                  # Buchsendecke als 45°-Kegel bis zu diesem Radius (keine Stützen)
 
 # ------------------------------------------------ Höhen
 BASE_H, SHELF_H, TOP_H = 18.0, 7.0, 14.0
@@ -52,11 +54,15 @@ SEAT = 0.2                    # Luft am Nutgrund
 PANE_T, PANE_PLAY = 1.6, 0.25 # Scheibe
 PANE_LIP = 1.6                # Steg vor der Scheibe
 PANE_LOW, PANE_UP = 1.4, 3.6  # Nut unten / oben (oben tiefer -> Aushängen durch Anheben)
-PANE_END = 2.0
+CHEEK = 1.2                   # Seitenwange neben der Tür
+PANE_END = INSET + CHEEK      # Türnut beginnt an der Wange
+PANE_SIDE = 0.3               # Spiel Tür zur Wange
+FLANGE, FLANGE_T = 5.0, 1.6   # Anschlagleiste hinter den Türenden (Falz gegen Staub)
 
 # ------------------------------------------------ Plattenplatz
 PLATE = (31.8, 23.8)
 PLATE_PLAY = 0.25
+PLATE_FRONT = 5.0             # Platte sitzt vorne, der restliche Platz bleibt hinter der Figur
 POCKET = 1.2                  # Muldentiefe
 P = 8.0
 STUD_D = 4.9                  # Noppen-Ring-Test: 4.95 passt bei 4 Noppen; hier 12 Noppen -> etwas kleiner
@@ -71,9 +77,9 @@ PANE_Y1 = PANE_Y0 + PANE_T + 2 * PANE_PLAY
 WALL_Y0 = PANE_Y1 + 1.0                               # Wände beginnen hinter der Scheibe
 WALL_Y1 = -Y0 - INSET
 SLOT_X = [(a + b) / 2 for a, b in zip(WALL_X, WALL_X[1:])]
-SLOT_Y = (WALL_Y0 + WALL_Y1 - WALL) / 2
+SLOT_Y = WALL_Y0 + PLATE_FRONT + PLATE[1] / 2 + PLATE_PLAY
 FRAME_H = CLEAR_H + 2 * (GROOVE - SEAT)
-PANE_W = W - 2 * PANE_END - 0.8
+PANE_W = W - 2 * PANE_END - 2 * PANE_SIDE
 PANE_H = CLEAR_H + PANE_LOW + PANE_UP - 1.4 - 0.4     # sitzt oben noch gut 1.5 mm in der Nut
 
 
@@ -106,6 +112,11 @@ def wall_section(grow=0.0):
         (WALL_X[0] - WALL / 2 - g, WALL_Y1 - WALL - g))
     for x in WALL_X:
         s += CrossSection.square((WALL + 2 * g, WALL_Y1 - WALL_Y0 + 2 * g)).translate((x - WALL / 2 - g, WALL_Y0 - g))
+    for sx in (-1, 1):     # Wange neben und Anschlag hinter der Tür
+        xa = -sx * (X0 + INSET)
+        for w, y0, y1 in ((CHEEK, PANE_Y0, WALL_Y0 + 0.5), (FLANGE, PANE_Y1, PANE_Y1 + FLANGE_T)):
+            a, b = sorted((xa, xa - sx * w))
+            s += CrossSection.square((b - a + 2 * g, y1 - y0 + 2 * g)).translate((a - g, y0 - g))
     return s
 
 
@@ -165,17 +176,10 @@ def deckel():
 
 
 def rahmen():
-    m = wall_section().extrude(FRAME_H)
-    for x in (SLOT_X[0], SLOT_X[-1]):      # Schlüssellöcher für Wandmontage (Schraube bis 4 mm, Kopf bis 8 mm)
-        z = FRAME_H - 16
-        k = (CrossSection.circle(4.4) + CrossSection.square((4.6, 8), True).translate((0, 4))
-             + CrossSection.circle(2.3).translate((0, 8)))
-        k = k.extrude(WALL + 2).rotate((90, 0, 0)).translate((x, WALL_Y1 + 1, z))
-        m -= k
-    return m
+    return wall_section().extrude(FRAME_H)
 
 
-def scheibe():
+def tuer():
     """Flach liegend, Griffleisten oben."""
     m = rrect(PANE_W, PANE_H, 0.8).extrude(PANE_T)
     for s in (-1, 1):
@@ -202,24 +206,44 @@ def to_tm(m):
 
 def pane_mounted(z_floor, lift=0.0, push=0.0, tilt=0.0):
     """Scheibe senkrecht vor eine Etage stellen; tilt = unten nach vorne schwenken (Grad)."""
-    p = scheibe().rotate((90, 0, 0)).translate((0, PANE_T, PANE_H / 2))       # Griffe zeigen nach vorne
+    p = tuer().rotate((90, 0, 0)).translate((0, PANE_T, PANE_H / 2))       # Griffe zeigen nach vorne
     p = p.translate((0, 0, -PANE_H)).rotate((-tilt, 0, 0)).translate((0, 0, PANE_H))
     return p.translate((0, PANE_Y0 + PANE_PLAY - push, z_floor - PANE_LOW + 0.1 + lift))
 
 
-def montage(etagen=2, scheiben=False):
+def montage(etagen=2, tueren=False):
     """[(teil, manifold)] eines fertigen Regals."""
     out, z = [("sockel", sockel())], BASE_H
     for e in range(etagen):
         out.append(("rahmen", rahmen().translate((0, 0, z - GROOVE + SEAT))))
-        if scheiben:
-            out.append(("scheibe", pane_mounted(z)))
+        if tueren:
+            out.append(("tuer", pane_mounted(z)))
         z += CLEAR_H
         if e < etagen - 1:
             out.append(("boden", zwischenboden().translate((0, 0, z))))
             z += SHELF_H
     out.append(("deckel", deckel().translate((0, 0, z))))
     return out, z + TOP_H
+
+
+def dicht(a):
+    """Schnitte durch das geschlossene Regal: Spalte bis 0.6 mm zudrücken, dann muss innen von außen getrennt sein."""
+    m = Manifold.batch_boolean([t for _, t in a], OpType.Add)
+    z = BASE_H + CLEAR_H / 2
+    waag = m.slice(z)
+    senk = m.rotate((0, 90, 0)).slice(-SLOT_X[0])          # Schnitt quer durch ein Fach
+    for name, cs, innen in (("waagrecht", waag, 1), ("senkrecht", senk, 2)):
+        for spalt in (0.0, 0.6):
+            q = cs.offset(spalt / 2, JoinType.Round)
+            loecher = [abs(c) for c in map(flaeche, q.to_polygons()) if c < -500]
+            print(f"  Schnitt {name}, Spalte bis {spalt} mm geschlossen: {len(loecher)} abgeschlossene Räume")
+        assert len(loecher) >= innen, name
+
+
+def flaeche(p):
+    p = np.asarray(p)
+    x, y = p[:, 0], p[:, 1]
+    return 0.5 * float(np.sum(x * np.roll(y, -1) - np.roll(x, -1) * y))
 
 
 def pruefen():
@@ -229,13 +253,14 @@ def pruefen():
         for j in range(i):
             v = (a[i][1] ^ a[j][1]).volume()
             assert v < 0.01, (a[i][0], a[j][0], v)
+    dicht(a)
     s, d = sockel(), a[-1][1]
     for dx in (0, U, 2 * U):
         assert (s.translate((dx, 0, h)) ^ d).volume() < 0.01, "Stapeln"
     assert (s.translate((3.0, 0, h)) ^ d).volume() > 1, "Noppen greifen nicht"
     assert s.translate((N * U, 0, 0)).min_gap(s, 2) > 0.35
     teile = {"sockel": sockel(), "zwischenboden": zwischenboden(), "deckel": deckel(), "rahmen": rahmen(),
-             "scheibe": scheibe(), "noppentest": noppentest()}
+             "tuer": tuer(), "noppentest": noppentest()}
     for n, m in teile.items():
         assert len(m.decompose()) == 1, n
     # Platte mit 1.5 mm Wand und Hohlraum im Fach
@@ -244,12 +269,19 @@ def pruefen():
     assert 0 < hit.volume() < 1.5, hit.volume()     # gewollte Klemmung: Noppen 0.05 mm Übermaß
     # Einhängeweg der Scheibe: schräg von vorne in die obere Nut, unten einschwenken, absenken
     zf = BASE_H
-    rest = [m for n, m in a if n != "scheibe"]
+    rest = [m for n, m in a if n != "tuer"]
     lift = PANE_LOW + 0.2
     for t in np.linspace(0, 6, 13):
         frei = min(sum((pane_mounted(zf, lift, dy, t) ^ m).volume() for m in rest) for dy in np.linspace(-.25, .25, 11))
-        print(f"  Scheibe {t:.1f}° geschwenkt, angehoben: Kollision {frei:.2f} mm³")
+        assert frei < 0.01, t
+        print(f"  Tür {t:.1f}° geschwenkt, angehoben: Kollision {frei:.2f} mm³")
     print(f"Montagehöhe 2 Etagen: {h:.1f} mm + {BIG_H:.0f} mm Noppen; Fach innen {U-WALL:.0f} x {WALL_Y1-WALL-WALL_Y0:.1f} x {CLEAR_H:.0f}")
+    hinten = WALL_Y1 - WALL - (SLOT_Y + PLATE[1] / 2)
+    print(f"Platz neben der Platte: {(U - WALL - PLATE[0]) / 2:.1f} mm je Seite, dahinter {hinten:.1f} mm")
+    # Platzhalter Flügel 50 mm breit, 16 mm hinter der Figur, 45 mm hoch in jedem Fach
+    for x in SLOT_X:
+        fl = box(x - 25, x + 25, SLOT_Y + 4, SLOT_Y + 28, BASE_H + 3, BASE_H + 48)
+        assert sum((fl ^ m).volume() for _, m in a) < 0.01, "Flügel"
     return teile
 
 
@@ -257,7 +289,7 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     teile = pruefen()
     namen = {"sockel": "druck1_sockel", "rahmen": "druck2_rahmen", "zwischenboden": "druck3_zwischenboden",
-             "deckel": "druck4_deckel", "scheibe": "druck5_scheibe-optional", "noppentest": "druck0_noppentest"}
+             "deckel": "druck4_deckel", "tuer": "druck5_tuer", "noppentest": "druck0_noppentest"}
     for n, f in namen.items():
         t = to_tm(teile[n])
         assert not check(t, n), n
