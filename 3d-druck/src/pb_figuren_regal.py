@@ -3,6 +3,7 @@ mit Platz seitlich und hinten für Flügel, Umhänge, Schwänze und Waffen).
 
 Teile (alle ohne Stützen druckbar, Lage wie exportiert):
   sockel        unten Buchsen für die großen Noppen, oben 3 Plattenplätze
+                (mit losen Druckhilfe-Gittern in den Buchsen, nach dem Druck herausnehmen)
   rahmen        Rückwand + Seiten + Trennwände einer Etage (1x je Etage, transparent)
   zwischenboden 3 Plattenplätze, trennt zwei Etagen
   deckel        große Noppen zum Stapeln
@@ -40,11 +41,12 @@ GAP = 0.2               # Spiel je Seite zwischen Nachbar-Regalen
 W, D = N * U - 2 * GAP, U - 2 * GAP
 BIG_D, BIG_H = 28.0, 5.0      # große Noppe
 BIG_PLAY = 0.2                # Spiel je Seite in der Buchse
-BIG_DEPTH = BIG_H + 0.5       # Buchsentiefe
-CONE_R = 5.0                  # Buchsendecke als 45°-Kegel bis zu diesem Radius (keine Stützen)
+BIG_DEPTH = BIG_H + 0.6       # Buchsentiefe
+HELP_T, HELP_GAP = 0.84, 0.2   # Druckhilfe in der Buchse: Wandstärke, Luft zur Decke (1 Schicht)
+HELP_X = 4.7                  # Gitterlinien bei +-HELP_X -> Brücken unter 10 mm
 
 # ------------------------------------------------ Höhen
-BASE_H, SHELF_H, TOP_H = 20.0, 7.0, 14.0
+BASE_H, SHELF_H, TOP_H = 10.4, 7.0, 14.0
 CLEAR_H = 58.0                # lichte Höhe je Etage
 
 # ------------------------------------------------ Wände und Nuten
@@ -148,15 +150,24 @@ def big_x():
     return [(i - (N - 1) / 2) * U for i in range(N)]
 
 
-def sockel():
+def sockel(hilfe=False):
+    """hilfe=True: mit losen Gittern in den Buchsen, die die Decke beim Drucken tragen (danach herausnehmen)."""
     m = upper_side(slab(BASE_H), BASE_H)
     r = BIG_D / 2 + BIG_PLAY
     for x in big_x():
         s = (Manifold.cylinder(BIG_DEPTH + 1, r).translate((0, 0, -1))
-             + Manifold.cylinder(r - CONE_R, r, CONE_R).translate((0, 0, BIG_DEPTH - 1e-3))
              + Manifold.cylinder(1.0, r + 0.8, r - 0.2).translate((0, 0, -0.2)))   # Einführfase
         m -= s.translate((x, 0, 0))
+        if hilfe:
+            m += druckhilfe().translate((x, 0, 0))
     return m
+
+
+def druckhilfe():
+    g = CrossSection()
+    for v in (-HELP_X, HELP_X):
+        g += CrossSection.square((60, HELP_T), True).translate((0, v)) + CrossSection.square((HELP_T, 60), True).translate((v, 0))
+    return (g ^ CrossSection.circle(BIG_D / 2 + BIG_PLAY - 0.5)).extrude(BIG_DEPTH - HELP_GAP)
 
 
 def zwischenboden():
@@ -260,6 +271,7 @@ def pruefen():
              "tuer": tuer(), "staendertest": staendertest(), "klartest": klartest()}
     for n, m in teile.items():
         assert len(m.decompose()) == 1, n
+    assert len(sockel(True).decompose()) == 1 + N, "Druckhilfen müssen lose sein"
     # Ständer in jeder Vertiefung: kollisionsfrei, liegt auf und schließt bündig ab
     pl = box(-PLATE[0] / 2, PLATE[0] / 2, -PLATE[1] / 2, PLATE[1] / 2, 0, PLATE_H)
     for teil, h0 in ((sockel(), BASE_H), (zwischenboden(), SHELF_H)):
@@ -267,7 +279,7 @@ def pruefen():
             p = pl.translate((x, SLOT_Y, h0 - PLATE_H))
             assert (p ^ teil).volume() < 0.01 and (p.translate((0, 0, -0.1)) ^ teil).volume() > 50
             assert abs(p.bounding_box()[5] - teil.bounding_box()[5]) < 1e-6, "nicht bündig"
-    print(f"Boden unter dem Ständer: Sockel {BASE_H - POCKET - BIG_DEPTH - (BIG_D / 2 + BIG_PLAY - CONE_R):.1f} mm, "
+    print(f"Boden unter dem Ständer: Sockel {BASE_H - POCKET - BIG_DEPTH:.1f} mm, "
           f"Zwischenboden {SHELF_H - POCKET:.1f} mm")
     # Einhängeweg der Scheibe: schräg von vorne in die obere Nut, unten einschwenken, absenken
     zf = BASE_H
@@ -284,6 +296,7 @@ def pruefen():
     for x in SLOT_X:
         fl = box(x - 25, x + 25, SLOT_Y + 4, SLOT_Y + 28, BASE_H + 3, BASE_H + 48)
         assert sum((fl ^ m).volume() for _, m in a) < 0.01, "Flügel"
+    teile["sockel"] = sockel(hilfe=True)
     return teile
 
 
