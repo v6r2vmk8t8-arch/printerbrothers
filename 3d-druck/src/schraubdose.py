@@ -1,14 +1,14 @@
 """Schraubdose mit Rautengriff, Ø 80 x 40 mm. Nur privat, nicht zum Verkauf. Maße in mm."""
-import sys, numpy as np, trimesh
+import os, sys, numpy as np, trimesh
 from pathlib import Path
 from manifold3d import Manifold, Mesh, CrossSection
 REPO=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(REPO/'.claude/skills/stl-designer/scripts'))
 OUT=str(REPO/'3d-druck/schraubdose-privat/schraubdose_80x40mm')
 import stl_tools as st
-R=40.0; H=40.0            # Aussenradius, Hoehe geschlossen
+R=40.0; H=float(os.environ.get('DOSE_H',40))   # Aussenradius, Hoehe geschlossen (40 + n*4: Deckel bleiben tauschbar)
 LID=12.8; TOP=2.8         # Deckelhoehe, Deckelplatte
-FOOT=3.0; FLOOR=1.6       # Fusshoehe (schwarz), Bodendicke gesamt (8 Schichten)
+FOOT=3.0; FLOOR=float(os.environ.get('DOSE_BODEN',1.6))   # Fusshoehe (schwarz), Bodendicke gesamt
 SH=H-LID; NECK=SH+9.4     # Schulter, Halsoberkante
 R_IN=36.8; R_OPEN=32.4    # Innenraum, Oeffnung
 ROOT=34.6; DEPTH=1.4; PITCH=4.0; CREST=.7; FLANK=1.3; C=.35  # Gewinde, C=Spiel
@@ -54,7 +54,7 @@ def knurl_cut(z0,rows):
 
 foot=rev([(0,0),(R-1.9,0),(R-1.2,.4),(R-.35,FOOT-.2),(R-.5,FOOT),(0,FOOT)])
 body=rev([(0,FOOT),(R-.5,FOOT),(R,FOOT+.5),(R,SH-.65),(R-.65,SH),(0,SH)])
-body-=knurl_cut(6.5,4)
+body-=knurl_cut(6.5,int((SH-12)/KP+1e-6))
 body+=cyl(ROOT,SH-.5,NECK-.6)+cyl(ROOT,NECK-.6,NECK,ROOT-.6)+thread(SH+.2,NECK-.6,False)
 zf=FLOOR; ze=SH-1.8; zc=ze-(R_IN-R_OPEN)
 arc=[(R_IN-3+3*np.sin(a),zf+3-3*np.cos(a)) for a in np.linspace(0,np.pi/2,12)]
