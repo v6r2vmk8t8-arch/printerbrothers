@@ -23,25 +23,39 @@ OUT = ROOT / "3d-druck/bogenhalter"
 HOEHE = 170.0          # Modulhöhe = Abstand von Bogen zu Bogen
 BREITE = 26.0          # Leistenbreite (= Druckhöhe)
 DICKE = 14.0           # Leistendicke
-TIEFE = 66.0           # nutzbare Auflagetiefe zwischen Leiste und Nase
-NEIGUNG = 3.0          # Auflage steigt nach vorne an, Bogen lehnt zur Wand
-AUFLAGE_Y = 70.0       # Höhe der Auflage an der Leiste
-NASE_H = 17.0          # Nasenhöhe über der Auflage (inkl. Leder)
+# Maße aus dem Foto mit Lineal: Wurfarm ca. 40 mm breit, der Köcherstiel (Ø ca. 13 mm)
+# steht ca. 43 mm über die Wurfarmkante hinaus und zeigt zur WAND.
+STIEL = 43.0
+WANDABSTAND = 70.0     # Wand -> innere Wurfarmkante (Stiel + 27 mm Luft zur Wand, 13 mm zur Leiste)
+TIEFE = 48.0           # Auflagetiefe zwischen innerem Anschlag und Nase
+NEIGUNG = 4.0          # Auflage steigt nach vorne an, Bogen lehnt am inneren Anschlag
+AUFLAGE_Y = 55.0       # Höhe der Armoberseite an der Leiste
+ANSCHLAG_H = 11.0      # innerer Anschlag: hält den Bogen auf Wandabstand
+ANSCHLAG_D = 7.0
+NASE_H = 16.0          # Nasenhöhe über der Auflage (inkl. Leder)
 NASE_D = 8.0
-KEHLE = 26.0           # großer Radius unter dem Arm
+ARM_D = 16.0           # Armstärke an der Leiste
+KEHLE = 18.0           # Radius unter dem Arm
 WOELBUNG_R = 45.0      # Auflage quer gewölbt -> keine Kante drückt auf den Wurfarm
 FASE = 1.2
-SCHRAUBEN_Y = (16.0, 150.0)
+SCHRAUBEN_Y = (12.0, 150.0)
 LOCH_D = 6.5           # für 5-mm-Schraube, ±0,7 mm Luft zum Ausrichten
 KOPF_D = 12.0          # Senkbohrung für Linsenkopf bis Ø 11
 SITZ = 5.0             # Material unter dem Schraubenkopf
 ZWISCHEN_H = 80.0      # optionales Zwischenstück (Abstand 250 statt 170)
 
 t = radians(NEIGUNG)
-A = (DICKE, AUFLAGE_Y)
-B = (DICKE + TIEFE, AUFLAGE_Y + TIEFE * sin(t) / cos(t))
+
+
+def oben(x):
+    """Höhe der Armoberseite im Abstand x von der Wand."""
+    return AUFLAGE_Y + (x - DICKE) * sin(t) / cos(t)
+
+
+A = (WANDABSTAND, oben(WANDABSTAND))
+B = (WANDABSTAND + TIEFE, oben(WANDABSTAND + TIEFE))
 NASE_OBEN = B[1] + NASE_H
-AUSLADUNG = B[0] + NASE_D + 3
+AUSLADUNG = B[0] + NASE_D + 1.5
 
 
 def fasen(p):
@@ -62,14 +76,21 @@ def schraubloch(p, y):
 def modul():
     with BuildSketch() as s:
         with BuildLine():
-            Polyline((0, 0), (DICKE, 0), (DICKE, 53), (AUSLADUNG - 1, 60), (AUSLADUNG, NASE_OBEN),
-                     (AUSLADUNG - NASE_D, NASE_OBEN), B, A, (DICKE, HOEHE), (0, HOEHE), close=True)
+            unten = AUFLAGE_Y - ARM_D
+            ai = WANDABSTAND - ANSCHLAG_D - 1        # wandseitiger Fuß des Anschlags
+            Polyline((0, 0), (DICKE, 0), (DICKE, unten), (AUSLADUNG - 1, B[1] - 11), (AUSLADUNG, NASE_OBEN),
+                     (AUSLADUNG - NASE_D, NASE_OBEN), B, A, (A[0] - 1, A[1] + ANSCHLAG_H),
+                     (ai, A[1] + ANSCHLAG_H), (ai, oben(ai)), (DICKE, AUFLAGE_Y),
+                     (DICKE, HOEHE), (0, HOEHE), close=True)
         make_face()
 
         def v(x, y):
             return s.vertices().sort_by_distance((x, y, 0))[0]
-        fillet(v(DICKE, 53), KEHLE)
-        fillet(v(AUSLADUNG - 1, 60), 15)
+        fillet(v(DICKE, unten), KEHLE)
+        fillet(v(DICKE, AUFLAGE_Y), 10)
+        fillet(v(ai, oben(ai)), 7)
+        fillet([v(ai, A[1] + ANSCHLAG_H), v(A[0] - 1, A[1] + ANSCHLAG_H)], 2.7)
+        fillet(v(AUSLADUNG - 1, B[1] - 11), 13)
         fillet([v(AUSLADUNG, NASE_OBEN), v(AUSLADUNG - NASE_D, NASE_OBEN)], NASE_D / 2 - 0.3)
     p = fasen(extrude(s.sketch, BREITE))
     # quer gewölbte Auflage

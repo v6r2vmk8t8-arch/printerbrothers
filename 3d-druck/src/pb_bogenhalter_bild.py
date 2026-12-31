@@ -55,6 +55,7 @@ BOEGEN = [
     (mat("b4", (0.20, 0.08, 0.03), 0.3, ((0.40, 0.18, 0.07), laengs)), 0.06),
 ]
 GRIFF = mat("griff", (0.02, 0.015, 0.012), 0.7)
+ROT = mat("federn", (0.45, 0.03, 0.03), 0.8)
 SEHNE = mat("sehne", (0.03, 0.03, 0.03), 0.8)
 
 
@@ -82,10 +83,10 @@ def leder(x0, z0):
     """2,5-mm-Lederstreifen, folgt Neigung und Querwölbung."""
     v, f, n = [], [], 13
     for d in (0.0, 0.0025):
-        for iy in (0.0146, 0.0795):
+        for iy in (0.0704, 0.1176):
             for i in range(n):
                 q = -0.013 + 0.026 * i / (n - 1)
-                v.append((x0 + q, -iy, z0 + 0.0701 + (iy - 0.014) * 0.0524 - q * q / 0.09 + d))
+                v.append((x0 + q, -iy, z0 + 0.0551 + (iy - 0.014) * 0.0699 - q * q / 0.09 + d))
     g = lambda d, y, i: d * 2 * n + y * n + i  # noqa: E731
     for i in range(n - 1):
         f += [(g(1, 0, i), g(1, 0, i + 1), g(1, 1, i + 1), g(1, 1, i)),
@@ -101,7 +102,7 @@ def bogen(z0, m, recurve, k):
     L, N = 0.80 + 0.02 * k, 160
     glatt = lambda s: max(0, min(1, s)) ** 2 * (3 - 2 * max(0, min(1, s)))  # noqa: E731
     flex = lambda a: 0.10 * max(0, a - 0.22) ** 2  # noqa: E731
-    yc = -0.014 - 0.033
+    yc = -0.070 - 0.0225
     ringe = []
     for i in range(N + 1):
         s = -1 + 2 * i / N
@@ -144,6 +145,34 @@ def bogen(z0, m, recurve, k):
     cu.materials.append(SEHNE)
     sc.collection.objects.link(co)
 
+    koecher(z0, yc)
+
+
+def zyl(p, q, r, m):
+    p, q = Vector(p), Vector(q)
+    bpy.ops.mesh.primitive_cylinder_add(radius=r, depth=(q - p).length, location=(p + q) / 2, vertices=32)
+    o = bpy.context.object
+    o.rotation_euler = (q - p).to_track_quat("Z", "Y").to_euler()
+    o.data.materials.append(m)
+
+
+def koecher(z0, yc):
+    """Bogenköcher: Haube im Raum, Stiel zeigt zur Wand (43 mm über die Wurfarmkante)."""
+    for x, lang in ((-0.33, 0.10), (0.33, 0.03)):
+        z = z0 + 0.018
+        zyl((x, yc + 0.021 + 0.043, z), (x, yc - 0.045, z), 0.0065, GRIFF)
+        bpy.ops.mesh.primitive_cube_add(size=1, location=(x, yc - 0.062, z + 0.012))
+        o = bpy.context.object
+        o.scale = (lang, 0.035, 0.075)
+        bpy.ops.object.transform_apply(scale=True)
+        o.data.materials.append(NUSS if lang > .05 else GRIFF)
+        bv = o.modifiers.new("b", "BEVEL")
+        bv.width, bv.segments = 0.008, 4
+    for i in range(4):
+        zz = z0 + 0.004 + i * 0.017
+        zyl((-0.33, yc - 0.062, zz), (0.46, yc - 0.062, zz), 0.0032, GRIFF)
+        zyl((0.39, yc - 0.062, zz), (0.45, yc - 0.062, zz), 0.008, ROT)
+
 
 md, mo = stl("pb-bogenhalter_modul_170mm_einfarbig.stl", SCHWARZ)
 sd, so = stl("pb-bogenhalter_stopfen_15mm_einfarbig.stl", NUSS)
@@ -155,7 +184,7 @@ for x0 in (-ABST / 2, ABST / 2):
         sc.collection.objects.link(o)
         # Profil-X -> von der Wand (-y), Profil-Y -> hoch (z), Extrusion -> x
         o.matrix_world = Matrix([[0, 0, -1, x0 + 0.013], [-1, 0, 0, 0], [0, 1, 0, k * MOD], [0, 0, 0, 1]])
-        for y in (0.016, 0.150):
+        for y in (0.012, 0.150):
             c = bpy.data.objects.new("stopfen", sd)
             sc.collection.objects.link(c)
             # Zierkopf (z=0) zeigt in den Raum
@@ -163,7 +192,7 @@ for x0 in (-ABST / 2, ABST / 2):
         leder(x0, k * MOD)
 for k, (m, r) in enumerate(BOEGEN):
     if WAS == "raum" or k != 2:
-        bogen(k * MOD + 0.0745, m, r, k)
+        bogen(k * MOD + 0.0640, m, r, k)
 
 netz("wand", [(-4, 0, -3), (4, 0, -3), (4, 0, 3), (-4, 0, 3)], [(0, 1, 2, 3)], WAND, False)
 if WAS == "raum":       # Sideboard
@@ -201,7 +230,7 @@ co = bpy.data.objects.new("c", cam)
 sc.collection.objects.link(co)
 sc.camera = co
 ort, ziel, cam.lens = (((-0.75, -3.0, 0.60), (0, 0, 0.24), 46) if WAS == "raum"
-                       else ((-0.78, -0.62, 0.62), (-0.235, -0.03, 0.375), 50))
+                       else ((-0.95, -0.55, 0.68), (-0.27, -0.06, 0.39), 50))
 co.location = ort
 co.rotation_euler = (Vector(ziel) - Vector(ort)).to_track_quat("-Z", "Y").to_euler()
 
