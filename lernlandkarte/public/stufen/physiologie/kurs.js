@@ -24,7 +24,7 @@
     bausteine: ['stufen/physiologie/bausteine.js'],
     /* Startseite des Kurses, w = nächstes offenes Thema (app.js) */
     home: function (w) {
-      return '<h2>Physiologie</h2><p>Drei Bereiche mit 26 Themen decken deine Kapitelliste für die Prüfung ab. Zwei Bereiche mit 8 Themen sind Ergänzung. Dazu kommen zwei Probetests. Ein Thema dauert etwa 10 bis 15 Minuten: erst verstehen, dann ausprobieren, dann das Quiz.</p>' +
+      return '<h2>Physiologie</h2><p>Drei Bereiche mit 26 Themen decken deine Kapitelliste für die Prüfung ab. Zwei Bereiche mit 8 Themen sind Ergänzung. Dazu kommen zwei Probetests. Ein Thema dauert etwa 10 bis 15 Minuten: erst lernen, dann mit Aufgaben verstehen, dann das Quiz.</p>' +
         (w ? '<button class="weiter" type="button" data-weiter="' + w.r.id + '" data-tb="' + w.b.id + '" style="--c:var(--c-' + w.r.id + ')"><span class="tile">' + ic(w.r.id) + '</span><span class="wtxt"><small>Als Nächstes</small><b>' + esc(w.r.name) + ' · ' + esc(w.b.title) + '</b></span>' + ic('arrow-right') + '</button>'
           : '<div class="weiter fertig"><span class="tile">' + ic('star') + '</span><span class="wtxt"><b>Alle Themen geschafft!</b><span>Wiederhole die Probetests, damit das Wissen frisch bleibt.</span></span></div>') +
         '<h3>Was wird in der Aufnahme verlangt?</h3><ul class="pts">' +

@@ -37,7 +37,7 @@
     bausteine: ['stufen/claude/bausteine.js'],
     /* Startseite des Kurses, w = nächstes offenes Thema (app.js) */
     home: function (w) {
-      return '<h2>Claude verstehen</h2><p>Fünf Bereiche, 18 Themen. Jedes Thema dauert etwa 5 bis 10 Minuten: erst verstehen, dann ausprobieren, dann das Quiz.</p>' +
+      return '<h2>Claude verstehen</h2><p>Fünf Bereiche, 18 Themen. Jedes Thema dauert etwa 5 bis 10 Minuten: erst lernen, dann mit Aufgaben verstehen, dann das Quiz.</p>' +
         (w ? '<button class="weiter" type="button" data-weiter="' + w.r.id + '" data-tb="' + w.b.id + '" style="--c:var(--c-' + w.r.id + ')"><span class="tile">' + ic(w.r.id) + '</span><span class="wtxt"><small>Als Nächstes</small><b>' + esc(w.r.name) + ' · ' + esc(w.b.title) + '</b></span>' + ic('arrow-right') + '</button>'
           : '<div class="weiter fertig"><span class="tile">' + ic('star') + '</span><span class="wtxt"><b>Alle Themen geschafft!</b><span>Wiederholen hält das Wissen frisch.</span></span></div>') +
         '<h3>Gut zu wissen</h3><ul class="pts"><li>Stand: <b>' + STAND + '</b>. Claude ändert sich oft. Knöpfe können bei dir anders heißen oder woanders sitzen.</li>' +

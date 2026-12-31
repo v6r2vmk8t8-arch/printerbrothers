@@ -27,7 +27,7 @@
     home: function (w) {
       var K = window.LK_KURS || { zurueck: '/admin/', zurueckText: 'Zurück zum Admin-Bereich', speicher: 'Dein Fortschritt bleibt nur auf <b>diesem Gerät</b>.' }, n = 0;   // LK_KURS: start.js
       DATA.forEach(function (r) { n += r.tb.length; });
-      return '<h2>Englisch B2 für die Physiotherapie</h2><p>' + DATA.length + ' Bereiche, ' + n + ' Themen. Jedes Thema dauert etwa 10 bis 20 Minuten: erst verstehen, dann ausprobieren, dann das Quiz.</p>' +
+      return '<h2>Englisch B2 für die Physiotherapie</h2><p>' + DATA.length + ' Bereiche, ' + n + ' Themen. Jedes Thema dauert etwa 10 bis 20 Minuten: erst lernen, dann mit Aufgaben verstehen, dann das Quiz.</p>' +
         (w ? '<button class="weiter" type="button" data-weiter="' + w.r.id + '" data-tb="' + w.b.id + '" style="--c:var(--c-' + w.r.id + ')"><span class="tile">' + ic(w.r.id) + '</span><span class="wtxt"><small>Als Nächstes</small><b>' + esc(w.r.name) + ' · ' + esc(w.b.title) + '</b></span>' + ic('arrow-right') + '</button>'
           : '<div class="weiter fertig"><span class="tile">' + ic('star') + '</span><span class="wtxt"><b>Alle Themen geschafft!</b><span>Wiederhole den Mischtest, bis du ihn sicher schaffst.</span></span></div>') +
         '<h3>Gut zu wissen</h3><ul class="pts"><li><b>Zuerst klären:</b> Welchen Nachweis verlangt deine FH? Mit Matura brauchst du oft keinen eigenen. Mehr dazu im Bereich „Die Prüfung“.</li>' +

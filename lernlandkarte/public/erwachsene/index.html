@@ -96,7 +96,7 @@ section{margin-top:34px}section>.grid{margin-top:14px}
     host.innerHTML = '<div class="kopf"><div>' + (ich
         ? '<h1>Hallo ' + esc(ich.name) + '</h1><p class="m">Such dir einen Kurs aus. Jeder Kurs hat seine eigene Karte.</p></div>' +
           (letzter ? '<a class="card weiter row" style="--c:var(--' + letzter.farbe + ')" href="/kurs/' + letzter.id + '/"><span class="tile">' + ic(letzter.icon) + '</span><span class="t"><span class="m s">Weiterlernen</span><h3>' + esc(letzter.name) + '</h3></span>' + RECHTS + '</a>' : '')
-        : '<h1>Kurse für Erwachsene</h1><p class="m">Erst verstehen, dann ausprobieren, dann im Quiz zeigen, was sitzt. Ab 18 Jahren.</p></div><div class="acts"><a class="btn" href="/eltern/#erwachsene">Kostenlos anmelden ' + RECHTS + '</a></div>') +
+        : '<h1>Kurse für Erwachsene</h1><p class="m">Erst lernen, dann mit Aufgaben verstehen, dann im Quiz zeigen, was sitzt. Ab 18 Jahren.</p></div><div class="acts"><a class="btn" href="/eltern/#erwachsene">Kostenlos anmelden ' + RECHTS + '</a></div>') +
       '</div>' +
       (regale.length > 1 ? '<div class="filter" role="group" aria-label="Kurse filtern">' + [{ id: '', name: 'Alle' }].concat(regale).map(function(r){ return '<button type="button" data-f="' + r.id + '" aria-pressed="' + (filter === r.id) + '">' + esc(r.name) + '</button>'; }).join('') + '</div>' : '') +
       regale.filter(function(r){ return !filter || r.id === filter; }).map(function(r){

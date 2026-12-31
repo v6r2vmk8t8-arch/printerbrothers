@@ -1,10 +1,13 @@
 /* Lernlandkarte – Lernweg: ein Thema in drei Stationen lernen.
-     1. Verstehen     kleine Schritte mit Bild, Beispiel aus dem Alltag und einer Frage zum Mitdenken
-     2. Ausprobieren  Aufgaben mit Tipps, ohne Punkte
-     3. Zeigen        das Quiz (app.js); bei Fehlern gibt es die passende Erklärung aus Station 1
-   Inhalte: stufen/<nr>/lernweg.js → window.LERN_WEG["<fach>.<thema>"] (Aufbau siehe dort).
+     1. Lernen     der Lernstoff (stufen/<nr>/lernstoff*.js, ueben*.js) in aufklappbaren Abschnitten
+     2. Verstehen  zuerst kleine Erklärschritte mit Bild, Beispiel und Frage, dann Aufgaben mit Tipps, ohne Punkte
+     3. Zeigen     das Quiz (app.js); bei Fehlern gibt es die passende Erklärung aus Station 2
+   Inhalte zu 2: stufen/<nr>/lernweg.js → window.LERN_WEG["<fach>.<thema>"] (Aufbau siehe dort).
    Themen ohne Lernweg bleiben wie bisher (Lernstoff und Quiz).
-   Fortschritt: done["c.<fach>.<thema>.<nr>"] je gelesenem Schritt, "….u" = Ausprobieren fertig.
+   Fortschritt, immer done["c.<fach>.<thema>.<x>"] = 1 mit x =
+     l<nr>  Abschnitt gelesen   l  alle Abschnitte gelesen (die einzelnen l<nr> werden dann gelöscht)
+     <nr>   Erklärschritt gemacht
+     u<nr>  Aufgabe gemacht     u  alle Aufgaben gemacht (die einzelnen u<nr> werden dann gelöscht)
    Wird direkt nach app.js geladen; state, done, shuf, render … kommen von dort. */
 window.WEG = (function () {
   'use strict';
@@ -30,13 +33,38 @@ window.WEG = (function () {
     });
   });
 
+  /* ---------- Lernstoff in Abschnitte teilen (jede Überschrift <h4> beginnt einen neuen) ---------- */
+  var ABS = {};
+  function abschnitte(r, b) {
+    var k = r.id + '.' + b.id;
+    if (ABS[k]) return ABS[k];
+    var roh = LERN[k] || '', ueb = LERN_UEB[k], m = roh.match(/^\s*<div class="lat">([\s\S]*)<\/div>\s*$/);
+    var T = (m ? m[1] : roh).split(/<h4>([\s\S]*?)<\/h4>/), L = [];
+    for (var i = 1; i < T.length; i += 2) L.push({ t: T[i], html: m ? '<div class="lat">' + T[i + 1] + '</div>' : T[i + 1] });
+    if (ueb) L.push({ t: 'Übungen mit Lösungen', html: '<div class="ueb">' + ueb + '</div>' });
+    var woerter = roh.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length;
+    return (ABS[k] = { vor: T[0].trim(), L: L, min: Math.max(1, Math.round(woerter / 150)) });
+  }
+
   /* ---------- Stand ---------- */
   function stand(r, b) {
-    var w = weg(r, b), n = w.schritte.length, g = 0, erst = -1;
-    for (var i = 0; i < n; i++) { if (done[key(r, b, i)]) g++; else if (erst < 0) erst = i; }
-    return { n: n, g: g, erst: erst < 0 ? 0 : erst, v: g === n, u: !!done[key(r, b, 'u')], q: !!(done[qkey(r, b)] || {}).passed };
+    var w = weg(r, b), n = w.schritte.length, m = w.ueben.length, g = 0, erst = -1, i;
+    for (i = 0; i < n; i++) { if (done[key(r, b, i)]) g++; else if (erst < 0) erst = i; }
+    var u = !!done[key(r, b, 'u')], a = 0, aErst = -1;
+    for (i = 0; i < m; i++) { if (u || done[key(r, b, 'u' + i)]) a++; else if (aErst < 0) aErst = i; }
+    var ln = abschnitte(r, b).L.length, l = !!done[key(r, b, 'l')], lg = 0;
+    for (i = 0; i < ln; i++) if (l || done[key(r, b, 'l' + i)]) lg++;
+    return { n: n, g: g, erst: erst < 0 ? 0 : erst, v: g === n, m: m, a: a, aErst: aErst < 0 ? 0 : aErst, u: u, ln: ln, lg: lg, l: l, q: !!(done[qkey(r, b)] || {}).passed };
   }
   function merke(k) { if (!done[k]) { done[k] = 1; save(); } }
+  /* Teil x<nr> merken; sind alle n da, bleibt nur noch der gemeinsame Eintrag x */
+  function merkeTeil(r, b, x, i, n) {
+    if (done[key(r, b, x)]) return;
+    done[key(r, b, x + i)] = 1;
+    for (var k = 0; k < n; k++) if (!done[key(r, b, x + k)]) { save(); return; }
+    for (k = 0; k < n; k++) delete done[key(r, b, x + k)];
+    done[key(r, b, x)] = 1; save();
+  }
 
   /* ---------- Bausteine zum Anfassen ---------- */
   function bruch(z, n) { return '<span class="frac"><span>' + z + '</span><span>' + n + '</span></span>'; }
@@ -96,7 +124,7 @@ window.WEG = (function () {
   function teil(s) { return BAUSTEIN[Array.isArray(s.wid) ? s.wid[0] : s.wid]; }
   function widHtml(s, W) { return teil(s).html(W.wid, s.wid[1]); }
 
-  /* ---------- Fragen in Station 1 und 2 (ohne Punkte, beliebig viele Versuche) ---------- */
+  /* ---------- Fragen in Station 2 (ohne Punkte, beliebig viele Versuche) ---------- */
   function frisch(item) {
     var it = typeof item === 'function' ? item() : item, f = { it: it, zu: {}, sel: null, ok: false, tipps: 0, loes: false, wert: '', hin: '' };
     if (it.o) f.opts = shuf(it.o.map(function (t, i) { return { t: t, i: i }; }));
@@ -146,7 +174,10 @@ window.WEG = (function () {
   /* ---------- Ansicht ---------- */
   function akt() { var r = byId(state.region); return { r: r, b: r.tb.find(function (x) { return x.id === state.weg.tb; }) }; }
   function stationen(r, b, teil) {
-    var s = stand(r, b), T = [['Verstehen', 'bulb', s.v, s.g + ' von ' + s.n], ['Ausprobieren', 'pencil', s.u, s.u ? 'gemacht' : 'mit Tipps'], ['Zeigen', 'star', s.q, s.q ? 'geschafft' : 'das Quiz']];
+    var s = stand(r, b), lok = s.l || (s.v && s.u), vok = s.v && s.u, T = [
+      ['Lernen', 'book', lok, lok ? 'gelesen' : s.lg ? s.lg + ' von ' + s.ln : s.ln + (s.ln === 1 ? ' Abschnitt' : ' Abschnitte')],
+      ['Verstehen', 'bulb', vok, vok ? 'gemacht' : s.g + s.a ? (s.g + s.a) + ' von ' + (s.n + s.m) : 'mit Aufgaben'],
+      ['Zeigen', 'star', s.q, s.q ? 'geschafft' : 'das Quiz']];
     return '<div class="wstat" role="group" aria-label="Lernweg">' + T.map(function (t, i) {
       return '<button type="button" data-w="teil" data-tb="' + b.id + '" data-v="' + i + '" class="' + (t[2] ? 'ok' : '') + (teil === i ? ' cur' : '') + '"' + (teil === i ? ' aria-current="step"' : '') + '><span class="wk">' + ic(t[2] ? 'check' : t[1]) + '</span><b>' + t[0] + '</b><small>' + t[3] + '</small></button>';
     }).join('') + '</div>';
@@ -159,8 +190,11 @@ window.WEG = (function () {
   }
   /* Karte im Fach */
   function karte(r, b) {
-    var s = stand(r, b), n = !s.v ? 0 : !s.u ? 1 : 2, txt = n === 0 ? (s.g ? 'Weiter verstehen' : 'Los geht’s') : n === 1 ? 'Jetzt ausprobieren' : (done[qkey(r, b)] ? 'Quiz wiederholen' : 'Zeig, was du kannst');
-    return stationen(r, b, -1) + '<div class="btnrow"><button class="go" type="button" data-w="teil" data-tb="' + b.id + '" data-v="' + n + '">' + ic(n === 2 ? 'star' : 'play') + txt + '</button>' + lernBtn(r, b).replace('Lernstoff', 'Zum Nachlesen') +
+    // Wer mit dem Verstehen schon begonnen hat, macht dort weiter und muss nicht zurück zum Lernen
+    var s = stand(r, b), n = s.v && s.u ? 2 : s.l || s.g || s.a ? 1 : 0;
+    var txt = n === 0 ? (s.lg ? 'Weiterlesen' : 'Los geht’s') : n === 2 ? (done[qkey(r, b)] ? 'Quiz wiederholen' : 'Zeig, was du kannst') :
+      !s.v ? (s.g ? 'Weiter bei Schritt ' + (s.erst + 1) : 'Jetzt verstehen') : s.a ? 'Weiter bei Aufgabe ' + (s.aErst + 1) : 'Weiter mit den Aufgaben';
+    return stationen(r, b, -1) + '<div class="btnrow"><button class="go" type="button" data-w="teil" data-tb="' + b.id + '" data-v="' + n + '">' + ic(n === 2 ? 'star' : 'play') + txt + '</button>' +
       (saetze(weg(r, b)).length ? '<button class="go ghost" type="button" data-sprechen="' + b.id + '">' + ic('mikro') + 'Sprechen üben</button>' : '') + '</div>';
   }
   /* Zahlen, Einheiten und „= Ergebnis“ am Zeilenende nicht auseinanderreißen (nur im Text, nicht in HTML-Klammern) */
@@ -175,11 +209,48 @@ window.WEG = (function () {
     var W = state.weg, x = akt(), r = x.r, b = x.b, w = weg(r, b), n = w.schritte.length;
     var h = '<button class="back" type="button" data-quit>' + ic('arrow-left') + 'Zurück zum Fach</button>' +
       '<header class="lhead"><span class="tile lg">' + ic(r.id) + '</span><div><p class="kick">' + esc(r.name) + '</p><h2>' + esc(b.title) + '</h2></div></header>' + stationen(r, b, W.teil);
-    return h + fest(W.teil === 0 ? (W.i < n ? schrittHtml(W, w) : merkHtml(w)) : W.i < w.ueben.length ? uebHtml(W, w) : uebFertig());
+    if (W.teil === 0) return h + lernenHtml(W, r, b);
+    return h + teile(W, r, b) + fest(W.i < n ? schrittHtml(W, w) : W.i === n ? merkHtml(w, stand(r, b)) : W.i <= n + w.ueben.length ? uebHtml(W, w) : uebFertig());
   }
-  function punkte(n, i, wort) { return '<div class="wpos"><span class="dots" aria-hidden="true">' + Array.apply(null, Array(n)).map(function (_, k) { return '<span class="dot' + (k < i ? ' ok' : k === i ? ' cur' : '') + '"></span>'; }).join('') + '</span><span class="muted small">' + wort + ' ' + (i + 1) + ' von ' + n + '</span></div>'; }
+
+  /* Station 1: Lernstoff, ein Abschnitt nach dem anderen */
+  function lernenHtml(W, r, b) {
+    var A = abschnitte(r, b), s = stand(r, b);
+    return '<p class="lmeta"><span>' + ic('clock') + 'ca. ' + A.min + ' Min. Lesezeit</span></p>' +
+      (A.vor ? '<div class="lern">' + lernPrep(A.vor).html + '</div>' : '') +
+      '<div class="wsek">' + A.L.map(function (x, i) {
+        var ok = s.l || done[key(r, b, 'l' + i)], letzt = i === A.L.length - 1;
+        return '<details data-sek="' + i + '" class="' + (ok ? 'ok' : '') + '"' + (i === W.auf ? ' open' : '') + '><summary><span class="wnr">' + (ok ? ic('check') : i + 1) + '</span><b>' + bruchAuto(x.t) + '</b>' + ic('chevron-down') + '</summary>' +
+          '<div class="wsin"><div class="lern">' + lernPrep(x.html).html + '</div><button type="button" class="go ghost" data-w="sek" data-v="' + i + '">' + (letzt ? ic('check') + 'Fertig gelesen' : 'Nächster Abschnitt' + ic('chevron-down')) + '</button></div></details>';
+      }).join('') + '</div>' +
+      '<div class="lernnav"><button type="button" class="go' + (s.l ? '' : ' ghost') + '" data-w="teil" data-v="1">' + ic('bulb') + 'Weiter zum Verstehen</button></div>';
+  }
+  /* Gelesen ist ein Abschnitt, sobald man ihn zuklappt oder weitergeht. Nur die Anzeige anpassen, damit nichts springt. */
+  function gelesen(i) {
+    var x = akt(), n = abschnitte(x.r, x.b).L.length;
+    merkeTeil(x.r, x.b, 'l', i, n);
+    var d = $('#panel [data-sek="' + i + '"]'), st = $('#panel .wstat');
+    if (d && !d.classList.contains('ok')) { d.classList.add('ok'); d.querySelector('.wnr').innerHTML = ic('check'); }
+    if (st) st.outerHTML = stationen(x.r, x.b, 0);
+    if (stand(x.r, x.b).l) { var k = $('#panel .lernnav [data-w="teil"]'); if (k) k.classList.remove('ghost'); }
+  }
+  $('#panel').addEventListener('toggle', function (e) {
+    var d = e.target;
+    if (d.dataset && d.dataset.sek !== undefined && !d.open && d.isConnected && !d.classList.contains('ok') && state.view === 'weg') gelesen(Number(d.dataset.sek));
+  }, true);
+
+  /* Station 2: oben immer beide Teile mit dem Stand (antippen = hinspringen) */
+  function teile(W, r, b) {
+    var s = stand(r, b), T = [['Erklärung', 'Schritt', s.n, s.g, W.i, s.v ? s.n : s.erst, function (k) { return done[key(r, b, k)]; }],
+      ['Aufgaben', 'Aufgabe', s.m, s.a, W.i - s.n - 1, s.n + 1 + s.aErst, function (k) { return s.u || done[key(r, b, 'u' + k)]; }]];
+    return '<div class="wteile" role="group" aria-label="Teile von Verstehen">' + T.map(function (t) {
+      var hier = t[4] >= 0 && t[4] < t[2], p = '';
+      for (var k = 0; k < t[2]; k++) p += '<span class="dot' + (hier && k === t[4] ? ' cur' : t[6](k) ? ' ok' : '') + '"></span>';
+      return '<button type="button" data-w="geh" data-v="' + t[5] + '" class="' + (hier ? 'cur' : '') + '"' + (hier ? ' aria-current="step"' : '') + '><b>' + t[0] + '</b><small>' + (hier ? t[1] + ' ' + (t[4] + 1) + ' von ' + t[2] : t[3] + ' von ' + t[2] + ' gemacht') + '</small><span class="dots" aria-hidden="true">' + p + '</span></button>';
+    }).join('') + '</div>';
+  }
   function schrittHtml(W, w) {
-    var s = w.schritte[W.i], h = punkte(w.schritte.length, W.i, 'Schritt') + '<h3 class="wh">' + esc(s.t) + '</h3><div class="lern wlern">' + lernPrep(s.html).html + '</div>';
+    var s = w.schritte[W.i], h = '<h3 class="wh">' + esc(s.t) + '</h3><div class="lern wlern">' + lernPrep(s.html).html + '</div>';
     if (s.wid) h += '<section class="wwerk"><p class="wlab">' + ic('hand') + 'Probier es aus</p><div id="wid">' + widHtml(s, W) + '</div></section>';
     if (s.vor) h += '<section class="wvor"><p class="wlab">' + ic('pencil') + (/^(mathe|physik|chemie)/.test(state.region) ? 'Gemeinsam rechnen' : 'Schritt für Schritt') + '</p><p><b>' + nb(esc(s.vor.q)) + '</b></p><ol>' + s.vor.z.slice(0, W.vor).map(function (z) { return '<li>' + lernPrep(z).html + '</li>'; }).join('') + '</ol>' +
       (W.vor < s.vor.z.length ? '<button type="button" class="go ghost" data-w="vor">' + (W.vor ? 'Nächster Schritt' : 'Ersten Schritt zeigen') + ic('chevron-down') + '</button>' : '') + '</section>';
@@ -189,13 +260,13 @@ window.WEG = (function () {
     h += '<div class="lernnav">' + (W.i ? '<button type="button" class="go ghost" data-w="zur">' + ic('arrow-left') + 'Zurück</button>' : '') + '<span class="sp"></span><button type="button" class="go' + (fertig ? '' : ' ghost') + '" data-w="weiter">' + (fertig ? 'Weiter' : 'Frage überspringen') + ic('arrow-right') + '</button></div>';
     return h;
   }
-  function merkHtml(w) {
+  function merkHtml(w, s) {
     return '<h3 class="wh">Das Wichtigste auf einen Blick</h3><ol class="wmerk">' + w.schritte.map(function (s, i) { return '<li><button type="button" data-w="schritt" data-v="' + i + '"><b>' + esc(s.t) + '</b><span>' + lernPrep(s.merk).html + '</span></button></li>'; }).join('') + '</ol>' +
-      '<p class="muted small">Tippe auf einen Punkt, wenn du ihn noch einmal ansehen willst.</p><div class="lernnav"><button type="button" class="go" data-w="teil" data-v="1">' + ic('pencil') + 'Weiter zum Ausprobieren</button></div>';
+      '<p class="muted small">Tippe auf einen Punkt, wenn du ihn noch einmal ansehen willst.</p><div class="lernnav"><button type="button" class="go" data-w="geh" data-v="' + (s.n + 1 + s.aErst) + '">' + ic('pencil') + (s.u ? 'Aufgaben noch einmal üben' : s.a ? 'Weiter bei Aufgabe ' + (s.aErst + 1) : 'Weiter zu den Aufgaben') + '</button>' + (s.u ? '<button type="button" class="go ghost" data-w="teil" data-v="2">' + ic('star') + 'Zum Quiz</button>' : '') + '</div>';
   }
   function uebHtml(W, w) {
     var fertig = W.f.ok || W.f.loes, s = w.schritte[W.f.it.s];
-    return punkte(w.ueben.length, W.i, 'Aufgabe') + '<p class="muted small">Hier gibt es keine Punkte. Probier so oft du willst und hol dir Tipps.</p>' + frageHtml(W.f) +
+    return '<p class="muted small whinw">Hier gibt es keine Punkte. Probier so oft du willst und hol dir Tipps. Du kannst jederzeit aufhören und später hier weitermachen.</p>' + frageHtml(W.f) +
       '<div class="lernnav">' + (s ? '<details class="can whilf"><summary>Erklärung dazu</summary>' + kurz(s) + '</details>' : '') + '<span class="sp"></span><button type="button" class="go' + (fertig ? '' : ' ghost') + '" data-w="weiter">' + (fertig ? 'Weiter' : 'Überspringen') + ic('arrow-right') + '</button></div>';
   }
   function uebFertig() {
@@ -222,15 +293,27 @@ window.WEG = (function () {
     if (teil === 2) { startQuiz(state.region, tb); return; }
     state.view = 'weg'; state.quiz = null; state.weg = { tb: tb, teil: teil };
     var x = akt(), s = stand(x.r, x.b);
-    zeig(i !== undefined ? i : teil === 0 ? (s.v ? s.n : s.erst) : 0);
+    zeig(i !== undefined ? i : teil === 1 ? (!s.v ? s.erst : s.u || !s.a ? s.n : s.n + 1 + s.aErst) : 0);
+  }
+  /* Aus der Suche: gleich den Abschnitt öffnen, in dem das Wort steht */
+  function lies(tb, wort) {
+    oeffne(tb, 0);
+    var x = akt(), q = String(wort || '').toLowerCase(), i = -1;
+    if (q) abschnitte(x.r, x.b).L.some(function (a, k) { if ((a.t + ' ' + a.html).replace(/<[^>]+>/g, ' ').toLowerCase().indexOf(q) < 0) return false; i = k; return true; });
+    if (i < 0) return;
+    state.weg.auf = i; neu(); $('#panel [data-sek="' + i + '"]').scrollIntoView({ block: 'start' });
+  }
+  function ersterOffen(r, b) {
+    var s = stand(r, b); if (s.l) return -1;
+    for (var i = 0; i < s.ln; i++) if (!done[key(r, b, 'l' + i)]) return i;
+    return -1;
   }
   function zeig(i) {
     var W = state.weg, x = akt(), w = weg(x.r, x.b), s;
     W.i = i; W.vor = 0; W.f = null; W.wid = null;
-    if (W.teil === 0) {
-      s = w.schritte[i];
-      if (s) { W.f = frisch(s.frage); if (s.wid) W.wid = Object.assign({}, teil(s).start); }
-    } else if (w.ueben[i]) W.f = frisch(w.ueben[i]);
+    if (W.teil === 0) W.auf = ersterOffen(x.r, x.b);
+    else if ((s = w.schritte[i])) { W.f = frisch(s.frage); if (s.wid) W.wid = Object.assign({}, teil(s).start); }
+    else if (w.ueben[i - w.schritte.length - 1]) W.f = frisch(w.ueben[i - w.schritte.length - 1]);
     render(); $('#panel').scrollIntoView({ block: 'start' });
   }
   function neu() { drawPanel(false); }
@@ -238,7 +321,7 @@ window.WEG = (function () {
     var t = e.target.closest('[data-w]'); if (!t) return;
     var a = t.dataset.w, v = Number(t.dataset.v), W = state.weg;
     if (a === 'teil') { oeffne(t.dataset.tb || W.tb, v); return; }
-    if (a === 'schritt') { oeffne(t.dataset.tb || W.tb, 0, v); return; }
+    if (a === 'schritt') { oeffne(t.dataset.tb || W.tb, 1, v); return; }
     if (!W) return;
     var x = akt();
     if (a === 'wid') {
@@ -252,10 +335,18 @@ window.WEG = (function () {
     else if (a === 'tipp') { behalte(); W.f.tipps++; W.f.hin = ''; neu(); }
     else if (a === 'loes') { W.f.loes = true; neu(); }
     else if (a === 'zur') zeig(W.i - 1);
-    else if (a === 'nochmal') zeig(0);
+    else if (a === 'geh') zeig(v);
+    else if (a === 'nochmal') zeig(weg(x.r, x.b).schritte.length + 1);
+    else if (a === 'sek') {
+      var d = t.closest('details'), n = d.nextElementSibling;
+      gelesen(v); d.open = false;
+      if (n) { n.open = true; n.querySelector('summary').focus({ preventScroll: true }); n.scrollIntoView({ block: 'start' }); }
+      else { var zv = $('#panel .lernnav [data-w="teil"]'); zv.focus({ preventScroll: true }); zv.scrollIntoView({ block: 'center' }); }
+    }
     else if (a === 'weiter') {
-      if (W.teil === 0) merke(key(x.r, x.b, W.i));
-      else if (W.i === weg(x.r, x.b).ueben.length - 1) { merke(key(x.r, x.b, 'u')); if (window.LK_TON) LK_TON.signal('fertig'); }
+      var w = weg(x.r, x.b), ns = w.schritte.length, nr = W.i - ns - 1;
+      if (W.i < ns) merke(key(x.r, x.b, W.i));
+      else { merkeTeil(x.r, x.b, 'u', nr, w.ueben.length); if (nr === w.ueben.length - 1 && window.LK_TON) LK_TON.signal('fertig'); }
       zeig(W.i + 1);
     }
   });
@@ -280,7 +371,14 @@ window.WEG = (function () {
       '.wstat .ok .wk{background:var(--c);color:var(--on-c)}.wstat .ok .wk .ic{stroke-width:2.6}',
       '.wstat .cur{border-color:var(--c);background:color-mix(in oklab,var(--c) 14%,var(--surface));box-shadow:0 0 0 1px var(--c)}',
       '.wstat button:hover{border-color:var(--c)}.wstat button:focus-visible,.wreg button:focus-visible,.wchips button:focus-visible,.wmerk button:focus-visible{outline:3px solid var(--c);outline-offset:2px}',
-      '.wpos{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:18px}.wpos .dots{margin:0;flex:1 1 0;min-width:0;flex-wrap:nowrap}.wpos .dot{flex:0 1 26px;min-width:8px;width:auto}.wpos .small{flex:none}',
+      '.wsek{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:14px}.wsek details{border:1.5px solid var(--line);border-radius:14px;background:var(--surface);scroll-margin-top:12px}.wsek details[open]{border-color:color-mix(in oklab,var(--c) 55%,var(--line))}',
+      '.wsek summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 14px;border-radius:14px}.wsek summary::-webkit-details-marker{display:none}.wsek summary:hover b{color:var(--c)}.wsek summary:focus-visible{outline:3px solid var(--c);outline-offset:2px}',
+      '.wsek summary b{flex:1;min-width:0;font:700 1.08rem/1.3 var(--display)}.wsek summary>.ic{color:var(--c);transition:transform .15s}.wsek details[open]>summary>.ic{transform:rotate(180deg)}',
+      '.wnr{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;font:700 .9rem var(--body);color:var(--c);background:color-mix(in oklab,var(--c) 14%,var(--surface))}.wsek .ok .wnr{background:var(--c);color:var(--on-c)}.wnr .ic{stroke-width:2.6}',
+      '.wsin{padding:0 14px 14px}.wsin .lern{margin-top:0}.wsin>.go{margin-top:12px}',
+      '.wteile{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin-top:14px}.wteile button{all:unset;box-sizing:border-box;cursor:pointer;min-width:0;padding:6px 0 8px;opacity:.8}.wteile .cur{opacity:1}.wteile b,.wteile small{display:block}.wteile b{font-size:.95rem}.wteile .cur b{color:var(--c)}.wteile small{font-size:.82rem;color:var(--muted)}',
+      '.wteile .dots{gap:4px;margin-top:6px}.wteile .dot{flex:1 1 0;min-width:5px;width:auto}.wteile .dot.ok{background:var(--c);box-shadow:none}.wteile .dot.cur{background:var(--ink);box-shadow:none}.wteile button:focus-visible{outline:3px solid var(--c);outline-offset:4px;border-radius:6px}',
+      '.panel .whinw{margin-top:14px}',
       '.panel h3.wh{font:700 1.35rem/1.25 var(--display);margin-top:12px}',
       '.wlern{font-size:1.08rem}.wlern .fig{margin:12px 0}',
       '.wwerk,.wvor,.wfrage{margin-top:18px;padding:16px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}',
@@ -304,11 +402,11 @@ window.WEG = (function () {
       '.wmerk{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}.wmerk button{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:block;padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px;background:var(--surface)}.wmerk button:hover{border-color:var(--c)}.wmerk b{display:block;color:var(--c)}.wmerk span b,.wmerk .frac{color:var(--ink)}.wmerk span b{display:inline}.wmerk span:has(.frac){line-height:2}',
       '.whilf{margin-top:14px}.lernnav .whilf{margin:0;flex:1 1 100%}.whilf .wlern{margin-top:10px}',
       '.whilf summary{white-space:normal!important}',
-      ':root[data-look="orbit"] :is(.wstat button,.wwerk,.wvor,.wfrage,.wreg button,.wchips button,.wtipp,.wmerk button){border-radius:2px}'
+      ':root[data-look="orbit"] :is(.wstat button,.wwerk,.wvor,.wfrage,.wreg button,.wchips button,.wtipp,.wmerk button,.wsek details,.wsek summary){border-radius:2px}'
     ].join('\n');
     document.head.appendChild(css);
   })();
 
   if (state.view === 'region') setTimeout(function () { if (state.view === 'region') drawPanel(false); }, 0);   // direkt im Fach geöffnet
-  return { teile: BAUSTEIN, h: { bruch: bruch, svg: svg, regler: regler, chips: chips, saetze: saetze }, hat: hat, karte: karte, html: html, hilfe: hilfe, nachQuiz: nachQuiz, key: function () { var W = state.weg; return state.view === 'weg' && W ? W.tb + W.teil + '.' + W.i : ''; } };
+  return { teile: BAUSTEIN, h: { bruch: bruch, svg: svg, regler: regler, chips: chips, saetze: saetze }, hat: hat, karte: karte, lies: lies, html: html, hilfe: hilfe, nachQuiz: nachQuiz, key: function () { var W = state.weg; return state.view === 'weg' && W ? W.tb + W.teil + '.' + W.i : ''; } };
 })();

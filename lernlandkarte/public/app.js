@@ -425,7 +425,7 @@ function weiter(){
   return {r:f, b:b, rec:done[qkey(f,b)]};
 }
 function weiterHtml(w,extra){
-  const sub = w.rec ? 'Dein bestes Ergebnis: '+w.rec.best+' von '+(w.rec.n||10)+' – noch ein Versuch?' : 'Verstehen, ausprobieren, dann im Quiz zeigen.';
+  const sub = w.rec ? 'Dein bestes Ergebnis: '+w.rec.best+' von '+(w.rec.n||10)+' – noch ein Versuch?' : 'Lernen, verstehen, dann im Quiz zeigen.';
   return '<button class="weiter'+extra+'" type="button" data-weiter="'+w.r.id+'" data-tb="'+w.b.id+'" style="--c:var(--c-'+w.r.id+')"><span class="tile">'+ic(w.r.id)+'</span>'+
     '<span class="wtxt"><small>Als Nächstes</small><b>'+esc(w.r.name)+' · '+esc(w.b.title)+'</b><span>'+esc(sub)+'</span></span>'+ic('arrow-right')+'</button>';
 }
@@ -443,8 +443,9 @@ function homeHtml(){
   if(window.BEWEGUNG) h+=BEWEGUNG.chip();
   h+='<details class="can"'+faltAttr('sofunktionierts')+'><summary>So funktioniert’s</summary><ol class="steps">'+
      '<li>'+ic('target')+'<span><b>'+wort('Galaxie','Riff')+' wählen</b>Jedes Fach ist '+wort('eine Galaxie','ein Korallenriff')+' – die Reihenfolge bestimmst du.</span></li>'+
-     '<li>'+ic('book')+'<span><b>Verstehen und ausprobieren</b>In kleinen Schritten lernen, dann Aufgaben mit Tipps lösen.</span></li>'+
-     '<li>'+ic('star')+'<span><b>Im Quiz zeigen</b>Ab 80 % richtig ist ein Thema geschafft – '+wort('deine Galaxie leuchtet ein Stück weiter auf','in deinem Riff blüht eine neue Koralle auf')+'.</span></li>'+
+     '<li>'+ic('book')+'<span><b>Lernen</b>Abschnitt für Abschnitt lesen, worum es geht.</span></li>'+
+     '<li>'+ic('bulb')+'<span><b>Verstehen</b>Kleine Schritte mit Fragen, dann Aufgaben mit Tipps. Du kannst jederzeit aufhören und später weitermachen.</span></li>'+
+     '<li>'+ic('star')+'<span><b>Zeigen</b>Im Quiz zeigst du, was du kannst. Ab 80 % richtig ist ein Thema geschafft – '+wort('deine Galaxie leuchtet ein Stück weiter auf','in deinem Riff blüht eine neue Koralle auf')+'.</span></li>'+
      (DATA.some(r=>r.id==='lerntricks')?'<li>'+ic('lerntricks')+'<span><b>Lerntricks und Bewegung</b>'+wort('In der Galaxie','Im Riff')+' Lerntricks lernst du, wie Lernen leichter geht. Zwischendurch kommt eine kurze Bewegungspause.</span></li>':'')+
      (window.FQ?'<li>'+ic('users')+'<span><b>Freunde</b>Unter „Meine Freunde“ ist dein Freundes-Link mit QR-Code. Zeig ihn einem anderen Kind. Nimmt es an, könnt ihr euch zum Freundschaftsquiz einladen.</span></li>':'')+
      '<li>'+ic('palette')+'<span><b>Thema wählen</b>Mit der Farbpalette oben wechselst du zwischen Bunt, Professionell und Unterwasser. Dein Fortschritt bleibt gleich.</span></li></ol>'+
@@ -556,7 +557,7 @@ function resultHtml(qz,r,b){
     h+='</ul>';
   }
   if(window.WEG) h+=WEG.nachQuiz(qz,r,b);
-  h+='<div class="nextrow"><button type="button" class="go" data-again data-focus>'+ic('retry')+'Nochmal versuchen</button><button type="button" class="go ghost" data-quit>Zurück zum Fach</button>'+lernBtn(r,b).replace('Lernstoff','Zum Nachlesen')+'</div>';
+  h+='<div class="nextrow"><button type="button" class="go" data-again data-focus>'+ic('retry')+'Nochmal versuchen</button><button type="button" class="go ghost" data-quit>Zurück zum Fach</button>'+lernBtn(r,b).replace('Lernstoff','Noch einmal lernen')+'</div>';
   return h;
 }
 function searchHtml(q){
@@ -568,7 +569,7 @@ function searchHtml(q){
       n++; const sub=hits.length?hits.slice(0,2).join(" · "):(tipHit?b.tip:"");
       out.push('<button class="res" type="button" data-go="'+r.id+'" data-tb="'+b.id+'"><b>'+esc(b.title)+'</b> <span class="muted">in '+esc(r.name)+'</span>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</button>');
     } else if(lernHit(r,b,ql)){
-      n++; out.push('<button class="res" type="button" data-lern="'+b.id+'" data-r="'+r.id+'"><b>'+ic('book')+esc(b.title)+'</b> <span class="muted">in '+esc(r.name)+'</span><small>Im Text zum Nachlesen gefunden</small></button>');
+      n++; out.push('<button class="res" type="button" data-lern="'+b.id+'" data-r="'+r.id+'"><b>'+ic('book')+esc(b.title)+'</b> <span class="muted">in '+esc(r.name)+'</span><small>Im Lernstoff gefunden</small></button>');
     }
   }));
   return '<button class="back" type="button" data-back>'+ic('arrow-left')+'Zurück zur Karte</button><h2>Suche</h2><p class="muted">'+n+' Treffer für „'+esc(q)+'“</p>'+(out.join("")||'<p>Nichts gefunden. Versuche einen kürzeren Begriff.</p>');
@@ -636,7 +637,7 @@ $("#panel").addEventListener("click", e => {
   if(t.closest("[data-tag]")){ if(window.TAG) TAG.start(); return; }
   if(t.closest("[data-intro]")){ if(window.LK_INTRO) LK_INTRO.open(); return; }
   if(t.closest("[data-quit]")){ verlassen(() => { if(state.quiz && state.quiz.fq){ FQ.back(); return; } if(state.quiz && state.quiz.tag){ home(); return; } go(state.quiz?state.quiz.rid:state.region); }); return; }
-  const ln=t.closest("[data-lern]"); if(ln){ if(ln.dataset.r) state.region=ln.dataset.r; state.view="lern"; state.lernTb=ln.dataset.lern; state.quiz=null; setRoute(state.region); render(); $("#panel").scrollIntoView({block:"start"}); return; }
+  const ln=t.closest("[data-lern]"); if(ln){ if(ln.dataset.r) state.region=ln.dataset.r; const lr=byId(state.region), lb=lr.tb.find(x => x.id===ln.dataset.lern); if(window.WEG && WEG.hat(lr,lb)){ setRoute(lr.id); WEG.lies(lb.id, state.view==="search" ? state.q : ""); return; } state.view="lern"; state.lernTb=ln.dataset.lern; state.quiz=null; setRoute(state.region); render(); $("#panel").scrollIntoView({block:"start"}); return; }
   const st=t.closest("[data-start]"); if(st){ startQuiz(state.region,st.dataset.start); return; }
   if(t.closest("[data-again]")){ startQuiz(state.quiz.rid,state.quiz.tid); return; }
   const op=t.closest("[data-opt]"); if(op){ waehle(Number(op.dataset.opt)); return; }

@@ -156,12 +156,14 @@ speichert das Kind nur die eigene Karte. Fortschritt liegt auf dem Server (Netli
   (`RAENGE`, `FQ_PRO_TAG`) und gleich in `netlify/functions/lernen.mjs` (`RANG_AB`, `FQ_PRO_TAG`).
 - **Aufgabe des Tages:** Die Serie gehört dem Kind, nicht der Schulstufe, und läuft beim Stufenwechsel weiter (eine Aufgabe pro Tag, egal in
   welcher Stufe). Gespeichert wird bei der Stufe, in der sie gemacht wurde (`t.tag`), `tagesaufgabe.js` rechnet alle Stufen zusammen.
+  Ein ausgelassener Tag beendet die Serie, die erledigten Tage der letzten Woche bleiben in der Anzeige aber sichtbar.
 - **Handy-Ansicht:** Die Kopfzeile stapelt sich unter 640 px Breite (Rang, Fortschritt, Knöpfe und Suche linksbündig über die volle Breite, Titel passt sich der Breite an). Die Regeln stehen in `index.html` im Block `@media (max-width:640px)`.
 - **Profi-Aufgaben:** `stufen/<nr>/profi.js` hängt schwierigere Übungen an jedes Thema an und mischt
   schwerere Mathe-Quizfragen in die Quizze.
 - **Quiz-Antworten:** Antippen wählt eine Antwort nur aus (man kann noch wechseln), erst der Knopf „Antwort prüfen“ wertet sie – gegen versehentliches Tippen.
-- **Lernstoff:** Bei jedem Thema gibt es neben „Quiz starten“ den Knopf „Lernstoff“ mit einer
-  kompakten Erklärung (Merksätze, Schritt-für-Schritt, Beispiele). Die Suche findet auch Wörter im
+- **Lernweg:** Jedes Thema hat drei Punkte. **Lernen** (Lernstoff und Übungen in aufklappbaren Abschnitten, jede Überschrift `<h4>` beginnt einen neuen),
+  **Verstehen** (Erklärschritte, dann Aufgaben mit Tipps; der Stand wird nach jedem Schritt gespeichert) und **Zeigen** (Quiz). Alles dazu steht in `lernweg.js`.
+- **Lernstoff:** Kompakte Erklärung (Merksätze, Schritt-für-Schritt, Beispiele) unter „Lernen“. Die Suche findet auch Wörter im
   Lernstoff (z. B. „kgV“). Texte bearbeiten: `lernlandkarte/public/stufen/<nr>/lernstoff*.js`.
 - **Design:** Icons, Schriften und Lernstoff-Layout stecken in `lernlandkarte/public/kit/lernkit.js`.
   Im Lernstoff-Text erzeugt `[[name]]` ein Icon aus dem Set (z. B. `[[sun]]`, `[[eye]]`),
@@ -266,6 +268,6 @@ im Offline-Speicher. Geräte ohne 3D zeigen den großen Avatar, bei „Bewegung 
 
 **Hell/Dunkel:** Der Knopf mit Sonne/Mond oben rechts schaltet zwischen Nacht- und Tag-Schema um (wird im Gerät gemerkt).
 
-**Hintergrundmusik:** Im selben Fenster wie das Thema (Farbpalette) stehen zwei Stücke zur Wahl: „Sternenklang“ (mit Glockentönen, Standard) und „Ruhiger Beat“ (ohne Glockentöne). Die Wahl wird im Gerät gemerkt. Ist der Ton aus, bietet das Fenster „Ton einschalten“ an. Beide Stücke entstehen live im Browser, ohne Audiodateien. Neues Stück: Eintrag in `public/musik.js` (LK_MUSIK).
+**Hintergrundmusik:** Jedes Thema hat seine eigene Musik, sie wechselt mit dem Thema mit: „Bunt“ spielt „Weltall-Klänge“ (weite, warme Klangflächen), „Professionell“ den „Ruhigen Beat“, „Unterwasser“ ein Meeresrauschen mit fernen Möwen und ab und zu einem Wal. Das Themen-Fenster nennt die Musik bei jedem Thema und bietet „Ton einschalten“ an, wenn der Ton aus ist. Eine eigene Musikauswahl gibt es nicht. Alle Stücke entstehen live im Browser, ohne Audiodateien. Neues Stück: Eintrag in `public/musik.js` (LK_MUSIK) mit der id des Themas.
 
 **Thema:** Der Knopf mit der Farbpalette (neben Ton und Hell/Dunkel) öffnet ein Fenster mit allen Themen: „Bunt“ (Zauber-Stil), „Professionell“ (schlicht, schwarz-weiß mit Orange) und „Unterwasser“ (jedes Fach ein Korallenriff, jedes geschaffte Thema eine aufgeblühte Koralle, Figuren mit Taucherhelm; gezeichnet in `public/wasser.js`). Die Wahl wird im Gerät gemerkt und gilt auch im Admin. Die Figuren haben in jedem Thema einen eigenen Zeichenstil, die gewählte Figur und Farbe bleiben gleich. Neues Thema: Eintrag in `public/themen.js` (THEMEN) und Regeln in `public/look.css`.

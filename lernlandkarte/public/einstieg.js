@@ -1,7 +1,7 @@
 /* Lernlandkarte – Einstieg mit Ton-Wahl und Ladekreis.
    1. Beim ersten Mal: Ton an oder aus wählen (Standard: aus, Wahl bleibt im Gerät).
    2. Ladekreis mit Prozent, bis die Karte bereit ist (einmal pro Sitzung; Antippen des Hintergrunds beendet ihn sofort).
-   3. Ton-Schalter oben in der Kopfzeile. Ton = leise Hintergrundmusik (Auswahl in musik.js)
+   3. Ton-Schalter oben in der Kopfzeile. Ton = leise Hintergrundmusik passend zum Thema (musik.js)
       und Signaltöne (Klick, richtig, falsch, geschafft), alles ohne Audiodateien.
    Vorschau: ?ein=zeigen zeigt den Einstieg erneut (auch die Ton-Frage). */
 (function () {
@@ -21,21 +21,21 @@
     ctx = new AC(); master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
     return ctx;
   }
-  /* Hintergrundmusik: Stücke stehen in musik.js, die Wahl bleibt im Gerät */
-  var MUSIK = 'lernkarte-musik', STUECKE = window.LK_MUSIK || [], stueck = null, takt = null;
-  function musikWahl() { var w = ls(MUSIK); return (STUECKE.filter(function (m) { return m.id === w; })[0] || STUECKE[0] || {}).id; }
+  /* Hintergrundmusik: jedes Thema hat sein Stück (musik.js), beim Themenwechsel wird weich überblendet */
+  var STUECKE = window.LK_MUSIK || [], stueck = null, takt = null;
+  function passend() { var th = window.LK_THEMEN ? LK_THEMEN.aktuell() : ''; return STUECKE.filter(function (m) { return m.thema === th; })[0] || STUECKE[0]; }
   function musik(v) {
     clearTimeout(takt); if (!v || !ctx) return;
-    var id = musikWahl(), alt = stueck;
-    if (!id) return;
-    if (!alt || alt.id !== id) {
-      if (alt) { alt.s.aus.gain.setTargetAtTime(0, ctx.currentTime, 0.3); setTimeout(alt.s.ende, 2000); }
-      stueck = { id: id, s: STUECKE.filter(function (m) { return m.id === id; })[0].baue(ctx) };
-      stueck.s.aus.gain.value = 0; stueck.s.aus.gain.setTargetAtTime(1, ctx.currentTime, 0.3); stueck.s.aus.connect(master);
+    var neu = passend(), alt = stueck;
+    if (!neu) return;
+    if (!alt || alt.m !== neu) {
+      if (alt) { alt.s.aus.gain.cancelScheduledValues(ctx.currentTime); alt.s.aus.gain.setTargetAtTime(0, ctx.currentTime, 0.4); setTimeout(alt.s.ende, 2500); }
+      stueck = { m: neu, s: neu.baue(ctx) };
+      stueck.s.aus.gain.value = 0; stueck.s.aus.gain.setTargetAtTime(1, ctx.currentTime, 0.4); stueck.s.aus.connect(master);
     }
     (function weiter() { if (!an) return; stueck.s.plane(ctx.currentTime + 2.5); takt = setTimeout(weiter, 700); })();
   }
-  function setzeMusik(id) { ls(MUSIK, id); musik(an); }
+  document.addEventListener('lk-thema', function () { musik(an); });
   function setzeTon(v, merken) {
     an = v; if (merken) ls(TON, v ? 'an' : 'aus');
     // iPhone: Ohne das bleibt Web Audio stumm, solange der Lautlos-Schalter an ist. Wer hier „Ton an“ wählt, will ihn hören.
@@ -78,7 +78,7 @@
     else if (art === 'fertig') { ton(523, t, 0.3, 0.06); ton(659, t + 0.12, 0.45, 0.06); }
   }
   window.LK_TON = { klick: klick, signal: signal, pause: pause, an: function () { return an; },
-    schalte: function (v) { setzeTon(v, true); }, musik: musikWahl, setzeMusik: setzeMusik };
+    schalte: function (v) { setzeTon(v, true); }, musik: function () { return (passend() || {}).name; } };
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('button,.node,a'); if (!b || b.id === 'tonBtn' || b.classList.contains('opt')) return;
     klick(b.classList && (b.classList.contains('go') || b.classList.contains('node')));
