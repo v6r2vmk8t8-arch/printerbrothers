@@ -160,8 +160,9 @@ speichert das Kind nur die eigene Karte. Fortschritt liegt auf dem Server (Netli
 - **Profi-Aufgaben:** `stufen/<nr>/profi.js` hängt schwierigere Übungen an jedes Thema an und mischt
   schwerere Mathe-Quizfragen in die Quizze.
 - **Quiz-Antworten:** Antippen wählt eine Antwort nur aus (man kann noch wechseln), erst der Knopf „Antwort prüfen“ wertet sie – gegen versehentliches Tippen.
-- **Lernstoff:** Bei jedem Thema gibt es neben „Quiz starten“ den Knopf „Lernstoff“ mit einer
-  kompakten Erklärung (Merksätze, Schritt-für-Schritt, Beispiele). Die Suche findet auch Wörter im
+- **Lernweg:** Jedes Thema hat drei Punkte. **Lernen** (Lernstoff und Übungen in aufklappbaren Abschnitten, jede Überschrift `<h4>` beginnt einen neuen),
+  **Verstehen** (Erklärschritte, dann Aufgaben mit Tipps; der Stand wird nach jedem Schritt gespeichert) und **Zeigen** (Quiz). Alles dazu steht in `lernweg.js`.
+- **Lernstoff:** Kompakte Erklärung (Merksätze, Schritt-für-Schritt, Beispiele) unter „Lernen“. Die Suche findet auch Wörter im
   Lernstoff (z. B. „kgV“). Texte bearbeiten: `lernlandkarte/public/stufen/<nr>/lernstoff*.js`.
 - **Design:** Icons, Schriften und Lernstoff-Layout stecken in `lernlandkarte/public/kit/lernkit.js`.
   Im Lernstoff-Text erzeugt `[[name]]` ein Icon aus dem Set (z. B. `[[sun]]`, `[[eye]]`),

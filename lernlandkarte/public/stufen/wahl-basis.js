@@ -3,10 +3,10 @@
 
    WAHLFACH({ id, name, short, hours, note, wozu (Satz auf der Startseite) }, [Thema, …])
    Thema = { id, t: Titel, items, tip,
-     s: [Schritt, …]      Station „Verstehen“, Format wie in 5/lernweg.js; daraus entsteht auch „Zum Nachlesen“
-     u: [Aufgabe, …]      Station „Ausprobieren“, Format wie ueben in 5/lernweg.js
+     s: [Schritt, …]      Station „Verstehen“, Format wie in 5/lernweg.js; daraus entsteht auch die Station „Lernen“
+     u: [Aufgabe, …]      Aufgaben in „Verstehen“, Format wie ueben in 5/lernweg.js
      q: [Frage, …]        Quiz: [Schritt, Frage, richtig, [falsch, …], Erklärung] oder Z(Schritt, Generator)
-     vok: [[Überschrift, Liste], …]   Wortlisten für „Zum Nachlesen“ (freiwillig) } */
+     vok: [[Überschrift, Liste], …]   Wortlisten für „Lernen“ (freiwillig) } */
 window.LERN = window.LERN || {}; window.LERN_WEG = window.LERN_WEG || {};
 
 /* Zufallsfrage mit Schritt / als Übung mit Tipps */

@@ -1,4 +1,4 @@
-/* Lernwege 5. Schulstufe (Station 1 und 2, Station 3 ist das Quiz).
+/* Lernwege 5. Schulstufe (Station 2 „Verstehen“: Schritte und Aufgaben. Station 1 ist der Lernstoff, Station 3 das Quiz).
    LERN_WEG["<fach>.<thema>"] = {
      schritte: [{ t: Titel, html: Erklärung (Bausteine wie im Lernstoff), wid: Baustein zum Anfassen (freiwillig; lernweg.js, lernweg-mathe.js,
                   mit Inhalten [name, {…}] siehe lernweg-text.js),

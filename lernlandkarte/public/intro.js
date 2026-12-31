@@ -58,8 +58,8 @@
         bild: LERN_AVATAR(a.figur, a.farbe).replace('<svg', '<svg class="big"'),
         p: 'Das ist deine Lernlandkarte für die <b>' + e(STUFE.titel) + '</b>. Jedes Fach ist ' + wort('eine Galaxie', 'ein Riff') + '. Tippe auf ' + wort('eine', 'eines') + ' und such dir ein Thema aus.' },
       { kick: 'So lernst du', t: 'Drei Schritte pro Thema',
-        bild: '<div class="iflow"><span><i>' + ic('bulb') + '</i>Verstehen</span>' + ic('arrow-right') + '<span><i>' + ic('pencil') + '</i>Ausprobieren</span>' + ic('arrow-right') + '<span><i>' + ic('star') + '</i>Zeigen</span></div>',
-        p: 'Erst <b>verstehen</b>, dann mit Tipps <b>ausprobieren</b>. Zum Schluss <b>zeigst</b> du im Quiz, was du kannst.' },
+        bild: '<div class="iflow"><span><i>' + ic('book') + '</i>Lernen</span>' + ic('arrow-right') + '<span><i>' + ic('bulb') + '</i>Verstehen</span>' + ic('arrow-right') + '<span><i>' + ic('star') + '</i>Zeigen</span></div>',
+        p: 'Erst <b>lernen</b>, worum es geht. Dann mit Aufgaben und Tipps <b>verstehen</b>. Zum Schluss <b>zeigst</b> du im Quiz, was du kannst.' },
       { kick: 'Los geht’s', t: wort('Bring Galaxien zum Leuchten', 'Lass Korallen wachsen'),
         bild: '<div class="irang">' + RAENGE.map(function (r) { return '<span>' + rangIc(r.id) + e(r.n) + '</span>'; }).join('') + '</div>',
         p: 'Mit jedem geschafften Quiz ' + wort('leuchtet deine Galaxie heller', 'blüht dein Riff weiter auf') + ' und dein <b>Rang</b> steigt. Mehr erfährst du oben beim <b>?</b>.' }
