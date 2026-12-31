@@ -20,17 +20,20 @@
     return buf;
   }
 
+  /* Hall: ausklingendes Rauschen, dumpfer werdend */
+  function raum(ctx, sek) {
+    var h = ctx.createConvolver(), n = Math.floor(sek * ctx.sampleRate), ir = ctx.createBuffer(2, n, ctx.sampleRate);
+    for (var c = 0; c < 2; c++) for (var i = 0, d = ir.getChannelData(c), l = 0; i < n; i++) {
+      var z = i / n; l += (Math.random() * 2 - 1 - l) * (0.5 - 0.42 * z); d[i] = l * Math.pow(1 - z, 2.4);
+    }
+    h.buffer = ir; return h;
+  }
+
   /* ---------- Weltall (Bunt): breite, warme Klangflächen mit viel Raum und eine leise, singende Stimme.
      Alles schwillt langsam an und ab, keine angeschlagenen Töne. ---------- */
   function weltall(ctx) {
     var aus = ctx.createGain(), misch = ctx.createGain(), AKK = 9.6, naechst = 0, nr = 0;
-    // Hall: ausklingendes Rauschen, dumpfer werdend
-    var hall = ctx.createConvolver(), n = Math.floor(3.6 * ctx.sampleRate), ir = ctx.createBuffer(2, n, ctx.sampleRate);
-    for (var c = 0; c < 2; c++) for (var i = 0, d = ir.getChannelData(c), l = 0; i < n; i++) {
-      var z = i / n; l += (Math.random() * 2 - 1 - l) * (0.5 - 0.42 * z); d[i] = l * Math.pow(1 - z, 2.4);
-    }
-    hall.buffer = ir;
-    var nass = ctx.createGain(); nass.gain.value = 0.7; misch.connect(aus); misch.connect(hall); hall.connect(nass); nass.connect(aus);
+    var hall = raum(ctx, 3.6), nass = ctx.createGain(); nass.gain.value = 0.7; misch.connect(aus); misch.connect(hall); hall.connect(nass); nass.connect(aus);
     // Klangflächen laufen durch einen Filter, der sich ganz langsam öffnet und schließt
     var lp = ctx.createBiquadFilter(), lfo = ctx.createOscillator(), hub = ctx.createGain();
     lp.type = 'lowpass'; lp.frequency.value = 620; lp.Q.value = 0.4; lfo.frequency.value = 0.035; hub.gain.value = 240;
@@ -72,9 +75,10 @@
     };
   }
 
-  /* ---------- Meeresrauschen (Unterwasser): Wellen, die unregelmäßig heranrollen und auslaufen ---------- */
+  /* ---------- Meeresrauschen (Unterwasser): Wellen, die unregelmäßig heranrollen und auslaufen,
+     dazu ab und zu ferne Möwen und ganz selten ein Wal ---------- */
   function meer(ctx) {
-    var aus = ctx.createGain(), naechst = 0, buf = rauschen(ctx, 7, true);
+    var aus = ctx.createGain(), naechst = 0, buf = rauschen(ctx, 7, true), moewe = -1, wal = -1;
     // gleichmäßiges, tiefes Grundrauschen
     var tief = ctx.createBiquadFilter(); tief.type = 'highpass'; tief.frequency.value = 90; tief.connect(aus);   // ohne Brummen
     var grund = ctx.createBufferSource(), glp = ctx.createBiquadFilter(), gg = ctx.createGain();
@@ -88,10 +92,47 @@
       g.gain.setTargetAtTime(0, t + auf, ab * 0.28);
       q.connect(f); f.connect(g); g.connect(tief); q.start(t, Math.random() * 6); q.stop(t + auf + ab * 1.8);
     }
+    /* Tiere: weit weg, darum mit viel Hall und leise */
+    var fern = ctx.createGain(), hall = raum(ctx, 2.2), nass = ctx.createGain();
+    nass.gain.value = 0.9; fern.connect(aus); fern.connect(hall); hall.connect(nass); nass.connect(aus);
+    function seite(v) { if (!ctx.createStereoPanner) return fern; var p = ctx.createStereoPanner(); p.pan.value = v; p.connect(fern); return p; }
+    function schrei(t, lang, hoch, laut, ziel) {   // ein „kiau“: schnell hinauf, langsam hinunter, etwas heiser
+      var o = ctx.createOscillator(), rau = ctx.createOscillator(), rg = ctx.createGain(), bp = ctx.createBiquadFilter(), lp = ctx.createBiquadFilter(), g = ctx.createGain();
+      o.type = 'sawtooth'; o.frequency.value = hoch * 0.68; o.frequency.setValueAtTime(hoch * 0.68, t);
+      o.frequency.exponentialRampToValueAtTime(hoch, t + lang * 0.28); o.frequency.exponentialRampToValueAtTime(hoch * 0.9, t + lang * 0.6); o.frequency.exponentialRampToValueAtTime(hoch * 0.66, t + lang);
+      rau.frequency.value = 38; rg.gain.value = 22; rau.connect(rg); rg.connect(o.frequency);
+      bp.type = 'bandpass'; bp.frequency.value = 1900; bp.Q.value = 0.9; lp.type = 'lowpass'; lp.frequency.value = 3200;
+      g.gain.value = 0; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(laut, t + lang * 0.3); g.gain.linearRampToValueAtTime(laut * 0.7, t + lang * 0.65); g.gain.linearRampToValueAtTime(0, t + lang);
+      o.connect(bp); bp.connect(lp); lp.connect(g); g.connect(ziel);
+      o.start(t); rau.start(t); o.stop(t + lang + 0.05); rau.stop(t + lang + 0.05);
+    }
+    function moewen(t) {
+      var hoch = 1000 + Math.random() * 250, laut = 0.075 + Math.random() * 0.035, ziel = seite(Math.random() * 1.4 - 0.7), n = 2 + Math.floor(Math.random() * 4);
+      for (var k = 0; k < n; k++) {   // erst lange Rufe, dann kürzer und leiser
+        var lang = Math.max(0.24, 0.62 - k * 0.1) * (0.9 + Math.random() * 0.2);
+        schrei(t, lang, hoch * (1 - k * 0.02), laut * (1 - k * 0.13), ziel); t += lang + 0.12 + Math.random() * 0.08;
+      }
+      if (Math.random() < 0.4) schrei(t + 0.7, 0.5, hoch * 1.15, laut * 0.45, seite(Math.random() * 1.6 - 0.8));   // eine zweite antwortet
+    }
+    function walgesang(t) {   // langes, tiefes Auf und Ab
+      var o = ctx.createOscillator(), o2 = ctx.createOscillator(), g2 = ctx.createGain(), g = ctx.createGain(), f = 190 + Math.random() * 50, lang = 4 + Math.random() * 1.5;
+      [o, o2].forEach(function (x, i) {
+        var m = i + 1; x.type = 'sine'; x.frequency.value = f * m; x.frequency.setValueAtTime(f * m, t);
+        x.frequency.exponentialRampToValueAtTime(f * m * 1.7, t + lang * 0.4); x.frequency.exponentialRampToValueAtTime(f * m * 1.25, t + lang * 0.65); x.frequency.exponentialRampToValueAtTime(f * m * 0.8, t + lang);
+        x.start(t); x.stop(t + lang + 0.05);
+      });
+      g2.gain.value = 0.3; g.gain.value = 0; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.04, t + lang * 0.35); g.gain.linearRampToValueAtTime(0.028, t + lang * 0.7); g.gain.linearRampToValueAtTime(0, t + lang);
+      o.connect(g); o2.connect(g2); g2.connect(g); g.connect(seite(Math.random() - 0.5));
+    }
     return {
       aus: aus,
       plane: function (bis) {
-        if (naechst < ctx.currentTime) naechst = ctx.currentTime + 0.08;
+        var jetzt = ctx.currentTime;
+        if (naechst < jetzt) naechst = jetzt + 0.08;
+        if (moewe < jetzt) moewe = jetzt + 4 + Math.random() * 3;
+        if (wal < jetzt) wal = jetzt + 22 + Math.random() * 15;
+        while (moewe < bis) { moewen(moewe); moewe += 13 + Math.random() * 14; }
+        while (wal < bis) { walgesang(wal); wal += 45 + Math.random() * 40; }
         while (naechst < bis) {
           var auf = 2.6 + Math.random() * 1.4, ab = 4.5 + Math.random() * 2, laut = 0.7 + Math.random() * 0.3;
           zug(naechst, auf, ab, 0.4 * laut, 'lowpass', 380, 1500);                  // Welle
