@@ -46,7 +46,7 @@ HELP_T, HELP_GAP = 0.84, 0.2   # Druckhilfe in der Buchse: Wandstärke, Luft zur
 HELP_X = 4.7                  # Gitterlinien bei +-HELP_X -> Brücken unter 10 mm
 
 # ------------------------------------------------ Höhen
-BASE_H, SHELF_H, TOP_H = 10.4, 7.0, 14.0
+BASE_H, SHELF_H, TOP_H = 10.4, 7.0, 6.0
 CLEAR_H = 58.0                # lichte Höhe je Etage
 
 # ------------------------------------------------ Wände und Nuten
