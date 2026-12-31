@@ -3,7 +3,8 @@
    seine Serie („5 Tage am Stück“). Wird ein Tag ausgelassen, beginnt die Serie von vorne.
    Die Frage hängt vom Datum und vom Kind ab: am selben Tag ist es auf jedem Gerät dieselbe Frage.
    Gespeichert wird nur in done["t.tag"] (wird wie der übrige Fortschritt synchronisiert):
-     { d: letzter Tag "JJJJ-MM-TT", ok: an diesem Tag richtig?, s: Serie, b: längste Serie, n: Tage gesamt, r: davon richtig (zählt für den Rang) }
+     { d: letzter Tag "JJJJ-MM-TT", ok: an diesem Tag richtig?, s: Serie, b: längste Serie, n: Tage gesamt, r: davon richtig (zählt für den Rang),
+       l: erledigte Tage der letzten Woche "JJJJ-MM-TT JJJJ-MM-TT …" (nur für die Wochenanzeige, damit sie nach einem ausgelassenen Tag sichtbar bleiben) }
    Der Fortschritt gehört zur Schulstufe, die Serie aber dem Kind: rangStand.tage (vom Server) enthält dieselben Einträge
    der anderen Schulstufen, rec() rechnet alle zusammen. So läuft die Serie beim Wechsel der Schulstufe weiter.
    Wird VOR app.js geladen; nutzt dessen done, state, render usw. erst beim Aufruf. */
@@ -17,6 +18,15 @@
   function vor(n) { var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return tagStr(d); }
   function tagNr(s) { return Math.round(Date.parse(s + 'T00:00:00Z') / 864e5); }
   function gut(r) { return !!(r && typeof r === 'object' && r.d); }
+  /* Erledigte Tage der letzten 7 Tage aus allen Schulstufen: die gemerkten Tage (l) und die Tage der jeweils letzten Serie (d, s) */
+  function erledigteTage() {
+    var l = [done[K]].concat(rangStand.tage || []).filter(gut), out = [];
+    for (var k = 6; k >= 0; k--) {
+      var t = vor(k), nr = tagNr(t);
+      if (l.some(function (r) { var e = tagNr(r.d); return (nr <= e && nr > e - (r.s || 0)) || String(r.l || '').split(' ').indexOf(t) >= 0; })) out.push(t);
+    }
+    return out;
+  }
   /* Alle Schulstufen zusammen: Serien, die aneinander anschließen oder sich überschneiden, zählen als eine */
   function rec() {
     var l = [done[K]].concat(rangStand.tage || []).filter(gut).sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
@@ -73,9 +83,9 @@
   function beantwortet(qz, ok) {
     if (erledigt()) return;
     // Gespeichert wird bei der aktuellen Schulstufe: Serie und Rekord über alle Stufen, n und r nur von dieser Stufe
-    var r = Object.assign({ n: 0, r: 0 }, done[K]), vorher = serie(), rekord = (rec() || {}).b || 0, rangVorher = rang().i;
+    var r = Object.assign({ n: 0, r: 0 }, done[K]), vorher = serie(), rekord = (rec() || {}).b || 0, rangVorher = rang().i, woche = erledigteTage();
     r.s = vorher + 1; r.b = Math.max(rekord, r.s); r.n = (r.n || 0) + 1; if (ok) r.r = (r.r || 0) + 1;
-    r.d = heute(); r.ok = !!ok;
+    r.d = heute(); r.ok = !!ok; r.l = woche.concat(r.d).join(' ');
     done[K] = r; save(); updateTop();
     if (rang().i > rangVorher) qz.newRank = rang().r;
     qz.serie = r.s; qz.meilen = MEILEN.indexOf(r.s) >= 0;
@@ -84,14 +94,12 @@
   /* ---------- Anzeige ---------- */
   var FLAMME = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2.2 1-3.6 2.2-4.8.2 1.6 1 2.6 2 3C10.6 8.6 11 5 12 2z"/></svg>';
   var WT = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
-  /* Die letzten 7 Tage: Flamme an jedem Tag der laufenden Serie */
+  /* Die letzten 7 Tage: Flamme an jedem erledigten Tag, auch wenn die Serie dazwischen gerissen ist */
   function woche() {
-    var r = rec(), s = serie(), h = '<ol class="tagwoche" aria-label="Die letzten 7 Tage">';
+    var da = erledigteTage(), h = '<ol class="tagwoche" aria-label="Die letzten 7 Tage">';
     for (var k = 6; k >= 0; k--) {
       var d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - k);
-      // Tag gehört zur Serie, wenn er zwischen Serienbeginn und letztem Tag liegt
-      var an = false;
-      if (r && s) { var ende = r.d === heute() ? 0 : 1; an = k >= ende && k < ende + s; }
+      var an = da.indexOf(tagStr(d)) >= 0;
       h += '<li class="' + (an ? 'an' : '') + (k === 0 ? ' heute' : '') + '"><span>' + FLAMME + '</span><small>' + (k === 0 ? 'Heute' : WT[d.getDay()]) + '</small></li>';
     }
     return h + '</ol>';

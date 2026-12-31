@@ -377,3 +377,7 @@ in main gemergt – **ein** Deploy statt vieler.
 - Eigenes Symbol „Lern-Admin“: Galaxie-Pin mit Zahnrad auf goldenem Grund, eigenes Manifest (`public/admin/admin.webmanifest`).
   Die App vom Home-Bildschirm öffnet direkt `/admin/`. `scope` ist absichtlich `/`, damit „Karte öffnen“ in derselben App bleibt.
 - Nach dem Deploy am echten iPhone prüfen: Symbol, Name, Anmelden, „Karte öffnen“ und zurück. Schon abgelegte Admin-Symbole neu hinzufügen.
+
+## Vorgemerkt 31.12.2026 (Branch `claude/project-thread-4cn3bb`, von main nach PR #61): Wochenanzeige der Aufgabe des Tages
+- Nach einem ausgelassenen Tag waren alle Flammen weg. Jetzt bleiben die erledigten Tage der letzten Woche sichtbar, nur der ausgelassene ist leer.
+- Dazu merkt sich der Eintrag `t.tag` die erledigten Tage der letzten 7 Tage (`l`). Die Serie selbst beginnt weiterhin neu.

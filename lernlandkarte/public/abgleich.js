@@ -28,6 +28,15 @@
     }
     return out;
   }
+  /* Erledigte Tage der Woche bis zum Tag e (Nummer), aus den gemerkten Tagen (l) und der Serie beider Seiten */
+  function woche(e, h, d) {
+    var out = [];
+    for (var n = e - 6; n <= e; n++) {
+      var t = new Date(n * 864e5).toISOString().slice(0, 10);
+      if ([h, d].some(function (r) { var x = tagNr(r.d); return (n <= x && n > x - z(r.s)) || String(r.l || '').split(' ').indexOf(t) >= 0; })) out.push(t);
+    }
+    return out.join(' ');
+  }
   function tag(b, h, d) {
     var spaet = h.d >= d.d ? h : d, frueh = spaet === h ? d : h;
     var sE = tagNr(spaet.d), sA = sE - z(spaet.s) + 1, fE = tagNr(frueh.d), fA = fE - z(frueh.s) + 1;
@@ -36,6 +45,7 @@
     var doppelt = b && h.d === d.d && b.d !== h.d ? 1 : 0;            // derselbe Tag auf beiden Geräten zählt einmal
     o.n = Math.max(z(h.n), z(d.n), summe(b ? b.n : undefined, h.n, d.n) - doppelt);
     o.r = Math.min(o.n, Math.max(z(h.r), z(d.r), summe(b ? b.r : undefined, h.r, d.r) - (doppelt && h.ok && d.ok ? 1 : 0)));
+    o.l = woche(sE, h, d);
     return o;
   }
   window.LK_ABGLEICH = function (basis, hier, dort) {
