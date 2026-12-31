@@ -1,4 +1,4 @@
-"""Shop-Renderings des Kaffee-Klipps (Version 2, angelenkte Hülse) -> public/images/.
+"""Shop-Renderings des Kaffee-Klipps (angelenkte Hülse) -> public/images/.
 
 Aufruf:  python3 3d-druck/src/shop_renders.py
 """
@@ -8,7 +8,6 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageFilter
 
-sys.argv.append("--angelenkt")
 sys.path.insert(0, str(Path(__file__).parent))
 import pb_kaffeeklipp as k  # noqa: E402
 
