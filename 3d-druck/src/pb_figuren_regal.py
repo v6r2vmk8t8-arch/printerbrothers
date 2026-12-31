@@ -7,7 +7,8 @@ Teile (alle ohne Stützen druckbar, Lage wie exportiert):
   rahmen        Rückwand + Seiten + Trennwände einer Etage (1x je Etage, transparent)
   zwischenboden 3 Plattenplätze, trennt zwei Etagen
   deckel        große Noppen zum Stapeln
-  tuer          Fronttür (1x je Etage, transparent), einhängen: hoch, rein, runter
+  tuer          Fronttür (1x je Etage, transparent), einhängen: hoch, rein, runter;
+                wird stehend gedruckt, Stützrippen hinten abbrechen
 Rundum geschlossen: Tür läuft oben/unten in Nuten und liegt seitlich in einem Falz des Rahmens (Staubschutz).
   klartest      kleiner Winkel (ca. 5 g): Durchsicht liegend (Tür) und stehend (Rahmen), je zwei Dicken
   staendertest  kleine Probe: eine Vertiefung zum Prüfen, ob der Ständer passt
@@ -70,6 +71,8 @@ PLATE_PLAY = 0.4              # je Seite; Testdruck: 0.25 passte, Ständer ging 
 PLATE_FRONT = 5.0             # Platte sitzt vorne, der restliche Platz bleibt hinter der Figur
 POCKET = PLATE_H              # Tiefe der Vertiefung = Ständerhöhe (bündig)
 
+RIB_T, RIB_D, RIB_H, RIB_GAP = 0.84, 18.0, 57.0, 0.3     # Stützrippen der stehend gedruckten Tür
+
 X0, Y0 = -W / 2, -D / 2       # Front bei Y0
 WALL_X = [X0 + INSET + WALL / 2] + [(i - N / 2) * U for i in range(1, N)] + [-X0 - INSET - WALL / 2]
 PANE_Y0 = Y0 + PANE_LIP                               # Vorderkante Scheibennut
@@ -80,6 +83,7 @@ SLOT_X = [(a + b) / 2 for a, b in zip(WALL_X, WALL_X[1:])]
 SLOT_Y = WALL_Y0 + PLATE_FRONT + PLATE[1] / 2 + 0.25
 FRAME_H = CLEAR_H + 2 * (GROOVE - SEAT)
 PANE_W = W - 2 * PANE_END - 2 * PANE_SIDE
+RIB_X = [-(PANE_W / 2 - 1.5)] + WALL_X[1:-1] + [PANE_W / 2 - 1.5]     # verdeckt hinter Falz und Trennwänden
 PANE_H = CLEAR_H + PANE_LOW + PANE_UP - 1.4 - 0.4     # sitzt oben noch gut 1.5 mm in der Nut
 
 
@@ -186,10 +190,31 @@ def rahmen():
 
 
 def tuer():
-    """Flach liegend, Griffleisten oben."""
+    """Liegende Grundform, Griffleisten oben (gedruckt wird tuer_druck)."""
     m = rrect(PANE_W, PANE_H, 0.8).extrude(PANE_T)
+    # Griffleisten unten 45° angeschrägt, damit sie stehend ohne Stützen drucken
+    griff = CrossSection([[(-0.1, -2.9), (1.6, -1.2), (1.6, 1.2), (-0.1, 1.2)]]).extrude(24)
+    griff = griff.transform([[0, 0, 1, 0], [0, 1, 0, 0], [-1, 0, 0, 0]]).mirror((0, 0, 1))    # Länge X, Höhe Y, Dicke Z
     for s in (-1, 1):
-        m += rrect(24, 2.4, 1.0).extrude(1.7).translate((s * PANE_W / 4, 0, PANE_T - 0.1))
+        m += griff_lage(griff).translate((s * PANE_W / 4, 0, PANE_T))
+    return m
+
+
+def griff_lage(g):
+    """Leiste mittig auf X, Anschluss (-0.1) bei Z, Schräge nach -Y."""
+    b = g.bounding_box()
+    return g.translate((-(b[0] + b[3]) / 2, 0, 0))
+
+
+def tuer_druck():
+    """Tür aufrecht (klar auch auf strukturierter Platte) mit abbrechbaren Stützrippen an der Rückseite."""
+    m = tuer().rotate((90, 0, 0)).translate((0, PANE_T, PANE_H / 2))
+    for x in RIB_X:
+        m += CrossSection([[(0, 0), (RIB_D, 0), (2, RIB_H), (0, RIB_H)]]).extrude(RIB_T).rotate((90, 0, 90)).translate(
+            (x - RIB_T / 2, PANE_T + RIB_GAP, 0))
+        for i in range(7):       # kleine Stege als Sollbruchstelle
+            z = 6 + i * 8
+            m += box(x - 0.4, x + 0.4, PANE_T - 0.05, PANE_T + RIB_GAP + 0.05, z, z + 0.6)
     return m
 
 
@@ -297,6 +322,8 @@ def pruefen():
         fl = box(x - 25, x + 25, SLOT_Y + 4, SLOT_Y + 28, BASE_H + 3, BASE_H + 48)
         assert sum((fl ^ m).volume() for _, m in a) < 0.01, "Flügel"
     teile["sockel"] = sockel(hilfe=True)
+    teile["tuer"] = tuer_druck()
+    assert len(teile["tuer"].decompose()) == 1
     return teile
 
 
