@@ -50,18 +50,18 @@ BASE_H, SHELF_H, TOP_H = 10.4, 7.0, 6.0
 CLEAR_H = 58.0                # lichte Höhe je Etage
 
 # ------------------------------------------------ Wände und Nuten
-WALL = 2.0
+WALL = 1.2                    # Klartest: dünn ist deutlich klarer (vorher 2.0)
 INSET = 1.2                   # Wand steht so weit hinter der Außenkante
 WALL_PLAY = 0.12              # Spiel je Seite in der Nut
 GROOVE = 2.4                  # Nuttiefe der Wände
 SEAT = 0.2                    # Luft am Nutgrund
-PANE_T, PANE_PLAY = 1.6, 0.25 # Scheibe
+PANE_T, PANE_PLAY = 1.0, 0.25 # Tür (Klartest: vorher 1.6)
 PANE_LIP = 1.6                # Steg vor der Scheibe
 PANE_LOW, PANE_UP = 1.4, 3.6  # Nut unten / oben (oben tiefer -> Aushängen durch Anheben)
 CHEEK = 1.2                   # Seitenwange neben der Tür
 PANE_END = INSET + CHEEK      # Türnut beginnt an der Wange
 PANE_SIDE = 0.3               # Spiel Tür zur Wange
-FLANGE, FLANGE_T = 5.0, 1.6   # Anschlagleiste hinter den Türenden (Falz gegen Staub)
+FLANGE, FLANGE_T = 5.0, 1.2   # Anschlagleiste hinter den Türenden (Falz gegen Staub)
 
 # ------------------------------------------------ Plattenplatz
 PLATE = (31.8, 23.8)
@@ -200,11 +200,11 @@ def staendertest():
 
 
 def klartest():
-    """Winkel: liegend 1.6 | 1.0 mm wie die Tür, stehend 2.0 | 1.2 mm wie der Rahmen (links dick, rechts dünn)."""
-    b, t, h = 44.0, 30.0, 30.0
-    m = box(0, b / 2 + 0.05, 0, t, 0, PANE_T) + box(b / 2, b, 0, t, 0, 1.0)
-    return m + box(0, b / 2 + 0.05, t - WALL, t, 0, h) + box(b / 2, b, t - WALL, t - WALL + 1.2, 0, h) \
-        + box(b / 2, b, t - WALL, t, 0, 1.0)
+    """Winkel: liegend 1.6 | 1.0 mm, stehend 2.0 | 1.2 mm (links dick, rechts dünn)."""
+    b, t, h, w = 44.0, 30.0, 30.0, 2.0
+    m = box(0, b / 2 + 0.05, 0, t, 0, 1.6) + box(b / 2, b, 0, t, 0, 1.0)
+    return m + box(0, b / 2 + 0.05, t - w, t, 0, h) + box(b / 2, b, t - w, t - w + 1.2, 0, h) \
+        + box(b / 2, b, t - w, t, 0, 1.0)
 
 
 def to_tm(m):
