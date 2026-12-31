@@ -66,7 +66,7 @@ FLANGE, FLANGE_T = 5.0, 1.6   # Anschlagleiste hinter den Türenden (Falz gegen 
 # ------------------------------------------------ Plattenplatz
 PLATE = (31.8, 23.8)
 PLATE_H = 3.2                 # Ständerhöhe ohne Noppen
-PLATE_PLAY = 0.25
+PLATE_PLAY = 0.4              # je Seite; Testdruck: 0.25 passte, Ständer ging aber zu schwer heraus
 PLATE_FRONT = 5.0             # Platte sitzt vorne, der restliche Platz bleibt hinter der Figur
 POCKET = PLATE_H              # Tiefe der Vertiefung = Ständerhöhe (bündig)
 
@@ -77,7 +77,7 @@ PANE_Y1 = PANE_Y0 + PANE_T + 2 * PANE_PLAY
 WALL_Y0 = PANE_Y1 + 1.0                               # Wände beginnen hinter der Scheibe
 WALL_Y1 = -Y0 - INSET
 SLOT_X = [(a + b) / 2 for a, b in zip(WALL_X, WALL_X[1:])]
-SLOT_Y = WALL_Y0 + PLATE_FRONT + PLATE[1] / 2 + PLATE_PLAY
+SLOT_Y = WALL_Y0 + PLATE_FRONT + PLATE[1] / 2 + 0.25
 FRAME_H = CLEAR_H + 2 * (GROOVE - SEAT)
 PANE_W = W - 2 * PANE_END - 2 * PANE_SIDE
 PANE_H = CLEAR_H + PANE_LOW + PANE_UP - 1.4 - 0.4     # sitzt oben noch gut 1.5 mm in der Nut
