@@ -178,10 +178,10 @@ window.LERN_WEG = Object.assign(window.LERN_WEG || {}, {
 "kreativ.beruf": {
   schritte: [
     { t: "Was kann ich, was mag ich?",
-      html: `<p>In Österreich gibt es rund <b>200 Lehrberufe</b>. Kennst du mehr als zwanzig? Fang nicht beim Beruf an, sondern <b>bei dir</b>.</p>`,
+      html: `<p>In Österreich gibt es rund <b>230 Lehrberufe</b>. Kennst du mehr als zwanzig? Fang nicht beim Beruf an, sondern <b>bei dir</b>.</p>`,
       wid: ["wahl", { l: "Was machst du gern?", w: [["bauen", "<p>Zum Beispiel: Tischlerei, Elektrotechnik, Mechatronik, Zimmerei, HTL</p>"], ["helfen", "<p>Zum Beispiel: Pflege, Rettung, Kinderbetreuung, Apotheke</p>"], ["tüfteln am PC", "<p>Zum Beispiel: Applikationsentwicklung, IT-Technik, Mediendesign</p>"], ["mit Menschen reden", "<p>Zum Beispiel: Verkauf, Hotel, Reisebüro, HAK</p>"], ["draußen sein", "<p>Zum Beispiel: Gärtnerei, Forstwirtschaft, Landwirtschaft, Vermessung</p>"]] }],
-      merk: "Rund <b>200 Lehrberufe</b>. Ausprobieren: Schnuppertage, Berufsinfomesse, BIZ (Berufsinformationszentrum).",
-      kurz: "Es gibt in Österreich rund 200 Lehrberufe. Schnuppern hilft bei der Entscheidung.",
+      merk: "Rund <b>230 Lehrberufe</b>. Ausprobieren: Schnuppertage, Berufsinfomesse, BIZ (Berufsinformationszentrum).",
+      kurz: "Es gibt in Österreich rund 230 Lehrberufe. Schnuppern hilft bei der Entscheidung.",
       frage: { q: "Du findest einen Beruf spannend, kennst ihn aber nur aus einer Serie. Was hilft am meisten?",
         o: ["ein paar Tage schnuppern gehen", "noch eine Staffel schauen", "sofort zusagen"],
         f: [, "Serien zeigen selten den Alltag.", "Schau dir zuerst an, wie es wirklich ist."],

@@ -476,7 +476,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <li>Die Straße am <b>Zebrastreifen</b> oder bei <b>Grün</b> an der Ampel überqueren.</li>
 <li>Vorher <b>links – rechts – links</b> schauen und mit den Autofahrern Blickkontakt suchen.</li>
 <li>Nie zwischen parkenden Autos auf die Straße laufen.</li></ul>
-<p><b>Mit dem Rad:</b> Unter 12 Jahren immer mit <b>Helm</b>. Allein auf der Straße fahren darfst du erst mit dem <b>Radfahrausweis</b> (Prüfung meist in der 4. Klasse) – sonst nur mit einer erwachsenen Begleitperson. Ein sicheres Rad hat zwei Bremsen, Licht vorne (weiß) und hinten (rot), Rückstrahler und eine Klingel.</p>`,
+<p><b>Mit dem Rad:</b> Unter 12 Jahren immer mit <b>Helm</b>. Allein auf der Straße fahren darfst du unter 12 nur mit dem <b>Radfahrausweis</b> (Prüfung meist in der 4. Klasse), sonst mit einer Begleitperson ab 16 Jahren. Ab 12 brauchst du keinen Ausweis mehr. Ein sicheres Rad hat zwei Bremsen, Licht vorne (weiß) und hinten (rot), Rückstrahler und eine Klingel.</p>`,
 
 "sachunterricht.zeit": `
 <h4>Früher und heute</h4>

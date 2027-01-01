@@ -454,7 +454,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <h4>Wege nach der 8. Schulstufe</h4>
 <table><tr><th>Weg</th><th>Dauer</th><th>Abschluss</th></tr>
 <tr><td>Polytechnische Schule + Lehre</td><td>1 Jahr + 2–4 Jahre</td><td>Lehrabschlussprüfung</td></tr>
-<tr><td>BMS (berufsbildende mittlere Schule, Fachschule)</td><td>1–4 Jahre, meist 3</td><td>Abschlussprüfung</td></tr>
+<tr><td>BMS (berufsbildende mittlere Schule, Fachschule)</td><td>1–4 Jahre, meist 3</td><td>Abschlussprüfung (ab 3 Jahren Dauer)</td></tr>
 <tr><td>BHS (berufsbildende höhere Schule: HTL = Höhere Technische Lehranstalt, HAK = Handelsakademie, HLW = Höhere Lehranstalt für wirtschaftliche Berufe …)</td><td>5 Jahre</td><td>Reife- und Diplomprüfung</td></tr>
 <tr><td>AHS-Oberstufe / ORG (allgemeinbildende höhere Schule / Oberstufenrealgymnasium)</td><td>4 Jahre</td><td>Matura</td></tr></table>
 <p>Die Schulpflicht dauert 9 Jahre, danach gilt die Ausbildungspflicht bis 18.</p>
