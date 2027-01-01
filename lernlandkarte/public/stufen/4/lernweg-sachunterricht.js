@@ -243,7 +243,7 @@ window.LERN_WEG = Object.assign(window.LERN_WEG || {}, {
       wid: ["ordne", { l: "So sitzt der Helm richtig", w: ["Helm gerade aufsetzen", "Hinten festdrehen", "Kinnriemen schließen", "Prüfen: Ein Finger passt noch dazwischen."], e: "Der Helm darf nicht wackeln." }],
       merk: "Allein fahren mit bestandener Prüfung: <b>ab 10</b>, in der 4. Klasse schon <b>mit 9</b>. Helmpflicht: <b>bis zum 12. Geburtstag</b>, am E-Bike bis zum 14.",
       kurz: "Mit bestandener Radfahrprüfung darfst du ab 10 Jahren allein fahren, mit 9, wenn du schon in die 4. Klasse gehst. Helmpflicht bis zum 12. Geburtstag, am E-Bike bis zum 14. Klug ist der Helm immer!",
-      frage: { q: "Du bist 13. Du musst keinen Helm mehr tragen. Was ist klug?",
+      frage: { q: "Du bist 13 und fährst ein Rad ohne Motor. Du musst keinen Helm mehr tragen. Was ist klug?",
         o: ["ihn trotzdem tragen", "ihn dem Hund aufsetzen", "ihn wegwerfen"],
         f: [, "Der Hund fährt nicht Rad.", "Dein Kopf ist mit 13 genauso wichtig."],
         e: "Der Helm schützt in jedem Alter." } },
