@@ -20,12 +20,23 @@
     var nh = h.n || 5, nd = d.n || 5, besser = z(h.best) / nh >= z(d.best) / nd ? h : d;
     var out = { best: z(besser.best), tries: summe(b ? b.tries : undefined, h.tries, d.tries), passed: !!(h.passed || d.passed) };
     if (besser.n) out.n = besser.n;
-    if (h.gd || d.gd) {   // wie oft geschafft (für den Rang), jeder Tag zählt nur einmal
+    mal(out, b, h, d);
+    return out;
+  }
+  /* Wie oft geschafft (für den Rang), jeder Tag zählt nur einmal */
+  function mal(out, b, h, d) {
+    if (h.gd || d.gd) {
       var alt = function (v) { return Math.max(v && v.passed ? 1 : 0, z(v && v.g)); };
       var doppelt = b && h.gd && h.gd === d.gd && b.gd !== h.gd ? 1 : 0;
       out.g = Math.max(alt(h), alt(d), summe(b ? alt(b) : undefined, alt(h), alt(d)) - doppelt);
       out.gd = (h.gd || '') >= (d.gd || '') ? h.gd : d.gd;
     }
+  }
+  /* Erklärung oder Aufgaben bei „Verstehen“: gelöste Fragen derselben Runde zusammenlegen, sonst gilt die neuere Runde */
+  function verstehen(b, h, d) {
+    var out = { g: 0, gd: '', r: '' }, hg = h.gd || '', dg = d.gd || '';
+    mal(out, b, h, d);
+    out.r = hg > dg ? h.r || '' : dg > hg ? d.r || '' : ((h.r || '') + ' ' + (d.r || '')).split(' ').filter(function (x, i, l) { return x && l.indexOf(x) === i; }).join(' ');
     return out;
   }
   /* Erledigte Tage der Woche bis zum Tag e (Nummer), aus den gemerkten Tagen (l) und der Serie beider Seiten */
@@ -60,6 +71,7 @@
       else if (h === undefined || d === undefined) v = h === undefined ? d : h;
       else if (k === 't.tag') v = tag(b, h, d);
       else if (k.charAt(0) === 'q') v = quiz(basis ? (b || { tries: 0 }) : null, h, d);
+      else if (k.charAt(0) === 'v') v = verstehen(basis ? (b || {}) : null, h, d);
       else v = h;
       if (v !== undefined) out[k] = v;
     }

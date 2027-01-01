@@ -68,7 +68,7 @@
     return kurz.concat([
       { kick: 'Gut zu wissen', t: 'Quiz und Ränge',
         bild: '<div class="irang">' + RAENGE.map(function (r) { return '<span>' + rangIc(r.id) + e(r.n) + '</span>'; }).join('') + '</div>',
-        p: 'Ab <b>80 %</b> richtig ist ein Quiz geschafft. Du kannst es so oft machen, wie du willst. Für den Rang zählt jedes Quiz einmal am Tag.' },
+        p: 'Ab <b>80 %</b> richtig ist ein Quiz geschafft. Du kannst es so oft machen, wie du willst. Für den Rang zählt jedes Quiz einmal am Tag, auch Erklärung und Aufgaben bei „Verstehen“.' },
       { kick: 'Gut zu wissen', t: 'Lerntricks und Pausen',
         bild: '<div class="igal"><span style="--c:var(--c-lerntricks)" title="Lerntricks">' + ic('lerntricks') + '</span><span style="--c:var(--c-sachunterricht)" title="Bewegung">' + ic('bewegung') + '</span></div>',
         p: 'Bei <b>Lerntricks</b> findest du Tipps, wie du dir Sachen leichter merkst. Zwischendurch gibt es eine kurze <b>Bewegungspause</b>.' },

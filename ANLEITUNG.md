@@ -151,7 +151,8 @@ speichert das Kind nur die eigene Karte. Fortschritt liegt auf dem Server (Netli
   `lernkarte:<id>:s<stufe>`. Admin- und Eltern-Bereich zählen die geschafften Quizze aller Schulstufen zusammen
   (jedes Quiz einmal, anders als beim Rang) und zeigen darunter die Zahl je Schulstufe.
 - **Ränge:** Der Rang zählt geschaffte Quizze, alle Schulstufen zusammen: Flamme ab 10, Stern ab 50, Komet ab 100, Sonne ab 250,
-  Universum ab 500. Wiederholen zählt auch, aber jedes Quiz nur einmal am Tag. Jede richtig gelöste Aufgabe des Tages zählt als ein Quiz. Freundschaftsquiz zählen ab 80 % beim ersten Versuch,
+  Universum ab 500. Wiederholen zählt auch, aber jedes Quiz nur einmal am Tag. Bei „Verstehen“ zählen Erklärung und Aufgaben je wie ein Quiz, sobald 80 % der Fragen selbst gelöst sind
+  (mehrere Versuche und Tipps erlaubt, Überspringen und „Lösung zeigen“ zählen nicht; je Teil einmal am Tag, gespeichert als `v.<fach>.<thema>.<s|u>`). Jede richtig gelöste Aufgabe des Tages zählt als ein Quiz. Freundschaftsquiz zählen ab 80 % beim ersten Versuch,
   höchstens 5 am Tag. Ein erreichter Rang bleibt für immer. Die Zahlen stehen in `public/app.js`
   (`RAENGE`, `FQ_PRO_TAG`) und gleich in `netlify/functions/lernen.mjs` (`RANG_AB`, `FQ_PRO_TAG`).
 - **Aufgabe des Tages:** Die Serie gehört dem Kind, nicht der Schulstufe, und läuft beim Stufenwechsel weiter (eine Aufgabe pro Tag, egal in

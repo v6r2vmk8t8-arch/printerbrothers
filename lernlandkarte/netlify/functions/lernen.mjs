@@ -79,7 +79,7 @@ const ID = /^[a-z0-9-]{2,40}$/;
 const STUFEN = [1, 2, 3, 4, 5, 6, 7, 8];                      // Schulstufen mit fertigen Inhalten (siehe public/lernen/stufen/stufen.js)
 const RAENGE = ["funke", "flamme", "stern", "komet", "sonne", "galaxie"];
 /* Rang seit 23.12.2026: zählt geschaffte Quizze (ab 80 %), alle Schulstufen zusammen. Wiederholen zählt auch, aber jedes Quiz nur einmal
-   am Tag (g in den Quiz-Ergebnissen). Dazu richtig gelöste Aufgaben des Tages (r in t.tag) und geschaffte Freundschaftsquiz, höchstens FQ_PRO_TAG am Tag.
+   am Tag (g in den Quiz-Ergebnissen). Seit 1.1.2027 zählen auch Erklärung und Aufgaben bei „Verstehen“ je wie ein Quiz (g in v.…). Dazu richtig gelöste Aufgaben des Tages (r in t.tag) und geschaffte Freundschaftsquiz, höchstens FQ_PRO_TAG am Tag.
    Ein erreichter Rang bleibt für immer (rg/<id>.json). */
 const RANG_AB = [0, 10, 50, 100, 250, 500];      // wie RAENGE in public/app.js
 const FQ_PRO_TAG = 5;                            // wie in public/app.js
@@ -97,7 +97,7 @@ async function rangStand(p) {
   const tage = [];
   recs.forEach((rec, i) => {
     let z = 0;
-    for (const [k, v] of Object.entries(rec?.data || {})) { if (k.startsWith("q.")) z += quizZahl(v); else if (k === "t.tag") z += v?.r || 0; }
+    for (const [k, v] of Object.entries(rec?.data || {})) { if (k.startsWith("q.") || k.startsWith("v.")) z += quizZahl(v); else if (k === "t.tag") z += v?.r || 0; }
     if (STUFEN[i] === p.stufe) { jetzt = z; return; }
     rest += z;
     if (rec?.data?.["t.tag"]) tage.push(rec.data["t.tag"]);
@@ -137,6 +137,7 @@ const linkFor = (req, p) => new URL(req.url).origin + "/#t=" + p.token;
 // Erlaubt sind nur die Einträge, die die Lernlandkarte selbst schreibt:
 //   "c.<fach>.<thema>.<nr>": 1                         (abgehakte Punkte)
 //   "q.<fach>.<thema>": { best, tries, passed, n, g, gd }   (Quiz-Ergebnisse, n = Fragen pro Quiz, g = wie oft geschafft, höchstens 1 pro Tag, gd = zuletzt gezählter Tag)
+//   "v.<fach>.<thema>.<s|u>": { g, gd, r }             (Verstehen, s = Erklärung, u = Aufgaben: g und gd wie oben, r = in dieser Runde gelöste Fragen "0 2 3")
 //   "t.tag": { d, ok, s, b, n, r, l }                   (Aufgabe des Tages: letzter Tag, richtig?, Serie, längste Serie, Tage gesamt, davon richtig, erledigte Tage der letzten Woche)
 function sanitize(input) {
   const out = {};
@@ -149,6 +150,11 @@ function sanitize(input) {
       out[k] = { best: n(v.best), tries: n(v.tries), passed: !!v.passed };
       if (v.n) out[k].n = Math.max(1, Math.min(50, n(v.n)));   // Anzahl Fragen im Quiz (5 oder 10)
       if (v.g && /^\d{4}-\d{2}-\d{2}$/.test(v.gd)) { out[k].g = n(v.g); out[k].gd = v.gd; }   // für den Rang: wie oft geschafft, zuletzt gezählter Tag
+    }
+    else if (k[0] === "v" && v && typeof v === "object") {
+      out[k] = { g: 0, gd: "", r: "" };
+      if (/^\d{4}-\d{2}-\d{2}$/.test(v.gd)) { out[k].g = Math.max(0, Math.min(10000, Math.floor(Number(v.g) || 0))); out[k].gd = v.gd; }
+      if (typeof v.r === "string" && /^\d{1,2}( \d{1,2}){0,29}$/.test(v.r)) out[k].r = v.r;
     }
     else if (k === "t.tag" && v && typeof v === "object" && /^\d{4}-\d{2}-\d{2}$/.test(v.d)) {
       const n = (x) => Math.max(0, Math.min(100000, Math.floor(Number(x) || 0)));
