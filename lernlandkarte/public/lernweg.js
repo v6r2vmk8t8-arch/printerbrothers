@@ -1,6 +1,7 @@
 /* Lernlandkarte – Lernweg: ein Thema in drei Stationen lernen.
      1. Lernen     der Lernstoff (stufen/<nr>/lernstoff*.js, ueben*.js) in aufklappbaren Abschnitten
-     2. Verstehen  zuerst kleine Erklärschritte mit Bild, Beispiel und Frage, dann Aufgaben mit Tipps, ohne Punkte
+     2. Verstehen  zuerst kleine Erklärschritte mit Bild, Beispiel und Frage, dann Aufgaben mit Tipps;
+                   beide Teile zählen für den Rang je wie ein Quiz
      3. Zeigen     das Quiz (app.js); bei Fehlern gibt es die passende Erklärung aus Station 2
    Inhalte zu 2: stufen/<nr>/lernweg.js → window.LERN_WEG["<fach>.<thema>"] (Aufbau siehe dort).
    Themen ohne Lernweg bleiben wie bisher (Lernstoff und Quiz).
@@ -8,6 +9,8 @@
      l<nr>  Abschnitt gelesen   l  alle Abschnitte gelesen (die einzelnen l<nr> werden dann gelöscht)
      <nr>   Erklärschritt gemacht
      u<nr>  Aufgabe gemacht     u  alle Aufgaben gemacht (die einzelnen u<nr> werden dann gelöscht)
+   Für den Rang: done["v.<fach>.<thema>.<s|u>"] = { g, gd, r } (s = Erklärung, u = Aufgaben)
+     g = wie oft geschafft (höchstens 1 pro Tag), gd = zuletzt gezählter Tag, r = in dieser Runde selbst gelöste Fragen ("0 2 3")
    Wird direkt nach app.js geladen; state, done, shuf, render … kommen von dort. */
 window.WEG = (function () {
   'use strict';
@@ -64,6 +67,33 @@ window.WEG = (function () {
     for (var k = 0; k < n; k++) if (!done[key(r, b, x + k)]) { save(); return; }
     for (k = 0; k < n; k++) delete done[key(r, b, x + k)];
     done[key(r, b, x)] = 1; save();
+  }
+
+  /* ---------- Rang: ab 80 % selbst gelösten Fragen zählt ein Teil wie ein Quiz, jeder Teil einmal am Tag.
+     Mehrere Versuche und Tipps sind erlaubt, Überspringen und „Lösung zeigen“ zählen nicht. ---------- */
+  function rangTeil(W, w) {   // in welchem Teil sind wir, und welche Frage ist offen?
+    var n = w.schritte.length, u = W.i > n;
+    return { x: u ? 'u' : 's', nr: u ? W.i - n - 1 : W.i, n: u ? w.ueben.length : n };
+  }
+  function geloest(v) { return v && v.r ? v.r.split(' ') : []; }
+  function zaehle(W, r, b) {
+    if (STUFE.kurs) return;
+    var t = rangTeil(W, weg(r, b)), k = 'v.' + r.id + '.' + b.id + '.' + t.x, v = Object.assign({ g: 0, gd: '', r: '' }, done[k]), heute = heuteTag();
+    if (v.gd === heute) return;
+    var L = geloest(v), vorher = rang().i;
+    if (L.indexOf(String(t.nr)) < 0) L.push(String(t.nr));
+    v.r = L.join(' ');
+    if (L.length >= passFor(t.n)) { v.g++; v.gd = heute; v.r = ''; W.f.plus = true; }
+    done[k] = v; save();
+    if (!W.f.plus) return;
+    updateTop();
+    if (rang().i > vorher) W.f.neuerRang = rang().r;
+  }
+  function rangZeile(W, r, b) {
+    if (STUFE.kurs) return '';
+    var t = rangTeil(W, weg(r, b)), v = done['v.' + r.id + '.' + b.id + '.' + t.x], fehlt = Math.max(1, passFor(t.n) - geloest(v).length);
+    return '<p class="wrang' + (v && v.gd === heuteTag() ? ' ok' : '') + '">' + ic('trophy') + '<span>' + (v && v.gd === heuteTag() ? 'Heute für deinen Rang gezählt. Morgen zählt es wieder.' :
+      'Noch <b>' + fehlt + ' ' + (t.x === 'u' ? 'Aufgabe' : 'Frage') + (fehlt === 1 ? '' : 'n') + '</b> selbst lösen, dann zählt es für deinen Rang.') + '</span></p>';
   }
 
   /* ---------- Bausteine zum Anfassen ---------- */
@@ -124,7 +154,7 @@ window.WEG = (function () {
   function teil(s) { return BAUSTEIN[Array.isArray(s.wid) ? s.wid[0] : s.wid]; }
   function widHtml(s, W) { return teil(s).html(W.wid, s.wid[1]); }
 
-  /* ---------- Fragen in Station 2 (ohne Punkte, beliebig viele Versuche) ---------- */
+  /* ---------- Fragen in Station 2 (beliebig viele Versuche) ---------- */
   function frisch(item) {
     var it = typeof item === 'function' ? item() : item, f = { it: it, zu: {}, sel: null, ok: false, tipps: 0, loes: false, wert: '', hin: '' };
     if (it.o) f.opts = shuf(it.o.map(function (t, i) { return { t: t, i: i }; }));
@@ -146,7 +176,8 @@ window.WEG = (function () {
     h += '<div role="status">';
     if (!fertig && f.hin) h += '<div class="fb whin"><b>' + ic('retry') + 'Noch nicht ganz.</b><p>' + nb(esc(f.hin)) + '</p></div>';
     if (!fertig) (it.tipp || []).slice(0, f.tipps).forEach(function (t, i) { h += '<div class="wtipp"><b>' + ic('bulb') + 'Tipp ' + (i + 1) + '</b><p>' + nb(esc(t)) + '</p></div>'; });
-    if (fertig) h += '<div class="fb ' + (f.ok ? 'ok' : 'whin') + '"><b' + (f.ok ? ' class="ok"' : '') + '>' + (f.ok ? ic('check-circle') + 'Genau!' : ic('bulb') + 'So geht es:') + '</b><p>' + nb(esc(it.e || '')) + '</p></div>';
+    if (fertig) h += '<div class="fb ' + (f.ok ? 'ok' : 'whin') + '"><b' + (f.ok ? ' class="ok"' : '') + '>' + (f.ok ? ic('check-circle') + 'Genau!' : ic('bulb') + 'So geht es:') + '</b><p>' + nb(esc(it.e || '')) + '</p>' +
+      (f.plus ? '<p><b>+1 Quiz für deinen Rang.</b></p>' : '') + (f.neuerRang ? '<p><b>Neuer Rang: ' + esc(f.neuerRang.n) + '!</b></p>' : '') + '</div>';
     return h + '</div>';
   }
   function tippKnopf(f) {
@@ -210,7 +241,7 @@ window.WEG = (function () {
     var h = '<button class="back" type="button" data-quit>' + ic('arrow-left') + 'Zurück zum Fach</button>' +
       '<header class="lhead"><span class="tile lg">' + ic(r.id) + '</span><div><p class="kick">' + esc(r.name) + '</p><h2>' + esc(b.title) + '</h2></div></header>' + stationen(r, b, W.teil);
     if (W.teil === 0) return h + lernenHtml(W, r, b);
-    return h + teile(W, r, b) + fest(W.i < n ? schrittHtml(W, w) : W.i === n ? merkHtml(w, stand(r, b)) : W.i <= n + w.ueben.length ? uebHtml(W, w) : uebFertig());
+    return h + teile(W, r, b) + rangZeile(W, r, b) + fest(W.i < n ? schrittHtml(W, w) : W.i === n ? merkHtml(w, stand(r, b)) : W.i <= n + w.ueben.length ? uebHtml(W, w) : uebFertig());
   }
 
   /* Station 1: Lernstoff, ein Abschnitt nach dem anderen */
@@ -266,7 +297,7 @@ window.WEG = (function () {
   }
   function uebHtml(W, w) {
     var fertig = W.f.ok || W.f.loes, s = w.schritte[W.f.it.s];
-    return '<p class="muted small whinw">Hier gibt es keine Punkte. Probier so oft du willst und hol dir Tipps. Du kannst jederzeit aufhören und später hier weitermachen.</p>' + frageHtml(W.f) +
+    return '<p class="muted small whinw">Probier so oft du willst und hol dir Tipps. Du kannst jederzeit aufhören und später hier weitermachen.</p>' + frageHtml(W.f) +
       '<div class="lernnav">' + (s ? '<details class="can whilf"><summary>Erklärung dazu</summary>' + kurz(s) + '</details>' : '') + '<span class="sp"></span><button type="button" class="go' + (fertig ? '' : ' ghost') + '" data-w="weiter">' + (fertig ? 'Weiter' : 'Überspringen') + ic('arrow-right') + '</button></div>';
   }
   function uebFertig() {
@@ -353,8 +384,9 @@ window.WEG = (function () {
   function behalte() { var el = $('#wans'); if (el && state.weg.f) state.weg.f.wert = el.value; }
   function machPruef() {
     var ok = pruefe(state.weg.f); if (ok === undefined) return;
+    if (ok) { var x = akt(); zaehle(state.weg, x.r, x.b); }
     neu();
-    if (ok) { sparkle($('#panel .opt.right') || $('#wans'), 14, false); var w = $('#panel [data-w="weiter"]'); if (w) w.focus({ preventScroll: true }); }
+    if (ok) { if (state.weg.f.plus) sparkle(null, state.weg.f.neuerRang ? 90 : 46, true); else sparkle($('#panel .opt.right') || $('#wans'), 14, false); var w = $('#panel [data-w="weiter"]'); if (w) w.focus({ preventScroll: true }); }
     else { var i = $('#wans'); if (i) { i.focus({ preventScroll: true }); i.select(); } }
   }
   $('#panel').addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'wans') { e.preventDefault(); machPruef(); } });
@@ -378,6 +410,7 @@ window.WEG = (function () {
       '.wsin{padding:0 14px 14px}.wsin .lern{margin-top:0}.wsin>.go{margin-top:12px}',
       '.wteile{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin-top:14px}.wteile button{all:unset;box-sizing:border-box;cursor:pointer;min-width:0;padding:6px 0 8px;opacity:.8}.wteile .cur{opacity:1}.wteile b,.wteile small{display:block}.wteile b{font-size:.95rem}.wteile .cur b{color:var(--c)}.wteile small{font-size:.82rem;color:var(--muted)}',
       '.wteile .dots{gap:4px;margin-top:6px}.wteile .dot{flex:1 1 0;min-width:5px;width:auto}.wteile .dot.ok{background:var(--c);box-shadow:none}.wteile .dot.cur{background:var(--ink);box-shadow:none}.wteile button:focus-visible{outline:3px solid var(--c);outline-offset:4px;border-radius:6px}',
+      '.wrang{display:flex;align-items:center;gap:8px;margin:10px 0 0;font-size:.9rem;color:var(--muted)}.wrang .ic{flex:none;width:18px;height:18px}.wrang b{color:var(--ink)}.wrang.ok .ic{color:var(--ok)}',
       '.panel .whinw{margin-top:14px}',
       '.panel h3.wh{font:700 1.35rem/1.25 var(--display);margin-top:12px}',
       '.wlern{font-size:1.08rem}.wlern .fig{margin:12px 0}',

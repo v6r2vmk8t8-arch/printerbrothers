@@ -54,6 +54,7 @@
 // Admin dazu: GET /api/lernen/familien, PATCH (gesperrt) / DELETE /api/lernen/familien/<id>, POST /api/lernen/profile/<id>/verbinden → { code, bis }
 //
 // Ein Link kann gesperrt (aktiv: false) oder neu erzeugt werden; der alte Link funktioniert dann nicht mehr.
+import { SCHRITTE } from "../verstehen-schritte.mjs";
 import { randomBytes, timingSafeEqual, createHash } from "node:crypto";
 import { getStore } from "@netlify/blobs";
 import QRCode from "qrcode";
@@ -79,31 +80,47 @@ const ID = /^[a-z0-9-]{2,40}$/;
 const STUFEN = [1, 2, 3, 4, 5, 6, 7, 8];                      // Schulstufen mit fertigen Inhalten (siehe public/lernen/stufen/stufen.js)
 const RAENGE = ["funke", "flamme", "stern", "komet", "sonne", "galaxie"];
 /* Rang seit 23.12.2026: zählt geschaffte Quizze (ab 80 %), alle Schulstufen zusammen. Wiederholen zählt auch, aber jedes Quiz nur einmal
-   am Tag (g in den Quiz-Ergebnissen). Dazu richtig gelöste Aufgaben des Tages (r in t.tag) und geschaffte Freundschaftsquiz, höchstens FQ_PRO_TAG am Tag.
+   am Tag (g in den Quiz-Ergebnissen). Seit 1.1.2027 zählen auch Erklärung und Aufgaben bei „Verstehen“ je wie ein Quiz (g in v.…). Dazu richtig gelöste Aufgaben des Tages (r in t.tag) und geschaffte Freundschaftsquiz, höchstens FQ_PRO_TAG am Tag.
    Ein erreichter Rang bleibt für immer (rg/<id>.json). */
 const RANG_AB = [0, 10, 50, 100, 250, 500];      // wie RAENGE in public/app.js
 const FQ_PRO_TAG = 5;                            // wie in public/app.js
 const quizZahl = (v) => Math.max(v?.passed ? 1 : 0, v?.g || 0);   // wie quizZahl() in public/app.js
 const tagWien = (at) => new Date(at).toLocaleDateString("sv-SE", { timeZone: "Europe/Vienna" });
 /* Stand für den Rang eines Kindes: { stufe, rest, min, rang, tage }
-     rest = geschaffte Quizze und Aufgaben des Tages der anderen Schulstufen + Freundschaftsquiz, min = höchster je erreichter Rang (Nummer).
+     rest = geschaffte Quizze und Aufgaben des Tages der anderen Schulstufen + Freundschaftsquiz + früher Gelerntes (verstehenAlt), min = höchster je erreichter Rang (Nummer).
      Die Quizze der aktuellen Stufe zählt die App selbst dazu, damit der Rang sofort steigt.
      tage = Aufgabe des Tages in den anderen Schulstufen: die Serie gehört dem Kind und läuft beim Stufenwechsel weiter (tagesaufgabe.js). */
+/* Einmalige Neueinstufung (Wunsch vom 1.1.2027): was ein Kind bei „Verstehen“ schon vor der neuen Zählung durchgearbeitet hat,
+   zählt je Teil (Erklärung, Aufgaben) einmal wie ein Quiz. Wird einmal gezählt und als alt in rg/<id>.json gemerkt. Damals wurde nicht
+   gespeichert, ob eine Frage selbst gelöst war. Was schon neu gezählt ist (v.…), kommt nicht noch einmal dazu. */
+function verstehenAlt(recs) {
+  let z = 0;
+  recs.forEach((rec, i) => {
+    const d = rec?.data || {};
+    for (const [thema, n] of Object.entries(SCHRITTE[STUFEN[i]] || {})) {
+      const c = "c." + thema + ".", v = "v." + thema + ".";
+      if (!d[v + "s"]?.g && Array.from({ length: n }, (_, k) => d[c + k]).every(Boolean)) z++;
+      if (!d[v + "u"]?.g && d[c + "u"]) z++;
+    }
+  });
+  return z;
+}
 async function rangStand(p) {
   const s = store(), lies = (k) => s.get(k, { type: "json" });
   const [rg, gut, ...recs] = await Promise.all([lies(rgKey(p.id)), fqGut(p.id),
     ...STUFEN.map((n) => lies("p/" + p.id + (n === p.stufe ? "" : ".s" + n) + ".json"))]);
-  let rest = gut.n, jetzt = 0, min = rg?.min ?? 0;
+  const alt = rg?.alt ?? verstehenAlt(recs);
+  let rest = gut.n + alt, jetzt = 0, min = rg?.min ?? 0;
   const tage = [];
   recs.forEach((rec, i) => {
     let z = 0;
-    for (const [k, v] of Object.entries(rec?.data || {})) { if (k.startsWith("q.")) z += quizZahl(v); else if (k === "t.tag") z += v?.r || 0; }
+    for (const [k, v] of Object.entries(rec?.data || {})) { if (k.startsWith("q.") || k.startsWith("v.")) z += quizZahl(v); else if (k === "t.tag") z += v?.r || 0; }
     if (STUFEN[i] === p.stufe) { jetzt = z; return; }
     rest += z;
     if (rec?.data?.["t.tag"]) tage.push(rec.data["t.tag"]);
   });
   RANG_AB.forEach((ab, k) => { if (rest + jetzt >= ab) min = Math.max(min, k); });
-  if (min !== rg?.min) await s.setJSON(rgKey(p.id), { min });
+  if (min !== rg?.min || alt !== rg?.alt) await s.setJSON(rgKey(p.id), { min, alt });
   return { stufe: p.stufe, rest, min, rang: RAENGE[min], tage };
 }
 const rgKey = (id) => "rg/" + id + ".json";
@@ -137,6 +154,7 @@ const linkFor = (req, p) => new URL(req.url).origin + "/#t=" + p.token;
 // Erlaubt sind nur die Einträge, die die Lernlandkarte selbst schreibt:
 //   "c.<fach>.<thema>.<nr>": 1                         (abgehakte Punkte)
 //   "q.<fach>.<thema>": { best, tries, passed, n, g, gd }   (Quiz-Ergebnisse, n = Fragen pro Quiz, g = wie oft geschafft, höchstens 1 pro Tag, gd = zuletzt gezählter Tag)
+//   "v.<fach>.<thema>.<s|u>": { g, gd, r }             (Verstehen, s = Erklärung, u = Aufgaben: g und gd wie oben, r = in dieser Runde gelöste Fragen "0 2 3")
 //   "t.tag": { d, ok, s, b, n, r, l }                   (Aufgabe des Tages: letzter Tag, richtig?, Serie, längste Serie, Tage gesamt, davon richtig, erledigte Tage der letzten Woche)
 function sanitize(input) {
   const out = {};
@@ -149,6 +167,11 @@ function sanitize(input) {
       out[k] = { best: n(v.best), tries: n(v.tries), passed: !!v.passed };
       if (v.n) out[k].n = Math.max(1, Math.min(50, n(v.n)));   // Anzahl Fragen im Quiz (5 oder 10)
       if (v.g && /^\d{4}-\d{2}-\d{2}$/.test(v.gd)) { out[k].g = n(v.g); out[k].gd = v.gd; }   // für den Rang: wie oft geschafft, zuletzt gezählter Tag
+    }
+    else if (k[0] === "v" && v && typeof v === "object") {
+      out[k] = { g: 0, gd: "", r: "" };
+      if (/^\d{4}-\d{2}-\d{2}$/.test(v.gd)) { out[k].g = Math.max(0, Math.min(10000, Math.floor(Number(v.g) || 0))); out[k].gd = v.gd; }
+      if (typeof v.r === "string" && /^\d{1,2}( \d{1,2}){0,29}$/.test(v.r)) out[k].r = v.r;
     }
     else if (k === "t.tag" && v && typeof v === "object" && /^\d{4}-\d{2}-\d{2}$/.test(v.d)) {
       const n = (x) => Math.max(0, Math.min(100000, Math.floor(Number(x) || 0)));
@@ -260,7 +283,7 @@ const istOnline = (t) => !!t && Date.now() - Date.parse(t) < ONLINE_MS;
 // Rang: aus rg/<id>.json, beim ersten Mal ausgerechnet
 async function mitRang(kinder) {
   const raenge = await Promise.all(kinder.map((x) => store().get(rgKey(x.id), { type: "json" })
-    .then((r) => r ? RAENGE[r.min] : rangStand(x).then((y) => y.rang)).catch(() => null)));
+    .then((r) => r?.alt !== undefined ? RAENGE[r.min] : rangStand(x).then((y) => y.rang)).catch(() => null)));
   const on = await Promise.all(kinder.map((x) => zuletzt(x.id)));
   return kinder.map((x, i) => ({ ...pub(x), rang: raenge[i], online: istOnline(on[i]) }));
 }

@@ -330,7 +330,7 @@ const DIG_S = [
  ["Was ist eine Falschmeldung im Internet?","Fake News",["Breaking News","Newsletter","Update"]],
  ["Was sind persönliche Daten?","Name, Adresse, Geburtstag, Fotos",["die Wetterdaten","Lieblingsfarbe allein","Uhrzeit"]],
  ["Was tust du bei einer Nachricht „Du hast ein Handy gewonnen! Klick hier!“?","nicht klicken und löschen",["sofort klicken","weiterleiten an alle","Daten eingeben"]],
- ["Ab wie vielen Jahren darfst du in Österreich laut Datenschutz selbst in die Nutzung sozialer Netzwerke einwilligen?","ab 14 Jahren",["ab 6 Jahren","ab 10 Jahren","ab 21 Jahren"]],
+ ["Ab wie vielen Jahren darfst du in Österreich selbst zustimmen, dass ein soziales Netzwerk deine Daten verwendet?","ab 14 Jahren",["ab 6 Jahren","ab 10 Jahren","ab 21 Jahren"]],
  ["Wie lange solltest du am Abend vor dem Schlafen aufs Handy schauen?","am besten gar nicht in der letzten Stunde",["bis man einschläft","die ganze Nacht","egal"]]];
 const DIG_A = [
  ["Was ist ein Algorithmus?","eine genaue Schritt-für-Schritt-Anleitung",["ein Computerspiel","ein Virus","ein Bildschirm"]],

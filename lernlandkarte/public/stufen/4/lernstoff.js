@@ -155,7 +155,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 <h4>Eine Zeitreise</h4>
 <ul><li><b>Steinzeit</b>: Menschen jagen und sammeln, Werkzeuge aus Stein. Funde: Venus von Willendorf, der „Ötzi“.</li>
 <li><b>Römer</b> (vor ca. 2 000 Jahren): Militärlager <b>Vindobona</b> (Wien) und die Stadt Carnuntum an der Donau.</li>
-<li><b>Habsburger</b> (über 600 Jahre): Kaiser und Kaiserinnen, z. B. <b>Maria Theresia</b> (Schulpflicht 1774) und Kaiser Franz Joseph mit <b>Elisabeth („Sisi“)</b>.</li>
+<li><b>Habsburger</b> (über 600 Jahre): Kaiser und Kaiserinnen, z. B. <b>Maria Theresia</b> (Unterrichtspflicht 1774: Alle Kinder müssen lernen) und Kaiser Franz Joseph mit <b>Elisabeth („Sisi“)</b>.</li>
 <li><b>1918</b>: Österreich wird eine <b>Republik</b>.</li>
 <li><b>1995</b>: Österreich tritt der <b>Europäischen Union</b> bei.</li></ul>
 <div class="merk">Heute ist der <b>Bundespräsident</b> das Staatsoberhaupt. Er arbeitet in der Hofburg in Wien.</div>`,
@@ -181,7 +181,7 @@ window.LERN = Object.assign(window.LERN || {}, {
 
 "sachunterricht.verkehr": `
 <h4>Die Radfahrprüfung</h4>
-<p>In der 4. Klasse kannst du die freiwillige <b>Radfahrprüfung</b> machen. Dann darfst du ab 10 Jahren (in der 4. Klasse schon mit 9) allein auf der Straße fahren. Bis zum 12. Geburtstag gilt die <b>Helmpflicht</b>.</p>
+<p>In der 4. Klasse kannst du die freiwillige <b>Radfahrprüfung</b> machen. Dann darfst du ab 10 Jahren (in der 4. Klasse schon mit 9) allein auf der Straße fahren. Bis zum 12. Geburtstag gilt die <b>Helmpflicht</b>, am E-Bike bis zum 14. Geburtstag.</p>
 <h4>Das verkehrssichere Fahrrad</h4>
 <p>Zwei Bremsen, Klingel, <b>weißes</b> Licht vorne, <b>rotes</b> Licht hinten, Rückstrahler (rot hinten, gelb in den Pedalen und Speichen).</p>
 <h4>Verkehrszeichen</h4>
@@ -301,7 +301,7 @@ window.LERN_UEB = Object.assign(window.LERN_UEB || {}, {
 <li class="plus">Durch welche Landeshauptstädte fließt die Donau? || Linz und Wien</li>`,
 "sachunterricht.geschichte": `
 <li>Wie hieß Wien zur Römerzeit? || Vindobona</li>
-<li>Was führte Maria Theresia 1774 ein? || die allgemeine Schulpflicht</li>
+<li>Was führte Maria Theresia 1774 ein? || die Unterrichtspflicht</li>
 <li>Seit wann ist Österreich eine Republik ;; in der EU (Europäischen Union)? || 1918 ;; 1995</li>
 <li>Wer ist heute das Staatsoberhaupt? || der Bundespräsident</li>
 <li class="plus">Ordne nach der Zeit: Habsburger, Steinzeit, EU-Beitritt, Römer || Steinzeit, Römer, Habsburger, EU-Beitritt</li>`,
@@ -321,7 +321,7 @@ window.LERN_UEB = Object.assign(window.LERN_UEB || {}, {
 <li>Welche Farbe hat das Licht vorne ;; hinten am Rad? || weiß ;; rot</li>
 <li>Was bedeutet ein rundes Schild mit rotem Rand ;; ein blaues rundes Schild? || Verbot ;; Gebot</li>
 <li>Welche Regel gilt an Kreuzungen ohne Schilder? || Rechts vor links</li>
-<li>Bis zu welchem Alter gilt die Helmpflicht? || bis zum 12. Geburtstag</li>
+<li>Bis zu welchem Alter gilt die Helmpflicht? || bis zum 12. Geburtstag, am E-Bike bis zum 14.</li>
 <li class="plus">Beschreibe das Linksabbiegen mit dem Rad in Schritten. || umschauen, Handzeichen links, einordnen, Gegenverkehr vorlassen, abbiegen</li>`,
 "englisch.hoeren": `
 <li>Stell dich vor: Name, Alter, Wohnort. || My name is … I'm … years old. I live in Vienna.</li>
