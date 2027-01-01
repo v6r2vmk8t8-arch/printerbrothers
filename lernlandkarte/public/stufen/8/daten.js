@@ -532,7 +532,7 @@ const K8_BERUF = [
  ["Was gehört in einen Lebenslauf?","persönliche Daten, Schulbildung, Praktika, Kenntnisse, Interessen",["Lieblingsserien und Passwörter","die Noten der Eltern","Urlaubsfotos"]],
  ["Was ist bei einem Vorstellungsgespräch wichtig?","pünktlich, gut vorbereitet und höflich sein",["zu spät kommen","Handy in der Hand","nichts über die Firma wissen"]],
  ["Welches Gesetz schützt jugendliche Arbeitnehmerinnen und Arbeitnehmer besonders?","das Kinder- und Jugendlichen-Beschäftigungsgesetz (KJBG)",["die Straßenverkehrsordnung","das Schulpflichtgesetz für Erwachsene","das Tierschutzgesetz"]],
- ["Wie viele Lehrberufe gibt es in Österreich ungefähr?","rund 200",["rund 10","rund 2 000","rund 50 000"]]];
+ ["Wie viele Lehrberufe gibt es in Österreich ungefähr?","rund 230",["rund 10","rund 2 000","rund 50 000"]]];
 
 const DATA = [
 {id:"mathe", name:"Mathematik", short:["Mathematik"], hours:"4 Wochenstunden", level:true, note:NOTE, books:[],
@@ -557,7 +557,7 @@ const DATA = [
   {id:"lesen", title:"Lesen und Verstehen", items:["Sachtexte und Diagramme auswerten","Literarische Texte deuten","Meinung und Information unterscheiden","Ein Jugendbuch präsentieren"],
    tip:"Einen Kommentar und einen Bericht zum gleichen Thema aus der Zeitung vergleichen.",
    sets:[
-    {txt:"Lehre in Österreich – In Österreich gibt es rund 200 Lehrberufe, vom Mechatroniker über die Bürokauffrau bis zum Konditor. Rund 100 000 Jugendliche machen gerade eine Lehre. Die Ausbildung ist „dual“: Etwa vier Fünftel der Zeit lernen die Lehrlinge im Betrieb, den Rest in der Berufsschule. Sie bekommen dafür eine Lehrlingsentschädigung. Eine Lehre dauert je nach Beruf zwei bis vier Jahre und endet mit der Lehrabschlussprüfung. Wer will, kann parallel kostenlos die „Lehre mit Matura“ machen und später sogar studieren. Trotzdem suchen viele Betriebe Lehrlinge, während sich besonders viele Jugendliche für dieselben wenigen Berufe bewerben. Expertinnen raten daher, sich früh zu informieren und mehrere Berufe beim Schnuppern auszuprobieren.",
+    {txt:"Lehre in Österreich – In Österreich gibt es rund 230 Lehrberufe, vom Mechatroniker über die Bürokauffrau bis zum Konditor. Rund 100 000 Jugendliche machen gerade eine Lehre. Die Ausbildung ist „dual“: Etwa vier Fünftel der Zeit lernen die Lehrlinge im Betrieb, den Rest in der Berufsschule. Sie bekommen dafür ein Lehrlingseinkommen. Eine Lehre dauert je nach Beruf zwei bis vier Jahre und endet mit der Lehrabschlussprüfung. Wer will, kann parallel kostenlos die „Lehre mit Matura“ machen und später sogar studieren. Trotzdem suchen viele Betriebe Lehrlinge, während sich besonders viele Jugendliche für dieselben wenigen Berufe bewerben. Expertinnen raten daher, sich früh zu informieren und mehrere Berufe beim Schnuppern auszuprobieren.",
      qs:[MC("Was bedeutet „dual“ bei der Lehre?","Ausbildung im Betrieb und in der Berufsschule",["zwei Lehrberufe gleichzeitig","zwei Jahre Dauer","Ausbildung im In- und Ausland"],"Betrieb + Berufsschule."),
       MC("Wo verbringen Lehrlinge den größten Teil der Zeit?","im Betrieb",["in der Berufsschule","an der Universität","zu Hause"],"Etwa vier Fünftel im Betrieb."),
       MC("Womit endet die Lehre?","mit der Lehrabschlussprüfung",["mit der Matura","mit einem Zeugnis der Volksschule","ohne Prüfung"],"Lehrabschlussprüfung."),
