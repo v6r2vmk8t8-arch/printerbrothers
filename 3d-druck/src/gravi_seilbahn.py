@@ -34,10 +34,14 @@ def ypris(poly, y0, y1):
     poly = [tuple(k) for k in (q if a > 0 else q[::-1])]
     return CrossSection([poly]).extrude(y1 - y0).rotate((90, 0, 0)).translate((0, y1, 0))   # Polygon (x, z)
 
+def loch(d, y0, y1, x=0., z=0.):
+    """waagrechtes Filamentloch, oben spitz: sackt beim Drucken nicht zu"""
+    k = d / 2 * .7071; return ycyl(d / 2, y0, y1, x, z) + ypris([(x - k, z + k), (x + k, z + k), (x + .2, z + 2 * k - .2), (x - .2, z + 2 * k - .2)], y0, y1)
+
 def wheel():
     def cone(r0, r1, h, z): return Manifold.cylinder(h, r0, r1, 96).translate((0, 0, z))
     m = cone(RIM, RIM, 1.9, 0) + cone(RIM - .1, RW, 1.6, 1.9) + cone(RW, RW, 1.0, 3.5) + cone(RW, RIM - .1, 1.6, 4.5) + cone(RIM, RIM, 1.9, 6.1)
-    m -= cyl(1.05, -1, 10)
+    m -= cyl(1.15, -1, 10)
     for k in range(5): m -= cyl(1.7, -1, 10).translate((4.6 * np.cos(k * 2 * np.pi / 5), 4.6 * np.sin(k * 2 * np.pi / 5), 0))
     return m                                             # Breite 8
 def cabin(ball_t=0.):
@@ -47,14 +51,14 @@ def cabin(ball_t=0.):
     k = [(XR - 1, fl(XR)), *[(x, fl(x)) for x in FLX[1:-1]], (XF + 1, fl(XF))]
     m = hull - Manifold.batch_boolean([Manifold.batch_hull([d(*q, u) for q in (a, b) for u in (0, 30)]) for a, b in zip(k[:-1], k[1:])], OpType.Add)
     arm = ypris([(-8.5, zb - 3), (-3, zb - 3), (-3, zb + 11.5), (3.4, zb + 19.5), (3.6, 0), (2.5, 3), (-2.5, 3), (-3.6, 0), (-3.6, zb + 19.5), (-8.5, zb + 12.5)], W_IN, W_IN + W_T + .6)
-    boss = Manifold.cylinder(W_IN - 4.6, 4.6, 2.2, 48).rotate((90, 0, 0)).translate((0, W_IN, 0))
+    boss = Manifold.cylinder(W_IN - 4.6, 4.6, 2.75, 48).rotate((90, 0, 0)).translate((0, W_IN, 0))
     m += arm + boss
     m -= box(6.6, 20, -30, 30, zb - 1.5, zb + 20)               # Platz fuer den Buegel
     m -= box(2.8, 20, -30, 30, zb + 1.9, zb + 12)
     for y0, y1 in ((W_IN + W_T, W_IN + W_T + 2.4), (-W_IN - W_T - BAL - 1.9, -W_IN - W_T - BAL)):       # Auflage des Buegels
         o = y0 < 0; a, b = (y1, y0) if o else (y0, y1)
         m += Manifold.batch_hull([box(3, 6, min(a, b), max(a, b), zb - 3, zb - 1.95), box(3, 6, min(a, a + (.1 if not o else -.1)), max(a, a + (.1 if not o else -.1)), zb - 5.4, zb - 1.95)])
-    m -= ycyl(.95, 4, 20) + ycyl(1.0, -20, 20, 0, zb)          # Achse, Buegelgelenk
+    m -= loch(2.4, 4, 20) + loch(2.5, -20, 20, 0, zb)          # Achse, Buegelgelenk
     return m
 def arc(a0, a1, g=0.):
     w = np.radians(np.linspace(a0, a1, 25)); ro = SH_R + SH_T + g; ri = SH_R - g
@@ -67,7 +71,7 @@ def visor_parts():
     for k in range(29): right += ypris(arc(SH_A[0], 12 + (SH_A[1] - 12) * (k + 1) / 29), -W_IN + .4, W_IN - .4 - .2 * k)
     right += Manifold.batch_hull([ycyl(1.3, y0, y1, 0, zb), ycyl(1.2, y0, y1, STALK * np.sin(np.radians(40)), zb + STALK * np.cos(np.radians(40)))])
     left = ypris(a, -l1, -l0) + ypris([(5, zb - 1.8), (SH_R + SH_T + 1.4, zb - 1.8), (SH_R + SH_T + 1.4, zb + 3.4), (5, zb + 3.4)], -l1, -l0)
-    pin = ycyl(.93, -30, 30, 0, zb)
+    pin = ycyl(1.1, -30, 30, 0, zb)
     return right - pin, left - pin - ypris(arc(SH_A[0], 12, .12), -30, 0)
 def visor(): a, b = visor_parts(); return a + b
 def turn_visor(m, deg): return m.translate((0, 0, HANG)).rotate((0, -deg, 0)).translate((0, 0, -HANG))
@@ -146,7 +150,7 @@ def runner(): # Schnurspanner
     m = Manifold.batch_hull([cyl(5, 0, 4).translate((x, 0, 0)) for x in (-13, 13)])
     for x in (-12, 0, 12): m -= cyl(1.25, -1, 9).translate((x, 0, 0))
     return m
-def cap(): return cyl(3, 0, 2.5) - cyl(.93, .6, 9)
+def cap(): return cyl(3, 0, 2.5) - cyl(1.1, .6, 9)
 sa, sb, gon, vis, rad = station_a(), station_b(), cabin(), visor(), wheel()
 def gondel(x, z, pitch=0., open_=0.):
     """x, z Achse; pitch Grad (Nase hoch positiv)"""
@@ -169,6 +173,7 @@ if __name__ == "__main__":
     st.export_parts({"gruen": tm(sa)}, OUT + "_1-start", write_preview=False)
     st.export_parts({"gruen": tm(sb)}, OUT + "_2-ziel", write_preview=False)
     st.export_parts(klein, OUT + "_3-kleinteile", write_preview=False)
+    st.export_parts({"schwarz": tm(flat(gon, 0))}, OUT + "_6-nur-gondel", write_preview=False)
     st.export_parts({"schwarz": tm(foot().translate((-26, 0, 0)) + foot().translate((26, 0, 0)))}, OUT + "_4-fussringe", write_preview=False)
     st.export_parts({"gruen": tm(anchor().translate((0, -43, 0)) + anchor().translate((0, 43, 0)))}, OUT + "_5-anker", write_preview=False)
     st.preview(klein, OUT + "_kleinteile.png")
