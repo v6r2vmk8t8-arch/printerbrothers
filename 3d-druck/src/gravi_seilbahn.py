@@ -38,10 +38,14 @@ def loch(d, y0, y1, x=0., z=0.):
     """waagrechtes Filamentloch, oben spitz: sackt beim Drucken nicht zu"""
     k = d / 2 * .7071; return ycyl(d / 2, y0, y1, x, z) + ypris([(x - k, z + k), (x + k, z + k), (x + .2, z + 2 * k - .2), (x - .2, z + 2 * k - .2)], y0, y1)
 
+def bohr(r, h, f):
+    """senkrechtes Durchgangsloch z 0..h mit Einfuehrtrichter f an beiden Enden"""
+    return cyl(r, -1, h + 1) + Manifold.cylinder(f + .01, r + f, r, 48).translate((0, 0, -.01)) + Manifold.cylinder(f + .01, r, r + f, 48).translate((0, 0, h - f))
+
 def wheel():
     def cone(r0, r1, h, z): return Manifold.cylinder(h, r0, r1, 96).translate((0, 0, z))
     m = cone(RIM, RIM, 1.9, 0) + cone(RIM - .1, RW, 1.6, 1.9) + cone(RW, RW, 1.0, 3.5) + cone(RW, RIM - .1, 1.6, 4.5) + cone(RIM, RIM, 1.9, 6.1)
-    m -= cyl(1.15, -1, 10)
+    m -= bohr(1.25, 8, .5)
     for k in range(5): m -= cyl(1.7, -1, 10).translate((4.6 * np.cos(k * 2 * np.pi / 5), 4.6 * np.sin(k * 2 * np.pi / 5), 0))
     return m                                             # Breite 8
 def cabin(ball_t=0.):
@@ -71,7 +75,9 @@ def visor_parts():
     for k in range(29): right += ypris(arc(SH_A[0], 12 + (SH_A[1] - 12) * (k + 1) / 29), -W_IN + .4, W_IN - .4 - .2 * k)
     right += Manifold.batch_hull([ycyl(1.3, y0, y1, 0, zb), ycyl(1.2, y0, y1, STALK * np.sin(np.radians(40)), zb + STALK * np.cos(np.radians(40)))])
     left = ypris(a, -l1, -l0) + ypris([(5, zb - 1.8), (SH_R + SH_T + 1.4, zb - 1.8), (SH_R + SH_T + 1.4, zb + 3.4), (5, zb + 3.4)], -l1, -l0)
-    pin = ycyl(1.1, -30, 30, 0, zb)
+    right += ycyl(2.5, y0, y1, 0, zb); left += ycyl(2.5, -l1, -l0, 0, zb)          # Wand ums Loch
+    loch_ = lambda a: bohr(1.25, 1.4, .3).rotate((-90, 0, 0)).translate((0, a, zb))
+    pin = loch_(y0) + loch_(-l1)
     return right - pin, left - pin - ypris(arc(SH_A[0], 12, .12), -30, 0)
 def visor(): a, b = visor_parts(); return a + b
 def turn_visor(m, deg): return m.translate((0, 0, HANG)).rotate((0, -deg, 0)).translate((0, 0, -HANG))
@@ -150,7 +156,7 @@ def runner(): # Schnurspanner
     m = Manifold.batch_hull([cyl(5, 0, 4).translate((x, 0, 0)) for x in (-13, 13)])
     for x in (-12, 0, 12): m -= cyl(1.25, -1, 9).translate((x, 0, 0))
     return m
-def cap(): return cyl(3, 0, 2.5) - cyl(1.1, .6, 9)
+def cap(): return cyl(3.2, 0, 3) - bohr(1.25, 3, .5)
 sa, sb, gon, vis, rad = station_a(), station_b(), cabin(), visor(), wheel()
 def gondel(x, z, pitch=0., open_=0.):
     """x, z Achse; pitch Grad (Nase hoch positiv)"""
@@ -174,6 +180,8 @@ if __name__ == "__main__":
     st.export_parts({"gruen": tm(sb)}, OUT + "_2-ziel", write_preview=False)
     st.export_parts(klein, OUT + "_3-kleinteile", write_preview=False)
     st.export_parts({"schwarz": tm(flat(gon, 0))}, OUT + "_6-nur-gondel", write_preview=False)
+    nach = {"gelb": tm(flat(rad, -24) + flat(vr.rotate((-90, 0, 0)), 0) + flat(vl.rotate((90, 0, 0)), 18) + flat(cap(), 30) + flat(cap(), 40))}
+    st.export_parts(nach, OUT + "_7-rad-buegel-kappe", write_preview=False); st.preview(nach, OUT + "_7-rad-buegel-kappe.png")
     st.export_parts({"schwarz": tm(foot().translate((-26, 0, 0)) + foot().translate((26, 0, 0)))}, OUT + "_4-fussringe", write_preview=False)
     st.export_parts({"gruen": tm(anchor().translate((0, -43, 0)) + anchor().translate((0, 43, 0)))}, OUT + "_5-anker", write_preview=False)
     st.preview(klein, OUT + "_kleinteile.png")
