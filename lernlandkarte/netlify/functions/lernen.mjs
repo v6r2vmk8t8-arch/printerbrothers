@@ -54,6 +54,7 @@
 // Admin dazu: GET /api/lernen/familien, PATCH (gesperrt) / DELETE /api/lernen/familien/<id>, POST /api/lernen/profile/<id>/verbinden → { code, bis }
 //
 // Ein Link kann gesperrt (aktiv: false) oder neu erzeugt werden; der alte Link funktioniert dann nicht mehr.
+import { SCHRITTE } from "../verstehen-schritte.mjs";
 import { randomBytes, timingSafeEqual, createHash } from "node:crypto";
 import { getStore } from "@netlify/blobs";
 import QRCode from "qrcode";
@@ -86,14 +87,30 @@ const FQ_PRO_TAG = 5;                            // wie in public/app.js
 const quizZahl = (v) => Math.max(v?.passed ? 1 : 0, v?.g || 0);   // wie quizZahl() in public/app.js
 const tagWien = (at) => new Date(at).toLocaleDateString("sv-SE", { timeZone: "Europe/Vienna" });
 /* Stand für den Rang eines Kindes: { stufe, rest, min, rang, tage }
-     rest = geschaffte Quizze und Aufgaben des Tages der anderen Schulstufen + Freundschaftsquiz, min = höchster je erreichter Rang (Nummer).
+     rest = geschaffte Quizze und Aufgaben des Tages der anderen Schulstufen + Freundschaftsquiz + früher Gelerntes (verstehenAlt), min = höchster je erreichter Rang (Nummer).
      Die Quizze der aktuellen Stufe zählt die App selbst dazu, damit der Rang sofort steigt.
      tage = Aufgabe des Tages in den anderen Schulstufen: die Serie gehört dem Kind und läuft beim Stufenwechsel weiter (tagesaufgabe.js). */
+/* Einmalige Neueinstufung (Wunsch vom 1.1.2027): was ein Kind bei „Verstehen“ schon vor der neuen Zählung durchgearbeitet hat,
+   zählt je Teil (Erklärung, Aufgaben) einmal wie ein Quiz. Wird einmal gezählt und als alt in rg/<id>.json gemerkt. Damals wurde nicht
+   gespeichert, ob eine Frage selbst gelöst war. Was schon neu gezählt ist (v.…), kommt nicht noch einmal dazu. */
+function verstehenAlt(recs) {
+  let z = 0;
+  recs.forEach((rec, i) => {
+    const d = rec?.data || {};
+    for (const [thema, n] of Object.entries(SCHRITTE[STUFEN[i]] || {})) {
+      const c = "c." + thema + ".", v = "v." + thema + ".";
+      if (!d[v + "s"]?.g && Array.from({ length: n }, (_, k) => d[c + k]).every(Boolean)) z++;
+      if (!d[v + "u"]?.g && d[c + "u"]) z++;
+    }
+  });
+  return z;
+}
 async function rangStand(p) {
   const s = store(), lies = (k) => s.get(k, { type: "json" });
   const [rg, gut, ...recs] = await Promise.all([lies(rgKey(p.id)), fqGut(p.id),
     ...STUFEN.map((n) => lies("p/" + p.id + (n === p.stufe ? "" : ".s" + n) + ".json"))]);
-  let rest = gut.n, jetzt = 0, min = rg?.min ?? 0;
+  const alt = rg?.alt ?? verstehenAlt(recs);
+  let rest = gut.n + alt, jetzt = 0, min = rg?.min ?? 0;
   const tage = [];
   recs.forEach((rec, i) => {
     let z = 0;
@@ -103,7 +120,7 @@ async function rangStand(p) {
     if (rec?.data?.["t.tag"]) tage.push(rec.data["t.tag"]);
   });
   RANG_AB.forEach((ab, k) => { if (rest + jetzt >= ab) min = Math.max(min, k); });
-  if (min !== rg?.min) await s.setJSON(rgKey(p.id), { min });
+  if (min !== rg?.min || alt !== rg?.alt) await s.setJSON(rgKey(p.id), { min, alt });
   return { stufe: p.stufe, rest, min, rang: RAENGE[min], tage };
 }
 const rgKey = (id) => "rg/" + id + ".json";
@@ -266,7 +283,7 @@ const istOnline = (t) => !!t && Date.now() - Date.parse(t) < ONLINE_MS;
 // Rang: aus rg/<id>.json, beim ersten Mal ausgerechnet
 async function mitRang(kinder) {
   const raenge = await Promise.all(kinder.map((x) => store().get(rgKey(x.id), { type: "json" })
-    .then((r) => r ? RAENGE[r.min] : rangStand(x).then((y) => y.rang)).catch(() => null)));
+    .then((r) => r?.alt !== undefined ? RAENGE[r.min] : rangStand(x).then((y) => y.rang)).catch(() => null)));
   const on = await Promise.all(kinder.map((x) => zuletzt(x.id)));
   return kinder.map((x, i) => ({ ...pub(x), rang: raenge[i], online: istOnline(on[i]) }));
 }
